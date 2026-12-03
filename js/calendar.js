@@ -188,10 +188,6 @@ function trayItem(s, expired) {
   </div>`;
 }
 
-/* Marketing: Farbe zur Auswahl – kleine Farbpunkte neben dem Namen */
-const marketingSwatches = () => `<span class="cal-tray__swatches">${MARKETING_COLORS.map(c =>
-  `<button class="cal-tray__swatch${c.value === marketingColor ? ' is-on' : ''}" data-swatch="${c.value}" style="background:${c.value}" type="button" title="${c.label}" aria-label="${c.label}"></button>`).join('')}</span>`;
-
 function renderTray() {
   const all = paletteSpots();
   const q = calTraySearch.value.trim().toLowerCase();
@@ -206,7 +202,7 @@ function renderTray() {
     if (q && !group.length) return '';
     return `
       <div class="cal-tray__group" data-cat="${cat.value}">
-        <p class="cal-tray__cat"><span class="cal-tray__dot" style="background:${cat.color}"></span>${cat.label}${cat.value === 'marketing' ? marketingSwatches() : ''}<span class="cal-tray__count">${group.length}</span></p>
+        <p class="cal-tray__cat"><span class="cal-tray__dot" style="background:${cat.color}"></span>${cat.label}<span class="cal-tray__count">${group.length}</span></p>
         ${group.length ? group.map(s => trayItem(s)).join('') : '<p class="cal-tray__none">Drop a spot here</p>'}
       </div>`;
   }).join('');
@@ -236,14 +232,8 @@ function renderTray() {
 calTraySearch.addEventListener('input', renderTray);
 
 /* „Expired“ auf- und zuklappen */
-let expiredOpen = true;
+let expiredOpen = false;              /* „Expired“ startet zugeklappt */
 calTrayList.addEventListener('click', e => {
-  const swatch = e.target.closest('[data-swatch]');
-  if (swatch) {
-    setMarketingColor(swatch.dataset.swatch);
-    renderTray();
-    return;
-  }
   if (e.target.closest('.cal-tray__toggle')) {
     expiredOpen = !expiredOpen;
     renderTray();

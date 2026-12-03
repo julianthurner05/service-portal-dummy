@@ -40,21 +40,6 @@ const CATEGORIES = [
   { value: 'marketing',  label: 'Marketing',       color: 'var(--cat-marketing)' },
   { value: 'special',    label: 'Special',         color: 'var(--cat-special)' },
 ];
-/* Marketing-Farbe: wie im neuen Calendar gewählt (gleicher Browser-Speicher,
-   mit Farbanteil auf den Flächen) */
-const applyMarketingColor = () => {
-  try {
-    const c = JSON.parse(localStorage.getItem('sounddna-marketing'));
-    if (!c || !c.value) return;
-    const root = document.documentElement.style;
-    root.setProperty('--cat-marketing', c.value);
-    root.setProperty('--cat-tint-marketing', `${c.tint}%`);
-    root.setProperty('--cat-tint-marketing-strong', `${c.strong}%`);
-  } catch { /* ohne Speicher */ }
-};
-applyMarketingColor();
-window.addEventListener('storage', e => { if (e.key === 'sounddna-marketing') applyMarketingColor(); });
-
 const catOf    = id => CATEGORIES.find(c => c.value === id) || {};
 const catColor = id => catOf(id).color || 'transparent';
 const catLabel = id => catOf(id).label || '';

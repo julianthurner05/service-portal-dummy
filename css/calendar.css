@@ -685,18 +685,6 @@
 .cal-tray__group--expired.is-collapsed .cal-tray__cat { margin-bottom: 0; }
 .cal-tray__count { margin-left: auto; color: var(--text-25); }
 
-/* Marketing: Farbe wählen */
-.cal-tray__swatches { display: flex; align-items: center; gap: 5px; margin-left: 6px; }
-.cal-tray__swatch {
-  width: 11px;
-  height: 11px;
-  border-radius: 50%;
-  box-shadow: 0 0 0 2px var(--mittelblau);
-  opacity: 0.55;
-  transition: opacity var(--transition), box-shadow var(--transition);
-}
-.cal-tray__swatch:hover { opacity: 1; }
-.cal-tray__swatch.is-on { opacity: 1; box-shadow: 0 0 0 2px var(--mittelblau), 0 0 0 3px var(--text-66); }
 
 /* Spot in der Liste: sieht aus wie ein Slot im Kalender – nur der Titel */
 .cal-tray__item {
