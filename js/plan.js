@@ -29,25 +29,33 @@ const CATEGORIES = [
 const catOf    = id => CATEGORIES.find(c => c.value === id) || {};
 const catColor = id => catOf(id).color || 'transparent';
 
-/* Marketing: Farbe noch offen – Kandidaten, die sich von Grün, Gelb, Rot und
-   Blau klar abheben; im Calendar an der Gruppe „Marketing“ umschaltbar, die
-   Wahl bleibt im Browser (auch für den Scheduler (alt)) */
+/* Marketing: Farbe noch offen – Kandidaten in den Lücken zwischen Grün, Gelb,
+   Rot und Blau (Weiß als neutrale Variante). Jede mit eigenem Farbanteil
+   auf den Slots (tint / strong): kräftig genug, dass sie sich auf dem dunklen
+   Blau klar von den anderen Kategorien abhebt. Im Calendar an der Gruppe
+   „Marketing“ umschaltbar; die Wahl bleibt im Browser (auch für den
+   Scheduler (alt)) */
 const MARKETING_COLORS = [
-  { value: '#8f6cf0', label: 'Violet' },
-  { value: '#c95ccf', label: 'Magenta' },
-  { value: '#ea8a45', label: 'Orange' },
-  { value: '#2fb3aa', label: 'Teal' },
+  { value: '#8f6cf0', label: 'Violet',  tint: 22, strong: 58 },
+  { value: '#f04fe0', label: 'Fuchsia', tint: 30, strong: 62 },
+  { value: '#ff7417', label: 'Orange',  tint: 32, strong: 64 },
+  { value: '#18d6f2', label: 'Cyan',    tint: 30, strong: 60 },
+  { value: '#ffffff', label: 'White',   tint: 30, strong: 44 },
 ];
-const MARKETING_KEY = 'sounddna-marketing-color';
+const MARKETING_KEY = 'sounddna-marketing';
 let marketingColor = MARKETING_COLORS[0].value;
 
 function setMarketingColor(color, save = true) {
-  if (!MARKETING_COLORS.some(c => c.value === color)) return;
+  const c = MARKETING_COLORS.find(x => x.value === color);
+  if (!c) return;
   marketingColor = color;
-  document.documentElement.style.setProperty('--cat-marketing', color);
-  if (save) try { localStorage.setItem(MARKETING_KEY, color); } catch { /* ohne Speicher */ }
+  const root = document.documentElement.style;
+  root.setProperty('--cat-marketing', c.value);
+  root.setProperty('--cat-tint-marketing', `${c.tint}%`);
+  root.setProperty('--cat-tint-marketing-strong', `${c.strong}%`);
+  if (save) try { localStorage.setItem(MARKETING_KEY, JSON.stringify(c)); } catch { /* ohne Speicher */ }
 }
-try { setMarketingColor(localStorage.getItem(MARKETING_KEY), false); } catch { /* ohne Speicher */ }
+try { setMarketingColor((JSON.parse(localStorage.getItem(MARKETING_KEY)) || {}).value, false); } catch { /* ohne Speicher */ }
 
 /* Kategorie-Variablen als Style-String (Commercial/Gelb bekommt mehr Farbanteil) */
 function catStyle(id) {
