@@ -231,7 +231,7 @@
 .cal-slot.is-lit .cal-slot__inner {
   pointer-events: auto;
   background: color-mix(in srgb, var(--cat) var(--cat-tint-strong), var(--cat-base));
-  box-shadow: 0 6px 18px rgba(12, 14, 41, 0.45);
+  box-shadow: 0 6px 18px var(--slot-shadow, rgba(12, 14, 41, 0.45));
   transition:
     background var(--dur-slow) var(--ease),
     bottom var(--dur-slow) var(--ease),
@@ -253,7 +253,7 @@
   grid-template-columns: minmax(0, 1fr) auto;
   grid-template-rows: auto 1fr;
   padding: 6px 6px 6px 7px;
-  color: #ffffff;
+  color: var(--text-100);
   white-space: nowrap;
   opacity: 0;
   transition: opacity var(--dur) var(--ease);
@@ -308,7 +308,7 @@
 }
 
 .cal-slot.is-lit .cal-slot__edit { pointer-events: auto; }
-.cal-slot__edit:hover { background: var(--white-14); color: #ffffff; }
+.cal-slot__edit:hover { background: var(--white-14); color: var(--text-100); }
 .cal-slot__edit .icon { width: 11px; height: 11px; stroke-width: 1.9; }
 
 .cal-slot__lock { width: 11px; height: 11px; margin: 1px 2px 0 0; color: var(--text-55); }
@@ -340,7 +340,7 @@
 
 [data-density="expanded"] .cal-slot__edit { opacity: 0; transition: opacity var(--dur) var(--ease), background var(--transition), color var(--transition); }
 [data-density="expanded"] .cal-slot.is-lit .cal-slot__edit { opacity: 1; }
-[data-density="expanded"] .cal-slot.is-lit .cal-slot__text { color: #ffffff; }
+[data-density="expanded"] .cal-slot.is-lit .cal-slot__text { color: var(--text-100); }
 
 /* Umschalter Collapsed / Expanded – Pill aus zwei UI-Blautönen: Bahn in
    Mittelblau, Knopf in Menüblau; jedes Icon steht fest in seiner Hälfte,
@@ -383,7 +383,7 @@
 
 .density-toggle:hover .density-toggle__icon { color: var(--text-55); }
 .density-toggle[aria-checked="false"] .density-toggle__icon--collapsed,
-.density-toggle[aria-checked="true"] .density-toggle__icon--expanded { color: #ffffff; }
+.density-toggle[aria-checked="true"] .density-toggle__icon--expanded { color: var(--text-100); }
 
 
 /* Jetzt-Linie in der heutigen Spalte */
@@ -392,7 +392,7 @@
   left: -4px;
   right: -4px;
   height: 1px;
-  background: #ffffff;
+  background: var(--text-100);
   z-index: 150;
   pointer-events: none;
 }
@@ -405,7 +405,7 @@
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: #ffffff;
+  background: var(--text-100);
 }
 
 /* Tagesleiste (nur Handy) */
@@ -461,7 +461,7 @@
   align-items: center;
   gap: 14px;
   padding: 8px 8px 8px var(--pad-toast);
-  background: color-mix(in srgb, #ffffff 4%, var(--mittelblau));
+  background: color-mix(in srgb, var(--text-100) 4%, var(--mittelblau));
   border-radius: var(--radius-md);
   box-shadow: var(--shadow);
   white-space: nowrap;

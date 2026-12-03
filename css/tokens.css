@@ -152,28 +152,35 @@
 
 /* ================================================================
    LIGHTMODE – in Account umstellbar (html[data-theme="light"], gemerkt im
-   Browser). Flächen hell, Schrift und Abstufungen in Dunkelblau; was im
-   Darkmode hell auf dunkel invertiert ist (aktive Fläche, Dialog, neue
-   Karte), ist hier dunkel auf hell
+   Browser). Farben von der Home-Seite der Website (sound-dna-website,
+   css/tokens.css): Seite weiß, Felder „hellblau-grau“, Schrift und Linien
+   in deren Dunkelblau #090d31, Linien 12 %, Hover 4 %. Was im Darkmode hell
+   auf dunkel invertiert ist (aktive Fläche, Dialog, neue Karte), ist hier
+   Dunkelblau mit weißer Schrift – wie die dunklen Pillen der Website
    ================================================================ */
 :root[data-theme="light"] {
   color-scheme: light;
-  --fg:             12, 14, 41;
+  --fg:             9, 13, 49;               /* Website: Dunkelblau #090d31 */
   --inv:            255, 255, 255;
 
-  --dunkelblau:     #eef0f5;                 /* Seite */
-  --mittelblau:     #f7f8fb;                 /* Eingabefelder, Dialoge */
-  --card-bg:        #ffffff;                 /* Karten */
+  --dunkelblau:     #ffffff;                 /* Seite – weiß wie die Website */
+  --mittelblau:     #f1f1f4;                 /* Eingabefelder – eine Spur dunkler als die Karten */
+  --card-bg:        #f8f8f9;                 /* Karten – Website „hellblau-grau“ */
   --menu-blau:      #ffffff;                 /* Menüs, Toasts, Dropdowns */
-  --sidebar-bg:     #e8ebf2;                 /* Sidebar: eine Spur dunkler als die Seite */
-  --off-white:      #22243d;                 /* invertiert: New-State, Dialog */
-  --backdrop:       rgba(12, 14, 41, 0.32);
+  --sidebar-bg:     #f8f8f9;
+  --off-white:      #090d31;                 /* invertiert: Dialog, neue Karte */
+  --hover:          rgba(var(--fg), 0.04);   /* Website: --hover-tint */
+  --backdrop:       rgba(9, 13, 49, 0.32);
+
+  --hair-a:         0.12;                    /* Website: --hair-a */
+  --hair-a-menu:    0.08;
+  --hair-a-side:    0.12;
 
   --fehler-text:    #a3384f;
   --gruen-soft:     #2f8a50;
   --gelb-soft:      #8f7426;                 /* „Recommended“, „läuft bald ab“: dunkler für hellen Grund */
 
-  --shadow:         0 8px 22px rgba(12, 14, 41, 0.10);
+  --shadow:         0 6px 24px rgba(9, 13, 49, 0.10);
 }
 
 @media (min-resolution: 2dppx) {
@@ -181,5 +188,9 @@
     --hair-w: 0.5px;
     --hair-a: 0.14; --hair-a-menu: 0.08; --hair-a-side: 0.1;
   }
+}
+
+@media (min-resolution: 2dppx) {
+  :root[data-theme="light"] { --hair-a: 0.22; --hair-a-menu: 0.14; --hair-a-side: 0.2; }
 }
 

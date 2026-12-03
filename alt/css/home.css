@@ -139,7 +139,7 @@
   align-items: center;
   gap: 12px;
   height: 40px;
-  border-top: var(--hair-w) solid rgba(255, 255, 255, var(--hair-a-menu));
+  border-top: var(--hair-w) solid rgba(var(--fg), var(--hair-a-menu));
 }
 
 .home-next__row:first-child { border-top: none; }

@@ -32,7 +32,7 @@
 [data-density="collapsed"] .devcal-slot:hover .cal-slot__inner {
   bottom: calc(var(--slot-h) - var(--lit-h));
   border-radius: 6px;
-  box-shadow: 0 6px 18px rgba(12, 14, 41, 0.45);
+  box-shadow: 0 6px 18px var(--slot-shadow, rgba(12, 14, 41, 0.45));
   pointer-events: auto;
 }
 
@@ -61,7 +61,7 @@
   transition: opacity var(--title-fade) var(--ease-out);
 }
 
-.devcal-slot:hover .devcal-slot__label { right: 20px; color: #ffffff; }
+.devcal-slot:hover .devcal-slot__label { right: 20px; color: var(--text-100); }
 
 [data-density="collapsed"] .devcal-slot .devcal-slot__label {
   opacity: 0;
@@ -102,7 +102,7 @@
 [data-density="collapsed"] .devcal-slot:hover .devcal-slot__x { top: calc(var(--lit-h) / 2); }
 .devcal-slot:hover .devcal-slot__x { opacity: 1; pointer-events: auto; }
 .devcal-slot.is-dragging .devcal-slot__x { opacity: 0; pointer-events: none; }
-.devcal-slot__x:hover { background: var(--white-14); color: #ffffff; }
+.devcal-slot__x:hover { background: var(--white-14); color: var(--text-100); }
 .devcal-slot__x .icon { width: 9px; height: 9px; stroke-width: 2; }
 
 /* Drop-Ziel – die Trefferfläche reicht bis in die halbe Lücke, damit auch
@@ -130,7 +130,7 @@
   padding: 0 9px;
   border-radius: 6px;
   background: color-mix(in srgb, var(--cat) var(--cat-tint-strong), var(--cat-base));
-  color: #ffffff;
+  color: var(--text-100);
   font-size: var(--fs-small);
   letter-spacing: var(--ls-small);
   line-height: 28px;

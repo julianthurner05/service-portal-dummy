@@ -138,20 +138,25 @@
   --font:           'Inter Tight', sans-serif;
 }
 
-/* Lightmode – folgt der Einstellung im Portal (Account → Appearance) */
+/* Lightmode – folgt der Einstellung im Portal (Account → Appearance); Farben
+   von der Home-Seite der Website, wie css/tokens.css im Portal */
 :root[data-theme="light"] {
   color-scheme: light;
-  --fg:             12, 14, 41;
+  --fg:             9, 13, 49;
   --inv:            255, 255, 255;
-  --dunkelblau:     #eef0f5;
-  --mittelblau:     #f7f8fb;
-  --card-bg:        #ffffff;
+  --dunkelblau:     #ffffff;
+  --mittelblau:     #f1f1f4;
+  --card-bg:        #f8f8f9;
   --menu-blau:      #ffffff;
-  --off-white:      #22243d;
-  --backdrop:       rgba(12, 14, 41, 0.32);
+  --off-white:      #090d31;
+  --hover:          rgba(var(--fg), 0.04);
+  --backdrop:       rgba(9, 13, 49, 0.32);
+  --hair-a:         0.12;
+  --hair-a-menu:    0.08;
+  --hair-a-side:    0.12;
   --fehler-text:    #a3384f;
-  --shadow:         0 8px 22px rgba(12, 14, 41, 0.10);
-  --slot-shadow:    rgba(12, 14, 41, 0.14);   /* Hof um den aufgeklappten Slot */
+  --shadow:         0 6px 24px rgba(9, 13, 49, 0.10);
+  --slot-shadow:    rgba(9, 13, 49, 0.14);   /* Hof um den aufgeklappten Slot */
 }
 
 @media (min-resolution: 2dppx) {
@@ -159,5 +164,9 @@
     --hair-w: 0.5px;
     --hair-a: 0.14; --hair-a-menu: 0.08; --hair-a-side: 0.1;
   }
+}
+
+@media (min-resolution: 2dppx) {
+  :root[data-theme="light"] { --hair-a: 0.22; --hair-a-menu: 0.14; --hair-a-side: 0.2; }
 }
 

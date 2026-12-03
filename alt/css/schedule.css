@@ -117,9 +117,9 @@
   --edit-bg:          color-mix(in srgb, var(--cat) var(--cat-tint), var(--cat-base));
   --edit-field:       var(--white-6);
   --edit-field-hover: var(--white-10);
-  --edit-on:          #ffffff;
+  --edit-on:          var(--text-100);
   --edit-on-ink:      var(--edit-bg);
-  --edit-pop:         color-mix(in srgb, #ffffff 7%, var(--edit-bg));
+  --edit-pop:         color-mix(in srgb, var(--text-100) 7%, var(--edit-bg));
 }
 
 
@@ -234,7 +234,7 @@
   transition: background var(--transition), box-shadow var(--transition);
 }
 
-.preview__choose:hover { background: #ffffff; box-shadow: 0 0 22px var(--white-10); }
+.preview__choose:hover { background: var(--text-100); box-shadow: 0 0 22px var(--white-10); }
 .preview__choose .icon { width: 13px; height: 13px; }
 
 .preview .play-btn .icon { width: 22px; height: 22px; }
@@ -549,7 +549,7 @@
 .datepicker__foot {
   margin-top: 10px;
   padding-top: 10px;
-  border-top: var(--hair-w) solid rgba(255, 255, 255, var(--hair-a-menu));
+  border-top: var(--hair-w) solid rgba(var(--fg), var(--hair-a-menu));
   display: flex;
   justify-content: flex-end;
 }
@@ -975,6 +975,6 @@
 .replace-info__rule::before { content: '·'; position: absolute; left: 2px; color: var(--text-40); }
 
 /* Konflikt-Streifen mit Ersetzen: neutral, nennt den ersetzten Spot */
-.conflict-wrap.is-replace { background: color-mix(in srgb, #ffffff 9%, var(--mittelblau)); }
+.conflict-wrap.is-replace { background: color-mix(in srgb, var(--text-100) 9%, var(--mittelblau)); }
 .conflict-wrap.is-replace .conflict-strip__title { flex-shrink: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .conflict-strip__note.is-reason { flex-shrink: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--text-66); }

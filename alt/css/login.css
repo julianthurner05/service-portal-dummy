@@ -93,7 +93,7 @@
 .login__submit .icon { width: 18px; height: 18px; }
 
 .login__submit:hover {
-  background: #ffffff;
+  background: var(--text-100);
   box-shadow: 0 0 28px var(--white-14);
 }
 

@@ -4,6 +4,9 @@
    Radien, Schatten und Easing spielen – gilt überall.
    ================================================================ */
 :root {
+  /* Grundfarben der Abstufungen (r, g, b) – die Lightmode dreht sie um (wie css/tokens.css im Portal) */
+  --fg:             255, 255, 255;
+  --inv:            12, 14, 41;
   /* ---- Flächen: vier entsättigte Blaus, ein Off-White – mehr gibt es nicht ---- */
   --dunkelblau:     #0c0e29;                 /* Seite */
   --mittelblau:     #191b33;                 /* Eingabefelder, Dialoge */
@@ -12,22 +15,22 @@
   --off-white:      #d4d7e3;                 /* New-State, Dialog */
   --card-ghost:     color-mix(in srgb, var(--card-bg) 38%, var(--dunkelblau)); /* Error/Deleted */
   --card-new-bg:    var(--off-white);
-  --nav-active:     rgba(255, 255, 255, 0.9);
+  --nav-active:     rgba(var(--fg), 0.9);
   --hover:          var(--white-6);
 
   /* ---- Weiß-Rampe: feste Stufen für Flächen und Linien auf Dunkel ---- */
-  --white-3:        rgba(255, 255, 255, 0.03);
-  --white-6:        rgba(255, 255, 255, 0.06);
-  --white-10:       rgba(255, 255, 255, 0.10);
-  --white-14:       rgba(255, 255, 255, 0.14);
-  --white-25:       rgba(255, 255, 255, 0.25);
+  --white-3:        rgba(var(--fg), 0.03);
+  --white-6:        rgba(var(--fg), 0.06);
+  --white-10:       rgba(var(--fg), 0.10);
+  --white-14:       rgba(var(--fg), 0.14);
+  --white-25:       rgba(var(--fg), 0.25);
 
   /* ---- Tinte-Rampe: dunkle Schrift und Flächen auf Hell ---- */
-  --ink:            #0c0e29;
-  --ink-6:          rgba(12, 14, 41, 0.06);
-  --ink-25:         rgba(12, 14, 41, 0.25);
-  --ink-50:         rgba(12, 14, 41, 0.50);
-  --ink-70:         rgba(12, 14, 41, 0.70);
+  --ink:            rgb(var(--inv));
+  --ink-6:          rgba(var(--inv), 0.06);
+  --ink-25:         rgba(var(--inv), 0.25);
+  --ink-50:         rgba(var(--inv), 0.50);
+  --ink-70:         rgba(var(--inv), 0.70);
   --backdrop:       rgba(12, 14, 41, 0.72);  /* hinter Dialogen und Lightbox */
 
   /* ---- Akzente: vier Kategorien, ein Fehlerrot (+ helle Textvariante) ---- */
@@ -60,13 +63,13 @@
   --banner-image:   url("https://commons.wikimedia.org/wiki/Special:FilePath/IKEA_%288020223012%29.jpg?width=1600");
 
   /* ---- Schriftfarben (Weiß per Deckkraft) ---- */
-  --text-100:       #ffffff;
-  --text-80:        rgba(255, 255, 255, 0.8);
-  --text-66:        rgba(255, 255, 255, 0.66);
-  --text-60:        rgba(255, 255, 255, 0.6);
-  --text-55:        rgba(255, 255, 255, 0.55);
-  --text-40:        rgba(255, 255, 255, 0.4);
-  --text-25:        rgba(255, 255, 255, 0.25);
+  --text-100:       rgb(var(--fg));
+  --text-80:        rgba(var(--fg), 0.8);
+  --text-66:        rgba(var(--fg), 0.66);
+  --text-60:        rgba(var(--fg), 0.6);
+  --text-55:        rgba(var(--fg), 0.55);
+  --text-40:        rgba(var(--fg), 0.4);
+  --text-25:        rgba(var(--fg), 0.25);
 
   --text-label:       var(--text-25);   /* Feld-Labels */
   --text-placeholder: var(--text-40);   /* Platzhalter */
@@ -89,7 +92,7 @@
   --hair-a:         0.07;
   --hair-a-menu:    0.04;
 
-  --hairline:        var(--hair-w) solid rgba(255,255,255, var(--hair-a));
+  --hairline:        var(--hair-w) solid rgba(var(--fg), var(--hair-a));
 
   /* ---- Innenabstände: eine Stufe je Wrapper-Größe, rundum gleich ---- */
   --pad-panel:      24px;   /* große Panels: Formular, Home-/Account-Karten, Dialog, Lightbox */
@@ -133,6 +136,28 @@
   --font:           'Inter Tight', sans-serif;
 }
 
+/* Lightmode – folgt der Einstellung im Portal (Account → Appearance); Farben
+   von der Home-Seite der Website, wie css/tokens.css im Portal */
+:root[data-theme="light"] {
+  color-scheme: light;
+  --fg:             9, 13, 49;
+  --inv:            255, 255, 255;
+  --dunkelblau:     #ffffff;
+  --mittelblau:     #f1f1f4;
+  --card-bg:        #f8f8f9;
+  --menu-blau:      #ffffff;
+  --off-white:      #090d31;
+  --hover:          rgba(var(--fg), 0.04);
+  --backdrop:       rgba(9, 13, 49, 0.32);
+  --hair-a:         0.12;
+  --hair-a-menu:    0.08;
+  --fehler-text:    #a3384f;
+  --gruen-soft:     #2f8a50;
+  --gelb-soft:      #8f7426;
+  --shadow:         0 6px 24px rgba(9, 13, 49, 0.10);
+  --slot-shadow:    rgba(9, 13, 49, 0.14);   /* Hof um aufgeklappte Slots */
+}
+
 @media (min-resolution: 2dppx) {
   :root {
     --hair-w: 0.5px;
@@ -140,3 +165,6 @@
   }
 }
 
+@media (min-resolution: 2dppx) {
+  :root[data-theme="light"] { --hair-a: 0.22; --hair-a-menu: 0.14; }
+}

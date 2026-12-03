@@ -10,6 +10,8 @@
   <script>if (!location.pathname.endsWith('/') && !location.pathname.endsWith('.html')) location.replace(location.pathname + '/' + location.search + location.hash);</script>
   <!-- ?embed: eingebettet in die neue App (Menüpunkt „Scheduler (alt)“) – nur der Scheduler, ohne Sidebar -->
   <script>if (new URLSearchParams(location.search).has('embed')) document.documentElement.classList.add('is-embed');</script>
+  <!-- Lightmode wie im Portal (Account → Appearance), vor dem ersten Zeichnen -->
+  <script>try { if (localStorage.getItem('sounddna-theme') === 'light') document.documentElement.dataset.theme = 'light'; } catch (e) {}</script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400&display=swap" rel="stylesheet">

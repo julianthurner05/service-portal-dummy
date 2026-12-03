@@ -120,7 +120,7 @@
 .lang-toggle__line {
   flex: 1;
   height: var(--hair-w);
-  background: rgba(255, 255, 255, var(--hair-a));
+  background: rgba(var(--fg), var(--hair-a));
 }
 
 .lang-toggle__icon { width: 14px; height: 14px; stroke-width: 1.6; }
@@ -298,7 +298,7 @@
 
 .card--new .badge--new {
   background: var(--text-inverse);
-  color: #ffffff;
+  color: var(--text-100);
   border-color: transparent;
 }
 
