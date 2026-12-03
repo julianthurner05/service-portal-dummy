@@ -168,21 +168,24 @@
   --cat-tint-marketing-strong: 66%;
 }
 
-/* Lightmode, Spot-Felder: weiße Schrift und Farben wie im Darkmode (Kategorie in die dunkle Kartenfarbe gemischt, gleiche
-   Anteile); Schrift- und Flächen-Rampe hier neu abgeleitet, weil sie sonst die
-   dunkle Schrift von :root erben */
-:root[data-theme="light"] :is(.cal-slot--spot) {
+/* Lightmode, Spot-Felder: gedeckte Kategoriefarben mit vollweißer Schrift –
+   die Kategorie in ein mittleres Blaugrau gemischt (weniger Sättigung, dunkel
+   genug für Weiß); Schrift- und Flächen-Rampe hier neu abgeleitet, weil sie
+   sonst die dunkle Schrift von :root erben */
+:root[data-theme="light"] :is(.cal-slot--spot, .cal-notices__box) {
   --fg: 255, 255, 255;
-  --text-100: rgb(var(--fg));        --text-80: rgba(var(--fg), 0.8);  --text-66: rgba(var(--fg), 0.66);
-  --text-60:  rgba(var(--fg), 0.6); --text-55: rgba(var(--fg), 0.55); --text-40: rgba(var(--fg), 0.4);
+  --text-100: rgb(var(--fg));        --text-80: rgb(var(--fg));        --text-66: rgba(var(--fg), 0.66);
+  --text-60:  rgba(var(--fg), 0.6); --text-55: rgba(var(--fg), 0.7);  --text-40: rgba(var(--fg), 0.6);
   --text-25:  rgba(var(--fg), 0.25);
   --white-3:  rgba(var(--fg), 0.03); --white-6: rgba(var(--fg), 0.06); --white-10: rgba(var(--fg), 0.10);
   --white-14: rgba(var(--fg), 0.14); --white-25: rgba(var(--fg), 0.25);
-  --cat-base: #1d1f38;          /* Darkmode --card-bg */
-  --cat-tint: 14%;              --cat-tint-strong: 46%;
-  --cat-tint-commercial: 22%;   --cat-tint-commercial-strong: 58%;
-  --cat-tint-marketing: 30%;    --cat-tint-marketing-strong: 60%;
-  --fehler-text: #dd9aa6;
+  --hairline: var(--hair-w) solid rgba(var(--fg), var(--hair-a));
+  --cat-base: #5a5c6b;
+  --cat-tint: 48%;              --cat-tint-strong: 64%;
+  --cat-tint-commercial: 42%;   --cat-tint-commercial-strong: 56%;
+  --cat-tint-marketing: 42%;    --cat-tint-marketing-strong: 58%;
+  --fehler-text: #f6d3d9;        /* Fehler und „läuft bald ab“ hell auf der Fläche */
+  --gelb-soft: #f3e2a6;
 }
 
 @media (min-resolution: 2dppx) {
