@@ -73,6 +73,7 @@ let playedMark = '';                   /* Stand beim letzten Aufbau – ändert 
 
 function renderCalendar() {
   litSpot = null;
+  dropPeek();
   calendarView.classList.toggle('is-viewer', !canEdit());
   const days = calWeekDays(calWeekStart);
   calRange.textContent = weekRangeLabel(days);
@@ -477,6 +478,65 @@ function closeSlotMenu() {
   calGrid.querySelectorAll('.cal-item.is-menu').forEach(el => el.classList.remove('is-menu'));
 }
 
+/* ---- Viewer: Slot klappt nach unten auf ----
+   statt des Felds rechts nur, wer ihn eingeplant hat, und das Audio zum
+   Anhören; Klick auf den Slot, daneben oder Esc klappt wieder zu */
+let peekEl = null;
+const PEEK_MS = 240;
+const peekClip = (el, open) => `inset(0 0 ${open ? 0 : el.offsetHeight - el.parentElement.offsetHeight}px 0 round var(--slot-radius))`;
+
+/* ohne Animation weg (beim Neuzeichnen ist das Element ohnehin ersetzt) */
+function dropPeek() {
+  if (!peekEl) return;
+  if (activePlayer && peekEl.contains(activePlayer.el)) activePlayer.stop();
+  peekEl = null;
+}
+
+function closePeek() {
+  if (!peekEl) return;
+  const el = peekEl;
+  const box = el.querySelector('.cal-peek');
+  dropPeek();
+  const done = () => { box.remove(); if (peekEl !== el) el.classList.remove('is-open'); };
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { done(); return; }
+  box.animate([{ clipPath: peekClip(box, true) }, { clipPath: peekClip(box, false) }],
+    { duration: PEEK_MS, easing: 'cubic-bezier(0.45, 0, 0.15, 1)', fill: 'forwards' });
+  setTimeout(done, PEEK_MS);   /* Timer statt .finished – läuft auch, wenn der Tab im Hintergrund ist */
+}
+
+function openPeek(el, it) {
+  closePeek();
+  const spot = spotById(it.spotId);
+  const info = scheduledBy(it);
+  el.insertAdjacentHTML('beforeend', `
+    <div class="cal-peek">
+      <p class="cal-peek__title">${escapeHtml(spot.title)}</p>
+      ${info ? `<p class="cal-peek__by">Scheduled by ${escapeHtml(info.by)}</p>` : ''}
+      <div class="cal-peek__audio">
+        <button class="play-btn" aria-label="Play" type="button">${icon('play', 'icon--filled')}</button>
+        <div class="slider"><div class="slider__track"></div><div class="slider__progress"></div><div class="slider__thumb"></div></div>
+        <span class="card__time"></span>
+      </div>
+    </div>`);
+  el.classList.add('is-open');
+  peekEl = el;
+  const box = el.querySelector('.cal-peek');
+  createPlayer({
+    playBtn: box.querySelector('.play-btn'),
+    slider: box.querySelector('.slider'),
+    timeEl: box.querySelector('.card__time'),
+    duration: audioOf(spot).duration,
+    resetOnStop: true,
+  });
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    box.animate([{ clipPath: peekClip(box, false) }, { clipPath: peekClip(box, true) }],
+      { duration: PEEK_MS, easing: 'cubic-bezier(0.45, 0, 0.15, 1)' });
+  }
+}
+
+document.addEventListener('click', e => { if (peekEl && !peekEl.contains(e.target)) closePeek(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closePeek(); });
+
 function openSlotMenu(x) {
   const it = weekItems(calWeekStart).find(i => i.id === +x.dataset.x);
   if (!it) return;
@@ -508,11 +568,17 @@ calGrid.addEventListener('click', e => {
     return;
   }
   /* Klick auf einen Slot: Serie bearbeiten bzw. einzelnen Slot wiederholen –
-     ohne Recht dazu nur ansehen */
+     ohne Recht dazu (Viewer) klappt der Slot nur nach unten auf */
+  if (e.target.closest('.cal-peek__audio')) return;
   const el = e.target.closest('.cal-item[data-id]:not(.is-past)');
   if (!el || calendarView.classList.contains('is-editing')) return;
   const it = weekItems(calWeekStart).find(i => i.id === +el.dataset.id);
   if (!it) return;
+  if (!canEdit()) {
+    if (el === peekEl) closePeek();
+    else openPeek(el, it);
+    return;
+  }
   const series = it.seriesId && userSeries.find(r => r.id === it.seriesId);
   if (series) openSeries(spotById(it.spotId), series);
   else openRepeat(it, 'single');

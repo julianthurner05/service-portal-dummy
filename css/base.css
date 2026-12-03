@@ -131,7 +131,7 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
   flex-direction: column;
   overflow: hidden;
   background: var(--sidebar-bg);
-  border-right: var(--hairline);
+  border-right: var(--hairline-side);
 }
 
 /* Logo-Feld oben: Logo mittig, Innenabstand wie die Menü-Icons zum linken
@@ -139,7 +139,7 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
 .sidebar__brand {
   margin: 0 -12px 0 -14px;
   padding: 22px 26px;
-  border-bottom: var(--hairline);
+  border-bottom: var(--hairline-side);
 }
 
 .sidebar__logo { display: block; width: 100%; max-width: 124px; margin: 0 auto; }
@@ -204,7 +204,7 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
 .sidebar__bottom {
   margin: auto -12px 0 -14px;
   padding: 12px 12px 0 14px;
-  border-top: var(--hairline);
+  border-top: var(--hairline-side);
   display: flex;
   flex-direction: column;
 }
@@ -228,6 +228,8 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
 body.view-alt .main { padding: 0; overflow: hidden; scrollbar-gutter: auto; }
 .alt-view { width: 100%; height: 100%; }
 .alt-view__frame { display: block; width: 100%; height: 100%; border: 0; background: var(--dunkelblau); }
+/* Calendar (alt): eingebettet wie bei einem Kunden – rundum der Rand des Calendar */
+.alt-view--cal { padding: calc(var(--main-x) + 4px); }
 
 @keyframes view-in {
   from { opacity: 0; transform: translateY(4px); }
@@ -1128,7 +1130,7 @@ body.view-alt .main { padding: 0; overflow: hidden; scrollbar-gutter: auto; }
     z-index: 80;
     padding: 0 16px 24px 18px;
     background: var(--sidebar-bg);
-    border-right: var(--hairline);
+    border-right: var(--hairline-side);
     transform: translateX(-104%);
     transition: transform var(--t-reveal-close) var(--ease);
     overflow-y: auto;

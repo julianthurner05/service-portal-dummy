@@ -95,8 +95,10 @@
   --hair-w:         1px;
   --hair-a:         0.07;
   --hair-a-menu:    0.04;
+  --hair-a-side:    0.05;    /* Sidebar: noch feiner (Retina 0.1) */
 
   --hairline:        var(--hair-w) solid rgba(255,255,255, var(--hair-a));
+  --hairline-side:   var(--hair-w) solid rgba(255,255,255, var(--hair-a-side));
 
   /* ---- Innenabstände: eine Stufe je Wrapper-Größe, rundum gleich ---- */
   --pad-panel:      24px;   /* große Panels: Formular, Home-/Account-Karten, Dialog, Lightbox */
@@ -143,7 +145,7 @@
 @media (min-resolution: 2dppx) {
   :root {
     --hair-w: 0.5px;
-    --hair-a: 0.14; --hair-a-menu: 0.08;
+    --hair-a: 0.14; --hair-a-menu: 0.08; --hair-a-side: 0.1;
   }
 }
 

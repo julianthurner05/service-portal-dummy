@@ -1,0 +1,201 @@
+/* ================================================================
+   EMBED – Basisgerüst für den eigenständigen Kalender
+   (Teilmenge von base.css: Reset, Icons, Tooltip, Switch, Layout –
+   Variablen liegen in tokens.css, Kalender-Styles in calendar.css)
+   ================================================================ */
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+[hidden] { display: none !important; }
+
+html, body { height: 100%; }
+
+body {
+  background: var(--dunkelblau);
+  font-family: var(--font);
+  font-weight: 400;
+  font-size: var(--fs-base);
+  letter-spacing: var(--ls-base);
+  color: var(--text-100);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+button {
+  font: inherit;
+  letter-spacing: inherit;
+  background: none;
+  border: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+button:focus-visible {
+  outline: var(--hair-w) solid var(--text-40);
+  outline-offset: 2px;
+}
+
+::selection { background: var(--white-25); }
+
+.icon {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex-shrink: 0;
+}
+
+/* Icon-Sprite: nur die <symbol>-Definitionen, selbst unsichtbar */
+.sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+
+/* ================================================================
+   MAIN-GERÜST – eine Spalte, füllt das IFrame
+   ================================================================ */
+/* Scrollbar ausgeblendet: im IFrame würde sie beim Aufklappen (Expanded)
+   Breite belegen und den Kalender schmaler schieben – gescrollt wird
+   weiterhin per Mausrad, Trackpad und Touch */
+.embed-main {
+  height: 100%;
+  overflow-y: auto;
+  scrollbar-width: none;
+  display: flex;
+  justify-content: center;
+}
+
+.embed-main::-webkit-scrollbar { display: none; }
+
+@keyframes view-in {
+  from { opacity: 0; transform: translateY(4px); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* ================================================================
+   TOOLTIP – für Buttons, die nur ein Icon zeigen (data-tip="Label")
+   ================================================================ */
+[data-tip] { position: relative; }
+
+[data-tip]::after {
+  content: attr(data-tip);
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  translate: -50% 2px;
+  padding: 4px 9px 5px;
+  border-radius: 7px;
+  background: var(--nav-active);
+  box-shadow: var(--shadow);
+  font-size: 11px;
+  letter-spacing: 0.01em;
+  color: var(--text-inverse);
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  z-index: 1000;
+  transition: opacity var(--t-fade-out) var(--ease) 0s, translate var(--t-fade-out) var(--ease) 0s;
+}
+
+[data-tip]:hover::after {
+  opacity: 1;
+  translate: -50% 0;
+  transition-delay: 200ms;
+}
+
+[data-tip][data-tip-pos="bottom"]::after { bottom: auto; top: calc(100% + 8px); }
+
+/* ================================================================
+   DROPDOWN – 1:1 aus dem SpotTool (service-portal-dummy, css/base.css),
+   ohne Farbpunkt, Sperre und Filter-Variante. Im Kalender nur die
+   Store-Auswahl des Master Viewers (?store=all-ikea, .cal-picker)
+   ================================================================ */
+.dropdown { position: relative; }
+
+.dropdown__toggle {
+  width: 100%;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 15px 0 16px;
+  background: var(--mittelblau);
+  border-radius: var(--radius-md);
+  white-space: nowrap;
+  transition: background var(--transition);
+}
+
+.dropdown__toggle:hover,
+.dropdown.is-open .dropdown__toggle { background: var(--card-bg); }
+
+.dropdown__value {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dropdown__chevron {
+  width: 7px;
+  height: 7px;
+  border-right: 1.5px solid var(--text-55);
+  border-bottom: 1.5px solid var(--text-55);
+  transform: rotate(45deg) translate(-1px, -1px);
+  transition: transform var(--dur-fast) var(--ease);
+  flex-shrink: 0;
+}
+
+.dropdown.is-open .dropdown__chevron { transform: rotate(-135deg) translate(-2px, -2px); }
+
+.dropdown__menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  min-width: 100%;
+  max-height: 108px;
+  overflow-y: auto;
+  background: var(--menu-blau);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow);
+  z-index: 20;
+  animation: view-in var(--dur-fast) var(--ease);
+}
+
+.dropdown__menu--tall { max-height: 220px; }
+
+.dropdown__menu::-webkit-scrollbar { width: 4px; }
+.dropdown__menu::-webkit-scrollbar-thumb { background: var(--white-14); border-radius: 2px; }
+
+.dropdown__option {
+  width: 100%;
+  height: 34px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 16px;
+  font-size: var(--fs-menu);
+  color: var(--text-55);
+  white-space: nowrap;
+  transition: background var(--transition), color var(--transition);
+}
+
+.dropdown__option:hover,
+.dropdown__option.is-focus { background: var(--hover); color: var(--text-80); }
+.dropdown__option.is-selected { color: var(--text-100); }
+
+/* ================================================================
+   FEHLERMELDUNG – wenn der Datensatz nicht geladen werden kann
+   ================================================================ */
+.embed-error {
+  margin: auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: var(--fs-menu);
+  color: var(--text-55);
+}
+
+.embed-error .icon { width: 16px; height: 16px; color: var(--fehler-text); }
