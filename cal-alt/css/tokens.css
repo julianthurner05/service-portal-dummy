@@ -157,6 +157,15 @@
   --fehler-text:    #a3384f;
   --shadow:         0 6px 24px rgba(9, 13, 49, 0.10);
   --slot-shadow:    rgba(9, 13, 49, 0.14);   /* Hof um den aufgeklappten Slot */
+
+  /* Kategorien: in ein leicht graues Neutral gemischt, mit mehr Anteil – kräftiger, nicht pastellig */
+  --cat-base:       #ecedf1;
+  --cat-tint:       30%;
+  --cat-tint-strong: 55%;
+  --cat-tint-commercial:   42%;
+  --cat-tint-commercial-strong: 68%;
+  --cat-tint-marketing:   40%;
+  --cat-tint-marketing-strong: 66%;
 }
 
 @media (min-resolution: 2dppx) {

@@ -167,7 +167,7 @@
   --mittelblau:     #f1f1f4;                 /* Eingabefelder – eine Spur dunkler als die Karten */
   --card-bg:        #f8f8f9;                 /* Karten – Website „hellblau-grau“ */
   --menu-blau:      #ffffff;                 /* Menüs, Toasts, Dropdowns */
-  --sidebar-bg:     #f8f8f9;
+  --sidebar-bg:     #fbfbfc;                 /* blasser als die Karten */
   --off-white:      #090d31;                 /* invertiert: Dialog, neue Karte */
   --hover:          rgba(var(--fg), 0.04);   /* Website: --hover-tint */
   --backdrop:       rgba(9, 13, 49, 0.32);
@@ -181,6 +181,15 @@
   --gelb-soft:      #8f7426;                 /* „Recommended“, „läuft bald ab“: dunkler für hellen Grund */
 
   --shadow:         0 6px 24px rgba(9, 13, 49, 0.10);
+
+  /* Kategorien: in ein leicht graues Neutral gemischt, mit mehr Anteil – kräftiger, nicht pastellig */
+  --cat-base:       #ecedf1;
+  --cat-tint:       30%;
+  --cat-tint-strong: 55%;
+  --cat-tint-commercial:   42%;
+  --cat-tint-commercial-strong: 68%;
+  --cat-tint-marketing:   40%;
+  --cat-tint-marketing-strong: 66%;
 }
 
 @media (min-resolution: 2dppx) {

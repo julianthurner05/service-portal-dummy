@@ -56,6 +56,10 @@
   font-weight: 400;
 }
 
+/* Lightmode: Foto ohne Verlauf, Titel weiß wie im Darkmode */
+:root[data-theme="light"] .account-banner__shade { display: none; }
+:root[data-theme="light"] .account-banner__title { color: #ffffff; }
+
 /* ---- Karten-Raster ---- */
 .account-grid {
   margin-top: 22px;

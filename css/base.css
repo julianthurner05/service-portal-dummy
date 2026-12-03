@@ -147,7 +147,7 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
    Rand (Sidebar 14px + Menüpunkt 12px); ohne Linie darunter */
 .sidebar__brand {
   margin: 0 -12px 0 -14px;
-  padding: 22px 26px;
+  padding: 36px 26px 22px;   /* oben so viel wie vom Logo bis zum ersten Menüpunkt (22 + 14) */
 }
 
 .sidebar__logo { width: 100%; max-width: 124px; margin: 0 auto; background: var(--text-55); }   /* Farbe der nicht ausgewählten Menüpunkte */
@@ -1150,7 +1150,7 @@ body.view-alt .main { padding: 0; overflow: hidden; scrollbar-gutter: auto; }
 
   .sidebar.is-open { transform: none; }
   .sidebar__bottom { margin: auto -16px 0 -18px; padding: 12px 16px 0 18px; }
-  .sidebar__brand { margin: 0 -16px 0 -18px; padding: 22px 32px; }
+  .sidebar__brand { margin: 0 -16px 0 -18px; padding: 36px 32px 22px; }
   .sidebar__nav { margin-top: 14px; flex-direction: column; gap: 4px; }
   .nav-item { justify-content: flex-start; padding: 0 14px; height: 44px; }
   .sidebar__section-label { padding: 0 14px; }
