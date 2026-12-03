@@ -168,8 +168,8 @@
   --cat-tint-commercial-strong: 68%;
   --cat-tint-marketing:   40%;
   --cat-tint-marketing-strong: 66%;
-  --slot-empty:     rgba(var(--fg), 0.06);   /* leere Slots: auf Weiß sonst zu blass */
-  --slot-empty-hover: rgba(var(--fg), 0.10);
+  --slot-empty:     rgba(var(--fg), 0.045);  /* leere Slots: auf Weiß sonst zu blass */
+  --slot-empty-hover: rgba(var(--fg), 0.08);
 }
 
 /* Lightmode, Spot-Felder: gedeckte Kategoriefarben mit vollweißer Schrift –

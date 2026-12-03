@@ -30,6 +30,7 @@
   --white-14:       rgba(var(--fg), 0.14);
   --white-25:       rgba(var(--fg), 0.25);
   --slot-empty:     var(--white-3);         /* leerer Kalender-Slot */
+  --tray-bg:        var(--mittelblau);      /* Feld um „Scheduling Spots“ */
   --slot-empty-hover: var(--white-6);
 
   /* ---- Tinte-Rampe: Schrift und Flächen auf invertierten Elementen
@@ -170,7 +171,8 @@
   --mittelblau:     #f1f1f4;                 /* Eingabefelder – eine Spur dunkler als die Karten */
   --card-bg:        #f8f8f9;                 /* Karten – Website „hellblau-grau“ */
   --menu-blau:      #ffffff;                 /* Menüs, Toasts, Dropdowns */
-  --sidebar-bg:     #fdfdfd;                 /* kaum vom Weiß der Seite abgesetzt */
+  --sidebar-bg:     #fbfbfc;                 /* knapp vom Weiß der Seite abgesetzt */
+  --tray-bg:        var(--sidebar-bg);       /* Feld um „Scheduling Spots“: so blass wie die Sidebar */
   --off-white:      #090d31;                 /* invertiert: Dialog, neue Karte */
   --hover:          rgba(var(--fg), 0.04);   /* Website: --hover-tint */
   --backdrop:       rgba(9, 13, 49, 0.32);
@@ -194,8 +196,8 @@
   --cat-tint-commercial-strong: 68%;
   --cat-tint-marketing:   40%;
   --cat-tint-marketing-strong: 66%;
-  --slot-empty:     rgba(var(--fg), 0.06);   /* leere Slots: auf Weiß sonst zu blass */
-  --slot-empty-hover: rgba(var(--fg), 0.10);
+  --slot-empty:     rgba(var(--fg), 0.045);  /* leere Slots: auf Weiß sonst zu blass */
+  --slot-empty-hover: rgba(var(--fg), 0.08);
 }
 
 /* Lightmode, Spot-Felder: gedeckte Kategoriefarben mit vollweißer Schrift –
