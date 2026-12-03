@@ -22,7 +22,7 @@
 }
 
 /* ---- Woche wechseln – Leiste unten mittig über dem Kalender, wie im
-   SpotTool-Calendar, in der Farbe der leeren Slots (Weiß 3 % über Dunkelblau,
+   SpotTool-Calendar, eine Stufe heller als die leeren Slots (Weiß 6 % über Dunkelblau,
    deckend, ohne Schatten – der dunkle Hof ließ sie dunkler wirken), Kontur so
    fein wie die Linien der Portal-Sidebar. Bleibt beim Scrollen
    28px über dem Rand stehen; sie steht unter dem Raster statt darüber –
@@ -42,7 +42,7 @@
   gap: 4px;
   height: 42px;
   padding: 0 6px;
-  background: linear-gradient(var(--white-3), var(--white-3)), var(--dunkelblau);   /* = leerer Slot: Weiß 3 % geschichtet wie dort (vorgemischt rendert einen Hauch dunkler) */
+  background: linear-gradient(var(--white-6), var(--white-6)), var(--dunkelblau);   /* eine Stufe heller als leere Slots (3 %): Weiß 6 % geschichtet wie dort (vorgemischt rendert einen Hauch dunkler) */
   border: var(--hairline-side);
   border-radius: 12px;
 }
