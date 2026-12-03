@@ -31,7 +31,7 @@
 /* Expanded: Slots hoch genug für den Titel – der Kalender wird länger als
    der Viewport und scrollt mit der Seite */
 .calendar-view[data-density="expanded"] {
-  --slot-gap: 4px;
+  --slot-gap: 5px;
   --slot-h: 28px;
   --slot-radius: 6px;
 }
@@ -209,7 +209,7 @@
   inset: 0;
   pointer-events: none;
   border-radius: var(--slot-radius);
-  background: var(--white-3);
+  background: var(--slot-empty);
   will-change: bottom;
   transition:
     background var(--dur) var(--ease),
@@ -217,7 +217,7 @@
     box-shadow var(--dur) var(--ease);
 }
 
-.cal-slot[data-slot]:not(.cal-slot--closed):hover .cal-slot__inner { background: var(--white-6); }
+.cal-slot[data-slot]:not(.cal-slot--closed):hover .cal-slot__inner { background: var(--slot-empty-hover); }
 
 /* außerhalb der Öffnungszeit: fast unsichtbar */
 .cal-slot--closed .cal-slot__inner { background: transparent; }

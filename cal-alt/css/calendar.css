@@ -9,7 +9,7 @@
 .calendar-view {
   /* Slots hoch genug für den Titel – der Kalender ist länger als der Viewport
      und scrollt; Hinweisleiste und Tageszeile bleiben oben stehen, die Leiste unten */
-  --slot-gap: 4px;
+  --slot-gap: 5px;
   --slot-h: 28px;
   --slot-radius: 6px;
   --lit-h: 46px;                 /* Höhe, auf die der Slot unter der Maus aufklappt (darunter das Ende) */
@@ -193,7 +193,7 @@
   inset: 0;
   pointer-events: none;
   border-radius: var(--slot-radius);
-  background: var(--white-3);
+  background: var(--slot-empty);
   will-change: bottom;
   transition:
     background var(--dur) var(--ease),

@@ -170,7 +170,7 @@
 .devcal-tray__list {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 5px;
   overflow-y: auto;
   min-height: 0;
 }

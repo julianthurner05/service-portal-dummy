@@ -4,7 +4,7 @@
 .calendar-view {
   /* Slots hoch genug für den Titel – der Kalender ist länger als der
      Viewport und scrollt; Kopf, Tageszeile und Liste bleiben stehen */
-  --slot-gap: 4px;
+  --slot-gap: 5px;
   --slot-h: 28px;
   --slot-radius: 6px;
   --head-h: 70px;                /* Höhe der Kopfzeile (aus calendar.js gemessen) */
@@ -295,7 +295,7 @@
   inset: 0;
   pointer-events: none;
   border-radius: var(--slot-radius);
-  background: var(--white-3);
+  background: var(--slot-empty);
   transition: background var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
 }
 
@@ -345,7 +345,7 @@
 
 /* fällt mit der Änderung weg: die Zelle steht leer */
 .calendar-view.is-editing .cal-item.is-removed { opacity: 1; }
-.cal-item.is-removed .cal-slot__inner { background: var(--white-3); }
+.cal-item.is-removed .cal-slot__inner { background: var(--slot-empty); }
 .cal-item.is-removed .cal-item__label,
 .cal-item.is-removed .cal-item__x { visibility: hidden; }
 
@@ -617,7 +617,7 @@
 .cal-tray__group {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: var(--slot-gap);   /* wie zwischen den Slots */
   margin: 0 -6px;
   padding: 6px;
   border-radius: 10px;

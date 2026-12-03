@@ -24,6 +24,8 @@
   --white-10:       rgba(var(--fg), 0.10);
   --white-14:       rgba(var(--fg), 0.14);
   --white-25:       rgba(var(--fg), 0.25);
+  --slot-empty:     var(--white-3);         /* leerer Kalender-Slot */
+  --slot-empty-hover: var(--white-6);
 
   /* ---- Tinte-Rampe: dunkle Schrift und Flächen auf Hell ---- */
   --ink:            rgb(var(--inv));
@@ -165,6 +167,8 @@
   --cat-tint-commercial-strong: 68%;
   --cat-tint-marketing:   40%;
   --cat-tint-marketing-strong: 66%;
+  --slot-empty:     rgba(var(--fg), 0.06);   /* leere Slots: auf Weiß sonst zu blass */
+  --slot-empty-hover: rgba(var(--fg), 0.10);
 }
 
 /* Lightmode, Spot-Felder: gedeckte Kategoriefarben mit vollweißer Schrift –

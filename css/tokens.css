@@ -29,6 +29,8 @@
   --white-10:       rgba(var(--fg), 0.10);
   --white-14:       rgba(var(--fg), 0.14);
   --white-25:       rgba(var(--fg), 0.25);
+  --slot-empty:     var(--white-3);         /* leerer Kalender-Slot */
+  --slot-empty-hover: var(--white-6);
 
   /* ---- Tinte-Rampe: Schrift und Flächen auf invertierten Elementen
           (Dark: Dunkelblau auf Hell, Lightmode: Weiß auf Dunkel) ---- */
@@ -107,6 +109,7 @@
 
   --hairline:        var(--hair-w) solid rgba(var(--fg), var(--hair-a));
   --hairline-side:   var(--hair-w) solid rgba(var(--fg), var(--hair-a-side));
+  --sidebar-line:    var(--hair-w) solid rgba(var(--fg), var(--hair-a-sidebar, var(--hair-a-side)));   /* Linie rechts der Sidebar (Lightmode: eigener, blasserer Wert) */
 
   /* ---- Innenabstände: eine Stufe je Wrapper-Größe, rundum gleich ---- */
   --pad-panel:      24px;   /* große Panels: Formular, Home-/Account-Karten, Dialog, Lightbox */
@@ -167,7 +170,7 @@
   --mittelblau:     #f1f1f4;                 /* Eingabefelder – eine Spur dunkler als die Karten */
   --card-bg:        #f8f8f9;                 /* Karten – Website „hellblau-grau“ */
   --menu-blau:      #ffffff;                 /* Menüs, Toasts, Dropdowns */
-  --sidebar-bg:     #fbfbfc;                 /* blasser als die Karten */
+  --sidebar-bg:     #fdfdfd;                 /* kaum vom Weiß der Seite abgesetzt */
   --off-white:      #090d31;                 /* invertiert: Dialog, neue Karte */
   --hover:          rgba(var(--fg), 0.04);   /* Website: --hover-tint */
   --backdrop:       rgba(9, 13, 49, 0.32);
@@ -175,6 +178,7 @@
   --hair-a:         0.12;                    /* Website: --hair-a */
   --hair-a-menu:    0.08;
   --hair-a-side:    0.12;
+  --hair-a-sidebar: 0.05;                    /* Linie rechts der Sidebar, viel blasser */
 
   --fehler-text:    #a3384f;
   --gruen-soft:     #2f8a50;
@@ -190,6 +194,8 @@
   --cat-tint-commercial-strong: 68%;
   --cat-tint-marketing:   40%;
   --cat-tint-marketing-strong: 66%;
+  --slot-empty:     rgba(var(--fg), 0.06);   /* leere Slots: auf Weiß sonst zu blass */
+  --slot-empty-hover: rgba(var(--fg), 0.10);
 }
 
 /* Lightmode, Spot-Felder: gedeckte Kategoriefarben mit vollweißer Schrift –
@@ -220,6 +226,6 @@
 }
 
 @media (min-resolution: 2dppx) {
-  :root[data-theme="light"] { --hair-a: 0.22; --hair-a-menu: 0.14; --hair-a-side: 0.2; }
+  :root[data-theme="light"] { --hair-a: 0.22; --hair-a-menu: 0.14; --hair-a-side: 0.2; --hair-a-sidebar: 0.09; }
 }
 

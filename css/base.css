@@ -140,7 +140,7 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
   flex-direction: column;
   overflow: hidden;
   background: var(--sidebar-bg);
-  border-right: var(--hairline-side);
+  border-right: var(--sidebar-line);
 }
 
 /* Logo-Feld oben: Logo mittig, Innenabstand wie die Menü-Icons zum linken
@@ -1142,7 +1142,7 @@ body.view-alt .main { padding: 0; overflow: hidden; scrollbar-gutter: auto; }
     z-index: 80;
     padding: 0 16px 24px 18px;
     background: var(--sidebar-bg);
-    border-right: var(--hairline-side);
+    border-right: var(--sidebar-line);
     transform: translateX(-104%);
     transition: transform var(--t-reveal-close) var(--ease);
     overflow-y: auto;
