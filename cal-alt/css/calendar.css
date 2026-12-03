@@ -411,8 +411,8 @@
   gap: 8px;
   cursor: pointer;
   list-style: none;
-  font-size: var(--fs-base);
-  letter-spacing: var(--ls-base);
+  font-size: var(--fs-menu);        /* so groß wie die Spot-Titel in der Liste */
+  letter-spacing: var(--ls-menu);
   color: var(--text-100);
 }
 .cal-notices__summary::-webkit-details-marker { display: none; }
