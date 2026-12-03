@@ -866,6 +866,11 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
 .toast--success { background: color-mix(in srgb, var(--gruen-soft) 26%, var(--menu-blau)); }
 .toast--error   { background: color-mix(in srgb, var(--fehler) 26%, var(--menu-blau)); }
 
+/* Lightmode: Toasts und Löschen-Hover als gedeckte Farbfläche mit weißer Schrift */
+:root[data-theme="light"] .toast--success { background: var(--gruen-fill); }
+:root[data-theme="light"] .toast--error   { background: var(--fehler-fill); }
+:root[data-theme="light"] .ghost-btn--danger:hover { background: var(--fehler-fill); color: #ffffff; }
+
 .toast > .icon { width: 15px; height: 15px; }
 .toast--success > .icon { color: var(--gruen-soft); }
 .toast--error > .icon { color: var(--fehler-text); }

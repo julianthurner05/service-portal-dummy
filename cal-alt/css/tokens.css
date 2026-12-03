@@ -160,36 +160,43 @@
   --shadow:         0 6px 24px rgba(9, 13, 49, 0.10);
   --slot-shadow:    rgba(9, 13, 49, 0.14);   /* Hof um den aufgeklappten Slot */
 
-  /* Kategorien: in ein leicht graues Neutral gemischt, mit mehr Anteil – kräftiger, nicht pastellig */
-  --cat-base:       #ecedf1;
-  --cat-tint:       30%;
-  --cat-tint-strong: 55%;
+  /* Farbflächen: gedeckt und dunkel genug für weiße Schrift – Kategorie in ein
+     mittleres Blaugrau gemischt; Fehler und Grün eigene Füllungen (Fehler mit
+     wenig Blau) */
+  --cat-base:       #5a5c6b;
+  --cat-tint:       48%;
+  --cat-tint-strong: 64%;
   --cat-tint-commercial:   42%;
-  --cat-tint-commercial-strong: 68%;
-  --cat-tint-marketing:   40%;
-  --cat-tint-marketing-strong: 66%;
+  --cat-tint-commercial-strong: 56%;
+  --cat-tint-marketing:   42%;
+  --cat-tint-marketing-strong: 58%;
+  --fehler-fill:    color-mix(in srgb, var(--fehler) 70%, #5c5a5a);
+  --gruen-fill:     color-mix(in srgb, var(--gruen) 48%, #5a5c6b);
   --slot-empty:     rgba(var(--fg), 0.045);  /* leere Slots: auf Weiß sonst zu blass */
   --slot-empty-hover: rgba(var(--fg), 0.08);
 }
 
-/* Lightmode, Spot-Felder: gedeckte Kategoriefarben mit vollweißer Schrift –
-   die Kategorie in ein mittleres Blaugrau gemischt (weniger Sättigung, dunkel
-   genug für Weiß); Schrift- und Flächen-Rampe hier neu abgeleitet, weil sie
-   sonst die dunkle Schrift von :root erben */
-:root[data-theme="light"] :is(.cal-slot--spot, .cal-notices__box) {
+/* Lightmode: Schrift auf Farbe – und auf allem, was dunkler ist als Weiß oder
+   Blassweiß – ist immer weiß. Diese Flächen rechnen alle Abstufungen neu wie im
+   Darkmode (sonst erben sie die dunkle Schrift von :root): Schrift und Linien
+   weiß, Aktives weiß mit dunkler Schrift */
+:root[data-theme="light"] :is(.cal-slot--spot, .cal-notices__box, .cal-slot--notice) {
   --fg: 255, 255, 255;
-  --text-100: rgb(var(--fg));        --text-80: rgb(var(--fg));        --text-66: rgba(var(--fg), 0.66);
-  --text-60:  rgba(var(--fg), 0.6); --text-55: rgba(var(--fg), 0.7);  --text-40: rgba(var(--fg), 0.6);
-  --text-25:  rgba(var(--fg), 0.25);
+  --inv: 12, 14, 41;
+  --nav-active: rgba(var(--fg), 0.9);  --hover: var(--white-6);
   --white-3:  rgba(var(--fg), 0.03); --white-6: rgba(var(--fg), 0.06); --white-10: rgba(var(--fg), 0.10);
   --white-14: rgba(var(--fg), 0.14); --white-25: rgba(var(--fg), 0.25);
+  --ink: rgb(var(--inv));            --ink-6: rgba(var(--inv), 0.06);   --ink-25: rgba(var(--inv), 0.25);
+  --ink-50: rgba(var(--inv), 0.50);  --ink-70: rgba(var(--inv), 0.70);
+  --text-100: rgb(var(--fg));        --text-80: rgb(var(--fg));         --text-66: rgba(var(--fg), 0.8);
+  --text-60:  rgba(var(--fg), 0.75); --text-55: rgba(var(--fg), 0.7);   --text-40: rgba(var(--fg), 0.6);
+  --text-25:  rgba(var(--fg), 0.45);
+  --text-label: var(--text-25);      --text-placeholder: var(--text-40); --text-inverse: var(--ink);
   --hairline: var(--hair-w) solid rgba(var(--fg), var(--hair-a));
-  --cat-base: #5a5c6b;
-  --cat-tint: 48%;              --cat-tint-strong: 64%;
-  --cat-tint-commercial: 42%;   --cat-tint-commercial-strong: 56%;
-  --cat-tint-marketing: 42%;    --cat-tint-marketing-strong: 58%;
-  --fehler-text: #f6d3d9;        /* Fehler und „läuft bald ab“ hell auf der Fläche */
-  --gelb-soft: #f3e2a6;
+  --hairline-side: var(--hair-w) solid rgba(var(--fg), var(--hair-a-side));
+  --track-played: var(--text-100);   --track-rest: var(--white-25);     --thumb: var(--text-80);
+  --fehler-text: #f6d3d9;            --gelb-soft: #f3e2a6;              --gruen-soft: #c4ebd0;
+  color: var(--text-100);            /* geerbte Schrift (ohne eigene Farbe) auch weiß */
 }
 
 @media (min-resolution: 2dppx) {

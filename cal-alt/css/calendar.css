@@ -394,6 +394,8 @@
   background: color-mix(in srgb, var(--fehler) var(--cat-tint), var(--cat-base));
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--fehler) var(--cat-tint-strong), transparent);
 }
+/* Lightmode: ohne Rand, Fehlerfarbe mit wenig Blau, weiße Schrift (tokens.css) */
+:root[data-theme="light"] .cal-notices__box { background: var(--fehler-fill); box-shadow: none; }
 
 .cal-notices__summary {
   display: flex;
@@ -437,6 +439,8 @@
   outline-offset: -1px;
 }
 .cal-slot--notice .cal-slot__text { color: var(--fehler-text); }
+:root[data-theme="light"] .cal-slot--notice .cal-slot__inner { background: var(--fehler-fill); }
+:root[data-theme="light"] .cal-slot--notice .cal-slot__text { color: var(--text-100); }
 /* belegter Slot, auf den der nicht übernommene Spot fallen sollte (Überschneidung) */
 .cal-slot--conflict .cal-slot__inner {
   outline: 1px dashed var(--fehler-text);

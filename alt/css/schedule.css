@@ -661,6 +661,9 @@
 
 .conflict-wrap.is-blocking { background: color-mix(in srgb, var(--fehler) 26%, var(--mittelblau)); }
 .conflict-wrap.is-ok       { background: color-mix(in srgb, var(--gruen) 18%, var(--mittelblau)); }
+/* Lightmode: Konflikt-Streifen als gedeckte Farbfläche mit weißer Schrift */
+:root[data-theme="light"] .conflict-wrap:not(.is-replace) { background: var(--fehler-fill); }
+:root[data-theme="light"] .conflict-wrap.is-ok:not(.is-replace) { background: var(--gruen-fill); }
 
 .conflict-strip {
   position: absolute;
