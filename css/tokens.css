@@ -192,6 +192,23 @@
   --cat-tint-marketing-strong: 66%;
 }
 
+/* Lightmode, Spot-Felder: weiße Schrift wie im Darkmode – die Kategorie dafür
+   in Dunkelblau gemischt statt in Hellgrau; Schrift- und Flächen-Rampe hier neu
+   abgeleitet, weil sie sonst die dunkle Schrift von :root erben */
+:root[data-theme="light"] :is(.cal-slot--spot, .cal-cell.is-preview, .cal-tray__item:not(.is-new), .cal-ghost) {
+  --fg: 255, 255, 255;
+  --text-100: rgb(var(--fg));        --text-80: rgba(var(--fg), 0.8);  --text-66: rgba(var(--fg), 0.66);
+  --text-60:  rgba(var(--fg), 0.6); --text-55: rgba(var(--fg), 0.55); --text-40: rgba(var(--fg), 0.4);
+  --text-25:  rgba(var(--fg), 0.25);
+  --white-3:  rgba(var(--fg), 0.03); --white-6: rgba(var(--fg), 0.06); --white-10: rgba(var(--fg), 0.10);
+  --white-14: rgba(var(--fg), 0.14); --white-25: rgba(var(--fg), 0.25);
+  --cat-base: #090d31;
+  --cat-tint: 72%;              --cat-tint-strong: 85%;
+  --cat-tint-commercial: 64%;   --cat-tint-commercial-strong: 76%;
+  --cat-tint-marketing: 64%;    --cat-tint-marketing-strong: 78%;
+  --gelb-soft: #cfbd85;          /* „läuft bald ab“ auf der dunklen Fläche */
+}
+
 @media (min-resolution: 2dppx) {
   :root {
     --hair-w: 0.5px;
