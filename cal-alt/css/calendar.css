@@ -18,7 +18,8 @@
 
 /* ---- Woche wechseln – Leiste unten mittig über dem Kalender, wie im
    SpotTool-Calendar, in der Farbe der leeren Slots (Weiß 3 % auf Dunkelblau,
-   deckend), Kontur so fein wie die Linien der Portal-Sidebar. Bleibt beim Scrollen
+   deckend, ohne Schatten – der dunkle Hof ließ sie dunkler wirken), Kontur so
+   fein wie die Linien der Portal-Sidebar. Bleibt beim Scrollen
    28px über dem Rand stehen; sie steht unter dem Raster statt darüber –
    ganz unten angekommen, ist also auch die letzte Zeile frei. Vorne der
    Store, hinten die Legende. z-index über Slots, Jetzt-Linie (150) und
@@ -40,7 +41,6 @@
   background: color-mix(in srgb, #ffffff 3%, var(--dunkelblau));   /* = leerer Slot (--white-3) auf der Seite */
   border: var(--hairline-side);
   border-radius: 12px;
-  box-shadow: var(--shadow);
 }
 
 .cal-weekbar__divider { flex: none; width: 1px; height: 18px; margin: 0 4px; background: var(--white-25); }
@@ -86,11 +86,17 @@
 .cal-week__nav:hover,
 .cal-today:hover { background: var(--white-10); color: var(--text-100); }
 
-/* Legende hinten in der Leiste – alle fünf Kategorien */
+/* Legende rechts oben neben den Hinweisen – alle fünf Kategorien, so hoch wie die
+   zugeklappte Hinweisleiste (12px + 18px Zeile + 12px); ohne Hinweise allein rechts,
+   wird es eng, bricht sie um */
 .cal-legend {
   display: flex;
-  gap: 14px;
-  padding: 0 10px 0 6px;
+  flex-wrap: wrap;
+  align-items: center;
+  align-content: center;
+  gap: 8px 14px;
+  min-height: 42px;
+  margin-left: auto;
 }
 
 .cal-legend__item {
@@ -120,12 +126,12 @@
 
 .cal-col--time { border-left: none; padding: 0; }
 
-/* Tageszeile klebt unter der Hinweisleiste (--cal-notices-h misst embed.js, beim
+/* Tageszeile klebt unter der Kopfzeile (--cal-top-h misst embed.js, beim
    Auf-/Zugleiten Bild für Bild), damit beim Scrollen klar bleibt, welche Spalte
    welcher Tag ist; Abstand als padding, z-index über Slots und Jetzt-Linie */
 .cal-col__head {
   position: sticky;
-  top: var(--cal-notices-h, 0px);
+  top: max(0px, calc(var(--cal-top-h, 0px) - 1px));   /* 1px unter die Kopfzeile (sie liegt darüber) – kein Haarspalt */
   z-index: 160;
   height: 52px;
   display: flex;
@@ -224,8 +230,9 @@
     box-shadow var(--dur-slow) var(--ease);
 }
 
-/* Slot unter der Maus klappt nach unten auf – darunter steht, bis wann der Spot läuft */
-.cal-slot.cal-hit:hover .cal-slot__inner { bottom: calc(var(--slot-h) - var(--lit-h)); }
+/* Slot unter der Maus klappt nach unten auf – darunter steht, bis wann der Spot läuft;
+   Einzeltermine (cal-fold fehlt) haben keine Laufzeit und bleiben zu */
+.cal-slot.cal-fold:hover .cal-slot__inner { bottom: calc(var(--slot-h) - var(--lit-h)); }
 
 /* Inhalt: Titel in einer Zeile – die Uhrzeit steht schon in der Zeitspalte –,
    rechts Schloss und „Live“; zweite Zeile nur aufgeklappt: das Ende. Die Maus
@@ -238,7 +245,7 @@
   right: 0;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-rows: var(--slot-h) auto;
+  grid-template-rows: var(--slot-h);
   align-items: center;
   column-gap: 6px;
   padding: 0 3px 0 8px;
@@ -273,21 +280,25 @@
   color: var(--text-55);
 }
 
-/* bis wann der Spot läuft: Datum oder „Infinite“ */
+/* bis wann der Spot läuft: Datum oder „Infinite“ – unten links im aufgeklappten
+   Feld, Abstand zum Rand wie links beim Titel (8px). Erscheint erst, wenn das Feld
+   ganz offen ist (Aufklappen: --dur-slow), verschwindet sofort */
 .cal-slot__end {
-  grid-column: 1 / -1;
-  grid-row: 2;
-  margin-top: -6px;
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: calc(var(--slot-h) - var(--lit-h) + 8px);
   overflow: hidden;
   text-overflow: ellipsis;
   font-size: 11px;
+  line-height: 1;
   letter-spacing: var(--ls-small);
   color: var(--text-66);
   opacity: 0;
-  transition: opacity var(--transition);
+  transition: opacity 100ms var(--ease);
 }
 
-.cal-slot.cal-hit:hover .cal-slot__end { opacity: 1; transition-delay: 80ms; }
+.cal-slot.cal-fold:hover .cal-slot__end { opacity: 1; transition: opacity var(--dur-fast) var(--ease) var(--dur-slow); }
 
 /* „Live“-Tag (nur LIVE_STORES in js/embed.js): Spot ist im Barix-Portal eingetragen – in der To-do-Liste abgehakt.
    Kleiner Tag mit Fläche, Ecken eine Spur runder als der Slot (keine Pille), neutral, damit er nicht nach einer
@@ -371,16 +382,23 @@
 /* ---- Hinweise: geplante Spots, die nicht übernommen werden konnten ----
    Leiste über dem Raster (aufklappbar) + gestrichelte Markierung im Raster.
    Farben: --fehler / --fehler-text („Fehler & Konflikte – bewusst anders als Special“) */
-/* Sticky ganz oben, die Tageszeile klebt darunter (--cal-notices-h); Abstand als
-   padding mit Hintergrund, damit beim Scrollen nichts durchscheint; z-index über
-   der Tageszeile (160) */
-.cal-notices {
+/* Kopfzeile sticky ganz oben, die Tageszeile klebt darunter (--cal-top-h); Abstand
+   als padding mit Hintergrund, damit beim Scrollen nichts durchscheint; z-index über
+   der Tageszeile (160). Die Hinweise nehmen den Platz links der Legende; reicht er
+   nicht, rutscht die Legende darunter */
+.cal-top {
   position: sticky;
   top: 0;
   z-index: 180;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 12px 32px;
   padding-bottom: 24px;
   background: var(--dunkelblau);
 }
+
+.cal-notices { flex: 1 1 360px; min-width: 0; }
 
 .cal-notices__box {
   padding: 12px var(--pad-box);
@@ -437,12 +455,6 @@
   outline-offset: -1px;
 }
 
-/* zu schmal für die Legende in der Leiste */
-@media (max-width: 960px) {
-  .cal-legend,
-  .cal-legend__divider { display: none; }
-}
-
 /* ganz schmal: Leiste über die volle Breite, der Store-Name kürzt sich notfalls mit „…“ */
 @media (max-width: 600px) {
   .cal-bars { align-self: stretch; min-width: 0; }
@@ -455,7 +467,7 @@
 }
 
 @media (max-width: 980px) {
-  .cal-notices { position: static; }
+  .cal-top { position: static; }
   .cal-days { display: flex; }
   .cal-grid { grid-template-columns: 50px minmax(0, 1fr); padding-right: 12px; }
   .cal-col__head { display: none; }

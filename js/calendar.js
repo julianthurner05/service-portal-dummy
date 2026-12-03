@@ -48,7 +48,19 @@ function calWeekOf(date) {
   return mondayOf(d);
 }
 
-let calWeekStart = calWeekOf(new Date());
+/* Woche beim Neuladen behalten – nur in diesem Tab (sessionStorage), ein neuer
+   Besuch startet wieder bei der aktuellen Woche */
+const WEEK_KEY = 'sounddna-cal-week';
+function savedWeek() {
+  try {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(sessionStorage.getItem(WEEK_KEY) || '');
+    return m ? mondayOf(new Date(+m[1], +m[2] - 1, +m[3])) : null;
+  } catch { return null; }
+}
+function rememberWeek(d) {
+  try { sessionStorage.setItem(WEEK_KEY, `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`); } catch { /* gesperrt */ }
+}
+let calWeekStart = savedWeek() || calWeekOf(new Date());
 
 /* Zeitspalte: volle Stunde kräftig, halbe Stunde nur im Expanded-Modus */
 function timeColumn() {
@@ -74,6 +86,7 @@ let playedMark = '';                   /* Stand beim letzten Aufbau – ändert 
 function renderCalendar() {
   litSpot = null;
   dropPeek();
+  rememberWeek(calWeekStart);
   calendarView.classList.toggle('is-viewer', !canEdit());
   const days = calWeekDays(calWeekStart);
   calRange.textContent = weekRangeLabel(days);

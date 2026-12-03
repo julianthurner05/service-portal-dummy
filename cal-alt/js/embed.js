@@ -73,6 +73,7 @@ const calRange  = document.getElementById('cal-range');
 const calLegend = document.getElementById('cal-legend');
 const calDays   = document.getElementById('cal-days');
 const calNotices = document.getElementById('cal-notices');
+const calTop    = document.getElementById('cal-top');
 const calendarView = document.querySelector('.calendar-view');
 
 const isMobile = () => window.matchMedia('(max-width: 980px)').matches;
@@ -178,7 +179,19 @@ function saveMasterStore(slug) {
 /* gezeigter Store: im Master Viewer der gewählte, sonst der aus der URL */
 let currentSlug = MASTER ? savedMasterStore() : storeSlug();
 
-let calWeekStart = startWeek();
+/* Woche beim Neuladen behalten – nur in diesem Tab (sessionStorage), ein neuer
+   Besuch startet wieder bei der aktuellen Woche */
+const WEEK_KEY = 'cal-alt-week';
+function savedWeek() {
+  try {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(sessionStorage.getItem(WEEK_KEY) || '');
+    return m ? mondayOf(new Date(+m[1], +m[2] - 1, +m[3])) : null;
+  } catch { return null; }
+}
+function rememberWeek(d) {
+  try { sessionStorage.setItem(WEEK_KEY, `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`); } catch { /* gesperrt */ }
+}
+let calWeekStart = savedWeek() || startWeek();
 
 const slotIndex = t => Math.floor((minutesOf(t) - CAL_HOUR_START * 60) / SLOT_MIN);
 const slotTime  = s => hhmm(CAL_HOUR_START * 60 + s * SLOT_MIN);
@@ -285,9 +298,9 @@ function isQuiet(dayI, time, date) {
 }
 
 /* Bis wann der Spot läuft – im Slot unter der Maus (zweite Zeile): ein Datum oder unbefristet;
-   ein Einzeltermin endet an seinem Tag */
+   Einzeltermine haben keine Laufzeit und klappen gar nicht auf */
 function endLabel(o) {
-  const end = o.type === 'single' ? strictDate(o.start) : (o.end ? strictDate(o.end) : null);
+  const end = o.end ? strictDate(o.end) : null;
   return end ? `Until ${MONTH_SHORT[end.getMonth()]} ${end.getDate()}, ${end.getFullYear()}` : 'Infinite';
 }
 
@@ -430,6 +443,7 @@ function renderLegend() {
 }
 
 function renderCalendar() {
+  rememberWeek(calWeekStart);
   const days = weekDates(calWeekStart);
   const today = new Date();
 
@@ -541,14 +555,16 @@ function renderCalendar() {
         /* gespielte Slots reagieren nicht auf die Maus – kein Aufleuchten, auch nicht über einen kommenden Slot
            desselben Spots (Julian, 17.11.2026: „spots in der vergangenheit sollen auch nicht hoverbar sein“) */
         const hit = s < played ? '' : ' cal-hit';
-        html += `<div class="cal-slot cal-slot--spot${hit}${conflict}${pastCls(s)}" data-slot="${s}" data-uid="${uid}" style="${catStyle(o.category)}z-index:${totalRows - row++}">
+        /* aufklappen (mit dem Ende) nur kommende Slots von Serien – ein Einzeltermin hat keine Laufzeit */
+        const fold = hit && o.type !== 'single' ? ' cal-fold' : '';
+        html += `<div class="cal-slot cal-slot--spot${hit}${fold}${conflict}${pastCls(s)}" data-slot="${s}" data-uid="${uid}" style="${catStyle(o.category)}z-index:${totalRows - row++}">
           <div class="cal-slot__inner">
             <div class="cal-slot__title${live ? ' has-live' : ''}${live && o.locked ? ' has-lock' : ''}">
               <span class="cal-slot__time">${time}</span>
               ${o.locked ? icon('lock', 'cal-slot__lock') : ''}
               <span class="cal-slot__text">${escapeHtml(o.title)}</span>
               ${live ? '<span class="cal-slot__live">Live</span>' : ''}
-              <span class="cal-slot__end">${endLabel(o)}</span>
+              ${fold ? `<span class="cal-slot__end">${endLabel(o)}</span>` : ''}
             </div>
           </div>
         </div>`;
@@ -568,9 +584,10 @@ function renderCalendar() {
   renderNowLine();
 }
 
-/* Höhe der Hinweisleiste – die Tageszeile klebt darunter; nach jedem Rendern und beim Auf-/Zuklappen der Leiste */
+/* Höhe der Kopfzeile (Hinweise + Legende) – die Tageszeile klebt darunter; nach jedem Rendern und beim Auf-/Zuklappen der Hinweise */
 function measureChrome() {
-  calendarView.style.setProperty('--cal-notices-h', `${calNotices.hidden ? 0 : calNotices.offsetHeight}px`);
+  /* genaue (krumme) Höhe – offsetHeight rundet, dann bliebe ein Haarspalt über der Tageszeile */
+  calendarView.style.setProperty('--cal-top-h', `${calTop.getBoundingClientRect().height}px`);
 }
 
 /* ---- Jetzt-Linie in der heutigen Spalte ---- */

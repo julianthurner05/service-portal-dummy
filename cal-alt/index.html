@@ -10,7 +10,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/tokens.css?v=20261204">
   <link rel="stylesheet" href="css/embed.css?v=20261124">
-  <link rel="stylesheet" href="css/calendar.css?v=20261204">
+  <link rel="stylesheet" href="css/calendar.css?v=20261205">
 </head>
 <body>
 
@@ -24,10 +24,14 @@
 
   <main class="embed-main">
 
-    <!-- Calendar – frei im Feld, ohne Kopf; Store, Woche und Legende unten in der Leiste -->
+    <!-- Calendar – frei im Feld; oben Hinweise und Legende, Store und Woche unten in der Leiste -->
     <section class="calendar-view" data-screen="calendar">
-      <!-- Hinweise: geplante Spots, die nicht übernommen werden konnten (data.notices) -->
-      <div class="cal-notices" id="cal-notices" hidden></div>
+      <!-- Kopfzeile: links die Hinweise (geplante Spots, die nicht übernommen werden konnten –
+           data.notices), rechts daneben die Legende -->
+      <div class="cal-top" id="cal-top">
+        <div class="cal-notices" id="cal-notices" hidden></div>
+        <div class="cal-legend" id="cal-legend"></div>
+      </div>
       <div class="cal-days" id="cal-days"></div>
       <div class="cal-grid" id="cal-grid"></div>
       <!-- Woche wechseln: Leiste unten mittig, bleibt beim Scrollen am unteren Rand stehen (wie im SpotTool-Calendar) -->
@@ -44,14 +48,12 @@
           </button>
           <span class="cal-weekbar__divider"></span>
           <button class="cal-today" id="cal-today">Today</button>
-          <span class="cal-weekbar__divider cal-legend__divider"></span>
-          <div class="cal-legend" id="cal-legend"></div>
         </div>
       </div>
     </section>
 
   </main>
 
-  <script src="js/embed.js?v=20261204"></script>
+  <script src="js/embed.js?v=20261205"></script>
 </body>
 </html>
