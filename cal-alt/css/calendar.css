@@ -392,9 +392,8 @@
   display: flex;
   flex-direction: column;
   gap: 24px;
-  /* oben so viel Rand wie rechts – gemessen bis zur Schrift: sie beginnt 2.2px unter
-     der Zeilenoberkante, rechts endet sie 0.8px vor dem Rand, also 1.5px weniger */
-  padding: calc(var(--cal-edge) - 1.5px) 0 32px;
+  /* oben 11px weniger Rand als seitlich (Julian, 03.12.2026) */
+  padding: calc(var(--cal-edge) - 11px) 0 32px;
   background: var(--dunkelblau);
 }
 
