@@ -156,18 +156,18 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
   width: 100%;
   display: flex;
   align-items: center;
-  gap: 12px;
-  height: 40px;
+  gap: 11px;
+  height: 36px;
   padding: 0 12px;
-  border-radius: 10px;
-  font-size: 15px;
+  border-radius: 9px;
+  font-size: 14px;
   letter-spacing: var(--ls-nav);
   color: var(--text-60);
   text-align: left;
   transition: background var(--transition), color var(--transition);
 }
 
-.nav-item .icon { width: 16px; height: 16px; flex: none; }
+.nav-item .icon { width: 15px; height: 15px; flex: none; }
 
 .nav-item:hover { background: var(--hover); color: var(--text-80); }
 

@@ -52,6 +52,7 @@ const CATEGORIES = [
   { value: 'closing',    label: 'Opening/Closing', color: 'var(--cat-closing)' },
   { value: 'standard',   label: 'Standard',        color: 'var(--cat-standard)' },
   { value: 'commercial', label: 'Commercial',      color: 'var(--cat-commercial)' },
+  { value: 'marketing',  label: 'Marketing',       color: 'var(--cat-marketing)' },   /* fünfte Kategorie wie im SpotTool */
   { value: 'special',    label: 'Special',         color: 'var(--cat-special)' },
 ];
 const catOf    = id => CATEGORIES.find(c => c.value === id) || {};
@@ -60,6 +61,7 @@ const catColor = id => catOf(id).color || 'transparent';
 function catVars(id) {
   const v = { '--cat': catColor(id), '--cat-tint': '', '--cat-tint-strong': '' };
   if (id === 'commercial') { v['--cat-tint'] = 'var(--cat-tint-commercial)'; v['--cat-tint-strong'] = 'var(--cat-tint-commercial-strong)'; }
+  if (id === 'marketing') { v['--cat-tint'] = 'var(--cat-tint-marketing)'; v['--cat-tint-strong'] = 'var(--cat-tint-marketing-strong)'; }
   return v;
 }
 const catStyle = id => Object.entries(catVars(id)).filter(([, v]) => v).map(([k, v]) => `${k}:${v};`).join('');
@@ -82,7 +84,6 @@ const CAL_HOUR_END   = 21;                         /* späteste Schließzeit */
 /* + 1: die Zeile zur Schließzeit selbst, dort liegt die letzte Schlussdurchsage (z. B. Fr 21:00) */
 const CAL_SLOTS      = (CAL_HOUR_END - CAL_HOUR_START) * 60 / SLOT_MIN + 1;
 const SLOTS_PER_HOUR = 60 / SLOT_MIN;
-document.documentElement.style.setProperty('--cal-slots', CAL_SLOTS);
 const DAYS           = ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'];
 const DAY_NAMES      = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 const MONTH_SHORT    = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -283,6 +284,13 @@ function isQuiet(dayI, time, date) {
     && !(ds && Array.isArray(q.except) && q.except.includes(ds)));
 }
 
+/* Bis wann der Spot läuft – im Slot unter der Maus (zweite Zeile): ein Datum oder unbefristet;
+   ein Einzeltermin endet an seinem Tag */
+function endLabel(o) {
+  const end = o.type === 'single' ? strictDate(o.start) : (o.end ? strictDate(o.end) : null);
+  return end ? `Until ${MONTH_SHORT[end.getMonth()]} ${end.getDate()}, ${end.getFullYear()}` : 'Infinite';
+}
+
 /* Slot-Vorkommen eines Schedules an einem Datum */
 function occurrences(o, date) {
   const start = parseDate(o.start);
@@ -392,15 +400,19 @@ function toggleNotices(box) {
   const end = closing ? { h: 0, m: 0, o: 0 } : { h: list.offsetHeight, m: parseFloat(getComputedStyle(list).marginTop) || 0, o: 1 };
   const view = getComputedStyle(calendarView);
   list.style.overflow = 'hidden';
+  /* die Tageszeile klebt unter der Leiste – ihren Abstand jedes Bild nachziehen, sonst bleibt sie stehen
+     bzw. verschwindet hinter der wachsenden Leiste */
+  const follow = () => { measureChrome(); if (noticesAnim === anim) requestAnimationFrame(follow); };
   const anim = list.animate([
     { height: `${start.h}px`, marginTop: `${start.m}px`, opacity: start.o },
     { height: `${end.h}px`, marginTop: `${end.m}px`, opacity: end.o },
   ], {
-    duration: parseFloat(view.getPropertyValue('--density-dur')) || 560,
+    duration: parseFloat(view.getPropertyValue('--slide-dur')) || 560,
     easing: view.getPropertyValue('--ease').trim() || 'ease',
     fill: 'forwards',
   });
   noticesAnim = anim;
+  requestAnimationFrame(follow);
   anim.finished.then(() => {
     if (noticesAnim !== anim) return;
     noticesAnim = null;
@@ -459,7 +471,6 @@ function renderCalendar() {
      die ganze Woche gestreckt, damit Zeitspalte und alle Tage bündig bleiben */
   const rowsPer = [...Array(CAL_SLOTS)].map((_, s) => Math.max(1, ...grid.map(slots => slots[s].spots.length)));
   const totalRows = rowsPer.reduce((a, b) => a + b, 0);
-  calendarView.style.setProperty('--cal-slots', totalRows);
 
   let html = timeColumn(rowsPer);
 
@@ -537,6 +548,7 @@ function renderCalendar() {
               ${o.locked ? icon('lock', 'cal-slot__lock') : ''}
               <span class="cal-slot__text">${escapeHtml(o.title)}</span>
               ${live ? '<span class="cal-slot__live">Live</span>' : ''}
+              <span class="cal-slot__end">${endLabel(o)}</span>
             </div>
           </div>
         </div>`;
@@ -556,26 +568,9 @@ function renderCalendar() {
   renderNowLine();
 }
 
-/* Höhen für den Sticky-Stapel (Kopf, darunter Hinweisleiste, darunter Tageszeile)
-   und die Collapsed-Einpassung neu messen – nach jedem Rendern und beim Auf-/Zuklappen der Leiste */
+/* Höhe der Hinweisleiste – die Tageszeile klebt darunter; nach jedem Rendern und beim Auf-/Zuklappen der Leiste */
 function measureChrome() {
-  calendarView.style.setProperty('--cal-head-h', `${document.querySelector('.cal-head').offsetHeight}px`);
   calendarView.style.setProperty('--cal-notices-h', `${calNotices.hidden ? 0 : calNotices.offsetHeight}px`);
-  measureFixedHeight();
-}
-
-/* Collapsed füllt die Viewport-Höhe: Höhe von allem außer den Slot-Zeilen
-   (Kopf, Hinweisleiste, Tagesleiste am Handy, Tageszeile, Innenabstände) –
-   Gesamthöhe minus Zeilenbereich; calendar.css verteilt den Rest auf die Zeilen */
-function measureFixedHeight() {
-  const body = calGrid.querySelector('.cal-col__body');
-  if (!body) return;
-  /* aufgeklappte Hinweisliste zählt nicht mit: zugeklappt passt alles genau in den Viewport,
-     aufgeklappt schiebt die Liste den Kalender nach unten, statt die Zeilen zu quetschen */
-  const list = calNotices.hidden ? null : calNotices.querySelector('.cal-notices__box[open] .cal-notices__list');
-  const extra = list ? list.offsetHeight + (parseFloat(getComputedStyle(list).marginTop) || 0) : 0;
-  const fixed = calendarView.offsetHeight - body.offsetHeight - extra;
-  calendarView.style.setProperty('--cal-fixed-h', `${Math.max(0, fixed)}px`);
 }
 
 /* ---- Jetzt-Linie in der heutigen Spalte ---- */
@@ -609,7 +604,7 @@ function renderNowLine() {
    der gerade gespielte aus (nicht mitten im Dichte-Wechsel) */
 setInterval(() => {
   const mark = weekDates(calWeekStart).map(d => playedSlots(d)).join();
-  if (mark !== playedMark && !calGrid.classList.contains('is-morphing')) renderCalendar();
+  if (mark !== playedMark) renderCalendar();
   else renderNowLine();
 }, 60000);
 
@@ -643,104 +638,6 @@ calGrid.addEventListener('mousemove', e => {
 });
 
 calGrid.addEventListener('mouseleave', () => setLit(null));
-
-/* ---- Dichte: Collapsed (Farblinien) ↔ Expanded (Slots mit Titel) ----
-   FLIP: das Layout springt sofort in den Zielzustand, sichtbar gleitet es
-   nur per transform – jede Zeile startet an ihrer alten Position und Höhe.
-   Keyframes enthalten nur transform (transform-origin steht fest im CSS),
-   damit der Browser sie auf dem Compositor abspielt; Höhen-Transitions über
-   ~450 Zeilen hätten jeden Frame ein Layout erzwungen (in Safari ruckelig).
-   Das Raster selbst – Fläche und Spaltenlinien – wird per clip-path auf-
-   bzw. zugedeckt: ohne Layout, mit exakten runden Ecken. */
-let densityAnims = [];
-let titleTimer = null;
-
-function morphDensity(value) {
-  setLit(null);
-  calGrid.querySelectorAll('.cal-now').forEach(n => n.remove());
-
-  const rows = [...calGrid.querySelectorAll('.cal-col__body > .cal-time, .cal-col__body > .cal-slot, .cal-col__body > .cal-quiet')];
-  const top0 = calGrid.getBoundingClientRect().top;
-  const first = rows.map(el => el.getBoundingClientRect());
-
-  densityAnims.forEach(a => a.cancel());
-  densityAnims = [];
-  calGrid.style.minHeight = '';
-  const gridFirst = calGrid.getBoundingClientRect().height;
-  calendarView.dataset.density = value;
-
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { renderNowLine(); return; }
-
-  const top1 = calGrid.getBoundingClientRect().top;
-  const last = rows.map(el => el.getBoundingClientRect());
-  const gridLast = calGrid.getBoundingClientRect().height;
-  const css = getComputedStyle(calendarView);
-  const timing = {
-    duration: parseFloat(css.getPropertyValue('--density-dur')) || 560,
-    easing: css.getPropertyValue('--ease').trim() || 'ease',
-  };
-
-  calGrid.classList.add('is-morphing', 'is-hiding-titles');
-  clearTimeout(titleTimer);
-  titleTimer = setTimeout(() => calGrid.classList.remove('is-hiding-titles'), timing.duration * 0.6);
-  rows.forEach((el, i) => {
-    const a = first[i], b = last[i];
-    let from;
-    if (el.classList.contains('cal-time') || el.classList.contains('cal-quiet')) {
-      /* reine Text-Zeilen (Uhrzeit, „Quiet Hour“) nur verschieben (mittig), nie stauchen */
-      const dy = (a.top - top0 + a.height / 2) - (b.top - top1 + b.height / 2);
-      if (Math.abs(dy) < 0.5) return;
-      from = `translateY(${dy}px)`;
-    } else {
-      const dy = (a.top - top0) - (b.top - top1);
-      const sy = b.height ? a.height / b.height : 1;
-      from = `translateY(${dy}px) scaleY(${sy})`;
-    }
-    densityAnims.push(el.animate([{ transform: from }, { transform: 'none' }], timing));
-  });
-
-  /* Raster für die Dauer mindestens so hoch wie das größere der beiden
-     Zustände halten (beim Zuklappen) und den Überstand unten wegclippen */
-  const gridMax = Math.max(gridFirst, gridLast);
-  const radius = getComputedStyle(calGrid).borderTopLeftRadius;
-  const clip = h => `inset(0px 0px ${gridMax - h}px 0px round ${radius})`;
-  calGrid.style.minHeight = `${gridMax}px`;
-  const gridAnim = calGrid.animate([{ clipPath: clip(gridFirst) }, { clipPath: clip(gridLast) }], timing);
-  densityAnims.push(gridAnim);
-
-  gridAnim.finished.then(() => {
-    calGrid.style.minHeight = '';
-    calGrid.classList.remove('is-morphing');
-    renderNowLine();
-  }, () => {});                                   /* abgebrochen: der nächste Wechsel übernimmt */
-}
-
-/* Ansicht merken (Julian, 09.11.2026: „mach dass sich der calendar on reload merkt ob expanded oder collapsed war“):
-   nur im Browser des Besuchers; ist der Speicher gesperrt (z. B. im iframe), startet der Kalender wie bisher zugeklappt */
-const DENSITY_KEY = 'cal-density';
-function savedDensity() {
-  try { return localStorage.getItem(DENSITY_KEY) === 'expanded' ? 'expanded' : 'collapsed'; } catch { return 'collapsed'; }
-}
-function saveDensity(value) {
-  try { localStorage.setItem(DENSITY_KEY, value); } catch { /* gesperrt – dann eben nicht gemerkt */ }
-}
-
-const densityToggle = document.getElementById('cal-density');
-function setDensityToggle(expanded) {
-  densityToggle.setAttribute('aria-checked', String(expanded));
-  densityToggle.dataset.tip = expanded ? 'Collapse' : 'Expand';
-}
-densityToggle.addEventListener('click', () => {
-  const expanded = densityToggle.getAttribute('aria-checked') !== 'true';
-  setDensityToggle(expanded);
-  saveDensity(expanded ? 'expanded' : 'collapsed');
-  morphDensity(expanded ? 'expanded' : 'collapsed');
-});
-/* beim Laden ohne Animation in die gemerkte Ansicht – vor dem ersten Zeichnen des Rasters */
-if (savedDensity() === 'expanded') {
-  setDensityToggle(true);
-  calendarView.dataset.density = 'expanded';
-}
 
 /* ---- Wochennavigation ---- */
 const calPrev = document.getElementById('cal-prev');
@@ -881,7 +778,6 @@ let shownSlug = '';   /* Store, dessen Daten gerade zu sehen sind */
 
 async function loadStore(refresh = false) {
   const slug = currentSlug;
-  if (refresh && calGrid.classList.contains('is-morphing')) return;   /* nicht mitten im Dichte-Wechsel – nächste Runde */
   try {
     if (!slug) throw new Error('no store');
     const needLive = !refresh || liveFor !== slug || Date.now() - liveAt >= LIVE_REFRESH_MS;

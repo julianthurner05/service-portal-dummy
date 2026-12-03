@@ -52,10 +52,10 @@
    (über den unteren Innenabstand hinaus). Sie stehen unter dem Raster statt
    darüber – ganz unten angekommen, ist also auch die letzte Zeile frei. */
 .cal-bars {
-  /* wie die Menüleiste der Website (dunkel): Dunkelblau zu 80 %, dahinter
-     verschwommen, feine helle Kontur */
-  --weekbar-bg: rgba(12, 14, 41, 0.8);
-  --weekbar-line: 0.25px solid rgba(255, 255, 255, 0.2);
+  /* in der Farbe der leeren Slots (Weiß 3 % auf Dunkelblau, deckend), Kontur
+     so fein wie die Linien der Sidebar */
+  --weekbar-bg: color-mix(in srgb, #ffffff 3%, var(--dunkelblau));
+  --weekbar-line: var(--hairline-side);
   --weekbar-hover: var(--white-10);
   position: sticky;
   bottom: calc(28px - var(--main-pad-b));
@@ -67,7 +67,6 @@
   align-items: stretch;            /* beide Leisten gleich breit, bündig übereinander */
 }
 
-/* dunkles Glas über dem Kalender */
 .cal-weekbar {
   display: flex;
   align-items: center;
@@ -78,8 +77,6 @@
   border: var(--weekbar-line);
   border-radius: 12px;
   box-shadow: var(--shadow);
-  -webkit-backdrop-filter: blur(20px);
-  backdrop-filter: blur(20px);
 }
 
 .cal-weekbar .cal-week__label { color: var(--text-100); }
@@ -146,8 +143,6 @@
   border: var(--weekbar-line);
   border-radius: 12px;
   box-shadow: var(--shadow);
-  -webkit-backdrop-filter: blur(20px);
-  backdrop-filter: blur(20px);
   opacity: 0;
   transition: opacity var(--dur-fast) var(--ease);
 }

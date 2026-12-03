@@ -45,11 +45,14 @@
   --cat-standard:   var(--gruen);
   --cat-commercial: var(--gelb);
   --cat-special:    var(--rot);
+  --cat-marketing:  #2dc6dd;                 /* Türkis, eine Spur gedeckt – wie im SpotTool */
   --cat-closing:    var(--blau);
   --cat-tint:        14%;   /* Kategoriefarbe auf Flächen (Karten, Editor, Kalender-Slots) */
   --cat-tint-strong: 46%;   /* hervorgehobener Slot im Kalender */
   --cat-tint-commercial:   22%;   /* Gelb braucht mehr Anteil, um gleich hell zu wirken */
   --cat-tint-commercial-strong: 58%;
+  --cat-tint-marketing:   30%;   /* Türkis braucht mehr Anteil, sonst geht es neben Grün und Blau unter */
+  --cat-tint-marketing-strong: 60%;
   --cat-base:        var(--card-bg);   /* Grundfläche, in die gemischt wird */
 
   /* ---- Account-Banner: Foto (einzige Quelle – kein <img> im HTML). Beispiel

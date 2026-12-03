@@ -2,66 +2,27 @@
    CALENDAR – Wochenansicht aller aktiven Schedules
    ================================================================ */
 .calendar-view {
-  /* Collapsed: alle Zeilen (--cal-slots, aus embed.js) als Farblinien, die
-     zusammen genau die Viewport-Höhe füllen. --cal-fixed-h misst embed.js:
-     alles außer den Slot-Zeilen (Kopf, Tagesleiste, Tageszeile, Innenabstände
-     des Rasters). Höchstens so hoch wie ein Expanded-Slot (28px).
-     --collapsed-stretch: 1 = füllt den Viewport, > 1 = entsprechend höher */
-  --slot-gap: 5px;
-  --collapsed-stretch: 1;
-  --slot-h: clamp(4px, calc(((100vh - var(--cal-fixed-h, 250px)) * var(--collapsed-stretch) - (var(--cal-slots, 49) - 1) * var(--slot-gap)) / var(--cal-slots, 49)), 28px);
-  --slot-radius: 3px;
-  --lit-h: 42px;                 /* Höhe, auf die ein Slot beim Hover aufklappt */
-  --density-dur: 560ms;          /* Gleiten Collapsed ↔ Expanded */
-  --title-fade: 520ms;           /* Einblenden der Slot-Titel danach */
-  --ease-out: cubic-bezier(0.2, 0, 0, 1);
-  width: 100%;
-  margin: 0 0 auto;              /* oben verankert: der Kopf bleibt stehen, der Kalender wächst nur nach unten */
-  display: flex;
-  flex-direction: column;
-  animation: view-in 260ms var(--ease);
-}
-
-/* Wechsel Collapsed ↔ Expanded (morphDensity in embed.js): das Layout
-   springt sofort, sichtbar gleiten die Zeilen per transform, und das ganze
-   Raster – Fläche samt Spaltenlinien – wird per clip-path auf- bzw. zugedeckt.
-   Währenddessen keine Hover und keine (sonst gestauchten) Slot-Titel. */
-#cal-grid .cal-slot { transform-origin: top; }
-.cal-grid.is-morphing { pointer-events: none; }
-/* Titel blenden zu Beginn kurz aus und erst gegen Ende des Gleitens
-   (wenn die Slots fast ihre volle Höhe haben) wieder weich ein */
-.cal-grid.is-hiding-titles .cal-slot__title { opacity: 0; transition: opacity 160ms var(--ease); }
-
-/* Expanded: Slots hoch genug für den Titel – der Kalender wird länger als
-   der Viewport und scrollt mit der Seite */
-.calendar-view[data-density="expanded"] {
+  /* Slots hoch genug für den Titel – der Kalender ist länger als der Viewport
+     und scrollt; Hinweisleiste und Tageszeile bleiben oben stehen, die Leiste unten */
   --slot-gap: 4px;
   --slot-h: 28px;
   --slot-radius: 6px;
-}
-
-/* ---- Kopf ---- */
-/* Sticky: bleibt beim Scrollen (v. a. Expanded) oben stehen. Abstand als
-   padding statt margin, damit darunter nichts durchscheint; z-index über
-   Slots (bis Zeilenanzahl) und Jetzt-Linie (150) */
-.cal-head {
-  position: sticky;
-  top: 0;
-  z-index: 200;
+  --lit-h: 46px;                 /* Höhe, auf die der Slot unter der Maus aufklappt (darunter das Ende) */
+  --slide-dur: 560ms;            /* Auf-/Zugleiten der Hinweisliste */
+  width: 100%;
+  margin: 0 0 auto;              /* oben verankert, der Kalender wächst nur nach unten */
   display: flex;
-  align-items: center;
-  gap: 20px;
-  padding-bottom: 22px;
-  background: var(--dunkelblau);
+  flex-direction: column;
+  animation: view-in 260ms var(--ease);
 }
 
 /* ---- Woche wechseln – Leiste unten mittig über dem Kalender, wie im
    SpotTool-Calendar, in der Farbe der leeren Slots (Weiß 3 % auf Dunkelblau,
    deckend), Kontur so fein wie die Linien der Portal-Sidebar. Bleibt beim Scrollen
    28px über dem Rand stehen; sie steht unter dem Raster statt darüber –
-   ganz unten angekommen, ist also auch die letzte Zeile frei. Collapsed
-   zählt sie zur festen Höhe (--cal-fixed-h), das Raster passt weiter genau
-   in den Viewport. z-index über Slots, Jetzt-Linie (150) und Tageszeile (160) ---- */
+   ganz unten angekommen, ist also auch die letzte Zeile frei. Vorne der
+   Store, hinten die Legende. z-index über Slots, Jetzt-Linie (150) und
+   Tageszeile (160) ---- */
 .cal-bars {
   position: sticky;
   bottom: 28px;
@@ -125,18 +86,11 @@
 .cal-week__nav:hover,
 .cal-today:hover { background: var(--white-10); color: var(--text-100); }
 
-/* Store-Auswahl des Master Viewers (?store=all-ikea, embed.js) vor der Woche – wie .cal-store im SpotTool:
-   feste Breite für den längsten Namen, damit der Kopf beim Wechseln nicht springt; so hoch wie die Wochenleiste.
-   z-index: am Handy ist der Kopf nicht sticky, das Menü läge sonst unter den Slots */
-.cal-picker { flex: none; max-width: 100%; z-index: 210; }
-.cal-picker .dropdown__toggle { width: 214px; max-width: 100%; height: 38px; color: var(--text-100); }
-.cal-picker .dropdown__value { min-width: 0; }
-.cal-picker .dropdown__value span { overflow: hidden; text-overflow: ellipsis; }
-
+/* Legende hinten in der Leiste – alle fünf Kategorien */
 .cal-legend {
-  margin-left: auto;
   display: flex;
-  gap: 16px;
+  gap: 14px;
+  padding: 0 10px 0 6px;
 }
 
 .cal-legend__item {
@@ -145,16 +99,11 @@
   gap: 7px;
   font-size: var(--fs-small);
   letter-spacing: var(--ls-small);
-  color: var(--text-55);
+  color: var(--text-66);
+  white-space: nowrap;
 }
 
 .cal-legend__dot { width: 8px; height: 8px; border-radius: 50%; }
-
-.cal-hint {
-  font-size: var(--fs-small);
-  letter-spacing: var(--ls-small);
-  color: var(--text-40);
-}
 
 /* ---- Raster – ohne Rahmen frei auf der Seite (wie der SpotTool-Calendar) ---- */
 .cal-grid {
@@ -171,12 +120,12 @@
 
 .cal-col--time { border-left: none; padding: 0; }
 
-/* Tageszeile klebt unter dem Kopf und der Hinweisleiste (--cal-head-h und
-   --cal-notices-h misst embed.js), damit beim Scrollen klar bleibt, welche Spalte
-   welcher Tag ist; Abstand als padding, z-index über Slots und Jetzt-Linie, unter dem Kopf */
+/* Tageszeile klebt unter der Hinweisleiste (--cal-notices-h misst embed.js, beim
+   Auf-/Zugleiten Bild für Bild), damit beim Scrollen klar bleibt, welche Spalte
+   welcher Tag ist; Abstand als padding, z-index über Slots und Jetzt-Linie */
 .cal-col__head {
   position: sticky;
-  top: calc(var(--cal-head-h, 0px) + var(--cal-notices-h, 0px));
+  top: var(--cal-notices-h, 0px);
   z-index: 160;
   height: 52px;
   display: flex;
@@ -229,17 +178,7 @@
   white-space: nowrap;
 }
 
-/* halbe Stunden nur im Expanded-Modus beschriftet */
-.cal-time--half {
-  opacity: 0;
-  color: var(--text-25);
-  font-size: 10px;
-  transition: opacity var(--dur) var(--ease);
-}
-[data-density="expanded"] .cal-time--half {
-  opacity: 1;
-  transition: opacity var(--title-fade) var(--ease-out) calc(var(--density-dur) * 0.55);
-}
+.cal-time--half { color: var(--text-25); font-size: 10px; }
 
 /* Slots */
 /* Stapelung: reine Staffelung von unten nach oben (inline z-index, unterster
@@ -268,7 +207,7 @@
 /* außerhalb der Öffnungszeit: fast unsichtbar */
 .cal-slot--closed .cal-slot__inner { background: transparent; }
 
-/* gedämpfte Kategoriefarbe – in beiden Dichten gleich, kräftig nur beim Hover */
+/* gedämpfte Kategoriefarbe, kräftig nur beim Hover */
 .cal-slot--spot .cal-slot__inner {
   background: color-mix(in srgb, var(--cat) var(--cat-tint), var(--cat-base));
 }
@@ -285,157 +224,91 @@
     box-shadow var(--dur-slow) var(--ease);
 }
 
-/* Collapsed: die Linie klappt nach unten zu einer Karte mit Zeit & Titel auf */
-[data-density="collapsed"] .cal-slot.is-lit .cal-slot__inner {
-  bottom: calc(var(--slot-h) - var(--lit-h));
-  border-radius: 6px;
-}
+/* Slot unter der Maus klappt nach unten auf – darunter steht, bis wann der Spot läuft */
+.cal-slot.cal-hit:hover .cal-slot__inner { bottom: calc(var(--slot-h) - var(--lit-h)); }
 
-/* Inhalt (Collapsed, aufgeklappt): Uhrzeit links oben, Titel links unten, Schloss rechts oben */
+/* Inhalt: Titel in einer Zeile – die Uhrzeit steht schon in der Zeitspalte –,
+   rechts Schloss und „Live“; zweite Zeile nur aufgeklappt: das Ende. Die Maus
+   geht durch (Hit-Test über die Slot-Box), sonst finge die unsichtbare zweite
+   Zeile sie über dem Slot darunter ab. */
 .cal-slot__title {
   position: absolute;
-  inset: 0;
+  top: 0;
+  left: 0;
+  right: 0;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-rows: auto 1fr;
-  padding: 6px 6px 6px 7px;
+  grid-template-rows: var(--slot-h) auto;
+  align-items: center;
+  column-gap: 6px;
+  padding: 0 3px 0 8px;
   color: #ffffff;
   white-space: nowrap;
-  opacity: 0;
-  transition: opacity var(--dur) var(--ease);
+  pointer-events: none;
 }
 
-.cal-slot.is-lit .cal-slot__title {
-  opacity: 1;
-  transition: opacity var(--dur) var(--ease) 60ms;
-}
-
-.cal-slot__time {
-  grid-column: 1;
-  grid-row: 1;
-  align-self: start;
-  font-size: 10px;
-  letter-spacing: var(--ls-small);
-  color: var(--text-66);
-  line-height: 1;
-}
+.cal-slot__time { display: none; }
 
 .cal-slot__text {
   grid-column: 1;
-  grid-row: 2;
-  align-self: end;
+  grid-row: 1;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   font-size: var(--fs-small);
   letter-spacing: var(--ls-small);
   line-height: 1.2;
+  color: var(--text-80);
+  transition: color var(--dur) var(--ease);
 }
+
+.cal-slot.is-lit .cal-slot__text { color: #ffffff; }
 
 .cal-slot__lock {
   grid-column: 2;
   grid-row: 1;
-  align-self: start;
   width: 11px;
   height: 11px;
-  margin: 1px 2px 0 0;
+  margin: 0 6px 0 0;
   color: var(--text-55);
 }
 
-/* Expanded: Titel in einer Zeile, immer sichtbar – die Uhrzeit steht schon
-   in der Zeitspalte, der Titel bekommt die volle Breite */
-[data-density="expanded"] .cal-slot__title {
-  opacity: 1;
+/* bis wann der Spot läuft: Datum oder „Infinite“ */
+.cal-slot__end {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  margin-top: -6px;
   overflow: hidden;
-  transition: opacity var(--title-fade) var(--ease-out);
-  grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-rows: 1fr;
-  align-items: center;
-  column-gap: 6px;
-  padding: 0 3px 0 8px;
+  text-overflow: ellipsis;
+  font-size: 11px;
+  letter-spacing: var(--ls-small);
+  color: var(--text-66);
+  opacity: 0;
+  transition: opacity var(--transition);
 }
 
-[data-density="expanded"] .cal-slot__time { display: none; }
-
-[data-density="expanded"] .cal-slot__text,
-[data-density="expanded"] .cal-slot__lock { grid-row: 1; align-self: center; }
-
-[data-density="expanded"] .cal-slot__text { grid-column: 1; color: var(--text-80); transition: color var(--dur) var(--ease); }
-[data-density="expanded"] .cal-slot__lock { grid-column: 2; margin: 0 6px 0 0; }
-[data-density="expanded"] .cal-slot.is-lit .cal-slot__text { color: #ffffff; }
+.cal-slot.cal-hit:hover .cal-slot__end { opacity: 1; transition-delay: 80ms; }
 
 /* „Live“-Tag (nur LIVE_STORES in js/embed.js): Spot ist im Barix-Portal eingetragen – in der To-do-Liste abgehakt.
-   Kleiner Tag mit Fläche, Ecken wie die Slots (keine Pille), neutral, damit er nicht nach einer Kategorie aussieht.
-   Aufgeklappte Karte: rechts unten (rechts und unten gleich viel Abstand, Kartenrand 6px).
-   Expanded: ganz rechts, rechts so viel Abstand wie oben und unten – (Slot-Höhe − Tag-Höhe) / 2 */
+   Kleiner Tag mit Fläche, Ecken eine Spur runder als der Slot (keine Pille), neutral, damit er nicht nach einer
+   Kategorie aussieht; ganz rechts, rechts so viel Abstand wie oben und unten – (Slot-Höhe − Tag-Höhe) / 2 */
 .cal-slot__live {
   --live-pad: 2px;
   grid-column: 2;
-  grid-row: 2;
-  align-self: end;
+  grid-row: 1;
+  margin-right: calc((var(--slot-h) - var(--fs-badge) - 2 * var(--live-pad)) / 2);
   padding: var(--live-pad) 6px;
-  border-radius: calc(var(--slot-radius) * 4 / 3);   /* 4px – eine Spur runder als der Slot (Julian, 11.11.2026), nie eine Pille */
+  border-radius: 4px;
   background: var(--white-14);
   color: var(--text-100);
   font-size: var(--fs-badge);
   letter-spacing: var(--ls-badge);
   line-height: 1;
 }
-[data-density="expanded"] .cal-slot__title.has-live { padding-right: 0; }
-[data-density="expanded"] .cal-slot__live {
-  grid-column: 2;
-  grid-row: 1;
-  align-self: center;
-  margin-right: calc((var(--slot-h) - var(--fs-badge) - 2 * var(--live-pad)) / 2);
-  border-radius: calc(var(--slot-radius) * 2 / 3);   /* 4px */
-}
+.cal-slot__title.has-live { padding-right: 0; }
 /* mit Schloss: Titel | Schloss | Live (der Tag bleibt ganz rechts) */
-[data-density="expanded"] .cal-slot__title.has-live.has-lock { grid-template-columns: minmax(0, 1fr) auto auto; }
-[data-density="expanded"] .cal-slot__title.has-live.has-lock .cal-slot__live { grid-column: 3; }
-
-/* Umschalter Collapsed / Expanded – Pill aus zwei UI-Blautönen: Bahn in
-   Mittelblau, Knopf in Menüblau; jedes Icon steht fest in seiner Hälfte,
-   nur der Knopf gleitet */
-.density-toggle {
-  position: relative;
-  flex: none;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  align-items: center;
-  width: 76px;
-  height: 34px;
-  margin-left: 12px;
-  padding: 3px;
-  border-radius: 999px;
-  background: var(--mittelblau);
-}
-
-.density-toggle__knob {
-  position: absolute;
-  top: 3px;
-  left: 3px;
-  width: calc(50% - 3px);
-  height: calc(100% - 6px);
-  border-radius: 999px;
-  background: var(--menu-blau);
-  transition: transform var(--dur) var(--ease);
-}
-
-.density-toggle[aria-checked="true"] .density-toggle__knob { transform: translateX(100%); }
-
-.density-toggle__icon {
-  position: relative;                       /* über dem Knopf */
-  justify-self: center;
-  width: 14px;
-  height: 14px;
-  color: var(--text-40);
-  transition: color var(--dur) var(--ease);
-}
-
-.density-toggle:hover .density-toggle__icon { color: var(--text-55); }
-.density-toggle[aria-checked="false"] .density-toggle__icon--collapsed,
-.density-toggle[aria-checked="true"] .density-toggle__icon--expanded { color: #ffffff; }
-
+.cal-slot__title.has-live.has-lock { grid-template-columns: minmax(0, 1fr) auto auto; }
+.cal-slot__title.has-live.has-lock .cal-slot__live { grid-column: 3; }
 
 /* Jetzt-Linie in der heutigen Spalte */
 .cal-now {
@@ -498,14 +371,14 @@
 /* ---- Hinweise: geplante Spots, die nicht übernommen werden konnten ----
    Leiste über dem Raster (aufklappbar) + gestrichelte Markierung im Raster.
    Farben: --fehler / --fehler-text („Fehler & Konflikte – bewusst anders als Special“) */
-/* Sticky unter dem Kopf (--cal-head-h), die Tageszeile klebt darunter (--cal-notices-h);
-   Abstand als padding mit Hintergrund, damit beim Scrollen nichts durchscheint;
-   z-index zwischen Kopf (200) und Tageszeile (160) */
+/* Sticky ganz oben, die Tageszeile klebt darunter (--cal-notices-h); Abstand als
+   padding mit Hintergrund, damit beim Scrollen nichts durchscheint; z-index über
+   der Tageszeile (160) */
 .cal-notices {
   position: sticky;
-  top: var(--cal-head-h, 0px);
+  top: 0;
   z-index: 180;
-  padding-bottom: 16px;
+  padding-bottom: 24px;
   background: var(--dunkelblau);
 }
 
@@ -557,20 +430,17 @@
   outline: 1px dashed var(--fehler-text);
   outline-offset: -1px;
 }
-[data-density="expanded"] .cal-slot--notice .cal-slot__text { color: var(--fehler-text); }
+.cal-slot--notice .cal-slot__text { color: var(--fehler-text); }
 /* belegter Slot, auf den der nicht übernommene Spot fallen sollte (Überschneidung) */
 .cal-slot--conflict .cal-slot__inner {
   outline: 1px dashed var(--fehler-text);
   outline-offset: -1px;
 }
 
-@media (max-width: 1600px) {
-  .cal-hint { display: none; }
-}
-
-@media (max-width: 1240px) {
-  .cal-legend { display: none; }
-  .density-toggle { margin-left: auto; }
+/* zu schmal für die Legende in der Leiste */
+@media (max-width: 960px) {
+  .cal-legend,
+  .cal-legend__divider { display: none; }
 }
 
 /* ganz schmal: Leiste über die volle Breite, der Store-Name kürzt sich notfalls mit „…“ */
@@ -585,8 +455,6 @@
 }
 
 @media (max-width: 980px) {
-  /* am Handy bricht der Kopf auf mehrere Zeilen um – sticky würde zu viel Platz fressen */
-  .cal-head { position: static; flex-wrap: wrap; gap: 12px; }
   .cal-notices { position: static; }
   .cal-days { display: flex; }
   .cal-grid { grid-template-columns: 50px minmax(0, 1fr); padding-right: 12px; }
