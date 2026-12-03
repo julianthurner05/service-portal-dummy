@@ -52,10 +52,11 @@
    (über den unteren Innenabstand hinaus). Sie stehen unter dem Raster statt
    darüber – ganz unten angekommen, ist also auch die letzte Zeile frei. */
 .cal-bars {
-  /* in der Farbe der leeren Slots (Weiß 3 % auf Dunkelblau, deckend, ohne
-     Schatten – der dunkle Hof ließ sie dunkler wirken), Kontur so fein wie die
-     Linien der Sidebar */
-  --weekbar-bg: color-mix(in srgb, #ffffff 3%, var(--dunkelblau));
+  /* in der Farbe der leeren Slots: Weiß 3 % über Dunkelblau geschichtet wie dort
+     (eine vorgemischte Farbe rendert der Browser einen Hauch dunkler), deckend,
+     ohne Schatten – der dunkle Hof ließ sie dunkler wirken; Kontur so fein wie
+     die Linien der Sidebar */
+  --weekbar-bg: linear-gradient(var(--white-3), var(--white-3)), var(--dunkelblau);
   --weekbar-line: var(--hairline-side);
   --weekbar-hover: var(--white-10);
   position: sticky;
