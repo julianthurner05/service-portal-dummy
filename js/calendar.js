@@ -23,9 +23,9 @@
    - ⌘Z / ⇧⌘Z: letzte Änderung im Calendar rückgängig / wiederherstellen
    - Save (oder ⌘S): erst dann gelten die Änderungen; bis dahin trägt der
      Menüpunkt Calendar einen Punkt
-   - Rollen (plan.js): was man nicht ändern darf, hat ein Schloss und öffnet
-     nur zum Ansehen; Master: Store-Auswahl in der Leiste unten, sperren,
-     neue Serien in alle Stores
+   - Rollen (plan.js): Viewer und Master Viewer öffnen Slots nur zum
+     Ansehen; Master: Store-Auswahl in der Leiste unten, Master Editor legt
+     neue Serien auch in alle Stores an
    - Hover: alle Slots desselben Spots leuchten auf
    - Option (Alt) beim Ziehen eines Slots: kopieren statt verschieben
    - Kopfzeile, Tageszeile und Liste bleiben beim Scrollen stehen
@@ -111,13 +111,12 @@ function renderCalendar() {
       const it = items.find(i => i.day === di && i.slot === s);
       if (it) {
         const spot = spotById(it.spotId);
-        /* nicht änderbar (Rolle, gesperrt): Schloss, kein Ziehen, kein ✕ */
+        /* nur ansehen (Viewer): kein Ziehen, kein ✕ */
         const editable = !past && canEditItem(it);
-        const locked = !past && !editable && canEdit();
-        html += `<div class="cal-slot cal-slot--spot cal-item${pastCls}${locked ? ' is-locked' : ''}"${editable ? ' draggable="true"' : ''} data-id="${it.id}" data-spot="${spot.id}" style="${catStyle(spot.category)}">
+        html += `<div class="cal-slot cal-slot--spot cal-item${pastCls}"${editable ? ' draggable="true"' : ''} data-id="${it.id}" data-spot="${spot.id}" style="${catStyle(spot.category)}">
             <div class="cal-slot__inner"></div>
             <span class="cal-item__label">${escapeHtml(spot.title)}</span>
-            ${editable ? `<button class="cal-item__x" data-x="${it.id}" aria-label="Remove slot" type="button">${icon('x')}</button>` : locked ? icon('lock', 'cal-item__lock') : ''}
+            ${editable ? `<button class="cal-item__x" data-x="${it.id}" aria-label="Remove slot" type="button">${icon('x')}</button>` : ''}
           </div>`;
         continue;
       }
@@ -775,7 +774,7 @@ function openRepeat(item, kind = 'drop') {
   const lastStart = slotTime(CAL_SLOTS - 1);
   const until = minutesOf(slotTime(item.slot)) < minutesOf('18:00') ? '18:00' : lastStart;
   repeat = { kind, item, week: new Date(calWeekStart), spot, date, mode: 'day', days: new Set([DAYS[item.day]]), end: null, perDay: 'once', every: 60, until, override: false, steps: undoStack.length,
-             readonly: kind === 'single' && !canEditItem(item), locked: !!item.locked, allStores: false };
+             readonly: kind === 'single' && !canEditItem(item), allStores: false };
   enterEditing(spot);
   renderRepeat();
 }
@@ -799,7 +798,7 @@ function openSeries(spot, series = null) {
     start: series ? series.start : mondayOf(new Date()),
     days: new Set(series ? series.days : []), end: series && series.end ? fmtDate(series.end) : null,
     times: series ? [...series.slots].sort((a, b) => a - b) : [], override: false,
-    readonly: series ? !canEditEntry(series) : !canPlaceSpot(spot), locked: !!(series && series.locked), allStores: false,
+    readonly: series ? !canEditEntry(series) : !canPlaceSpot(spot), allStores: false,
   };
   enterEditing(spot);
   renderRepeat();
@@ -822,9 +821,9 @@ function seriesPicker(r) {
 /* wer es eingeplant hat: an der Serie bzw. am einzelnen Slot */
 function byLine(r) {
   const src = r.kind === 'series' ? r.series : r.item;
-  const info = src && (r.kind === 'series' ? (src.by ? { by: src.by, locked: !!src.locked } : null) : scheduledBy(src));
+  const info = src && (r.kind === 'series' ? (src.by ? { by: src.by } : null) : scheduledBy(src));
   if (!info) return '';
-  return `<p class="cal-repeat__by">${info.locked ? icon('lock', 'cal-repeat__lock') : ''}<span>Scheduled by ${escapeHtml(info.by)}</span></p>`;
+  return `<p class="cal-repeat__by"><span>Scheduled by ${escapeHtml(info.by)}</span></p>`;
 }
 
 function audioOf(spot) {
@@ -898,11 +897,7 @@ function renderRepeat() {
 
     ${!r.readonly && (conflicts || r.override) ? `<div class="cal-repeat__replace">${check('override', r.override, 'Replace taken slots')}</div>` : ''}
 
-    ${isMaster() ? `
-      <div class="cal-repeat__head-office">
-        ${check('lock', r.locked, 'Lock for stores')}
-        ${isNewSeries(r) ? check('allstores', r.allStores, 'All stores') : ''}
-      </div>` : ''}
+    ${isMaster() && isNewSeries(r) ? `<div class="cal-repeat__head-office">${check('allstores', r.allStores, 'All stores')}</div>` : ''}
     </div>
 
     <div class="cal-repeat__foot">
@@ -1074,7 +1069,6 @@ calTraySettings.addEventListener('click', e => {
   if (check && check.dataset.check === 'weekly') r.mode = r.mode === 'weekly' ? 'day' : 'weekly';
   else if (check && check.dataset.check === 'repeat') r.perDay = r.perDay === 'repeat' ? 'once' : 'repeat';
   else if (check && check.dataset.check === 'override') r.override = !r.override;
-  else if (check && check.dataset.check === 'lock') r.locked = !r.locked;
   else if (check && check.dataset.check === 'allstores') r.allStores = !r.allStores;
   else if (day) r.days.has(day.dataset.day) ? r.days.delete(day.dataset.day) : r.days.add(day.dataset.day);
   else if (time) r.times = r.times.filter(s => s !== +time.dataset.timeX);
@@ -1131,13 +1125,10 @@ function applyRepeat() {
   const slots = repeatSlots(r);
   const end = endOf(r);
   const days = DAYS.filter(d => r.days.has(d));
-  const locked = isMaster() ? r.locked : false;
   if (r.kind === 'series') {
     recordUndo();
-    const def = { days, slots: [...slots], start: r.start, end, override: r.override, locked };
-    const { skipped } = r.series
-      ? updateSeries(r.series.id, { ...def, locked: isMaster() ? r.locked : null })
-      : addSeries({ ...def, spotId: r.spot.id });
+    const def = { days, slots: [...slots], start: r.start, end, override: r.override };
+    const { skipped } = r.series ? updateSeries(r.series.id, def) : addSeries({ ...def, spotId: r.spot.id });
     if (!r.series) spotPlaced(r.spot);
     const stores = !r.series && isMaster() && r.allStores ? addSeriesToAllStores(r.spot, def) : 0;
     showToast('success', `“${r.spot.title}” ${r.series ? 'now runs' : 'runs'} every ${daysLabel(days)} ${timesLabel(slots)}${end ? ` until ${longDate(end)}` : ''}${stores ? ` in all ${stores + 1} stores` : ''}.${skippedNote(skipped)}`);
@@ -1148,23 +1139,18 @@ function applyRepeat() {
   const time = slotTime(r.item.slot);
   const perDay = slots.length > 1 ? `every ${r.every} min from ${time} to ${slotTime(slots[slots.length - 1])}` : `at ${time}`;
   if (r.mode === 'day') {
-    const lockChanged = locked !== !!r.item.locked;
-    if (slots.length === 1 && !lockChanged) { closeRepeat(); return; }
+    if (slots.length === 1) { closeRepeat(); return; }
     recordUndo();
-    r.item.locked = locked;
     let skipped = 0;
     slots.slice(1).forEach(slot => {
-      const it = placeSpot(r.week, r.spot.id, r.item.day, slot, r.override);
-      if (it) it.locked = locked;
-      else if (!spotAt(r.week, r.item.day, slot, r.spot.id)) skipped++;
+      if (!placeSpot(r.week, r.spot.id, r.item.day, slot, r.override) && !spotAt(r.week, r.item.day, slot, r.spot.id)) skipped++;
     });
-    if (slots.length > 1) showToast('success', `“${r.spot.title}” runs ${perDay} on ${longDate(r.date)}.${skippedNote(skipped)}`);
-    else emitPlanChange('week');
+    showToast('success', `“${r.spot.title}” runs ${perDay} on ${longDate(r.date)}.${skippedNote(skipped)}`);
   } else {
     recordUndo();
     /* der Slot geht in der Serie auf */
     removeItem(r.week, r.item.id);
-    const def = { days, slots, start: repeatStart(r), end, override: r.override, locked };
+    const def = { days, slots, start: repeatStart(r), end, override: r.override };
     const { skipped } = addSeries({ ...def, spotId: r.spot.id });
     const stores = isMaster() && r.allStores ? addSeriesToAllStores(r.spot, def) : 0;
     showToast('success', `“${r.spot.title}” runs every ${daysLabel(days)} ${perDay}${end ? ` until ${longDate(end)}` : ''}${stores ? ` in all ${stores + 1} stores` : ''}.${skippedNote(skipped)}`);

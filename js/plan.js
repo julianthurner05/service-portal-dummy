@@ -59,11 +59,9 @@ const MASTER_USER = 'Claudia Brandl';  /* Master Editor – plant zentrale Kampa
 
 /* ---- Rollen – wer was im Calendar darf
    viewer         eigener Store, nur ansehen und anhören
-   editor         eigener Store, alles – bis auf das, was der Master Editor
-                  für die Stores gesperrt hat (locked)
+   editor         eigener Store, alles
    master-viewer  alle Stores, nur ansehen und anhören
-   master         alle Stores, alles: Kampagnen in alle Stores auf einmal,
-                  sperren ---- */
+   master         alle Stores, alles – dazu Kampagnen in alle Stores auf einmal ---- */
 const ROLES = [
   { value: 'viewer',        label: 'Viewer' },
   { value: 'editor',        label: 'Editor' },
@@ -79,15 +77,11 @@ const seesAllStores  = () => currentRole === 'master' || currentRole === 'master
 /* einen Spot neu einplanen */
 const canPlaceSpot = spot => canEdit() && !!spot;
 
-/* Serie oder einzelnen Slot ändern */
-function canEditEntry(entry) {
-  if (!canEdit()) return false;
-  if (isMaster()) return true;
-  return !!entry && !entry.locked;
-}
+/* Serie oder einzelnen Slot ändern – wer bearbeiten darf, darf alles */
+const canEditEntry = entry => canEdit() && !!entry;
+const canEditItem  = item => canEdit() && !!item;
 
 const seriesOf = item => (item.seriesId && userSeries.find(x => x.id === item.seriesId)) || null;
-const canEditItem = item => canEditEntry(seriesOf(item) || item);
 
 /* Regeln des gerade gewählten Stores */
 const STORE_HOURS = [];
@@ -301,7 +295,7 @@ const SPOT_LIBRARY = [
   { title: '4. Schlussdurchsage',              category: 'closing' },
 ];
 
-/* master: zentrale Kampagne vom Master Editor, für die Stores gesperrt.
+/* master: zentrale Kampagne vom Master Editor.
    19:00 bzw. 17:10 der Vorlage liegen jetzt eine Spur früher – die letzte
    Stunde vor Ladenschluss gehört den Schlussdurchsagen */
 const BASE_PLAN = [
@@ -390,8 +384,7 @@ function buildWeek(monday, seriesList, spotList) {
    --------------------------------------------------------------- */
 let seriesUid = 0;
 const userSeries = [];                /* alle Serien: { id, spotId, days: ['Mo', …], slots: [slot, …], start: Date, end: Date | null, override,
-                                          by: wer sie eingeplant hat, role: dessen Rolle, at: Date,
-                                          locked: vom Master Editor für die Stores gesperrt } */
+                                          by: wer sie eingeplant hat, role: dessen Rolle, at: Date } */
 
 const dayStart = d => new Date(d.getFullYear(), d.getMonth(), d.getDate());
 
@@ -412,7 +405,7 @@ function weekdayBlocked(dayI, slot) {
    haben – eine Uhrzeit, die an einem Tag ohnehin gesperrt ist, zählt dabei
    als gleich (Mo–Sa 10, 13, 16, 19 Uhr statt Mo–Fr / Mi / Sa). Eine eigene
    Serie bleibt nur ein Tag, der wirklich anders läuft. Gleicher Zeitraum,
-   gleiches „Replace“, dieselbe Person und gleiche Sperre sind Voraussetzung. */
+   gleiches „Replace“ und dieselbe Person sind Voraussetzung. */
 function mergeSeries(spotId) {
   const eff = (slots, day) => slots.filter(x => !weekdayBlocked(DAYS.indexOf(day), x)).sort((a, b) => a - b).join();
   for (let changed = true; changed;) {
@@ -422,7 +415,7 @@ function mergeSeries(spotId) {
       for (let j = i + 1; j < own.length && !changed; j++) {
         const a = own[i], b = own[j];
         if (+a.start !== +b.start || +(a.end || 0) !== +(b.end || 0) || a.override !== b.override) continue;
-        if (a.by !== b.by || a.role !== b.role || !!a.locked !== !!b.locked) continue;
+        if (a.by !== b.by || a.role !== b.role) continue;
         if (a.days.some(d => b.days.includes(d))) continue;
         const u = [...new Set([...a.slots, ...b.slots])].sort((x, y) => x - y);
         if (![a, b].every(r => r.days.every(d => eff(r.slots, d) === eff(u, d)))) continue;
@@ -459,7 +452,7 @@ function seedPlan(store) {
     userSeries.push({
       id: ++seriesUid, spotId: findSpot(e.spot).id, days: [...e.days], slots,
       start, end: e.end ? parseDate(e.end) : null, override: false,
-      by: name, role, at, locked: !!e.master,
+      by: name, role, at,
     });
   });
   spots.forEach(sp => mergeSeries(sp.id));
@@ -486,9 +479,9 @@ function spotAt(monday, dayI, slot, spotId) {
    werden, und wird sofort in die schon geöffneten Wochen eingetragen.
    override: belegte Slots werden ersetzt statt übersprungen.
    Liefert { placed, skipped } für die schon geöffneten Wochen. */
-function addSeries({ spotId, days, slots, start, end = null, override = false, locked = false }) {
+function addSeries({ spotId, days, slots, start, end = null, override = false }) {
   const r = { id: ++seriesUid, spotId, days, slots, start: dayStart(start), end: end ? dayStart(end) : null, override,
-              by: CURRENT_USER, role: currentRole, at: new Date(), locked };
+              by: CURRENT_USER, role: currentRole, at: new Date() };
   userSeries.push(r);
   let placed = 0, skipped = 0;
   weeks.forEach((items, key) => {
@@ -516,12 +509,11 @@ function addSeries({ spotId, days, slots, start, end = null, override = false, l
 /* Serie bearbeiten (Tage, Uhrzeiten, Ende) – gilt ab jetzt: Gespieltes bleibt,
    in den geöffneten Wochen kommt nur der Unterschied dazu bzw. weg, einzeln
    gelöschte oder verschobene Slots bleiben also, wie sie sind. */
-function updateSeries(seriesId, { days, slots, end = null, override = false, locked = null }) {
+function updateSeries(seriesId, { days, slots, end = null, override = false }) {
   const r = userSeries.find(x => x.id === seriesId);
   if (!r) return { placed: 0, skipped: 0 };
   const old = { ...r, days: [...r.days], slots: [...r.slots] };
   Object.assign(r, { days, slots, end: end ? dayStart(end) : null, override: r.override || override });
-  if (locked !== null) r.locked = locked;
   let placed = 0, skipped = 0;
   weeks.forEach((items, key) => {
     const monday = parseDate(key);
@@ -593,7 +585,7 @@ function removeSpotSlots(spotId, scope, monday, day = null, slot = 0) {
       const r = it.day === day && cut.get(it.seriesId);
       if (!r) return;
       delete it.seriesId;
-      Object.assign(it, { by: r.by, role: r.role, at: r.at, locked: r.locked });
+      Object.assign(it, { by: r.by, role: r.role, at: r.at });
     });
   }
   let removed = 0;
@@ -695,7 +687,7 @@ function announcementsOn(date) {
 /* wer einen Slot eingeplant hat (an seiner Serie bzw. am Slot selbst) */
 function scheduledBy(item) {
   const src = seriesOf(item) || item;
-  return src.by ? { by: src.by, role: src.role || null, at: src.at || null, locked: !!src.locked } : null;
+  return src.by ? { by: src.by, role: src.role || null, at: src.at || null } : null;
 }
 
 /* ---------------------------------------------------------------
@@ -778,7 +770,7 @@ function clearPlanHistory() {
    Basisplan im Code ändert.
    --------------------------------------------------------------- */
 const PLAN_KEY = 'sounddna-plan';
-const PLAN_VERSION = 7;
+const PLAN_VERSION = 8;
 const UNSAVED_KEY = 'sounddna-unsaved';
 const ROLE_KEY = 'sounddna-role';
 const STORE_KEY = 'sounddna-store';
@@ -811,9 +803,9 @@ function setSavedSnap(snap) {
    wieder an), hat also nichts zu speichern. Verglichen werden Slots (ohne
    ihre IDs), Serien und Kategorie/Audio der Spots – nicht, was das SpotTool
    ändert (Liste, Ready, gelöschte Spots). */
-const itemSig = i => `${i.spotId}:${i.day}:${i.slot}:${i.seriesId || 0}:${i.locked ? 1 : 0}`;
+const itemSig = i => `${i.spotId}:${i.day}:${i.slot}:${i.seriesId || 0}`;
 const weekSig = (items, gone) => items.filter(i => !gone.has(i.spotId)).map(itemSig).sort().join('|');
-const seriesSig = r => [r.id, r.spotId, r.days.join(), [...r.slots].sort((a, b) => a - b).join(), +r.start, +(r.end || 0), r.override ? 1 : 0, r.locked ? 1 : 0].join('/');
+const seriesSig = r => [r.id, r.spotId, r.days.join(), [...r.slots].sort((a, b) => a - b).join(), +r.start, +(r.end || 0), r.override ? 1 : 0].join('/');
 
 function planDiffers() {
   const saved = savedSnap;

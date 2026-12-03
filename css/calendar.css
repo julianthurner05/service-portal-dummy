@@ -402,19 +402,6 @@
 
 .cal-item:hover .cal-item__label { right: 20px; color: #ffffff; }
 
-/* nicht änderbar (Rolle, von Master gesperrt): Schloss rechts */
-.cal-item.is-locked .cal-item__label { right: 18px; }
-.cal-item__lock {
-  position: absolute;
-  top: calc(var(--slot-h) / 2);
-  right: 6px;
-  width: 10px;
-  height: 10px;
-  transform: translateY(-50%);
-  color: var(--text-40);
-  pointer-events: none;
-}
-
 /* ✕ (Slot entfernen) rechts im Slot */
 .cal-item__x {
   position: absolute;
@@ -763,7 +750,7 @@
   text-overflow: ellipsis;
 }
 
-/* wer den Spot eingeplant hat – gesperrt mit Schloss davor */
+/* wer den Spot eingeplant hat */
 .cal-repeat__by {
   display: flex;
   align-items: center;
@@ -776,9 +763,8 @@
 }
 
 .cal-repeat__by span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-.cal-repeat__lock { flex: none; width: 10px; height: 10px; }
 
-/* Master: sperren, in alle Stores */
+/* Master Editor: neue Serie in alle Stores */
 .cal-repeat__head-office { display: flex; flex-direction: column; gap: 10px; margin-top: 18px; }
 
 .cal-repeat__label {
