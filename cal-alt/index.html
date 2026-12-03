@@ -8,9 +8,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/tokens.css?v=20261102">
+  <link rel="stylesheet" href="css/tokens.css?v=20261203">
   <link rel="stylesheet" href="css/embed.css?v=20261124">
-  <link rel="stylesheet" href="css/calendar.css?v=20261124">
+  <link rel="stylesheet" href="css/calendar.css?v=20261203">
 </head>
 <body>
 
@@ -26,22 +26,11 @@
 
   <main class="embed-main">
 
-    <!-- Calendar – identisches Gerüst wie im SpotTool, ohne Edit-Funktionen -->
+    <!-- Calendar – identisches Gerüst wie im SpotTool, ohne Edit-Funktionen; frei im Feld, Woche unten in der Leiste -->
     <section class="calendar-view" data-screen="calendar" data-density="collapsed">
       <div class="cal-head">
-        <h1 class="cal-head__title" id="cal-store">Announcement Calendar</h1>
         <!-- Store-Auswahl – nur im Master Viewer (?store=all-ikea), sonst ausgeblendet -->
         <div class="dropdown cal-picker" id="cal-picker" hidden></div>
-        <div class="cal-week">
-          <button class="cal-week__nav" id="cal-prev" aria-label="Previous week" data-tip="Previous week">
-            <svg class="icon"><use href="#i-chevron-left"/></svg>
-          </button>
-          <span class="cal-week__label" id="cal-range"></span>
-          <button class="cal-week__nav" id="cal-next" aria-label="Next week" data-tip="Next week">
-            <svg class="icon"><use href="#i-chevron-right"/></svg>
-          </button>
-        </div>
-        <button class="cal-today" id="cal-today">Today</button>
         <div class="cal-legend" id="cal-legend"></div>
         <span class="cal-hint">Every slot represents 15 minutes.</span>
         <button class="density-toggle" id="cal-density" type="button" role="switch" aria-checked="false" aria-label="Expanded view" data-tip="Expand" data-tip-pos="bottom">
@@ -54,10 +43,26 @@
       <div class="cal-notices" id="cal-notices" hidden></div>
       <div class="cal-days" id="cal-days"></div>
       <div class="cal-grid" id="cal-grid"></div>
+      <!-- Woche wechseln: Leiste unten mittig, bleibt beim Scrollen am unteren Rand stehen (wie im SpotTool-Calendar) -->
+      <div class="cal-bars">
+        <div class="cal-weekbar">
+          <span class="cal-weekbar__store" id="cal-store"></span>
+          <span class="cal-weekbar__divider"></span>
+          <button class="cal-week__nav" id="cal-prev" aria-label="Previous week" data-tip="Previous week">
+            <svg class="icon"><use href="#i-chevron-left"/></svg>
+          </button>
+          <span class="cal-week__label" id="cal-range"></span>
+          <button class="cal-week__nav" id="cal-next" aria-label="Next week" data-tip="Next week">
+            <svg class="icon"><use href="#i-chevron-right"/></svg>
+          </button>
+          <span class="cal-weekbar__divider"></span>
+          <button class="cal-today" id="cal-today">Today</button>
+        </div>
+      </div>
     </section>
 
   </main>
 
-  <script src="js/embed.js?v=20261124"></script>
+  <script src="js/embed.js?v=20261203"></script>
 </body>
 </html>

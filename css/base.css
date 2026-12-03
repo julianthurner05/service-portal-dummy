@@ -228,8 +228,14 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
 body.view-alt .main { padding: 0; overflow: hidden; scrollbar-gutter: auto; }
 .alt-view { width: 100%; height: 100%; }
 .alt-view__frame { display: block; width: 100%; height: 100%; border: 0; background: var(--dunkelblau); }
-/* Calendar (alt): eingebettet wie bei einem Kunden – rundum der Rand des Calendar */
-.alt-view--cal { padding: calc(var(--main-x) + 4px); }
+/* Calendar (alt): oben und seitlich der Rand des Calendar; unten reicht er
+   bis an den Fensterrand – die Wochen-Leiste steht 28px darüber */
+.alt-view--cal { padding: calc(var(--main-x) + 4px) calc(var(--main-x) + 4px) 0; }
+/* Handy: die Seite scrollt selbst – die alt-Ansichten füllen den Platz unter der Kopfleiste */
+@media (max-width: 980px) {
+  .alt-view { height: calc(100dvh - 56px); }
+  .alt-view--cal { padding: 20px 16px 0; }
+}
 
 @keyframes view-in {
   from { opacity: 0; transform: translateY(4px); }

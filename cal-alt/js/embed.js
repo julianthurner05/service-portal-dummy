@@ -366,7 +366,49 @@ function renderNotices() {
       </ul>
     </details>`;
   /* Auf-/Zuklappen ändert die Höhe der Leiste → Collapsed-Raster neu einpassen */
-  calNotices.querySelector('details').addEventListener('toggle', measureChrome);
+  const box = calNotices.querySelector('details');
+  box.addEventListener('toggle', measureChrome);
+  box.querySelector('summary').addEventListener('click', e => { e.preventDefault(); toggleNotices(box); });
+}
+
+/* Hinweisliste auf-/zuklappen: gleitet wie der Wechsel Collapsed ↔ Expanded (gleiche Dauer und Kurve),
+   der Kalender darunter rutscht mit. Ein Klick mitten im Gleiten kehrt von der aktuellen Höhe aus um. */
+let noticesAnim = null;
+function toggleNotices(box) {
+  const list = box.querySelector('.cal-notices__list');
+  const closing = box.open && !box.classList.contains('is-closing');
+  const wasOpen = box.open;
+  const cs = getComputedStyle(list);
+  const start = wasOpen
+    ? { h: list.getBoundingClientRect().height, m: parseFloat(cs.marginTop) || 0, o: parseFloat(cs.opacity) }
+    : { h: 0, m: 0, o: 0 };
+  if (noticesAnim) { noticesAnim.cancel(); noticesAnim = null; }
+  box.classList.toggle('is-closing', closing);
+  if (!closing) box.open = true;
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (closing) { box.open = false; box.classList.remove('is-closing'); }
+    return;
+  }
+  const end = closing ? { h: 0, m: 0, o: 0 } : { h: list.offsetHeight, m: parseFloat(getComputedStyle(list).marginTop) || 0, o: 1 };
+  const view = getComputedStyle(calendarView);
+  list.style.overflow = 'hidden';
+  const anim = list.animate([
+    { height: `${start.h}px`, marginTop: `${start.m}px`, opacity: start.o },
+    { height: `${end.h}px`, marginTop: `${end.m}px`, opacity: end.o },
+  ], {
+    duration: parseFloat(view.getPropertyValue('--density-dur')) || 560,
+    easing: view.getPropertyValue('--ease').trim() || 'ease',
+    fill: 'forwards',
+  });
+  noticesAnim = anim;
+  anim.finished.then(() => {
+    if (noticesAnim !== anim) return;
+    noticesAnim = null;
+    if (closing) { box.open = false; box.classList.remove('is-closing'); }
+    anim.cancel();
+    list.style.overflow = '';
+    measureChrome();
+  }, () => {});
 }
 
 function renderLegend() {
@@ -406,9 +448,11 @@ function renderCalendar() {
 
   const first = days[visible[0]];
   const last = days[visible[visible.length - 1]];
+  /* ganz schmal (Handy) ohne Jahr – sonst passt die Leiste unten samt Store-Namen nicht */
+  const year = window.matchMedia('(max-width: 600px)').matches ? '' : `, ${last.getFullYear()}`;
   calRange.textContent = first.getMonth() === last.getMonth()
-    ? `${MONTH_SHORT[first.getMonth()]} ${first.getDate()} – ${last.getDate()}, ${last.getFullYear()}`
-    : `${MONTH_SHORT[first.getMonth()]} ${first.getDate()} – ${MONTH_SHORT[last.getMonth()]} ${last.getDate()}, ${last.getFullYear()}`;
+    ? `${MONTH_SHORT[first.getMonth()]} ${first.getDate()} – ${last.getDate()}${year}`
+    : `${MONTH_SHORT[first.getMonth()]} ${first.getDate()} – ${MONTH_SHORT[last.getMonth()]} ${last.getDate()}${year}`;
 
   /* Zeilen je Slot: mehrere Opening/Closing-Zeiten im selben Slot passen
      nicht ins Raster und bekommen je eine eigene Zeile – der Slot wird für
@@ -870,11 +914,12 @@ async function loadStore(refresh = false) {
       document.title = `${data.storeName || 'All IKEA'} – Announcement Calendar`;
       saveMasterStore(slug);
     } else if (data.title) {
-      /* title (optional) ersetzt die komplette Überschrift, z. B. „Demo Calendar“ */
+      /* title (optional) ersetzt den Namen, z. B. „Demo Calendar“ */
       calStore.textContent = data.title;
       document.title = data.title;
     } else if (data.storeName) {
-      calStore.textContent = `Announcement Calendar · ${data.storeName}`;
+      /* Portal: welcher Kalender das ist, steht vorne in der Wochen-Leiste – keine Überschrift */
+      calStore.textContent = data.storeName;
       document.title = `${data.storeName} – Announcement Calendar`;
     }
     shownSlug = slug;
