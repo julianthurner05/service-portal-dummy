@@ -1,0 +1,1370 @@
+{
+  "storeName": "IKEA Innsbruck",
+  "timezone": "Europe/Vienna",
+  "storeHours": [
+    [
+      "09:00",
+      "20:00"
+    ],
+    [
+      "09:00",
+      "20:00"
+    ],
+    [
+      "09:00",
+      "20:00"
+    ],
+    [
+      "09:00",
+      "20:00"
+    ],
+    [
+      "09:00",
+      "20:00"
+    ],
+    [
+      "09:00",
+      "18:00"
+    ],
+    null
+  ],
+  "quietHours": [],
+  "specialHours": [
+    {
+      "date": "24.12.2026",
+      "hours": null,
+      "note": "Heiliger Abend – geschlossen"
+    },
+    {
+      "date": "25.12.2026",
+      "hours": null,
+      "note": "Christtag – geschlossen"
+    },
+    {
+      "date": "26.12.2026",
+      "hours": null,
+      "note": "Stefanitag – geschlossen"
+    },
+    {
+      "date": "01.01.2027",
+      "hours": null,
+      "note": "Neujahr – geschlossen"
+    },
+    {
+      "date": "06.01.2027",
+      "hours": null,
+      "note": "Heilige Drei Könige – geschlossen"
+    }
+  ],
+  "reservedTimes": [
+    {
+      "date": "08.12.2026",
+      "note": "freigehalten für außerordentliche Spots"
+    },
+    {
+      "from": "28.12.2026",
+      "to": "30.12.2026",
+      "hours": [
+        "19:30",
+        "21:00"
+      ],
+      "note": "ab 19:30 freigehalten für außerordentliche Spots"
+    },
+    {
+      "date": "31.12.2026",
+      "note": "freigehalten für außerordentliche Spots"
+    },
+    {
+      "from": "04.01.2027",
+      "to": "05.01.2027",
+      "hours": [
+        "19:30",
+        "21:00"
+      ],
+      "note": "ab 19:30 freigehalten für außerordentliche Spots"
+    }
+  ],
+  "schedules": [
+    {
+      "title": "17:45 SA Closing",
+      "category": "closing",
+      "type": "weekly",
+      "start": "21.11.2026",
+      "days": [
+        "Sa"
+      ],
+      "times": [
+        "17:45"
+      ],
+      "spot": "513c5556",
+      "sent": "2026-11-20T09:55:48Z"
+    },
+    {
+      "title": "17:30 SA Closing",
+      "category": "closing",
+      "type": "weekly",
+      "start": "21.11.2026",
+      "days": [
+        "Sa"
+      ],
+      "times": [
+        "17:30"
+      ],
+      "spot": "9714445c",
+      "sent": "2026-11-20T09:58:18Z"
+    },
+    {
+      "title": "IKEA Business",
+      "category": "standard",
+      "type": "weekly",
+      "start": "21.11.2026",
+      "days": [
+        "Sa"
+      ],
+      "times": [
+        "15:30"
+      ],
+      "spot": "eccc3787",
+      "sent": "2026-11-20T10:01:23Z"
+    },
+    {
+      "title": "IKEA Business",
+      "category": "standard",
+      "type": "weekly",
+      "start": "23.11.2026",
+      "days": [
+        "Mo",
+        "Tu",
+        "We",
+        "Th",
+        "Fr"
+      ],
+      "times": [
+        "16:00"
+      ],
+      "spot": "eccc3787",
+      "sent": "2026-11-20T10:00:43Z"
+    },
+    {
+      "title": "9:30 SA Frühstuck",
+      "category": "commercial",
+      "type": "weekly",
+      "start": "21.11.2026",
+      "days": [
+        "Sa"
+      ],
+      "times": [
+        "09:30"
+      ],
+      "spot": "c52e1b21",
+      "sent": "2026-11-20T10:03:05Z"
+    },
+    {
+      "title": "19:30 MO-FR Closing",
+      "category": "closing",
+      "type": "weekly",
+      "start": "23.11.2026",
+      "days": [
+        "Mo",
+        "Tu",
+        "We",
+        "Th",
+        "Fr"
+      ],
+      "times": [
+        "19:30"
+      ],
+      "spot": "766b3efc",
+      "sent": "2026-11-20T10:05:19Z",
+      "end": "25.12.2026"
+    },
+    {
+      "title": "19:45 MO-FR Closing",
+      "category": "closing",
+      "type": "weekly",
+      "start": "23.11.2026",
+      "days": [
+        "Mo",
+        "Tu",
+        "We",
+        "Th",
+        "Fr"
+      ],
+      "times": [
+        "19:45"
+      ],
+      "spot": "80bad289",
+      "sent": "2026-11-20T10:04:27Z",
+      "end": "25.12.2026"
+    },
+    {
+      "title": "18:00 MO, DI, MI, FR - Zweite Chance Markt",
+      "category": "standard",
+      "type": "weekly",
+      "start": "23.11.2026",
+      "days": [
+        "Mo",
+        "Tu",
+        "We",
+        "Fr"
+      ],
+      "times": [
+        "18:00"
+      ],
+      "spot": "c3d95092",
+      "sent": "2026-11-20T10:09:31Z"
+    },
+    {
+      "title": "KW 49 - 13:00 MO-FR Angebot der Woche",
+      "category": "special",
+      "type": "weekly",
+      "start": "30.11.2026",
+      "days": [
+        "Mo",
+        "Tu",
+        "We",
+        "Th",
+        "Fr",
+        "Sa"
+      ],
+      "times": [
+        "13:00"
+      ],
+      "spot": "5bafb02e",
+      "sent": "2026-11-20T10:11:42Z",
+      "end": "05.12.2026"
+    },
+    {
+      "title": "KW 48 - 13:00 MO-FR Angebot der Woche",
+      "category": "special",
+      "type": "weekly",
+      "start": "23.11.2026",
+      "days": [
+        "Mo",
+        "Tu",
+        "We",
+        "Th",
+        "Fr",
+        "Sa"
+      ],
+      "times": [
+        "13:00"
+      ],
+      "spot": "c2376195",
+      "sent": "2026-11-20T10:15:22Z",
+      "end": "28.11.2026"
+    },
+    {
+      "title": "18:00 DO - Zweite Chance Markt",
+      "category": "commercial",
+      "type": "weekly",
+      "start": "26.11.2026",
+      "days": [
+        "Th"
+      ],
+      "times": [
+        "18:00"
+      ],
+      "spot": "80a26c3f",
+      "sent": "2026-11-20T12:31:50Z"
+    },
+    {
+      "title": "KW 49 - 13:00 MO-FR Angebot der Woche",
+      "category": "special",
+      "type": "weekly",
+      "start": "30.11.2026",
+      "days": [
+        "Mo",
+        "Tu",
+        "We",
+        "Th",
+        "Fr"
+      ],
+      "times": [
+        "15:30"
+      ],
+      "spot": "5bafb02e",
+      "sent": "2026-11-20T10:16:26Z",
+      "end": "05.12.2026"
+    },
+    {
+      "title": "12:00 MO-FR IKEA FOOD",
+      "category": "commercial",
+      "type": "single",
+      "start": "23.11.2026",
+      "times": [
+        "12:00"
+      ],
+      "spot": "5d030df8",
+      "sent": "2026-11-20T10:20:47Z"
+    },
+    {
+      "title": "9:30 MO-DO IKEA FOOD Frühstuck",
+      "category": "commercial",
+      "type": "weekly",
+      "start": "23.11.2026",
+      "days": [
+        "Mo",
+        "Tu",
+        "We",
+        "Th"
+      ],
+      "times": [
+        "09:30"
+      ],
+      "spot": "0af22ad6",
+      "sent": "2026-11-20T10:18:34Z"
+    },
+    {
+      "title": "10:00 MO-FR IKEA Family",
+      "category": "standard",
+      "type": "single",
+      "start": "23.11.2026",
+      "times": [
+        "10:00"
+      ],
+      "spot": "de5732bd",
+      "sent": "2026-11-20T10:22:45Z"
+    },
+    {
+      "title": "19:00 MO-FR IKEA Family",
+      "category": "standard",
+      "type": "weekly",
+      "start": "23.11.2026",
+      "days": [
+        "Mo",
+        "Tu",
+        "We",
+        "Th",
+        "Fr"
+      ],
+      "times": [
+        "19:00"
+      ],
+      "spot": "de5732bd",
+      "sent": "2026-11-20T10:25:58Z"
+    },
+    {
+      "title": "11:00 MO-FR Geschenkkarte",
+      "category": "commercial",
+      "type": "weekly",
+      "start": "23.11.2026",
+      "days": [
+        "Mo",
+        "Tu",
+        "We",
+        "Th",
+        "Fr",
+        "Sa"
+      ],
+      "times": [
+        "11:00"
+      ],
+      "spot": "96695d4a",
+      "sent": "2026-11-20T12:39:43Z"
+    },
+    {
+      "title": "11:30 MO-FR Scan und Pay",
+      "category": "standard",
+      "type": "single",
+      "start": "23.11.2026",
+      "times": [
+        "11:30"
+      ],
+      "spot": "8f2b0c02",
+      "sent": "2026-11-20T12:43:58Z"
+    },
+    {
+      "title": "MO-SA Geschenkkarte",
+      "category": "commercial",
+      "type": "single",
+      "start": "23.11.2026",
+      "times": [
+        "14:00"
+      ],
+      "spot": "96695d4a",
+      "sent": "2026-11-20T12:47:14Z"
+    },
+    {
+      "title": "MO-SA Scan und Pay",
+      "category": "standard",
+      "type": "weekly",
+      "start": "23.11.2026",
+      "days": [
+        "Mo",
+        "Tu",
+        "We",
+        "Th",
+        "Fr",
+        "Sa"
+      ],
+      "times": [
+        "14:30"
+      ],
+      "spot": "8f2b0c02",
+      "sent": "2026-11-20T12:48:11Z"
+    },
+    {
+      "title": "Zweite Chance Markt",
+      "category": "standard",
+      "type": "weekly",
+      "start": "21.11.2026",
+      "days": [
+        "Sa"
+      ],
+      "times": [
+        "13:30"
+      ],
+      "spot": "c3d95092",
+      "sent": "2026-11-20T12:49:54Z"
+    },
+    {
+      "title": "KW 48 Angebot der Woche",
+      "category": "special",
+      "type": "single",
+      "start": "28.11.2026",
+      "times": [
+        "15:00"
+      ],
+      "spot": "c2376195",
+      "sent": "2026-11-20T12:51:32Z"
+    },
+    {
+      "title": "MO, DI, MI, FR - Zweite Chance Markt",
+      "category": "standard",
+      "type": "weekly",
+      "start": "23.11.2026",
+      "days": [
+        "Mo",
+        "Tu",
+        "We",
+        "Fr"
+      ],
+      "times": [
+        "15:00"
+      ],
+      "spot": "c3d95092",
+      "sent": "2026-11-20T13:06:58Z"
+    },
+    {
+      "title": "KW 48 -  Angebot der Woche",
+      "category": "special",
+      "type": "weekly",
+      "start": "23.11.2026",
+      "days": [
+        "Mo",
+        "Tu",
+        "We",
+        "Th",
+        "Fr"
+      ],
+      "times": [
+        "15:30"
+      ],
+      "spot": "c2376195",
+      "sent": "2026-11-20T13:08:15Z",
+      "end": "28.11.2026"
+    },
+    {
+      "title": "DO - Zweite Chance Markt",
+      "category": "standard",
+      "type": "weekly",
+      "start": "26.11.2026",
+      "days": [
+        "Th"
+      ],
+      "times": [
+        "15:00"
+      ],
+      "spot": "80a26c3f",
+      "sent": "2026-11-20T13:16:47Z"
+    },
+    {
+      "title": "11:00 MO-FR Geschenkkarte",
+      "category": "commercial",
+      "type": "weekly",
+      "start": "23.11.2026",
+      "days": [
+        "Mo",
+        "Tu",
+        "We",
+        "Th",
+        "Fr"
+      ],
+      "times": [
+        "17:00"
+      ],
+      "spot": "96695d4a",
+      "sent": "2026-11-20T13:17:53Z"
+    },
+    {
+      "title": "IKEA FOOD Zimtschnecken 2+1",
+      "category": "commercial",
+      "type": "single",
+      "start": "23.11.2026",
+      "times": [
+        "10:30",
+        "12:30"
+      ],
+      "spot": "75a1fd47",
+      "sent": "2026-11-23T11:09:08Z"
+    },
+    {
+      "title": "Scan und Pay",
+      "category": "standard",
+      "type": "weekly",
+      "start": "23.11.2026",
+      "days": [
+        "Mo",
+        "Tu",
+        "We",
+        "Th",
+        "Fr"
+      ],
+      "times": [
+        "17:30"
+      ],
+      "spot": "8f2b0c02",
+      "sent": "2026-11-20T13:18:58Z"
+    },
+    {
+      "title": "FR-SA FRÜHSTÜCK",
+      "category": "commercial",
+      "type": "weekly",
+      "start": "27.11.2026",
+      "days": [
+        "Fr"
+      ],
+      "times": [
+        "09:30"
+      ],
+      "spot": "2f431f18",
+      "sent": "2026-11-23T10:48:33Z"
+    },
+    {
+      "title": "IKEA FAMILY",
+      "category": "standard",
+      "type": "weekly",
+      "start": "24.11.2026",
+      "days": [
+        "Mo",
+        "Tu",
+        "We",
+        "Th",
+        "Fr",
+        "Sa"
+      ],
+      "times": [
+        "10:00"
+      ],
+      "spot": "73e478be",
+      "sent": "2026-11-23T10:51:07Z"
+    },
+    {
+      "title": "SCAN UND PAY",
+      "category": "standard",
+      "type": "weekly",
+      "start": "24.11.2026",
+      "days": [
+        "Mo",
+        "Tu",
+        "We",
+        "Th",
+        "Fr",
+        "Sa"
+      ],
+      "times": [
+        "11:30"
+      ],
+      "spot": "8475e2cd",
+      "sent": "2026-11-23T11:00:50Z"
+    },
+    {
+      "title": "FR-SA FRÜHSTÜCK",
+      "category": "commercial",
+      "type": "weekly",
+      "start": "28.11.2026",
+      "days": [
+        "Sa"
+      ],
+      "times": [
+        "09:15"
+      ],
+      "spot": "2f431f18",
+      "sent": "2026-11-23T10:49:22Z"
+    },
+    {
+      "title": "IKEA FOOD - Mittagsangebot Schnitzel mit Pommes",
+      "category": "commercial",
+      "type": "weekly",
+      "start": "24.11.2026",
+      "days": [
+        "Mo",
+        "Tu",
+        "We",
+        "Th",
+        "Fr",
+        "Sa"
+      ],
+      "times": [
+        "12:00"
+      ],
+      "spot": "8d2f7f13",
+      "sent": "2026-11-23T11:07:07Z"
+    },
+    {
+      "title": "IKEA FAMILY",
+      "category": "standard",
+      "type": "single",
+      "start": "23.11.2026",
+      "times": [
+        "13:30"
+      ],
+      "spot": "73e478be",
+      "sent": "2026-11-23T11:12:33Z"
+    },
+    {
+      "title": "IKEA FAMILY",
+      "category": "standard",
+      "type": "weekly",
+      "start": "24.11.2026",
+      "days": [
+        "Mo",
+        "Tu",
+        "We",
+        "Th",
+        "Fr"
+      ],
+      "times": [
+        "13:30"
+      ],
+      "spot": "73e478be",
+      "sent": "2026-11-23T11:12:33Z"
+    },
+    {
+      "title": "GESCHENKKARTE",
+      "category": "commercial",
+      "type": "weekly",
+      "start": "24.11.2026",
+      "days": [
+        "Mo",
+        "Tu",
+        "We",
+        "Th",
+        "Fr",
+        "Sa"
+      ],
+      "times": [
+        "14:00"
+      ],
+      "spot": "d4c505e6",
+      "sent": "2026-11-23T13:24:32Z"
+    },
+    {
+      "title": "IKEA FOOD Zimtschnecken 2+1",
+      "category": "commercial",
+      "type": "weekly",
+      "start": "24.11.2026",
+      "days": [
+        "Mo",
+        "Tu",
+        "We",
+        "Th",
+        "Fr"
+      ],
+      "times": [
+        "18:30"
+      ],
+      "spot": "75a1fd47",
+      "sent": "2026-11-23T13:31:38Z"
+    },
+    {
+      "title": "IKEA FOOD Zimtschnecken 2+1",
+      "category": "commercial",
+      "type": "weekly",
+      "start": "25.11.2026",
+      "days": [
+        "Mo",
+        "Tu",
+        "We",
+        "Th",
+        "Fr",
+        "Sa"
+      ],
+      "times": [
+        "10:30"
+      ],
+      "spot": "75a1fd47",
+      "sent": "2026-11-24T09:29:20Z"
+    },
+    {
+      "title": "12:30 IKEA FOOD Zimtschnecken 2+1",
+      "category": "commercial",
+      "type": "single",
+      "start": "01.12.2026",
+      "times": [
+        "12:30"
+      ],
+      "spot": "da9cb6cf",
+      "sent": "2026-12-01T10:40:58Z"
+    },
+    {
+      "title": "12:30 IKEA FOOD Zimtschnecken 2+1",
+      "category": "commercial",
+      "type": "weekly",
+      "start": "02.12.2026",
+      "days": [
+        "Mo",
+        "Tu",
+        "We",
+        "Th",
+        "Fr",
+        "Sa"
+      ],
+      "times": [
+        "12:30"
+      ],
+      "spot": "da9cb6cf",
+      "sent": "2026-12-01T10:40:58Z"
+    },
+    {
+      "title": "16:30 IKEA FOOD Zimtschnecken 2+1",
+      "category": "commercial",
+      "type": "single",
+      "start": "01.12.2026",
+      "times": [
+        "16:30"
+      ],
+      "spot": "da9cb6cf",
+      "sent": "2026-12-01T10:48:20Z"
+    },
+    {
+      "title": "16:30 IKEA FOOD Zimtschnecken 2+1",
+      "category": "commercial",
+      "type": "weekly",
+      "start": "02.12.2026",
+      "days": [
+        "Mo",
+        "Tu",
+        "We",
+        "Th",
+        "Fr",
+        "Sa"
+      ],
+      "times": [
+        "16:30"
+      ],
+      "spot": "da9cb6cf",
+      "sent": "2026-12-01T10:48:20Z"
+    },
+    {
+      "title": "KW 49 - 13:00 MO-FR Angebot der Woche",
+      "category": "special",
+      "type": "single",
+      "start": "05.12.2026",
+      "times": [
+        "15:00"
+      ],
+      "spot": "5bafb02e",
+      "sent": "2026-12-01T14:08:51Z"
+    },
+    {
+      "title": "GESCHENKKARTE",
+      "category": "commercial",
+      "type": "weekly",
+      "start": "02.12.2026",
+      "days": [
+        "Sa"
+      ],
+      "times": [
+        "16:00"
+      ],
+      "spot": "d4c505e6",
+      "sent": "2026-12-01T14:13:10Z"
+    },
+    {
+      "title": "SCAN UND PAY",
+      "category": "standard",
+      "type": "weekly",
+      "start": "02.12.2026",
+      "days": [
+        "Sa"
+      ],
+      "times": [
+        "17:00"
+      ],
+      "spot": "8475e2cd",
+      "sent": "2026-12-01T14:45:55Z"
+    },
+    {
+      "title": "KW50 Angebot der Woche",
+      "category": "special",
+      "type": "weekly",
+      "start": "07.12.2026",
+      "days": [
+        "Mo",
+        "Tu",
+        "We",
+        "Th",
+        "Fr",
+        "Sa"
+      ],
+      "times": [
+        "13:00"
+      ],
+      "spot": "1c2608dd",
+      "sent": "2026-12-01T15:19:46Z",
+      "end": "12.12.2026"
+    },
+    {
+      "title": "8.12 IKEA FAMILY",
+      "category": "standard",
+      "type": "single",
+      "start": "08.12.2026",
+      "times": [
+        "10:15"
+      ],
+      "spot": "73e478be",
+      "sent": "2026-12-02T12:16:26Z"
+    },
+    {
+      "title": "8.12 17:45 Closing",
+      "category": "closing",
+      "type": "single",
+      "start": "08.12.2026",
+      "times": [
+        "17:45"
+      ],
+      "spot": "f34b3cf8",
+      "sent": "2026-12-02T12:41:05Z"
+    },
+    {
+      "title": "8.12 17:30 Closing",
+      "category": "closing",
+      "type": "single",
+      "start": "08.12.2026",
+      "times": [
+        "17:30"
+      ],
+      "spot": "5267d503",
+      "sent": "2026-12-02T12:41:25Z"
+    },
+    {
+      "title": "8.12 GESCHENKKARTE",
+      "category": "commercial",
+      "type": "single",
+      "start": "08.12.2026",
+      "times": [
+        "11:00"
+      ],
+      "spot": "d4c505e6",
+      "sent": "2026-12-02T12:44:50Z"
+    },
+    {
+      "title": "8.12 IKEA FOOD - Mittagsangebot Schnitzel mit Pommes",
+      "category": "commercial",
+      "type": "single",
+      "start": "08.12.2026",
+      "times": [
+        "12:00"
+      ],
+      "spot": "8d2f7f13",
+      "sent": "2026-12-02T12:46:13Z"
+    },
+    {
+      "title": "8.12 IKEA FOOD Zimtschnecken 2+1",
+      "category": "commercial",
+      "type": "single",
+      "start": "08.12.2026",
+      "times": [
+        "12:30"
+      ],
+      "spot": "da9cb6cf",
+      "sent": "2026-12-02T12:46:37Z"
+    },
+    {
+      "title": "8.12 KW50 Angebot der Woche",
+      "category": "special",
+      "type": "single",
+      "start": "08.12.2026",
+      "times": [
+        "13:00"
+      ],
+      "spot": "1c2608dd",
+      "sent": "2026-12-02T12:48:05Z"
+    },
+    {
+      "title": "8.12. IKEA FOOD Zimtschnecken 2+1",
+      "category": "commercial",
+      "type": "single",
+      "start": "08.12.2026",
+      "times": [
+        "10:30"
+      ],
+      "spot": "da9cb6cf",
+      "sent": "2026-12-02T12:50:53Z"
+    },
+    {
+      "title": "8.12 Zweite-Chance-Markt",
+      "category": "standard",
+      "type": "single",
+      "start": "08.12.2026",
+      "times": [
+        "13:30"
+      ],
+      "spot": "4db4310f",
+      "sent": "2026-12-02T12:57:17Z"
+    },
+    {
+      "title": "8.12. GESCHENKKARTE",
+      "category": "commercial",
+      "type": "single",
+      "start": "08.12.2026",
+      "times": [
+        "14:00"
+      ],
+      "spot": "d4c505e6",
+      "sent": "2026-12-02T12:58:07Z"
+    },
+    {
+      "title": "8.12. KW50 Angebot der Woche",
+      "category": "special",
+      "type": "single",
+      "start": "08.12.2026",
+      "times": [
+        "15:30"
+      ],
+      "spot": "1c2608dd",
+      "sent": "2026-12-02T13:00:27Z"
+    },
+    {
+      "title": "8.12. - GESCHENKKARTE",
+      "category": "commercial",
+      "type": "single",
+      "start": "08.12.2026",
+      "times": [
+        "16:00"
+      ],
+      "spot": "d4c505e6",
+      "sent": "2026-12-02T13:01:40Z"
+    },
+    {
+      "title": "8.12. - IKEA FOOD Zimtschnecken 2+1",
+      "category": "commercial",
+      "type": "single",
+      "start": "08.12.2026",
+      "times": [
+        "16:30"
+      ],
+      "spot": "da9cb6cf",
+      "sent": "2026-12-02T13:02:13Z"
+    },
+    {
+      "title": "8.12. - SCAN UND PAY",
+      "category": "standard",
+      "type": "single",
+      "start": "08.12.2026",
+      "times": [
+        "17:00"
+      ],
+      "spot": "8475e2cd",
+      "sent": "2026-12-02T13:03:08Z"
+    },
+    {
+      "title": "8.12 Scan und Pay",
+      "category": "standard",
+      "type": "single",
+      "start": "08.12.2026",
+      "times": [
+        "11:30"
+      ],
+      "spot": "8475e2cd",
+      "sent": "2026-12-02T13:08:09Z"
+    },
+    {
+      "title": "8.12. Scan und Pay",
+      "category": "standard",
+      "type": "single",
+      "start": "08.12.2026",
+      "times": [
+        "14:30"
+      ],
+      "spot": "8475e2cd",
+      "sent": "2026-12-02T13:12:14Z"
+    },
+    {
+      "title": "8.12 IKEA Business",
+      "category": "standard",
+      "type": "single",
+      "start": "08.12.2026",
+      "times": [
+        "15:00"
+      ],
+      "spot": "eccc3787",
+      "sent": "2026-12-02T13:10:59Z"
+    },
+    {
+      "title": "KW50 Angebot der Woche",
+      "category": "special",
+      "type": "weekly",
+      "start": "07.12.2026",
+      "days": [
+        "Mo",
+        "We",
+        "Th",
+        "Fr"
+      ],
+      "times": [
+        "15:30"
+      ],
+      "spot": "1c2608dd",
+      "sent": "2026-12-02T14:26:45Z",
+      "end": "12.12.2026"
+    },
+    {
+      "title": "KW 50 Angebot der Woche",
+      "category": "special",
+      "type": "single",
+      "start": "12.12.2026",
+      "times": [
+        "15:00"
+      ],
+      "spot": "1c2608dd",
+      "sent": "2026-12-02T14:40:25Z"
+    },
+    {
+      "title": "20:30 Closing",
+      "category": "closing",
+      "type": "weekly",
+      "start": "28.12.2026",
+      "days": [
+        "Mo",
+        "Tu",
+        "We"
+      ],
+      "times": [
+        "20:30"
+      ],
+      "spot": "083eb80e",
+      "sent": "2026-12-02T14:46:26Z",
+      "end": "30.12.2026"
+    },
+    {
+      "title": "31.12. 14:45 Closing",
+      "category": "closing",
+      "type": "single",
+      "start": "31.12.2026",
+      "times": [
+        "14:45"
+      ],
+      "spot": "7edfb55f",
+      "sent": "2026-12-02T14:54:07Z"
+    },
+    {
+      "title": "31.12. 14:30 Closing",
+      "category": "closing",
+      "type": "single",
+      "start": "31.12.2026",
+      "times": [
+        "14:30"
+      ],
+      "spot": "a310fb27",
+      "sent": "2026-12-02T14:54:32Z"
+    },
+    {
+      "title": "20:30 Closing",
+      "category": "closing",
+      "type": "weekly",
+      "start": "04.01.2027",
+      "days": [
+        "Mo",
+        "Tu"
+      ],
+      "times": [
+        "20:30"
+      ],
+      "spot": "083eb80e",
+      "sent": "2026-12-02T14:55:19Z",
+      "end": "05.01.2027"
+    },
+    {
+      "title": "20:45 Closing",
+      "category": "closing",
+      "type": "weekly",
+      "start": "04.01.2027",
+      "days": [
+        "Mo",
+        "Tu"
+      ],
+      "times": [
+        "20:45"
+      ],
+      "spot": "4ab6ec6c",
+      "sent": "2026-12-02T14:55:53Z",
+      "end": "05.01.2027"
+    },
+    {
+      "title": "20:45 Closing",
+      "category": "closing",
+      "type": "weekly",
+      "start": "28.12.2026",
+      "days": [
+        "Mo",
+        "Tu",
+        "We"
+      ],
+      "times": [
+        "20:45"
+      ],
+      "spot": "4ab6ec6c",
+      "sent": "2026-12-02T15:04:06Z",
+      "end": "30.12.2026"
+    },
+    {
+      "title": "SA Winteraktion",
+      "category": "special",
+      "type": "single",
+      "start": "05.12.2026",
+      "times": [
+        "10:45",
+        "11:15",
+        "11:45",
+        "12:15",
+        "12:45",
+        "13:15",
+        "13:45",
+        "14:15",
+        "14:45"
+      ],
+      "spot": "d0270d10",
+      "sent": "2026-12-03T13:10:04Z"
+    },
+    {
+      "title": "MO, DI Winteraktion",
+      "category": "special",
+      "type": "weekly",
+      "start": "07.12.2026",
+      "days": [
+        "Mo",
+        "Tu"
+      ],
+      "times": [
+        "10:45",
+        "11:15",
+        "11:45",
+        "12:15",
+        "12:45",
+        "13:15",
+        "13:45",
+        "14:15",
+        "14:45",
+        "15:15"
+      ],
+      "spot": "6a15cb48",
+      "sent": "2026-12-03T13:15:29Z",
+      "end": "08.12.2026"
+    },
+    {
+      "title": "MO, DI Winteraktion",
+      "category": "special",
+      "type": "single",
+      "start": "08.12.2026",
+      "times": [
+        "10:45",
+        "11:15",
+        "11:45",
+        "12:15",
+        "12:45",
+        "13:15",
+        "13:45",
+        "14:15",
+        "14:45",
+        "15:15"
+      ],
+      "spot": "6a15cb48",
+      "sent": "2026-12-03T13:25:40Z"
+    },
+    {
+      "title": "KW51 + 52 Angebot der Woche",
+      "category": "special",
+      "type": "weekly",
+      "start": "14.12.2026",
+      "days": [
+        "Mo",
+        "Tu",
+        "We",
+        "Th",
+        "Fr"
+      ],
+      "times": [
+        "15:30"
+      ],
+      "spot": "710e8829",
+      "sent": "2026-12-03T14:00:03Z",
+      "end": "27.12.2026"
+    },
+    {
+      "title": "KW51+52 Angebot der Woche",
+      "category": "special",
+      "type": "weekly",
+      "start": "14.12.2026",
+      "days": [
+        "Mo",
+        "Tu",
+        "We",
+        "Th",
+        "Fr",
+        "Sa"
+      ],
+      "times": [
+        "13:00"
+      ],
+      "spot": "04886895",
+      "sent": "2026-12-03T13:58:59Z",
+      "end": "27.12.2026"
+    },
+    {
+      "title": "KW51 + 52 Angebot der Woche",
+      "category": "special",
+      "type": "single",
+      "start": "19.12.2026",
+      "times": [
+        "15:00"
+      ],
+      "spot": "710e8829",
+      "sent": "2026-12-03T14:06:43Z"
+    },
+    {
+      "title": "9:30 MO-DO FRÜHSTÜCK",
+      "category": "commercial",
+      "type": "single",
+      "start": "31.12.2026",
+      "times": [
+        "09:30"
+      ],
+      "spot": "1ce8cfff",
+      "sent": "2026-12-03T14:35:03Z"
+    },
+    {
+      "title": "IKEA FOOD - Mittagsangebot Schnitzel mit Pommes",
+      "category": "commercial",
+      "type": "single",
+      "start": "31.12.2026",
+      "times": [
+        "12:00"
+      ],
+      "spot": "8d2f7f13",
+      "sent": "2026-12-03T14:37:46Z"
+    },
+    {
+      "title": "IKEA FAMILY",
+      "category": "standard",
+      "type": "single",
+      "start": "31.12.2026",
+      "times": [
+        "13:30"
+      ],
+      "spot": "73e478be",
+      "sent": "2026-12-03T14:38:56Z"
+    },
+    {
+      "title": "GESCHENKKARTE",
+      "category": "commercial",
+      "type": "single",
+      "start": "31.12.2026",
+      "times": [
+        "14:00"
+      ],
+      "spot": "d4c505e6",
+      "sent": "2026-12-03T14:39:31Z"
+    }
+  ],
+  "notices": [
+    {
+      "id": "80a26c3f",
+      "title": "18:00 DO - Zweite Chance Markt",
+      "category": "commercial",
+      "type": "weekly",
+      "start": "26.11.2026",
+      "days": [
+        "Fr"
+      ],
+      "times": [
+        "18:00"
+      ],
+      "problems": [
+        "18:00 (Fr) ist schon mit „18:00 MO, DI, MI, FR - Zweite Chance Markt“ belegt."
+      ],
+      "fixes": [
+        "Im Scheduler mit einer anderen Zeit neu einplanen.\nOder: mit „Replace Current Spot“ neu einplanen, wenn dieser Spot „18:00 MO, DI, MI, FR - Zweite Chance Markt“ ersetzen soll."
+      ],
+      "since": "20.11.2026",
+      "sent": "2026-11-20T10:08:48Z"
+    },
+    {
+      "id": "c2376195",
+      "title": "KW 48  Angebot der Woche",
+      "category": "special",
+      "type": "weekly",
+      "start": "23.11.2026",
+      "end": "28.11.2026",
+      "days": [
+        "Mo",
+        "Tu",
+        "We",
+        "Th",
+        "Fr"
+      ],
+      "times": [
+        "15:30"
+      ],
+      "problems": [
+        "15:30 (Mo–Fr) ist schon mit „KW 48 -  Angebot der Woche“ belegt."
+      ],
+      "fixes": [
+        "Im Scheduler mit einer anderen Zeit neu einplanen.\nOder: mit „Replace Current Spot“ neu einplanen, wenn dieser Spot „KW 48 -  Angebot der Woche“ ersetzen soll."
+      ],
+      "since": "20.11.2026",
+      "sent": "2026-11-20T13:13:32Z"
+    },
+    {
+      "id": "eccc3787",
+      "title": "IKEA Business",
+      "category": "standard",
+      "type": "weekly",
+      "start": "05.12.2026",
+      "days": [
+        "Sa"
+      ],
+      "times": [
+        "15:00"
+      ],
+      "problems": [
+        "Nicht ersetzt: „KW 49 - 13:00 MO-FR Angebot der Woche“ läuft auch zu anderen Zeiten. Ein Spot muss immer ganz ersetzt werden."
+      ],
+      "fixes": [
+        "Im Scheduler so neu einplanen, dass dieser Spot alle Zeiten von „KW 49 - 13:00 MO-FR Angebot der Woche“ übernimmt.\nOder: zuerst „KW 49 - 13:00 MO-FR Angebot der Woche“ ohne diese Zeiten neu einplanen."
+      ],
+      "since": "01.12.2026",
+      "sent": "2026-12-02T14:35:44Z"
+    },
+    {
+      "id": "da9cb6cf",
+      "title": "IKEA FOOD Zimtschnecken 2+1",
+      "category": "commercial",
+      "type": "single",
+      "start": "31.12.2026",
+      "times": [
+        "12:30"
+      ],
+      "problems": [
+        "Es gibt schon einen Spot „IKEA FOOD Zimtschnecken 2+1“ mit einer anderen Audiodatei."
+      ],
+      "fixes": [
+        "Im Scheduler mit der Audiodatei des bestehenden Spots neu einplanen.\nOder: mit eigenem Titel neu einplanen, wenn beide laufen sollen."
+      ],
+      "since": "03.12.2026",
+      "sent": "2026-12-03T14:38:12Z"
+    }
+  ]
+}
