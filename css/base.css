@@ -161,19 +161,19 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
   border-radius: 9px;
   font-size: 14px;
   letter-spacing: var(--ls-nav);
-  color: var(--text-60);
+  color: var(--text-55);
   text-align: left;
   transition: background var(--transition), color var(--transition);
 }
 
 .nav-item .icon { width: 15px; height: 15px; flex: none; }
 
-.nav-item:hover { background: var(--hover); color: var(--text-80); }
+.nav-item:hover { background: var(--hover); color: var(--text-66); }
 
 .nav-item.is-active,
 .nav-item.is-active:hover {
-  background: var(--white-10);   /* ausgewählt: getönt statt weiß, Schrift weiß */
-  color: var(--text-100);
+  background: var(--white-10);   /* ausgewählt: getönt statt weiß */
+  color: var(--text-80);
 }
 
 /* Entwurf in Arbeit */
@@ -190,12 +190,12 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
 }
 
 .nav-item.has-draft .nav-item__dot { display: block; }
-.nav-item.is-active .nav-item__dot { background: var(--text-100); }
+.nav-item.is-active .nav-item__dot { background: var(--text-80); }
 
 .sidebar__section-label {
   font-size: var(--fs-section);
   letter-spacing: var(--ls-section);
-  color: var(--text-40);
+  color: var(--text-25);
   margin: 22px 0 7px;
   padding: 0 12px;                 /* linksbündig mit den Icons der Menüpunkte */
 }
