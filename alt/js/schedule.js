@@ -37,8 +37,19 @@ const CATEGORIES = [
   { value: 'closing',    label: 'Opening/Closing', color: 'var(--cat-closing)' },
   { value: 'standard',   label: 'Standard',        color: 'var(--cat-standard)' },
   { value: 'commercial', label: 'Commercial',      color: 'var(--cat-commercial)' },
+  { value: 'marketing',  label: 'Marketing',       color: 'var(--cat-marketing)' },
   { value: 'special',    label: 'Special',         color: 'var(--cat-special)' },
 ];
+/* Marketing-Farbe: wie im neuen Calendar gewählt (gleicher Browser-Speicher) */
+const applyMarketingColor = () => {
+  try {
+    const c = localStorage.getItem('sounddna-marketing-color');
+    if (c) document.documentElement.style.setProperty('--cat-marketing', c);
+  } catch { /* ohne Speicher */ }
+};
+applyMarketingColor();
+window.addEventListener('storage', e => { if (e.key === 'sounddna-marketing-color') applyMarketingColor(); });
+
 const catOf    = id => CATEGORIES.find(c => c.value === id) || {};
 const catColor = id => catOf(id).color || 'transparent';
 const catLabel = id => catOf(id).label || '';
@@ -49,6 +60,7 @@ const CAT_VARS = ['--cat', '--cat-tint', '--cat-tint-strong'];
 function catVars(id) {
   const v = { '--cat': catColor(id), '--cat-tint': '', '--cat-tint-strong': '' };
   if (id === 'commercial') { v['--cat-tint'] = 'var(--cat-tint-commercial)'; v['--cat-tint-strong'] = 'var(--cat-tint-commercial-strong)'; }
+  if (id === 'marketing') { v['--cat-tint'] = 'var(--cat-tint-marketing)'; v['--cat-tint-strong'] = 'var(--cat-tint-marketing-strong)'; }
   return v;
 }
 const catStyle = id => Object.entries(catVars(id)).filter(([, v]) => v).map(([k, v]) => `${k}:${v};`).join('');
@@ -1245,9 +1257,9 @@ const CLOSING = { ...PLAN, category: 'closing' };   /* Schlussdurchsagen – gan
    halten sich an dieselben Regeln, die der Scheduler prüft. */
 const demoSchedules = [
   { ...PLAN, title: 'IKEA FOOD Frühstücksangebot',        category: 'commercial', days: MO_SA, times: ['09:00', '09:45'] },
-  { ...PLAN, title: 'IKEA FAMILY Durchsage',              category: 'standard',   days: NO_WE, times: ['10:00', '13:00', '16:00', '19:00'] },
-  { ...PLAN, title: 'IKEA FAMILY Durchsage (Mittwoch)',   category: 'standard',   days: ['We'], times: ['10:00', '13:00', '19:00'] },
-  { ...PLAN, title: 'IKEA FAMILY Durchsage (Samstag)',    category: 'standard',   days: ['Sa'], times: ['10:00', '13:00', '16:00'] },
+  { ...PLAN, title: 'IKEA FAMILY Durchsage',              category: 'marketing',  days: NO_WE, times: ['10:00', '13:00', '16:00', '19:00'] },
+  { ...PLAN, title: 'IKEA FAMILY Durchsage (Mittwoch)',   category: 'marketing',  days: ['We'], times: ['10:00', '13:00', '19:00'] },
+  { ...PLAN, title: 'IKEA FAMILY Durchsage (Samstag)',    category: 'marketing',  days: ['Sa'], times: ['10:00', '13:00', '16:00'] },
   { ...PLAN, title: 'SCAN & PAY Durchsage',               category: 'standard',   days: NO_WE, times: ['10:30', '12:30', '15:30', '17:30'] },
   { ...PLAN, title: 'SCAN & PAY Durchsage (Mittwoch)',    category: 'standard',   days: ['We'], times: ['10:30', '12:30'] },
   { ...PLAN, title: 'SCAN & PAY Durchsage (Samstag)',     category: 'standard',   days: ['Sa'], times: ['11:30', '13:30', '15:30'] },

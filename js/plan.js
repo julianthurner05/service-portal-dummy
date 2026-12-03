@@ -23,15 +23,37 @@ const CATEGORIES = [
   { value: 'closing',    label: 'Opening/Closing', color: 'var(--cat-closing)' },
   { value: 'standard',   label: 'Standard',        color: 'var(--cat-standard)' },
   { value: 'commercial', label: 'Commercial',      color: 'var(--cat-commercial)' },
+  { value: 'marketing',  label: 'Marketing',       color: 'var(--cat-marketing)' },
   { value: 'special',    label: 'Special',         color: 'var(--cat-special)' },
 ];
 const catOf    = id => CATEGORIES.find(c => c.value === id) || {};
 const catColor = id => catOf(id).color || 'transparent';
 
+/* Marketing: Farbe noch offen – Kandidaten, die sich von Grün, Gelb, Rot und
+   Blau klar abheben; im Calendar an der Gruppe „Marketing“ umschaltbar, die
+   Wahl bleibt im Browser (auch für den Scheduler (alt)) */
+const MARKETING_COLORS = [
+  { value: '#8f6cf0', label: 'Violet' },
+  { value: '#c95ccf', label: 'Magenta' },
+  { value: '#ea8a45', label: 'Orange' },
+  { value: '#2fb3aa', label: 'Teal' },
+];
+const MARKETING_KEY = 'sounddna-marketing-color';
+let marketingColor = MARKETING_COLORS[0].value;
+
+function setMarketingColor(color, save = true) {
+  if (!MARKETING_COLORS.some(c => c.value === color)) return;
+  marketingColor = color;
+  document.documentElement.style.setProperty('--cat-marketing', color);
+  if (save) try { localStorage.setItem(MARKETING_KEY, color); } catch { /* ohne Speicher */ }
+}
+try { setMarketingColor(localStorage.getItem(MARKETING_KEY), false); } catch { /* ohne Speicher */ }
+
 /* Kategorie-Variablen als Style-String (Commercial/Gelb bekommt mehr Farbanteil) */
 function catStyle(id) {
   const v = { '--cat': catColor(id) };
   if (id === 'commercial') { v['--cat-tint'] = 'var(--cat-tint-commercial)'; v['--cat-tint-strong'] = 'var(--cat-tint-commercial-strong)'; }
+  if (id === 'marketing') { v['--cat-tint'] = 'var(--cat-tint-marketing)'; v['--cat-tint-strong'] = 'var(--cat-tint-marketing-strong)'; }
   return Object.entries(v).map(([k, val]) => `${k}:${val};`).join('');
 }
 
@@ -284,7 +306,7 @@ const SPOT_LIBRARY = [
   { title: 'Weihnachtsöffnungszeiten Hinweis', category: 'special' },
   { title: 'IKEA Family Punkte Aktion Juli',   category: 'commercial' },
   { title: 'IKEA FOOD Frühstücksangebot',      category: 'commercial' },
-  { title: 'IKEA FAMILY Durchsage',            category: 'standard' },
+  { title: 'IKEA FAMILY Durchsage',            category: 'marketing' },
   { title: 'SCAN & PAY Durchsage',             category: 'standard' },
   { title: 'IKEA Geschenkkarte Durchsage',     category: 'standard' },
   { title: 'Neuer Gesenkter Preis Durchsage',  category: 'commercial' },
@@ -775,7 +797,7 @@ function clearPlanHistory() {
    Basisplan im Code ändert.
    --------------------------------------------------------------- */
 const PLAN_KEY = 'sounddna-plan';
-const PLAN_VERSION = 6;
+const PLAN_VERSION = 7;
 const UNSAVED_KEY = 'sounddna-unsaved';
 const ROLE_KEY = 'sounddna-role';
 const STORE_KEY = 'sounddna-store';
