@@ -92,22 +92,17 @@ function renderCalendar() {
       <div class="cal-col__head">${DAY_NAMES[di].slice(0, 3)}<span class="cal-col__date">${date.getDate()}</span></div>
       <div class="cal-col__body">`;
 
-    /* Feiertag / Sonderöffnungszeit: ab Ladenschluss ein gesperrter Block
-       mit dem Namen des Tages */
-    const sp = specialDay(date);
-    const closedFrom = sp ? (sp.hours ? slotIndex(sp.hours[1]) : 0) : CAL_SLOTS;
+    /* geschlossener Tag (Feiertag): ein Block über den ganzen Tag, gezeichnet
+       wie die Quiet Hour – wie im calendar-iframe */
+    if (!isOpen(date)) {
+      html += `<div class="cal-quiet${played > 0 ? ' is-past' : ''}" data-rows="${CAL_SLOTS}" style="height: calc(${CAL_SLOTS} * var(--slot-h) + ${CAL_SLOTS - 1} * var(--slot-gap))">Closed</div>
+        </div></div>`;
+      return;
+    }
 
     for (let s = 0; s < CAL_SLOTS; s++) {
       const past = s < played;
       const pastCls = past ? ' is-past' : '';
-      if (s >= closedFrom) {
-        const n = CAL_SLOTS - s;
-        const meta = sp.hours ? `Open ${parseInt(sp.hours[0], 10)}–${parseInt(sp.hours[1], 10)}` : 'Closed';
-        html += `<div class="cal-closed${pastCls}" data-rows="${n}" style="height: calc(${n} * var(--slot-h) + ${n - 1} * var(--slot-gap))">
-            <span class="cal-closed__name">${escapeHtml(sp.name)}</span><span class="cal-closed__meta">${meta}</span>
-          </div>`;
-        break;
-      }
       const it = items.find(i => i.day === di && i.slot === s);
       if (it) {
         const spot = spotById(it.spotId);
@@ -130,8 +125,7 @@ function renderCalendar() {
         continue;
       }
 
-      const closed = !isOpen(date, slotTime(s));
-      html += `<div class="cal-slot cal-cell${closed ? ' cal-slot--closed' : ''}${pastCls}" data-day="${di}" data-slot="${s}">
+      html += `<div class="cal-slot cal-cell${pastCls}" data-day="${di}" data-slot="${s}">
           <div class="cal-slot__inner"></div>
         </div>`;
     }
@@ -284,7 +278,7 @@ function renderNowLine() {
   const body = col.querySelector('.cal-col__body');
   /* Zeilen-Elemente decken die Reihen ab (Quiet-Blöcke mehrere) – Position aus dem DOM */
   let row = 0;
-  for (const el of body.querySelectorAll('.cal-slot, .cal-quiet, .cal-closed')) {
+  for (const el of body.querySelectorAll('.cal-slot, .cal-quiet')) {
     const span = parseInt(el.dataset.rows, 10) || 1;
     if (Math.floor(s) < row + span) {
       const line = document.createElement('div');
@@ -323,7 +317,7 @@ const isCopy = e => calDrag && calDrag.from === 'grid' && e.altKey;
 
 const dropCell = e => {
   const cell = e.target.closest('.cal-cell');
-  return cell && !cell.classList.contains('cal-slot--closed') && !cell.classList.contains('is-past') ? cell : null;
+  return cell && !cell.classList.contains('is-past') ? cell : null;
 };
 
 function clearDropMarks() {

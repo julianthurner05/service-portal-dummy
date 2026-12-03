@@ -136,9 +136,12 @@ function hoursOn(date) {
   return sp ? sp.hours : STORE_HOURS[dayIdx(date)];
 }
 
-function isOpen(date, time) {
-  const h = hoursOn(date);
-  return !!h && minutesOf(time) >= minutesOf(h[0]) && minutesOf(time) < minutesOf(h[1]);
+/* Wie im calendar-iframe: an jedem offenen Tag durchgehend Slots von 09:00
+   bis 21:00 – die Öffnungszeit schränkt nichts ein, wann Spots laufen, legt
+   der Store selbst fest. Zu sind nur geschlossene Tage (Sonntag, Feiertag);
+   auch eine verkürzte Sonderöffnungszeit (Heiligabend) sperrt nichts. */
+function isOpen(date) {
+  return !!hoursOn(date);
 }
 
 function isQuiet(dayI, time) {
@@ -161,7 +164,7 @@ const weekDates = monday => [...Array(7)].map((_, i) => { const d = new Date(mon
 const calWeekDays = monday => weekDates(monday).slice(0, CAL_DAYS);
 
 /* frei bespielbar: offen und keine Quiet Hour */
-const cellBlocked = (date, slot) => !isOpen(date, slotTime(slot)) || isQuiet(dayIdx(date), slotTime(slot));
+const cellBlocked = (date, slot) => !isOpen(date) || isQuiet(dayIdx(date), slotTime(slot));
 
 /* ---------------------------------------------------------------
    Änderungen melden – Calendar, Home und SpotTool hören mit
@@ -394,11 +397,9 @@ function seriesOn(r, date, dayI) {
   return d >= r.start && (!r.end || d <= r.end);
 }
 
-/* an einem Wochentag grundsätzlich nicht zu vergeben: zu oder Stille Stunde */
+/* an einem Wochentag grundsätzlich nicht zu vergeben: Tag zu oder Stille Stunde */
 function weekdayBlocked(dayI, slot) {
-  const t = slotTime(slot);
-  const h = STORE_HOURS[dayI];
-  return !h || minutesOf(t) < minutesOf(h[0]) || minutesOf(t) >= minutesOf(h[1]) || isQuiet(dayI, t);
+  return !STORE_HOURS[dayI] || isQuiet(dayI, slotTime(slot));
 }
 
 /* Serien eines Spots zusammenlegen, die an ihren Tagen dieselben Uhrzeiten
@@ -770,7 +771,7 @@ function clearPlanHistory() {
    Basisplan im Code ändert.
    --------------------------------------------------------------- */
 const PLAN_KEY = 'sounddna-plan';
-const PLAN_VERSION = 8;
+const PLAN_VERSION = 9;
 const UNSAVED_KEY = 'sounddna-unsaved';
 const ROLE_KEY = 'sounddna-role';
 const STORE_KEY = 'sounddna-store';

@@ -52,7 +52,11 @@
    (über den unteren Innenabstand hinaus). Sie stehen unter dem Raster statt
    darüber – ganz unten angekommen, ist also auch die letzte Zeile frei. */
 .cal-bars {
-  --weekbar-bg: color-mix(in srgb, #ffffff 10%, var(--menu-blau));
+  /* wie die Menüleiste der Website (dunkel): Dunkelblau zu 80 %, dahinter
+     verschwommen, feine helle Kontur */
+  --weekbar-bg: rgba(12, 14, 41, 0.8);
+  --weekbar-line: 0.25px solid rgba(255, 255, 255, 0.2);
+  --weekbar-hover: var(--white-10);
   position: sticky;
   bottom: calc(28px - var(--main-pad-b));
   z-index: 70;
@@ -63,7 +67,7 @@
   align-items: stretch;            /* beide Leisten gleich breit, bündig übereinander */
 }
 
-/* hellere Fläche als alles darunter – hebt sich vom Kalender klar ab */
+/* dunkles Glas über dem Kalender */
 .cal-weekbar {
   display: flex;
   align-items: center;
@@ -71,15 +75,18 @@
   height: 42px;
   padding: 0 6px;
   background: var(--weekbar-bg);
+  border: var(--weekbar-line);
   border-radius: 12px;
   box-shadow: var(--shadow);
+  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
 }
 
 .cal-weekbar .cal-week__label { color: var(--text-100); }
 .cal-weekbar .cal-week__nav,
 .cal-weekbar .cal-today { color: var(--text-80); }
 .cal-weekbar .cal-week__nav:hover,
-.cal-weekbar .cal-today:hover { background: var(--white-14); color: var(--text-100); }
+.cal-weekbar .cal-today:hover { background: var(--weekbar-hover); color: var(--text-100); }
 
 .cal-weekbar__divider { flex: none; width: 1px; height: 18px; margin: 0 4px; background: var(--white-25); }
 
@@ -97,7 +104,7 @@
   color: var(--text-100);
 }
 .cal-store .dropdown__toggle:hover,
-.cal-store.is-open .dropdown__toggle { background: var(--white-14); }
+.cal-store.is-open .dropdown__toggle { background: var(--weekbar-hover); }
 .cal-store .dropdown__value { min-width: 0; }
 .cal-store .dropdown__value span { overflow: hidden; text-overflow: ellipsis; }
 .cal-store .dropdown__menu {
@@ -136,8 +143,11 @@
   padding: 0 6px 0 14px;
   white-space: nowrap;
   background: var(--weekbar-bg);
+  border: var(--weekbar-line);
   border-radius: 12px;
   box-shadow: var(--shadow);
+  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
   opacity: 0;
   transition: opacity var(--dur-fast) var(--ease);
 }
@@ -174,7 +184,7 @@
 
 /* Klick auf die Woche: Datepicker öffnet nach oben */
 .cal-week__jump { position: relative; }
-.cal-weekbar .cal-week__label:hover { background: var(--white-14); }
+.cal-weekbar .cal-week__label:hover { background: var(--weekbar-hover); }
 .cal-week__jump .datepicker {
   top: auto;
   bottom: calc(100% + 14px);
@@ -304,7 +314,6 @@
 }
 
 /* außerhalb der Öffnungszeit: fast unsichtbar */
-.cal-slot--closed .cal-slot__inner { background: transparent; }
 
 /* Trefferfläche reicht bis in die halbe Lücke – kein „Loch“ zwischen den Zellen */
 .cal-cell::before {
@@ -325,8 +334,7 @@
    der abgelegte Slot und die Vorschau – so sähen die neuen Slots aus –
    stehen in voller Farbe davor */
 .calendar-view.is-editing .cal-item:not(.is-target),
-.calendar-view.is-editing .cal-quiet,
-.calendar-view.is-editing .cal-closed { opacity: 0.5; }
+.calendar-view.is-editing .cal-quiet { opacity: 0.5; }
 .calendar-view.is-editing .cal-item { transition: opacity var(--dur) var(--ease); pointer-events: none; }
 
 /* schon gespielt (vergangene Tage, heute bis jetzt): ausgegraut wie im
@@ -462,21 +470,6 @@
   letter-spacing: var(--ls-small);
   color: var(--text-25);
 }
-
-/* Feiertag / nach Ladenschluss an einem Sondertag: gesperrter Block */
-.cal-closed {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 3px;
-  border-radius: 6px;
-  background: var(--white-3);
-  text-align: center;
-}
-
-.cal-closed__name { font-size: var(--fs-small); letter-spacing: var(--ls-small); color: var(--text-55); }
-.cal-closed__meta { font-size: 10.5px; letter-spacing: var(--ls-small); color: var(--text-25); }
 
 /* Jetzt-Linie in der heutigen Spalte */
 .cal-now {
