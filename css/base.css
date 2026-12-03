@@ -134,14 +134,14 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
   border-right: var(--hairline-side);
 }
 
-/* Logo-Feld oben: Logo mittig, Innenabstand wie die Menü-Icons zum linken
+/* Logo-Feld oben: Logo links, Innenabstand wie die Menü-Icons zum linken
    Rand (Sidebar 14px + Menüpunkt 12px); ohne Linie darunter */
 .sidebar__brand {
   margin: 0 -12px 0 -14px;
   padding: 22px 26px;
 }
 
-.sidebar__logo { display: block; width: 100%; max-width: 124px; margin: 0 auto; }
+.sidebar__logo { display: block; width: 100%; max-width: 124px; }   /* linksbündig mit den Icons */
 
 .sidebar__nav {
   margin-top: 20px;
@@ -155,18 +155,18 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
   width: 100%;
   display: flex;
   align-items: center;
-  gap: 9px;
+  gap: 8px;
   height: 36px;
   padding: 0 12px;
   border-radius: 9px;
   font-size: 14px;
-  letter-spacing: var(--ls-nav);
+  letter-spacing: 0.025em;         /* eine Spur weiter als --ls-nav */
   color: var(--text-55);
   text-align: left;
   transition: background var(--transition), color var(--transition);
 }
 
-.nav-item .icon { width: 15px; height: 15px; flex: none; }
+.nav-item .icon { width: 14px; height: 14px; flex: none; }
 
 .nav-item:hover { background: var(--hover); color: var(--text-66); }
 
@@ -194,7 +194,7 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
 
 .sidebar__section-label {
   font-size: var(--fs-section);
-  letter-spacing: var(--ls-section);
+  letter-spacing: 0.035em;         /* eine Spur weiter als --ls-section */
   color: var(--text-25);
   margin: 22px 0 7px;
   padding: 0 12px;                 /* linksbündig mit den Icons der Menüpunkte */
