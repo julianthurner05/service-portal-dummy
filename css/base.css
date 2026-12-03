@@ -134,17 +134,17 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
   border-right: var(--hairline-side);
 }
 
-/* Logo-Feld oben: Logo links, Innenabstand wie die Menü-Icons zum linken
+/* Logo-Feld oben: Logo mittig, Innenabstand wie die Menü-Icons zum linken
    Rand (Sidebar 14px + Menüpunkt 12px); ohne Linie darunter */
 .sidebar__brand {
   margin: 0 -12px 0 -14px;
   padding: 22px 26px;
 }
 
-.sidebar__logo { display: block; width: 100%; max-width: 124px; }   /* linksbündig mit den Icons */
+.sidebar__logo { display: block; width: 100%; max-width: 124px; margin: 0 auto; }
 
 .sidebar__nav {
-  margin-top: 20px;
+  margin-top: 14px;
   display: flex;
   flex-direction: column;
   gap: 3px;
@@ -160,7 +160,7 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
   padding: 0 12px;
   border-radius: 9px;
   font-size: 14px;
-  letter-spacing: 0.025em;         /* eine Spur weiter als --ls-nav */
+  letter-spacing: 0.015em;         /* einen Hauch weiter als --ls-nav */
   color: var(--text-55);
   text-align: left;
   transition: background var(--transition), color var(--transition);
@@ -1142,7 +1142,7 @@ body.view-alt .main { padding: 0; overflow: hidden; scrollbar-gutter: auto; }
   .sidebar.is-open { transform: none; }
   .sidebar__bottom { margin: auto -16px 0 -18px; padding: 12px 16px 0 18px; }
   .sidebar__brand { margin: 0 -16px 0 -18px; padding: 22px 32px; }
-  .sidebar__nav { margin-top: 20px; flex-direction: column; gap: 4px; }
+  .sidebar__nav { margin-top: 14px; flex-direction: column; gap: 4px; }
   .nav-item { justify-content: flex-start; padding: 0 14px; height: 44px; }
   .sidebar__section-label { padding: 0 14px; }
 

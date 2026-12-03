@@ -392,7 +392,9 @@
   display: flex;
   flex-direction: column;
   gap: 24px;
-  padding: var(--cal-edge) 0 32px;
+  /* oben so viel Rand wie rechts – gemessen bis zur Schrift: sie beginnt 2.2px unter
+     der Zeilenoberkante, rechts endet sie 0.8px vor dem Rand, also 1.5px weniger */
+  padding: calc(var(--cal-edge) - 1.5px) 0 32px;
   background: var(--dunkelblau);
 }
 
@@ -465,7 +467,7 @@
 
 @media (max-width: 980px) {
   .embed-main { --cal-edge: 16px; }
-  .cal-top { position: static; }   /* oben so viel Rand wie seitlich (--cal-edge) */
+  .cal-top { position: static; }
   .cal-days { display: flex; }
   .cal-grid { grid-template-columns: 50px minmax(0, 1fr); padding-right: 12px; }
   .cal-col__head { display: none; }
