@@ -150,7 +150,7 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
   padding: 36px 26px 22px;   /* oben so viel wie vom Logo bis zum ersten Menüpunkt (22 + 14) */
 }
 
-.sidebar__logo { width: 100%; max-width: 124px; margin: 0 auto; background: var(--text-55); }   /* Farbe der nicht ausgewählten Menüpunkte */
+.sidebar__logo { width: 100%; max-width: 124px; margin: 0 auto; background: var(--text-100); }
 
 .sidebar__nav {
   margin-top: 14px;

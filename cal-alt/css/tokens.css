@@ -168,9 +168,9 @@
   --cat-tint-marketing-strong: 66%;
 }
 
-/* Lightmode, Spot-Felder: weiße Schrift wie im Darkmode – die Kategorie dafür
-   in Dunkelblau gemischt statt in Hellgrau; Schrift- und Flächen-Rampe hier neu
-   abgeleitet, weil sie sonst die dunkle Schrift von :root erben */
+/* Lightmode, Spot-Felder: weiße Schrift und Farben wie im Darkmode (Kategorie in die dunkle Kartenfarbe gemischt, gleiche
+   Anteile); Schrift- und Flächen-Rampe hier neu abgeleitet, weil sie sonst die
+   dunkle Schrift von :root erben */
 :root[data-theme="light"] :is(.cal-slot--spot) {
   --fg: 255, 255, 255;
   --text-100: rgb(var(--fg));        --text-80: rgba(var(--fg), 0.8);  --text-66: rgba(var(--fg), 0.66);
@@ -178,10 +178,11 @@
   --text-25:  rgba(var(--fg), 0.25);
   --white-3:  rgba(var(--fg), 0.03); --white-6: rgba(var(--fg), 0.06); --white-10: rgba(var(--fg), 0.10);
   --white-14: rgba(var(--fg), 0.14); --white-25: rgba(var(--fg), 0.25);
-  --cat-base: #090d31;
-  --cat-tint: 72%;              --cat-tint-strong: 85%;
-  --cat-tint-commercial: 64%;   --cat-tint-commercial-strong: 76%;
-  --cat-tint-marketing: 64%;    --cat-tint-marketing-strong: 78%;
+  --cat-base: #1d1f38;          /* Darkmode --card-bg */
+  --cat-tint: 14%;              --cat-tint-strong: 46%;
+  --cat-tint-commercial: 22%;   --cat-tint-commercial-strong: 58%;
+  --cat-tint-marketing: 30%;    --cat-tint-marketing-strong: 60%;
+  --fehler-text: #dd9aa6;
 }
 
 @media (min-resolution: 2dppx) {
