@@ -1328,7 +1328,6 @@ const calPrev = document.getElementById('cal-prev');
 const calNext = document.getElementById('cal-next');
 calPrev.addEventListener('click', () => { calWeekStart.setDate(calWeekStart.getDate() - 7); renderCalendar(); });
 calNext.addEventListener('click', () => { calWeekStart.setDate(calWeekStart.getDate() + 7); renderCalendar(); });
-document.getElementById('cal-today').addEventListener('click', () => { calWeekStart = calWeekOf(new Date()); renderCalendar(); });
 
 /* Klick auf die Woche: Datum wählen, der Kalender springt in dessen Woche */
 calRange.addEventListener('click', e => {

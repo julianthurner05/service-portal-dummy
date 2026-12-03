@@ -81,10 +81,8 @@
 }
 
 .cal-weekbar .cal-week__label { color: var(--text-100); }
-.cal-weekbar .cal-week__nav,
-.cal-weekbar .cal-today { color: var(--text-80); }
-.cal-weekbar .cal-week__nav:hover,
-.cal-weekbar .cal-today:hover { background: var(--weekbar-hover); color: var(--text-100); }
+.cal-weekbar .cal-week__nav { color: var(--text-80); }
+.cal-weekbar .cal-week__nav:hover { background: var(--weekbar-hover); color: var(--text-100); }
 
 .cal-weekbar__divider { flex: none; width: 1px; height: 18px; margin: 0 4px; background: var(--white-25); }
 
@@ -159,20 +157,13 @@
 .cal-unsaved__discard { margin-left: auto; border-color: var(--white-25); color: var(--text-100); }
 .cal-unsaved__discard:hover { background: var(--white-10); }
 
-.cal-weekbar .cal-today {
-  height: 30px;
-  padding: 0 10px;
-  border-radius: 8px;
-  transition: background var(--transition), color var(--transition);
-}
-
 .cal-week__label {
   min-width: 170px;
   height: 30px;
   padding: 0 10px;
   border-radius: 8px;
   text-align: center;
-  font-size: var(--fs-base);
+  font-size: var(--fs-menu);       /* eine Schriftgröße in der ganzen Leiste */
   color: var(--text-80);
   transition: background var(--transition);
 }
@@ -202,14 +193,6 @@
 
 .cal-week__nav:hover { background: var(--hover); color: var(--text-100); }
 .cal-week__nav .icon { width: 13px; height: 13px; }
-
-.cal-today {
-  font-size: var(--fs-menu);
-  color: var(--text-55);
-  transition: color var(--transition);
-}
-
-.cal-today:hover { color: var(--text-100); }
 
 /* ---- Raster + Palette nebeneinander ---- */
 .cal-layout {
