@@ -68,6 +68,7 @@ const catStyle = id => Object.entries(catVars(id)).filter(([, v]) => v).map(([k,
 
 /* ---- DOM ---- */
 const calStore  = document.getElementById('cal-store');
+const calApp    = document.querySelector('.cal-weekbar__app');
 const calGrid   = document.getElementById('cal-grid');
 const calRange  = document.getElementById('cal-range');
 const calLegend = document.getElementById('cal-legend');
@@ -821,6 +822,8 @@ async function loadStore(refresh = false) {
     QUIET_HOURS = data.quietHours || [];
     SCHEDULES   = data.schedules  || [];
     NOTICES     = NOTICE_STORES.includes(slug) && Array.isArray(data.notices) ? data.notices : [];
+    /* „Announcement Calendar · “ vorne nur vor dem Store-Namen – nicht doppelt, nicht vor einem eigenen Titel */
+    calApp.hidden = !!(MASTER || data.title);
     if (MASTER) {
       /* Master Viewer: Überschrift ohne Store – den zeigt die Auswahl daneben */
       calStore.textContent = 'Announcement Calendar';
@@ -831,7 +834,7 @@ async function loadStore(refresh = false) {
       calStore.textContent = data.title;
       document.title = data.title;
     } else if (data.storeName) {
-      /* Portal: welcher Kalender das ist, steht vorne in der Wochen-Leiste – keine Überschrift */
+      /* Portal: welcher Kalender das ist, steht vorne in der Wochen-Leiste („Announcement Calendar · Store“) – keine Überschrift */
       calStore.textContent = data.storeName;
       document.title = `${data.storeName} – Announcement Calendar`;
     }

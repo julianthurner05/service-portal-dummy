@@ -456,6 +456,7 @@
   .cal-bars { align-self: stretch; min-width: 0; }
   .cal-weekbar { gap: 2px; padding: 0 4px; }
   .cal-weekbar__store { flex: 1 1 auto; min-width: 0; padding: 0 6px; overflow: hidden; text-overflow: ellipsis; }
+  .cal-weekbar__app { display: none; }   /* am Handy nur der Store */
   .cal-weekbar__divider { margin: 0 2px; }
   .cal-week__label { min-width: 0; padding: 0 4px; font-size: var(--fs-menu); white-space: nowrap; }
   .cal-week__nav { width: 24px; }

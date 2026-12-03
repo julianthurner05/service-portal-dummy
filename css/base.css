@@ -135,11 +135,10 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
 }
 
 /* Logo-Feld oben: Logo mittig, Innenabstand wie die Menü-Icons zum linken
-   Rand (Sidebar 14px + Menüpunkt 12px); darunter eine Linie von Rand zu Rand */
+   Rand (Sidebar 14px + Menüpunkt 12px); ohne Linie darunter */
 .sidebar__brand {
   margin: 0 -12px 0 -14px;
   padding: 22px 26px;
-  border-bottom: var(--hairline-side);
 }
 
 .sidebar__logo { display: block; width: 100%; max-width: 124px; margin: 0 auto; }
@@ -201,11 +200,10 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
   padding: 0 12px;                 /* linksbündig mit den Icons der Menüpunkte */
 }
 
-/* die Linie darüber geht von Rand zu Rand (über den Innenabstand der Sidebar) */
+/* unten angeschlagen, ohne Linie darüber */
 .sidebar__bottom {
   margin: auto -12px 0 -14px;
   padding: 12px 12px 0 14px;
-  border-top: var(--hairline-side);
   display: flex;
   flex-direction: column;
 }
