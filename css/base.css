@@ -156,7 +156,7 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
   width: 100%;
   display: flex;
   align-items: center;
-  gap: 11px;
+  gap: 9px;
   height: 36px;
   padding: 0 12px;
   border-radius: 9px;
@@ -198,6 +198,7 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
   letter-spacing: var(--ls-section);
   color: var(--text-40);
   margin: 22px 0 7px;
+  padding: 0 12px;                 /* linksbündig mit den Icons der Menüpunkte */
 }
 
 /* die Linie darüber geht von Rand zu Rand (über den Innenabstand der Sidebar) */
@@ -1145,6 +1146,7 @@ body.view-alt .main { padding: 0; overflow: hidden; scrollbar-gutter: auto; }
   .sidebar__brand { margin: 0 -16px 0 -18px; padding: 22px 32px; }
   .sidebar__nav { margin-top: 20px; flex-direction: column; gap: 4px; }
   .nav-item { justify-content: flex-start; padding: 0 14px; height: 44px; }
+  .sidebar__section-label { padding: 0 14px; }
 
   .main { --main-x: 26px; --main-bottom: 48px; padding: 24px var(--main-x) var(--main-bottom); }
 }
