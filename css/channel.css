@@ -149,7 +149,7 @@
   place-items: center;
   border-radius: 12px;
   background: linear-gradient(140deg, var(--cover) 0%, color-mix(in srgb, var(--cover) 35%, var(--menu-blau)) 100%);
-  color: var(--ink-70);
+  color: rgba(12, 14, 41, 0.7);    /* bleibt dunkel – auch in der Lightmode auf der farbigen Fläche */
 }
 
 .cb-channel__cover .icon { width: 30px; height: 30px; stroke-width: 1.6; }

@@ -57,10 +57,10 @@
   white-space: nowrap;
 }
 
-/* eine Schriftgröße in der ganzen Leiste (--fs-menu) */
+/* eine Schriftgröße in der ganzen Leiste (--fs-menu); ohne Mindestbreite – die
+   Pfeile sitzen nah am Datum */
 .cal-week__label {
-  min-width: 170px;
-  padding: 0 10px;
+  padding: 0 8px;
   text-align: center;
   font-size: var(--fs-menu);
   color: var(--text-100);
@@ -213,7 +213,7 @@
 .cal-slot.is-lit .cal-slot__inner {
   pointer-events: auto;
   background: color-mix(in srgb, var(--cat) var(--cat-tint-strong), var(--cat-base));
-  box-shadow: 0 6px 18px rgba(12, 14, 41, 0.45);
+  box-shadow: 0 6px 18px var(--slot-shadow, rgba(12, 14, 41, 0.45));
   transition:
     background var(--dur-slow) var(--ease),
     bottom var(--dur-slow) var(--ease),
@@ -240,7 +240,7 @@
   align-items: center;
   column-gap: 6px;
   padding: 0 3px 0 8px;
-  color: #ffffff;
+  color: var(--text-100);
   white-space: nowrap;
   pointer-events: none;
 }
@@ -260,7 +260,7 @@
   transition: color var(--dur) var(--ease);
 }
 
-.cal-slot.is-lit .cal-slot__text { color: #ffffff; }
+.cal-slot.is-lit .cal-slot__text { color: var(--text-100); }
 
 .cal-slot__lock {
   grid-column: 2;
@@ -318,7 +318,7 @@
   left: -4px;
   right: -4px;
   height: 1px;
-  background: #ffffff;
+  background: var(--text-100);
   z-index: 150;
   pointer-events: none;
 }
@@ -331,7 +331,7 @@
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: #ffffff;
+  background: var(--text-100);
 }
 
 /* Tagesleiste (nur Handy) */

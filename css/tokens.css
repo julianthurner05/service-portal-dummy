@@ -4,6 +4,12 @@
    Radien, Schatten und Easing spielen – gilt überall.
    ================================================================ */
 :root {
+  /* ---- Grundfarben der Abstufungen (als r, g, b) – die Lightmode dreht sie um:
+          --fg  Schrift, Linien und Flächen-Abstufungen (Dark: Weiß, Light: Dunkelblau)
+          --inv Gegenfarbe für invertierte Elemente – aktive Fläche, Dialog, neue Karte ---- */
+  --fg:             255, 255, 255;
+  --inv:            12, 14, 41;
+
   /* ---- Flächen: vier entsättigte Blaus, ein Off-White – mehr gibt es nicht ---- */
   --dunkelblau:     #0c0e29;                 /* Seite */
   --mittelblau:     #191b33;                 /* Eingabefelder, Dialoge */
@@ -13,22 +19,24 @@
   --off-white:      #d4d7e3;                 /* New-State, Dialog */
   --card-ghost:     color-mix(in srgb, var(--card-bg) 38%, var(--dunkelblau)); /* Error/Deleted */
   --card-new-bg:    var(--off-white);
-  --nav-active:     rgba(255, 255, 255, 0.9);
+  --nav-active:     rgba(var(--fg), 0.9);
   --hover:          var(--white-6);
 
-  /* ---- Weiß-Rampe: feste Stufen für Flächen und Linien auf Dunkel ---- */
-  --white-3:        rgba(255, 255, 255, 0.03);
-  --white-6:        rgba(255, 255, 255, 0.06);
-  --white-10:       rgba(255, 255, 255, 0.10);
-  --white-14:       rgba(255, 255, 255, 0.14);
-  --white-25:       rgba(255, 255, 255, 0.25);
+  /* ---- Weiß-Rampe: feste Stufen für Flächen und Linien auf Dunkel
+          (Lightmode: dieselben Stufen in Dunkelblau auf Hell) ---- */
+  --white-3:        rgba(var(--fg), 0.03);
+  --white-6:        rgba(var(--fg), 0.06);
+  --white-10:       rgba(var(--fg), 0.10);
+  --white-14:       rgba(var(--fg), 0.14);
+  --white-25:       rgba(var(--fg), 0.25);
 
-  /* ---- Tinte-Rampe: dunkle Schrift und Flächen auf Hell ---- */
-  --ink:            #0c0e29;
-  --ink-6:          rgba(12, 14, 41, 0.06);
-  --ink-25:         rgba(12, 14, 41, 0.25);
-  --ink-50:         rgba(12, 14, 41, 0.50);
-  --ink-70:         rgba(12, 14, 41, 0.70);
+  /* ---- Tinte-Rampe: Schrift und Flächen auf invertierten Elementen
+          (Dark: Dunkelblau auf Hell, Lightmode: Weiß auf Dunkel) ---- */
+  --ink:            rgb(var(--inv));
+  --ink-6:          rgba(var(--inv), 0.06);
+  --ink-25:         rgba(var(--inv), 0.25);
+  --ink-50:         rgba(var(--inv), 0.50);
+  --ink-70:         rgba(var(--inv), 0.70);
   --backdrop:       rgba(12, 14, 41, 0.72);  /* hinter Dialogen und Lightbox */
 
   /* ---- Akzente: vier Kategorien, ein Fehlerrot (+ helle Textvariante) ---- */
@@ -66,14 +74,14 @@
           per Wikimedia-Link, besser lokal ablegen: url("assets/store.jpg") ---- */
   --banner-image:   url("https://commons.wikimedia.org/wiki/Special:FilePath/IKEA_%288020223012%29.jpg?width=1600");
 
-  /* ---- Schriftfarben (Weiß per Deckkraft) ---- */
-  --text-100:       #ffffff;
-  --text-80:        rgba(255, 255, 255, 0.8);
-  --text-66:        rgba(255, 255, 255, 0.66);
-  --text-60:        rgba(255, 255, 255, 0.6);
-  --text-55:        rgba(255, 255, 255, 0.55);
-  --text-40:        rgba(255, 255, 255, 0.4);
-  --text-25:        rgba(255, 255, 255, 0.25);
+  /* ---- Schriftfarben (Weiß per Deckkraft; Lightmode: Dunkelblau) ---- */
+  --text-100:       rgb(var(--fg));
+  --text-80:        rgba(var(--fg), 0.8);
+  --text-66:        rgba(var(--fg), 0.66);
+  --text-60:        rgba(var(--fg), 0.6);
+  --text-55:        rgba(var(--fg), 0.55);
+  --text-40:        rgba(var(--fg), 0.4);
+  --text-25:        rgba(var(--fg), 0.25);
 
   --text-label:       var(--text-25);   /* Feld-Labels */
   --text-placeholder: var(--text-40);   /* Platzhalter */
@@ -97,8 +105,8 @@
   --hair-a-menu:    0.04;
   --hair-a-side:    0.05;    /* Sidebar: noch feiner (Retina 0.1) */
 
-  --hairline:        var(--hair-w) solid rgba(255,255,255, var(--hair-a));
-  --hairline-side:   var(--hair-w) solid rgba(255,255,255, var(--hair-a-side));
+  --hairline:        var(--hair-w) solid rgba(var(--fg), var(--hair-a));
+  --hairline-side:   var(--hair-w) solid rgba(var(--fg), var(--hair-a-side));
 
   /* ---- Innenabstände: eine Stufe je Wrapper-Größe, rundum gleich ---- */
   --pad-panel:      24px;   /* große Panels: Formular, Home-/Account-Karten, Dialog, Lightbox */
@@ -140,6 +148,32 @@
   --t-reveal-close: 300ms;   /* Block klappt zu (Höhe) */
   --t-fade-out:     180ms;   /* kurzes Ausblenden vor dem Zuklappen */
   --font:           'Inter Tight', sans-serif;
+}
+
+/* ================================================================
+   LIGHTMODE – in Account umstellbar (html[data-theme="light"], gemerkt im
+   Browser). Flächen hell, Schrift und Abstufungen in Dunkelblau; was im
+   Darkmode hell auf dunkel invertiert ist (aktive Fläche, Dialog, neue
+   Karte), ist hier dunkel auf hell
+   ================================================================ */
+:root[data-theme="light"] {
+  color-scheme: light;
+  --fg:             12, 14, 41;
+  --inv:            255, 255, 255;
+
+  --dunkelblau:     #eef0f5;                 /* Seite */
+  --mittelblau:     #f7f8fb;                 /* Eingabefelder, Dialoge */
+  --card-bg:        #ffffff;                 /* Karten */
+  --menu-blau:      #ffffff;                 /* Menüs, Toasts, Dropdowns */
+  --sidebar-bg:     #e8ebf2;                 /* Sidebar: eine Spur dunkler als die Seite */
+  --off-white:      #22243d;                 /* invertiert: New-State, Dialog */
+  --backdrop:       rgba(12, 14, 41, 0.32);
+
+  --fehler-text:    #a3384f;
+  --gruen-soft:     #2f8a50;
+  --gelb-soft:      #8f7426;                 /* „Recommended“, „läuft bald ab“: dunkler für hellen Grund */
+
+  --shadow:         0 8px 22px rgba(12, 14, 41, 0.10);
 }
 
 @media (min-resolution: 2dppx) {

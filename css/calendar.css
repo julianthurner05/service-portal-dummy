@@ -86,10 +86,18 @@
 
 .cal-weekbar__divider { flex: none; width: 1px; height: 18px; margin: 0 4px; background: var(--white-25); }
 
-/* Store-Auswahl (Master Viewer, Master Editor) vorne in der Leiste – feste
-   Breite, damit die Leiste beim Wechseln nicht springt; das Menü geht nach
+/* welcher Kalender das ist – vorne in der Leiste (wie im Calendar (alt)) */
+.cal-weekbar__store {
+  padding: 0 10px;
+  font-size: var(--fs-menu);
+  color: var(--text-100);
+  white-space: nowrap;
+}
+.cal-weekbar__store:has(+ .cal-store:not([hidden])) { padding-right: 0; }
+
+/* Store-Auswahl (Master Viewer, Master Editor) hinter „Announcement Calendar · “ –
+   feste Breite, damit die Leiste beim Wechseln nicht springt; das Menü geht nach
    oben auf, Stores mit ungespeicherten Änderungen tragen einen Punkt */
-.cal-store[hidden] + .cal-store__divider { display: none; }
 .cal-store .dropdown__toggle {
   width: 184px;
   height: 30px;
@@ -157,10 +165,10 @@
 .cal-unsaved__discard { margin-left: auto; border-color: var(--white-25); color: var(--text-100); }
 .cal-unsaved__discard:hover { background: var(--white-10); }
 
+/* ohne Mindestbreite – die Pfeile sitzen nah am Datum */
 .cal-week__label {
-  min-width: 170px;
   height: 30px;
-  padding: 0 10px;
+  padding: 0 8px;
   border-radius: 8px;
   text-align: center;
   font-size: var(--fs-menu);       /* eine Schriftgröße in der ganzen Leiste */
@@ -333,7 +341,7 @@
 }
 
 .cal-item.is-target .cal-item__label,
-.cal-cell.is-preview .cal-item__label { color: #ffffff; }
+.cal-cell.is-preview .cal-item__label { color: var(--text-100); }
 
 /* fällt mit der Änderung weg: die Zelle steht leer */
 .calendar-view.is-editing .cal-item.is-removed { opacity: 1; }
@@ -346,7 +354,7 @@
 .calendar-view.is-editing .cal-item.is-conflict { opacity: 1; }
 .cal-item.is-conflict .cal-slot__inner { box-shadow: inset 0 0 0 1px var(--fehler-text); }
 .cal-item.is-replace .cal-slot__inner { background: color-mix(in srgb, var(--cat) var(--cat-tint-strong), var(--cat-base)); }
-.cal-item.is-replace .cal-item__label { color: #ffffff; }
+.cal-item.is-replace .cal-item__label { color: var(--text-100); }
 
 /* eingeplanter Spot: gedämpfte Kategoriefarbe, kräftig nur beim Hover */
 .cal-slot--spot .cal-slot__inner {
@@ -367,7 +375,7 @@
   background: color-mix(in srgb, var(--cat) var(--cat-tint-strong), var(--cat-base));
 }
 
-.cal-item.is-lit .cal-item__label { color: #ffffff; }
+.cal-item.is-lit .cal-item__label { color: var(--text-100); }
 
 .cal-item__label {
   position: absolute;
@@ -386,7 +394,7 @@
   pointer-events: none;
 }
 
-.cal-item:hover .cal-item__label { right: 20px; color: #ffffff; }
+.cal-item:hover .cal-item__label { right: 20px; color: var(--text-100); }
 
 /* ✕ (Slot entfernen) rechts im Slot */
 .cal-item__x {
@@ -408,7 +416,7 @@
 
 .cal-item:hover .cal-item__x,
 .cal-item.is-menu .cal-item__x { opacity: 1; pointer-events: auto; }
-.cal-item.is-menu .cal-item__label { right: 20px; color: #ffffff; }
+.cal-item.is-menu .cal-item__label { right: 20px; color: var(--text-100); }
 .cal-item.is-menu .cal-slot__inner { background: color-mix(in srgb, var(--cat) var(--cat-tint-strong), var(--cat-base)); }
 
 /* Viewer: aufgeklappter Slot – wächst nach unten über die Slots darunter,
@@ -433,7 +441,7 @@
   font-size: var(--fs-small);
   line-height: var(--slot-h);
   letter-spacing: var(--ls-small);
-  color: #ffffff;
+  color: var(--text-100);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -466,7 +474,7 @@
 /* Menü am ✕ – liegt über allem, an der Fensterposition des ✕ */
 .cal-slot-menu { position: fixed; top: 0; right: auto; z-index: 90; }
 .cal-item.is-dragging .cal-item__x { opacity: 0; pointer-events: none; }
-.cal-item__x:hover { background: var(--white-14); color: #ffffff; }
+.cal-item__x:hover { background: var(--white-14); color: var(--text-100); }
 .cal-item__x .icon { width: 9px; height: 9px; stroke-width: 2; }
 
 
@@ -480,7 +488,7 @@
   padding: 0 9px;
   border-radius: 6px;
   background: color-mix(in srgb, var(--cat) var(--cat-tint-strong), var(--cat-base));
-  color: #ffffff;
+  color: var(--text-100);
   font-size: var(--fs-small);
   letter-spacing: var(--ls-small);
   line-height: 28px;
@@ -507,7 +515,7 @@
   left: -4px;
   right: -4px;
   height: 1px;
-  background: #ffffff;
+  background: var(--text-100);
   z-index: 50;                     /* über den Slots (Hover 5), unter der Tageszeile (55) */
   pointer-events: none;
 }
@@ -520,7 +528,7 @@
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: #ffffff;
+  background: var(--text-100);
 }
 
 /* ---- Liste „Scheduling Spots“ rechts – bleibt beim Scrollen stehen ---- */
@@ -555,9 +563,9 @@
   --edit-bg:          color-mix(in srgb, var(--cat) var(--cat-tint), var(--cat-base));
   --edit-field:       var(--white-6);
   --edit-field-hover: var(--white-10);
-  --edit-on:          #ffffff;
+  --edit-on:          var(--text-100);
   --edit-on-ink:      var(--edit-bg);
-  --edit-pop:         color-mix(in srgb, #ffffff 7%, var(--edit-bg));
+  --edit-pop:         color-mix(in srgb, var(--text-100) 7%, var(--edit-bg));
   background: var(--edit-bg);
 }
 
@@ -592,32 +600,12 @@
   color: var(--text-80);
 }
 
-/* Suche – wie in der Creation History, nur kompakter */
-.cal-tray__search {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding-bottom: 12px;
-  border-bottom: var(--hairline);
-}
-
-.cal-tray__search .icon { color: var(--text-60); width: 14px; height: 14px; flex: none; }
-.cal-tray__search input { flex: 1; min-width: 0; font-size: var(--fs-small); letter-spacing: var(--ls-small); }
-
-.cal-tray__empty {
-  margin-top: 18px;
-  font-size: var(--fs-small);
-  letter-spacing: var(--ls-small);
-  line-height: 1.4;
-  color: var(--text-40);
-}
-
 .cal-tray__list {
   flex: 1 1 auto;
   min-height: 0;
   overflow-y: auto;
   margin: 0 -6px;                  /* Platz für den Scrollbalken, ohne die Spots zu verschmälern */
-  padding: 14px 6px 2px;
+  padding: 4px 6px 2px;            /* direkt unter dem Titel (ohne Suche) */
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -971,7 +959,7 @@
 .datepicker__foot {
   margin-top: 8px;
   padding-top: 8px;
-  border-top: var(--hair-w) solid rgba(255, 255, 255, var(--hair-a-menu));
+  border-top: var(--hair-w) solid rgba(var(--fg), var(--hair-a-menu));
   display: flex;
   justify-content: flex-end;
 }
@@ -1065,4 +1053,9 @@
   }
   .cal-col__head { position: static; }
   .cal-tray { position: static; width: 100%; height: auto; }
+}
+
+/* ganz schmal: in der Leiste nur der Store (wie im Calendar (alt)) */
+@media (max-width: 600px) {
+  .cal-weekbar__app { display: none; }
 }

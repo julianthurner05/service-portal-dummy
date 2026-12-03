@@ -35,10 +35,9 @@ const calGrid      = document.getElementById('cal-grid');
 const calRange     = document.getElementById('cal-range');
 const calTray      = document.getElementById('cal-tray');
 const calTrayList  = document.getElementById('cal-tray-list');
-const calTraySearch = document.getElementById('cal-tray-search');
-const calTrayEmpty = document.getElementById('cal-tray-empty');
 const calTraySettings = document.getElementById('cal-tray-settings');
 const calStore     = document.getElementById('cal-store');
+const calStoreName = document.getElementById('cal-store-name');
 const calUnsaved   = document.getElementById('cal-unsaved');
 
 /* Woche zu einem Datum – am Sonntag (zu, nicht im Raster) schon die nächste */
@@ -197,16 +196,12 @@ function trayItem(s, expired) {
 
 function renderTray() {
   const all = paletteSpots();
-  const q = calTraySearch.value.trim().toLowerCase();
-  const found = all.filter(s => s.title.toLowerCase().includes(q));
-  const expired = found.filter(isSpotExpired);
-  const list = found.filter(s => !expired.includes(s));
+  const expired = all.filter(isSpotExpired);
+  const list = all.filter(s => !expired.includes(s));
 
-  /* Gruppen bleiben auch leer stehen – sie sind Ablageziele; nur beim Suchen
-     verschwinden leere */
+  /* Gruppen bleiben auch leer stehen – sie sind Ablageziele */
   let html = TRAY_CATS.map(cat => {
     const group = list.filter(s => s.category === cat.value);
-    if (q && !group.length) return '';
     return `
       <div class="cal-tray__group" data-cat="${cat.value}">
         <p class="cal-tray__cat"><span class="cal-tray__dot" style="background:${cat.color}"></span>${cat.label}<span class="cal-tray__count">${group.length}</span></p>
@@ -232,11 +227,7 @@ function renderTray() {
       </div>`;
   }
   calTrayList.innerHTML = html;
-  calTrayEmpty.hidden = found.length > 0 || !q;
-  calTrayEmpty.textContent = 'No spots match your search.';
 }
-
-calTraySearch.addEventListener('input', renderTray);
 
 /* „Expired“ auf- und zuklappen */
 let expiredOpen = false;              /* „Expired“ startet zugeklappt */
@@ -1301,6 +1292,9 @@ document.addEventListener('keydown', e => {
 /* ---- Store-Auswahl (Master Viewer, Master Editor) – in der Leiste unten ---- */
 function renderStorePicker() {
   calStore.hidden = !seesAllStores();
+  /* ohne Auswahl steht der Store als Text in der Leiste */
+  calStoreName.hidden = !calStore.hidden;
+  calStoreName.textContent = currentStore.name;
   if (calStore.hidden) { calStore.innerHTML = ''; return; }
   buildDropdown(calStore, {
     options: accessibleStores().map(st => ({ value: st.id, label: st.name })),

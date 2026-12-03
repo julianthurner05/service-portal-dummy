@@ -4,6 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>SpotTool – sounddna</title>
+  <!-- Theme vor dem ersten Zeichnen setzen (in Account umstellbar), damit nichts aufblitzt -->
+  <script>try { if (localStorage.getItem('sounddna-theme') === 'light') document.documentElement.dataset.theme = 'light'; } catch (e) {}</script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400&display=swap" rel="stylesheet">
@@ -70,14 +72,14 @@
     <button class="mobile-bar__menu" id="mobile-menu" aria-label="Open menu">
       <svg class="icon"><use href="#i-panel"/></svg>
     </button>
-    <img class="mobile-bar__logo" src="assets/logo.svg" alt="sounddna">
+    <span class="logo mobile-bar__logo" role="img" aria-label="sounddna"></span>
   </div>
   <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
 
   <!-- ============ SIDEBAR ============ -->
   <aside class="sidebar" id="sidebar">
     <div class="sidebar__brand">
-      <img class="sidebar__logo" src="assets/logo.svg" alt="sounddna">
+      <span class="logo sidebar__logo" role="img" aria-label="sounddna"></span>
     </div>
 
     <nav class="sidebar__nav">
@@ -279,9 +281,12 @@ Lebe Smart!</textarea>
                 <button class="ghost-btn ghost-btn--sm ghost-btn--invert" id="cal-save" type="button" tabindex="-1">Save</button>
               </div>
             </div>
+            <!-- dieselbe Leiste wie im Calendar (alt): vorne welcher Kalender das ist –
+                 Master Viewer / Master Editor wählen den Store hier aus -->
             <div class="cal-weekbar">
+              <span class="cal-weekbar__store"><span class="cal-weekbar__app">Announcement Calendar · </span><span id="cal-store-name"></span></span>
               <div class="dropdown cal-store" id="cal-store" hidden></div>
-              <span class="cal-weekbar__divider cal-store__divider"></span>
+              <span class="cal-weekbar__divider"></span>
               <button class="cal-week__nav" id="cal-prev" aria-label="Previous week" data-tip="Previous week">
                 <svg class="icon"><use href="#i-chevron-left"/></svg>
               </button>
@@ -296,12 +301,7 @@ Lebe Smart!</textarea>
         </div>
         <aside class="cal-tray" id="cal-tray">
           <p class="cal-tray__title">Scheduling Spots</p>
-          <div class="cal-tray__search">
-            <svg class="icon"><use href="#i-search"/></svg>
-            <input type="text" id="cal-tray-search" placeholder="Search..." autocomplete="off">
-          </div>
           <div class="cal-tray__list" id="cal-tray-list"></div>
-          <p class="cal-tray__empty" id="cal-tray-empty" hidden></p>
           <div class="cal-tray__settings" id="cal-tray-settings" hidden></div>
         </aside>
       </div>
@@ -560,6 +560,7 @@ Lebe Smart!</textarea>
           <div class="acc-row"><span class="acc-row__label">E-Mail</span><span class="acc-row__value">julian.thurner@sound-dna.com</span></div>
           <div class="acc-row"><span class="acc-row__label">Last logged in</span><span class="acc-row__value" id="acc-last-login"></span></div>
           <div class="acc-row"><span class="acc-row__label">Role</span><div class="dropdown acc-role" id="acc-role"></div></div>
+          <div class="acc-row"><span class="acc-row__label">Appearance</span><div class="dropdown acc-role" id="acc-theme"></div></div>
           <div class="acc-card__actions">
             <button class="ghost-btn ghost-btn--danger" id="acc-logout">
               <svg class="icon"><use href="#i-logout"/></svg>
@@ -654,7 +655,7 @@ Lebe Smart!</textarea>
   <!-- Login -->
   <div class="login" id="login">
     <div class="login__inner">
-      <img class="login__logo" src="assets/logo.svg" alt="sounddna">
+      <span class="logo login__logo" role="img" aria-label="sounddna"></span>
 
       <h1 class="login__title">Log into your account</h1>
       <p class="login__sub">Use your e-mail address and password</p>
