@@ -466,7 +466,7 @@
 
 @media (max-width: 980px) {
   .embed-main { --cal-edge: 16px; }
-  .cal-top { position: static; }
+  .cal-top { position: static; padding-top: var(--cal-edge); }   /* schmal: oben so viel Rand wie seitlich (16px) */
   .cal-days { display: flex; }
   .cal-grid { grid-template-columns: 50px minmax(0, 1fr); padding-right: 12px; }
   .cal-col__head { display: none; }
