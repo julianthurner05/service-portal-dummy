@@ -56,6 +56,8 @@
   color: var(--text-100);
   white-space: nowrap;
 }
+/* der Punkt optisch mittig zwischen „Calendar“ und dem Store */
+.cal-weekbar__dot { margin-left: 1px; }
 
 /* eine Schriftgröße in der ganzen Leiste (--fs-menu); ohne Mindestbreite – die
    Pfeile sitzen nah am Datum */

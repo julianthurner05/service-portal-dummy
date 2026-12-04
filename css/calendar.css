@@ -106,6 +106,8 @@
   white-space: nowrap;
 }
 .cal-weekbar__store:has(+ .cal-store:not([hidden])) { padding-right: 0; }
+/* der Punkt optisch mittig zwischen „Calendar“ und dem Store */
+.cal-weekbar__dot { margin-left: 1px; }
 
 /* Store-Auswahl (Master Viewer, Master Editor) hinter „Announcement Calendar · “ –
    feste Breite, damit die Leiste beim Wechseln nicht springt; das Menü geht nach
