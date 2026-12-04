@@ -626,7 +626,7 @@ function renderAudioPicker() {
   /* Schedules aus dem Basisplan haben ihre eigene Aufnahme (keine Karte im
      SpotTool) – steht oben; leer ist nichts ausgewählt */
   const own = spot.source !== 'plan' || spotToolAudios().some(a => a.title === spot.title)
-    ? [] : [{ title: spot.title, date: 'Original', duration: spot.duration, original: true }];
+    ? [] : [{ title: spot.title, date: originalDate(spot), duration: spot.duration, original: true }];
   const list = [...own, ...spotToolAudios()].filter(a => a.title.toLowerCase().includes(q));
   const currentTitle = entrySpot(spot);
 
@@ -982,18 +982,34 @@ function byLine(r) {
 function audioOf(spot) {
   const title = entrySpot(spot);
   const card = title ? spotToolAudios().find(a => a.title === title) : null;
-  return { title, duration: card ? card.duration : spot.duration, date: card ? card.date : 'Original' };
+  return { title, duration: card ? card.duration : spot.duration, date: card ? card.date : originalDate(spot) };
 }
 
-/* der Spot als kleine Karte wie im SpotTool – Datum, ✕, Titel, Player;
-   leer: gestrichelte Fläche */
+/* eigene Aufnahme aus dem Basisplan (keine Karte im SpotTool): Datum, an dem sie eingeplant wurde */
+function originalDate(spot) {
+  const at = userSeries.filter(r => r.spotId === spot.id && r.at).map(r => +r.at);
+  if (!at.length) return '';
+  const d = new Date(Math.min(...at));
+  return `${MONTH_SHORT[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`;
+}
+
+/* der Spot als kleine Karte wie im SpotTool – oben Datum, „Change audio“
+   und ✕, darunter Titel und Player; leer: gestrichelte Fläche */
 function spotCard(r, audio) {
-  if (!audio.title) return '<div class="cal-spot is-empty"><p class="cal-spot__empty">Empty</p></div>';
+  if (!audio.title) return `
+    <div class="cal-spot is-empty">
+      <p class="cal-spot__empty">Empty</p>
+      ${r.readonly ? '' : '<button class="cal-spot__change" data-act="audio" type="button">Choose audio</button>'}
+    </div>`;
   return `
     <div class="cal-spot">
       <div class="cal-spot__top">
         <span class="cal-spot__date">${escapeHtml(audio.date)}</span>
-        ${r.readonly ? '' : `<button class="cal-spot__x" data-act="clear" type="button" aria-label="Remove spot" data-tip="Remove spot">${icon('x')}</button>`}
+        ${r.readonly ? '' : `
+        <span class="cal-spot__acts">
+          <button class="cal-spot__change" data-act="audio" type="button">Change audio</button>
+          <button class="cal-spot__x" data-act="clear" type="button" aria-label="Remove spot" data-tip="Remove spot">${icon('x')}</button>
+        </span>`}
       </div>
       <p class="cal-spot__title">${escapeHtml(audio.title)}</p>
       <div class="cal-audio">
@@ -1129,29 +1145,28 @@ function exceptionList(r) {
         <div class="cal-exc">
           <span class="cal-exc__text">${ruleText(w)}</span>
         </div>` : `
-        <div class="cal-rule">
+        <div class="cal-exc cal-rule">
           <span class="cal-rule__text">Every</span>
-          <div class="cal-tchip"><div class="dropdown" data-dd="rule-day" data-rule="${i}"></div></div>
-          <div class="cal-tchip"><div class="dropdown" data-dd="rule-slot" data-rule="${i}"></div></div>
+          <div class="dropdown cal-plain" data-dd="rule-day" data-rule="${i}"></div>
+          <div class="dropdown cal-plain" data-dd="rule-slot" data-rule="${i}"></div>
           ${w.slot === null ? '' : '<span class="cal-rule__text">→</span>'}
-          <div class="cal-tchip"><div class="dropdown" data-dd="rule-to" data-rule="${i}"></div></div>
+          <div class="dropdown cal-plain" data-dd="rule-to" data-rule="${i}"></div>
           <button class="cal-exc__reset cal-rule__x" data-rule-x="${i}" type="button" aria-label="Remove" data-tip="Remove">${icon('x')}</button>
         </div>`);
   return `
-    <p class="cal-repeat__label">Exceptions</p>
-    ${rules.length || canAdd ? `
-    <div class="cal-rules">
+    <div class="cal-box cal-xbox">
+      <p class="cal-box__label">Exceptions</p>
       ${rules.map(ruleRow).join('')}
-      ${canAdd ? '<div class="dropdown cal-times__add" data-dd="add-rule"></div>' : ''}
-    </div>` : ''}
-    ${once.length ? `
-    <div class="cal-excs">
-      ${once.map(row => `
-        <div class="cal-exc">
-          <span class="cal-exc__text">${row.text}</span>
-          ${r.readonly ? '' : `<button class="cal-exc__reset" data-exc="${row.date}|${row.slots.join(',')}" type="button" aria-label="Reset" data-tip="Reset">${icon('reuse')}</button>`}
-        </div>`).join('')}
-    </div>` : ''}`;
+      ${once.length ? `
+      <div class="cal-excs">
+        ${once.map(row => `
+          <div class="cal-exc">
+            <span class="cal-exc__text">${row.text}</span>
+            ${r.readonly ? '' : `<button class="cal-exc__reset" data-exc="${row.date}|${row.slots.join(',')}" type="button" aria-label="Reset" data-tip="Reset">${icon('reuse')}</button>`}
+          </div>`).join('')}
+      </div>` : ''}
+      ${canAdd ? '<div class="cal-exc cal-xbox__add"><div class="dropdown cal-plain cal-times__add" data-dd="add-rule"></div></div>' : ''}
+    </div>`;
 }
 
 function renderRepeat() {
@@ -1163,12 +1178,13 @@ function renderRepeat() {
   const conflicts = previewCells().conflict.length;
   stopPanelAudio();
 
-  const endField = `
-      <p class="cal-repeat__label">Runs until</p>
+  /* Days, Runs until und Times in einem Kasten – je eine Zeile */
+  const row = (label, body) => `<div class="cal-box__row"><p class="cal-box__label">${label}</p>${body}</div>`;
+  const endField = row('Runs until', `
       <div class="field field--date">
         <button class="field__btn" data-act="end" type="button"><span class="${r.end === '' ? 'is-placeholder' : ''}">${r.end === null ? 'infinite' : (r.end || 'Select end date')}</span></button>
         ${r.readonly ? '' : `<button class="field__aux" data-act="end-aux" type="button" aria-label="${r.end === null ? 'Remove infinite' : 'Set to infinite'}">${icon(r.end === null ? 'x' : 'infinity')}</button>`}
-      </div>`;
+      </div>`);
   const dayChips = `
       <div class="cal-chips cal-chips--days">
         ${DAYS.slice(0, CAL_DAYS).map(d => `<button class="cal-chip cal-chip--day${r.days.has(d) ? ' is-active' : ''}" data-day="${d}" type="button">${d}</button>`).join('')}
@@ -1184,35 +1200,30 @@ function renderRepeat() {
     </div>
     ${byLine(r)}
 
-    <p class="cal-repeat__label">Spot</p>
     ${spotCard(r, audio)}
-    ${!r.readonly ? `<button class="cal-chip cal-audio__change" data-act="audio" type="button">${audio.title ? 'Change audio' : 'Choose audio'}</button>` : ''}
-
 
     <div class="cal-repeat__body"${r.readonly ? ' inert' : ''}>
-    <p class="cal-repeat__label">Days</p>
-    ${series ? `${dayChips.replace('cal-chips--days', 'cal-chips--days cal-chips--flush')}${endField}` : `
-      ${check('weekly', weekly, 'Weekly')}
-      ${weekly ? `${dayChips}${joinsSeries(r) ? '' : endField}` : ''}`}
-
-    ${series ? `
-      <p class="cal-repeat__label">Times</p>
-      <div class="cal-times">
-        ${r.times.map(s => `
-          <div class="cal-tchip">
-            <div class="dropdown" data-dd="time" data-slot="${s}"></div>
-            ${r.times.length > 1 && !r.readonly ? `<button class="cal-tchip__x" data-time-x="${s}" type="button" aria-label="Remove ${slotTime(s)}">${icon('x')}</button>` : ''}
-          </div>`).join('')}
-        ${r.readonly ? '' : '<div class="dropdown cal-times__add" data-dd="add-time"></div>'}
-      </div>
-      ${exceptionList(r)}` : `
-      <p class="cal-repeat__label">Times per day</p>
-      ${check('repeat', repeating, 'Repeat')}
-      ${repeating ? `
-        <div class="cal-repeat__fields">
-          <label class="cal-repeat__field"><span>Every</span><div class="dropdown" data-dd="every"></div></label>
-          <label class="cal-repeat__field"><span>Until</span><div class="dropdown" data-dd="until"></div></label>
-        </div>` : ''}`}
+    <div class="cal-box">
+      ${series ? `${row('Days', dayChips)}${endField}` : `
+        ${row('Days', `${check('weekly', weekly, 'Weekly')}${weekly ? dayChips : ''}`)}
+        ${weekly && !joinsSeries(r) ? endField : ''}`}
+      ${series ? row('Times', `
+        <div class="cal-times">
+          ${r.times.map(s => `
+            <div class="cal-tchip">
+              <div class="dropdown cal-plain" data-dd="time" data-slot="${s}"></div>
+              ${r.times.length > 1 && !r.readonly ? `<button class="cal-tchip__x" data-time-x="${s}" type="button" aria-label="Remove ${slotTime(s)}">${icon('x')}</button>` : ''}
+            </div>`).join('')}
+          ${r.readonly ? '' : '<div class="dropdown cal-plain cal-times__add" data-dd="add-time"></div>'}
+        </div>`) : row('Times per day', `
+        ${check('repeat', repeating, 'Repeat')}
+        ${repeating ? `
+          <div class="cal-repeat__fields">
+            <span class="cal-rule__text">Every</span><div class="dropdown cal-plain" data-dd="every"></div>
+            <span class="cal-rule__text">until</span><div class="dropdown cal-plain" data-dd="until"></div>
+          </div>` : ''}`)}
+    </div>
+    ${series ? exceptionList(r) : ''}
 
     ${!r.readonly && (conflicts || r.override) ? `<div class="cal-repeat__replace">${check('override', r.override, 'Replace taken slots')}</div>` : ''}
 

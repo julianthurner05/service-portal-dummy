@@ -890,13 +890,13 @@
 .cal-repeat__by span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 
 /* Master Editor: neue Serie in alle Stores */
-.cal-repeat__head-office { display: flex; flex-direction: column; gap: 10px; margin-top: 22px; }
+.cal-repeat__head-office { display: flex; flex-direction: column; gap: 10px; margin-top: 4px; }
 
 /* Einstellungen: wird es eng (viele Ausnahmen), geben nur die Ausnahmen nach
    und scrollen – Menüs und Datepicker bleiben ungeschnitten */
-.cal-repeat__body { flex: 0 1 auto; min-height: 0; display: flex; flex-direction: column; }
+.cal-repeat__body { flex: 0 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 12px; margin-top: 12px; }
 .cal-repeat__body > * { flex: none; }
-.cal-repeat__body > .cal-excs { flex: 0 1 auto; min-height: 32px; }
+.cal-repeat__body > .cal-xbox { flex: 0 1 auto; min-height: 0; }
 
 .cal-repeat__label {
   margin: 26px 0 10px;
@@ -1112,12 +1112,8 @@
 .cal-tray.is-editing .datepicker__day.is-selected,
 .cal-tray.is-editing .datepicker__day.is-selected:hover { background: var(--edit-on); color: var(--edit-on-ink); }
 
-/* Repeat: alle N Minuten bis Uhrzeit */
-.cal-repeat__fields { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
-
-.cal-repeat__field { display: flex; flex-direction: column; gap: 6px; }
-.cal-repeat__field > span { font-size: 11.5px; letter-spacing: var(--ls-small); color: var(--text-40); }
-.cal-repeat__field .dropdown__toggle { height: 34px; padding: 0 10px 0 12px; font-size: var(--fs-small); }
+/* Repeat: „Every 60 min until 18:00“ – Werte als schlichter Text */
+.cal-repeat__fields { display: flex; align-items: center; gap: 2px; margin: -4px 0; }
 
 .cal-repeat__foot {
   display: flex;
@@ -1128,11 +1124,22 @@
 
 .cal-tray__settings [disabled] { opacity: 0.4; pointer-events: none; }
 
-/* der Spot in der Schedule: kleine Karte wie im SpotTool – Datum und ✕
-   oben, Titel, Player; leer gestrichelt */
-.cal-spot { padding: 12px 12px 14px 16px; border-radius: 10px; background: var(--edit-field); }
-.cal-spot__top { display: flex; align-items: center; justify-content: space-between; height: 22px; }
-.cal-spot__date { font-size: var(--fs-small); letter-spacing: var(--ls-small); color: var(--text-55); }
+/* der Spot in der Schedule: kleine Karte wie im SpotTool – oben Datum,
+   „Change audio“ und ✕, darunter Titel (bis zwei Zeilen) und Player; leer gestrichelt */
+.cal-spot { margin-top: 22px; padding: 12px 14px 14px; border-radius: 10px; background: var(--edit-field); }
+.cal-spot__top { display: flex; align-items: center; justify-content: space-between; gap: 8px; height: 22px; }
+.cal-spot__date { min-width: 0; font-size: var(--fs-small); letter-spacing: var(--ls-small); color: var(--text-55); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cal-spot__acts { flex: none; display: flex; align-items: center; gap: 2px; margin-right: -6px; }
+.cal-spot__change {
+  height: 22px;
+  padding: 0 7px;
+  border-radius: 6px;
+  font-size: var(--fs-small);
+  letter-spacing: var(--ls-small);
+  color: var(--text-55);
+  transition: background var(--transition), color var(--transition);
+}
+.cal-spot__change:hover { background: var(--white-10); color: var(--text-100); }
 .cal-spot__x {
   display: grid;
   place-items: center;
@@ -1145,55 +1152,88 @@
 .cal-spot__x:hover { background: var(--white-10); color: var(--text-100); }
 .cal-spot__x .icon { width: 11px; height: 11px; }
 .cal-spot__title {
-  margin: 2px 4px 0 0;
-  font-size: var(--fs-menu);
-  color: var(--text-100);
-  white-space: nowrap;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  margin: 8px 4px 0 0;
   overflow: hidden;
-  text-overflow: ellipsis;
+  font-size: var(--fs-menu);
+  line-height: 1.35;
+  color: var(--text-100);
+  overflow-wrap: anywhere;
 }
 .cal-spot.is-empty {
-  display: grid;
-  place-items: center;
-  height: 88px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 96px;
   background: none;
   outline: 1px dashed var(--white-25);
   outline-offset: -1px;
 }
 .cal-spot__empty { font-size: var(--fs-small); letter-spacing: var(--ls-small); color: var(--text-55); }
 
-.cal-audio { display: flex; align-items: center; gap: 12px; margin-top: 10px; padding-right: 4px; }
+.cal-audio { display: flex; align-items: center; gap: 12px; margin-top: 12px; padding-right: 4px; }
 .cal-audio .play-btn .icon { width: 14px; height: 14px; }
 .cal-audio .card__time { min-width: 32px; font-size: var(--fs-small); color: var(--text-66); }
-.cal-audio__change { margin-top: 10px; }
 
-/* Serie: Wochentage direkt unter dem Label, Uhrzeiten als Chips + „Add“ */
-.cal-chips--flush { margin-top: 0; }
-.cal-times { display: flex; flex-wrap: wrap; gap: 8px; }
+/* ---- Kästen im Bearbeitungsfeld: Days, Runs until und Times in einem,
+   die Ausnahmen in einem zweiten – Zeilen durch eine feine Linie getrennt,
+   Werte als schlichter Text (nur beim Zeigen hinterlegt) ---- */
+.cal-box { border-radius: 10px; background: var(--edit-field); }
+.cal-box__row { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding: 12px 14px 14px; }
+.cal-box__row + .cal-box__row { border-top: 1px solid var(--edit-bg); }
+.cal-box__label { margin: 0; font-size: var(--fs-small); letter-spacing: var(--ls-small); color: var(--text-40); }
+.cal-box__row > .cal-chips--days { align-self: stretch; }
 
-/* Uhrzeit: Klick öffnet die Auswahl zum Ändern, ✕ nimmt sie raus */
-.cal-tchip { display: inline-flex; align-items: center; height: 28px; border-radius: 7px; transition: background var(--transition); }
-.cal-tray.is-editing .cal-tchip { background: var(--edit-field); }
-.cal-tray.is-editing .cal-tchip:hover,
-.cal-tray.is-editing .cal-tchip:has(.dropdown.is-open) { background: var(--edit-field-hover); }
-.cal-tray.is-editing .cal-tchip .dropdown__toggle,
-.cal-tray.is-editing .cal-tchip .dropdown__toggle:hover,
-.cal-tray.is-editing .cal-tchip .dropdown.is-open .dropdown__toggle { background: none; }
-.cal-tchip .dropdown__toggle { width: auto; height: 28px; padding: 0 10px; font-size: var(--fs-small); letter-spacing: var(--ls-small); }
-.cal-tchip:has(.cal-tchip__x) .dropdown__toggle { padding-right: 2px; }
-.cal-tchip .dropdown__chevron { display: none; }
-.cal-tchip .dropdown__menu { min-width: 96px; }
-.cal-tchip__x { display: grid; place-items: center; height: 28px; padding: 0 8px 0 4px; color: var(--text-80); }
-.cal-tchip__x .icon { width: 9px; height: 9px; stroke-width: 2; opacity: 0.6; transition: opacity var(--transition); }
-.cal-tchip__x:hover .icon { opacity: 1; }
-.cal-times__add .dropdown__toggle { height: 28px; padding: 0 8px 0 10px; gap: 6px; font-size: var(--fs-small); }
-.cal-times__add .dropdown__menu { min-width: 96px; }
+/* Wochentage: aus = nur Schrift, an = weiß */
+.cal-box .cal-chips--days { margin-top: 0; gap: 4px; }
+.cal-tray.is-editing .cal-box .cal-chip:not(.is-active) { background: none; color: var(--text-55); }
+.cal-tray.is-editing .cal-box .cal-chip:not(.is-active):hover { background: var(--edit-field-hover); color: var(--text-100); }
 
-.cal-repeat__replace { margin-top: 22px; }
+/* Runs until: Text über die ganze Zeile, ∞ bzw. ✕ rechts */
+.cal-tray.is-editing .cal-box .field { align-self: stretch; height: 28px; margin: -4px -8px; background: none; }
+.cal-box .field__btn { padding: 0 8px; border-radius: 7px; }
+.cal-box .field__aux { margin-right: 0; }
 
-/* Ausnahmen der Serie – je eine Zeile, ↺ nimmt sie zurück; viele scrollen */
-.cal-excs { display: flex; flex-direction: column; gap: 2px; max-height: 160px; overflow-y: auto; margin-right: -6px; padding-right: 6px; }
-.cal-exc { display: flex; align-items: center; gap: 8px; min-height: 30px; }
+/* schlichte Auswahl (Uhrzeiten, Ausnahmen): Text, hinterlegt nur beim Zeigen und offen */
+.cal-tray.is-editing .cal-plain .dropdown__toggle {
+  width: auto;
+  height: 26px;
+  gap: 5px;
+  padding: 0 6px;
+  border-radius: 6px;
+  background: none;
+  font-size: var(--fs-small);
+  letter-spacing: var(--ls-small);
+  color: var(--text-80);
+}
+.cal-tray.is-editing .cal-plain .dropdown__toggle:hover,
+.cal-tray.is-editing .cal-plain.is-open .dropdown__toggle { background: var(--edit-field-hover); color: var(--text-100); }
+.cal-plain .dropdown__chevron { display: none; }
+.cal-plain .dropdown__menu { min-width: 96px; }
+.cal-tray.is-editing .cal-plain.cal-times__add .dropdown__toggle { color: var(--text-55); }
+.cal-plain.cal-times__add .dropdown__chevron { display: block; }
+
+/* Uhrzeiten nebeneinander; ✕ erscheint beim Zeigen */
+.cal-times { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 0; margin: -4px -6px; }
+.cal-tchip { display: inline-flex; align-items: center; }
+.cal-tchip__x { display: grid; place-items: center; width: 16px; height: 26px; margin: 0 4px 0 -2px; color: var(--text-55); opacity: 0; transition: opacity var(--transition), color var(--transition); }
+.cal-tchip:hover .cal-tchip__x,
+.cal-tchip:has(.dropdown.is-open) .cal-tchip__x { opacity: 1; }
+.cal-tchip__x:hover { color: var(--text-100); }
+.cal-tchip__x .icon { width: 9px; height: 9px; stroke-width: 2; }
+.cal-tchip:not(:has(.cal-tchip__x)) { margin-right: 18px; }
+
+/* Ausnahmen: ein Kasten, jede Ausnahme ein Listeneintrag; einmalige scrollen, wenn es viele sind */
+.cal-xbox { display: flex; flex-direction: column; }
+.cal-xbox > * { flex: none; }
+.cal-xbox > .cal-box__label { padding: 12px 14px 8px; }
+.cal-xbox > .cal-excs { flex: 0 1 auto; min-height: 36px; }
+.cal-excs { display: flex; flex-direction: column; max-height: 160px; overflow-y: auto; }
+.cal-exc { display: flex; align-items: center; gap: 4px; min-height: 36px; padding: 0 8px 0 14px; border-top: 1px solid var(--edit-bg); }
 .cal-exc__text {
   flex: 1 1 auto;
   min-width: 0;
@@ -1211,23 +1251,25 @@
   place-items: center;
   width: 24px;
   height: 24px;
+  margin-left: auto;
   border-radius: 7px;
   color: var(--text-55);
-  transition: background var(--transition), color var(--transition);
+  transition: background var(--transition), color var(--transition), opacity var(--transition);
 }
 .cal-exc__reset:hover { background: var(--edit-field-hover); color: var(--text-100); }
 .cal-exc__reset .icon { width: 12px; height: 12px; }
 
-/* jede Woche: „Every [Sat] [18:45] → [Skip]  ✕“ – Chips wie bei den Uhrzeiten, darunter „Add“ */
-.cal-rules { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
-.cal-rules + .cal-excs { margin-top: 8px; }
-.cal-rule { display: flex; align-items: center; gap: 6px; align-self: stretch; }
+/* jede Woche: „Every Sat 18:45 → Skip“ – Werte wählbar, ✕ beim Zeigen */
+.cal-rule { padding-left: 14px; }
+.cal-rule > .cal-plain:first-of-type { margin-left: -2px; }
 .cal-rule__text { font-size: var(--fs-small); letter-spacing: var(--ls-small); color: var(--text-55); }
-.cal-rule__x { margin-left: auto; }
+.cal-rule__text + .cal-plain { margin-left: -2px; }
+.cal-rule__x { opacity: 0; }
+.cal-rule:hover .cal-rule__x,
+.cal-rule:has(.dropdown.is-open) .cal-rule__x { opacity: 1; }
 .cal-rule__x .icon { width: 10px; height: 10px; stroke-width: 2; }
-.cal-rules .cal-times__add .dropdown__menu { min-width: 150px; }
-
-
+.cal-xbox__add { padding-left: 8px; }
+.cal-xbox__add .dropdown__menu { min-width: 150px; }
 
 @media (max-width: 980px) {
   /* am Handy: volle Woche, seitlich scrollbar; Liste darunter – ohne
