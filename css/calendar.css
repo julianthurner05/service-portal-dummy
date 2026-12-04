@@ -335,6 +335,14 @@
 .calendar-view.is-editing .cal-quiet { opacity: 0.5; }
 .calendar-view.is-editing .cal-item { transition: opacity var(--dur) var(--ease); pointer-events: none; }
 
+/* Bearbeitungsmodus einer Serie: ihre Slots (und die Vorschau) mit ✕ und zum
+   Verschieben – das wird eine wöchentliche Ausnahme */
+.calendar-view.is-draft .cal-item.is-target:not(.is-past),
+.calendar-view.is-draft .cal-cell.is-preview:not(.is-past) { pointer-events: auto; cursor: grab; }
+.cal-cell.is-preview { position: relative; }
+.cal-cell.is-preview:hover .cal-item__x { opacity: 1; pointer-events: auto; }
+.cal-cell.is-preview.is-dragging { opacity: 0.4; }
+
 /* schon gespielt (vergangene Tage, heute bis jetzt): ausgegraut wie im
    Bearbeitungsmodus, nichts mehr anfassbar */
 .cal-col__body > .is-past { opacity: 0.5; pointer-events: none; }
