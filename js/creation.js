@@ -306,7 +306,12 @@ const demoSpots = [
   { title: 'IKEA Vösendorf Aktion TISDAG Frühstück',          date: 'Sun, 09:15',       duration: 13, received: true },
 ];
 
-demoSpots.forEach(spot => {
+/* die Spots des Basisplans – jede Aufnahme im Calendar hat ihre Karte */
+const planSpots = SPOT_LIBRARY.map(s => ({ ...s, at: recordedAt(s.title) }))
+  .sort((a, b) => b.at - a.at)
+  .map(s => ({ title: s.title, date: `${MONTH_SHORT[s.at.getMonth()]} ${s.at.getDate()}, ${clockOf(s.at)}`, duration: s.duration }));
+
+[...demoSpots, ...planSpots].forEach(spot => {
   historyList.appendChild(
     createCard({
       received: false,

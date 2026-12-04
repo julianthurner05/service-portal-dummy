@@ -525,18 +525,17 @@ function closeSlotMenu() {
 /* dauerhaft raus (ab heute, wie Done im Bearbeitungsfeld): die Uhrzeit an
    diesem Wochentag (every) bzw. an allen Tagen, an denen sie läuft (always) –
    neu geordnet wie beim Anlegen; null, wenn dann nichts mehr liefe */
-function seriesWithout(r, dayI, slot, scope) {
+function seriesWithout(r, dayI, slot) {
   const tmp = { days: new Set(r.days), times: [...r.slots], weekly: (r.weekly || []).map(w => ({ ...w })) };
-  const on = scope === 'always' ? r.days.filter(d => daySlots(r, DAYS.indexOf(d)).includes(slot)) : [DAYS[dayI]];
-  on.forEach(d => draftRemove(tmp, d, slot));
+  draftRemove(tmp, DAYS[dayI], slot);
   const days = DAYS.filter(d => tmp.days.has(d));
   if (!days.length) return null;
   return scheduleOf(new Map(slotsByDay(days, tmp.times, cleanWeekly(tmp.weekly, days, tmp.times))));
 }
 
-/* ✕ an einem Slot: was weg soll, nach Reichweite – einmal (dieser Slot,
-   der Tag, die Woche), dauerhaft (die Uhrzeit jeden Freitag bzw. immer),
-   alles ab hier. Dauerhaft nur an einem Slot der Serie an seinem Platz. */
+/* ✕ an einem Slot: was weg soll, nach Reichweite – dieser Slot einmal oder
+   für immer (die Uhrzeit an diesem Wochentag), der Tag, die Woche, alles ab
+   hier. Für immer nur an einem Slot der Serie an seinem Platz. */
 function openSlotMenu(x) {
   const it = weekItems(calWeekStart).find(i => i.id === +x.dataset.x);
   if (!it) return;
@@ -546,13 +545,11 @@ function openSlotMenu(x) {
   const date = calWeekDays(calWeekStart)[it.day];
   const sr = it.seriesId && userSeries.find(o => o.id === it.seriesId);
   const home = sr && !sr.past && canEditEntry(sr) && !excTo(sr, date, it.slot) && daySlots(sr, it.day).includes(it.slot);
-  const runs = home ? sr.days.filter(d => daySlots(sr, DAYS.indexOf(d)).includes(it.slot)).length : 0;
   slotMenu.innerHTML = [
     ['slot', 'This slot'],
+    home && seriesWithout(sr, it.day, it.slot) && ['always', 'Always this slot'],
     ['day', `All on ${shortDate(date)}`],
     ['week', 'All this week'],
-    home && seriesWithout(sr, it.day, it.slot, 'every') && ['every', `Every ${DAY_NAMES[it.day]}`],
-    runs > 1 && seriesWithout(sr, it.day, it.slot, 'always') && ['always', 'Always'],
     ['from', 'All from here on'],
   ].filter(Boolean).map(([v, label]) => `<button class="context-menu__item" role="menuitem" data-remove="${v}" type="button">${label}</button>`).join('');
   slotMenu.hidden = false;
@@ -607,12 +604,11 @@ slotMenu.addEventListener('click', e => {
     renderCalendar();
     return;
   }
-  if (scope === 'every' || scope === 'always') {
+  if (scope === 'always') {
     const r = userSeries.find(sr => sr.id === seriesId);
-    const next = seriesWithout(r, day, slot, scope);
-    updateSeries(r.id, { ...next, end: r.end, override: false });
+    updateSeries(r.id, { ...seriesWithout(r, day, slot), end: r.end, override: false });
     renderCalendar();
-    showToast('success', `“${entryName(spot)}” no longer runs ${scope === 'every' ? `on ${DAY_NAMES[day]}s ` : ''}at ${slotTime(slot)}.`);
+    showToast('success', `“${entryName(spot)}” no longer runs on ${DAY_NAMES[day]}s at ${slotTime(slot)}.`);
     return;
   }
   const n = removeSpotSlots(spotId, scope, calWeekStart, day, slot);
@@ -657,11 +653,8 @@ function closeAudioPicker() {
 function renderAudioPicker() {
   const spot = audioSpot;
   const q = audioPickerSearch.value.trim().toLowerCase();
-  /* Schedules aus dem Basisplan haben ihre eigene Aufnahme (keine Karte im
-     SpotTool) – steht oben; leer ist nichts ausgewählt */
-  const own = spot.source !== 'plan' || spotToolAudios().some(a => a.title === spot.title)
-    ? [] : [{ title: spot.title, date: originalDate(spot), duration: spot.duration, original: true }];
-  const list = [...own, ...spotToolAudios()].filter(a => a.title.toLowerCase().includes(q));
+  /* jede Aufnahme kommt aus dem SpotTool; leer ist nichts ausgewählt */
+  const list = spotToolAudios().filter(a => a.title.toLowerCase().includes(q));
   const currentTitle = entrySpot(spot);
 
   audioPickerList.innerHTML = list.length ? '' : '<p class="lightbox__empty">No spots found.</p>';
@@ -996,6 +989,7 @@ function openSeries(spot, series = null) {
     days: new Set(series ? series.days : []), end: series && series.end ? fmtDate(series.end) : null,
     times: series ? [...series.slots].sort((a, b) => a - b) : [], override: false,
     weekly: series ? (series.weekly || []).map(w => ({ ...w })) : [],
+    once: series ? onceSaved(series).map(x => ({ date: x.date, slot: x.slot, to: x.to && { ...x.to } })) : [],
     readonly: series ? !canEditEntry(series) : !canPlaceSpot(spot), allStores: false,
   };
   enterEditing(spot);
@@ -1011,20 +1005,12 @@ function byLine(r) {
   return `<p class="cal-repeat__by"><span>Scheduled by ${escapeHtml(info.by)}</span></p>`;
 }
 
-/* der Spot in der Schedule: Titel (null = leer), Länge, Datum aus dem SpotTool
-   bzw. „Original“ (Aufnahme aus dem Basisplan) */
+/* der Spot in der Schedule: Titel (null = leer), Länge und Datum seiner
+   Karte im SpotTool */
 function audioOf(spot) {
   const title = entrySpot(spot);
   const card = title ? spotToolAudios().find(a => a.title === title) : null;
-  return { title, duration: card ? card.duration : spot.duration, date: card ? card.date : originalDate(spot) };
-}
-
-/* eigene Aufnahme aus dem Basisplan (keine Karte im SpotTool): Datum, an dem sie eingeplant wurde */
-function originalDate(spot) {
-  const at = userSeries.filter(r => r.spotId === spot.id && r.at).map(r => +r.at);
-  if (!at.length) return '';
-  const d = new Date(Math.min(...at));
-  return `${MONTH_SHORT[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`;
+  return { title, duration: card ? card.duration : spot.duration, date: card ? card.date : '' };
 }
 
 /* der Spot als kleine Karte wie im SpotTool – oben Datum, „Change audio“
@@ -1165,12 +1151,48 @@ function draftMove(r, d, p, d2, q) {
   else if (r.times.includes(p)) r.weekly.push({ day: d, slot: p, to: q });
 }
 
-/* einmalige Ausnahmen, die noch kommen – je eine, nach Datum und Uhrzeit */
+/* ---- Einmalige Ausnahmen im Bearbeitungsfeld – ein Entwurf (r.once:
+   [{ date, slot, to: { date, slot } | null }]) wie die wöchentlichen: die
+   Vorschau zeigt ihn, Done schreibt ihn in den Plan, Cancel verwirft ihn ---- */
+const onceSaved = sr => (sr.except || []).filter(excAhead);
+const onceKey = x => `${x.date}|${x.slot}`;
+const toSig = t => (t ? `${t.date}|${t.slot}` : '-');
+
+/* was sich gegenüber dem Plan ändert: je Slot vorher (was) und jetzt (now) –
+   undefined = keine Ausnahme, null = fällt aus, sonst wohin */
+function onceDiff(r) {
+  if (r.kind !== 'series' || !r.series) return [];
+  const saved = new Map(onceSaved(r.series).map(x => [onceKey(x), x]));
+  const draft = new Map(r.once.map(x => [onceKey(x), x]));
+  const out = [];
+  new Set([...saved.keys(), ...draft.keys()]).forEach(k => {
+    const a = saved.get(k), b = draft.get(k);
+    if (a && b && toSig(a.to) === toSig(b.to)) return;
+    const { date, slot } = a || b;
+    out.push({ date, slot, was: a ? a.to : undefined, now: b ? b.to : undefined });
+  });
+  return out;
+}
+
+/* der Slot im Kalender, für den eine Ausnahme des Entwurfs steht (wie er im Plan steht) */
+function onceItem(r, x) {
+  const saved = onceSaved(r.series).find(o => onceKey(o) === onceKey(x));
+  const d = saved && saved.to ? parseDate(saved.to.date) : parseDate(x.date);
+  const slot = saved ? (saved.to ? saved.to.slot : null) : x.slot;
+  return slot === null ? null : weekItems(mondayOf(d)).find(i => i.seriesId === r.series.id && i.day === dayIdx(d) && i.slot === slot) || null;
+}
+
+/* Uhrzeiten der Serie an dem Tag, die dort stehen und im Entwurf noch keine Ausnahme haben */
+const onceOpen = (r, d) => seriesSlotsOn(r.series, d)
+  .filter(s => s >= playedSlots(d) && !r.once.some(o => o.date === fmtDate(d) && o.slot === s));
+
+/* einmalige Ausnahmen, die noch kommen – je eine, nach Datum und Uhrzeit;
+   nur solange ihre Uhrzeit im Entwurf an dem Tag noch läuft */
 function onceRows(r) {
-  const sr = r.series;
-  if (!sr || !sr.except) return [];
-  return sr.except
-    .filter(x => { const d = parseDate(x.date); return excAhead(x) && seriesOn(sr, d, dayIdx(d)) && daySlots(sr, dayIdx(d)).includes(x.slot); })
+  if (!r.series) return [];
+  const sched = { slots: r.times, weekly: draftWeekly(r) };
+  return r.once
+    .filter(x => { const d = parseDate(x.date), di = dayIdx(d); return seriesOn(r.series, d, di) && r.days.has(DAYS[di]) && daySlots(sched, di).includes(x.slot); })
     .sort((a, b) => parseDate(a.date) - parseDate(b.date) || a.slot - b.slot)
     .map(x => ({ x, d: parseDate(x.date) }));
 }
@@ -1180,14 +1202,48 @@ const onceTo = x => `${x.to.date === x.date ? '' : `${DAY_NAMES[dayIdx(parseDate
 
 /* Add → Only once…: an dem Tag fällt die späteste Uhrzeit aus, die noch kommt und noch keine Ausnahme hat */
 function addOnce(r, date) {
-  const sr = r.series;
   const d = parseDate(date);
   const dayI = dayIdx(d);
-  if (!seriesOn(sr, d, dayI)) { showToast('error', `“${entryName(r.spot)}” doesn't run on ${longDate(d)}.`); return; }
-  const open = seriesSlotsOn(sr, d).filter(s => s >= playedSlots(d));
+  if (!seriesOn(r.series, d, dayI) || !r.days.has(DAYS[dayI])) { showToast('error', `“${entryName(r.spot)}” doesn't run on ${longDate(d)}.`); return; }
+  const open = onceOpen(r, d);
   if (!open.length) { showToast('error', `Nothing left to change on ${longDate(d)}.`); return; }
-  recordUndo();
-  setOnce(sr.id, date, open[open.length - 1], null);
+  r.once.push({ date, slot: open[open.length - 1], to: null });
+  renderRepeat();
+}
+
+/* Done: erst zurücknehmen, was sich ändert, dann neu setzen; liefert, was nicht ging (belegt) */
+function applyOnce(sr, diff) {
+  let skipped = 0;
+  diff.forEach(c => { if (c.was !== undefined) resetException(sr.id, c.date, c.slot); });
+  diff.forEach(c => {
+    if (c.now === undefined) { if (excOf(sr, parseDate(c.date), c.slot)) skipped++; return; }
+    if (!setOnce(sr.id, c.date, c.slot, c.now ? c.now.slot : null)) skipped++;
+  });
+  return skipped;
+}
+
+/* Vorschau des Entwurfs in der angezeigten Woche: wo der Slot jetzt steht,
+   fällt er weg; wo er hinkommt, kommt er dazu */
+function oncePreview(r, p) {
+  const items = weekItems(calWeekStart);
+  const at = (day, slot) => items.find(i => i.day === day && i.slot === slot);
+  const sched = { slots: r.times, weekly: draftWeekly(r) };
+  onceDiff(r).forEach(c => {
+    const d = parseDate(c.date);
+    const di = dayIdx(d);
+    if (!sameDay(mondayOf(d), calWeekStart) || !r.days.has(DAYS[di]) || !daySlots(sched, di).includes(c.slot)) return;
+    const from = c.was === undefined ? at(di, c.slot) : c.was ? at(dayIdx(parseDate(c.was.date)), c.was.slot) : null;
+    const own = from && from.seriesId === r.series.id ? from : null;
+    const to = c.now === undefined ? { day: di, slot: c.slot } : c.now ? { day: dayIdx(parseDate(c.now.date)), slot: c.now.slot } : null;
+    if (own) { p.keep = p.keep.filter(id => id !== own.id); p.remove.push(own.id); }
+    if (!to) return;
+    const there = at(to.day, to.slot);
+    if (own && there === own) { p.remove = p.remove.filter(id => id !== own.id); p.keep.push(own.id); }
+    else if (!there) p.place.push(to);
+    else if (there.spotId === r.spot.id) p.keep.push(there.id);
+    else p.conflict.push({ id: there.id, day: to.day, slot: to.slot });
+  });
+  return p;
 }
 
 function exceptionList(r, perDay) {
@@ -1418,44 +1474,37 @@ function renderRepeat() {
         });
       }
     });
-    /* einmalig: welche Uhrzeit an dem Tag (eine der Serie ohne andere Ausnahme)
-       und wohin – Skip oder eine freie Uhrzeit am selben Tag; gilt sofort */
+    /* einmalig (Entwurf): welche Uhrzeit an dem Tag – eine der Serie ohne
+       andere Ausnahme – und wohin: Skip oder eine freie Uhrzeit am selben Tag */
     const once = onceRows(r);
-    const sr = r.series;
     calTraySettings.querySelectorAll('[data-dd^="once-"]').forEach(dd => {
       const { x, d } = once[+dd.dataset.once];
       const dayI = dayIdx(d);
       const played = playedSlots(d);
       if (dd.dataset.dd === 'once-slot') {
         buildDropdown(dd, {
-          options: [x.slot, ...seriesSlotsOn(sr, d).filter(s => s >= played)].sort((a, b) => a - b).map(timeOpt),
+          options: [x.slot, ...onceOpen(r, d)].sort((a, b) => a - b).map(timeOpt),
           value: slotTime(x.slot),
           tall: true,
           onChange: v => {
-            const p = slotIndex(v);
-            const to = x.to && x.to.date === x.date && x.to.slot !== p ? x.to.slot : null;
-            if (!resetException(sr.id, x.date, x.slot, true)) {
-              showToast('error', `${slotTime(x.slot)} on ${longDate(d)} is taken.`);
-              renderRepeat();
-              return;
-            }
-            recordUndo();
-            resetException(sr.id, x.date, x.slot);
-            if (!setOnce(sr.id, x.date, p, to)) setOnce(sr.id, x.date, p, null);
+            x.slot = slotIndex(v);
+            if (x.to && x.to.date === x.date && x.to.slot === x.slot) x.to = null;
+            renderRepeat();
           },
         });
         return;
       }
-      const cur = excItem(sr, x);
+      const cur = onceItem(r, x);
       const monday = mondayOf(d);
+      const taken = new Set(r.once.filter(o => o !== x && o.to && o.to.date === x.date).map(o => o.to.slot));
       buildDropdown(dd, {
         options: [{ value: 'skip', label: 'Skip' },
-                  ...[...Array(CAL_SLOTS).keys()].filter(t => t !== x.slot && t >= played && cellFree(monday, dayI, t, cur ? cur.id : null)).map(timeOpt)],
+                  ...[...Array(CAL_SLOTS).keys()].filter(t => t !== x.slot && t >= played && !taken.has(t) && cellFree(monday, dayI, t, cur ? cur.id : null)).map(timeOpt)],
         value: !x.to ? 'skip' : x.to.date === x.date ? slotTime(x.to.slot) : onceTo(x),
         tall: true,
         onChange: v => {
-          recordUndo();
-          setOnce(sr.id, x.date, x.slot, v === 'skip' ? null : slotIndex(v));
+          x.to = v === 'skip' ? null : { date: x.date, slot: slotIndex(v) };
+          renderRepeat();
         },
       });
     });
@@ -1542,6 +1591,7 @@ function previewCells() {
   const p = join
     ? seriesPlan(calWeekStart, join, { ...joinedSchedule(join, { days: [...r.days], slots }), start: join.start, end: join.end }, r.spot.id)
     : seriesPlan(calWeekStart, old, { days: [...r.days], slots, start: repeatStart(r), end: end ? dayStart(end) : null, weekly: draftWeekly(r) }, r.spot.id);
+  if (old) oncePreview(r, p);
   /* aus einem einzelnen Slot wird eine Serie: läuft sie nicht über seinen Platz, fällt er weg */
   if (r.kind !== 'series' && own && !p.keep.includes(r.item.id)) p.remove.push(r.item.id);
   return { keep: p.keep, remove: p.remove, place: p.place, conflict: p.conflict.map(c => c.id) };
@@ -1616,16 +1666,9 @@ calTraySettings.addEventListener('click', e => {
     return;
   }
   if (exc) {
-    /* Ausnahme zurück: der Slot kommt wieder an seinen Platz in der Serie */
-    const [date, list] = exc.dataset.exc.split('|');
-    const slots = list.split(',').map(Number);
-    const ok = slots.filter(slot => resetException(r.series.id, date, slot, true));
-    if (!ok.length) {
-      showToast('error', `${slots.map(slotTime).join(', ')} on ${longDate(parseDate(date))} ${slots.length === 1 ? 'is' : 'are'} taken.`);
-      return;
-    }
-    recordUndo();
-    ok.forEach(slot => resetException(r.series.id, date, slot));
+    /* einmalige Ausnahme raus (Entwurf): der Slot kommt mit Done wieder an seinen Platz */
+    r.once = r.once.filter(o => onceKey(o) !== exc.dataset.exc);
+    renderRepeat();
     return;
   }
   /* ohne Häkchen gilt „dieser Tag“ bzw. „einmal“ */
@@ -1725,14 +1768,25 @@ function applyRepeat() {
     const s = r.series;
     const weekly = draftWeekly(r);
     /* gleich, wenn jeder Tag gleich läuft – auch anders aufgeschrieben (Uhrzeiten + Ausnahmen) */
-    if (s && days.join() === s.days.join() && +(end ? dayStart(end) : 0) === +(s.end || 0)
-        && days.every(d => daySlots({ slots, weekly }, DAYS.indexOf(d)).join() === daySlots(s, DAYS.indexOf(d)).join())) {
+    const same = s && days.join() === s.days.join() && +(end ? dayStart(end) : 0) === +(s.end || 0)
+        && days.every(d => daySlots({ slots, weekly }, DAYS.indexOf(d)).join() === daySlots(s, DAYS.indexOf(d)).join());
+    const once = onceDiff(r);
+    if (same && !once.length) {
       closeRepeat();
       return;
     }
     recordUndo();
+    /* nur einmalige Ausnahmen geändert */
+    if (same) {
+      const skipped = applyOnce(s, once);
+      showToast('success', `“${entryName(r.spot)}”: ${once.length} one-time exception${once.length === 1 ? '' : 's'} updated.${skippedNote(skipped)}`);
+      closeRepeat();
+      renderCalendar();
+      return;
+    }
     const def = { days, slots: [...slots], start: r.start, end, override: r.override, weekly };
-    const { skipped } = r.series ? updateSeries(r.series.id, def) : addSeries({ ...def, spotId: r.spot.id });
+    let { skipped } = r.series ? updateSeries(r.series.id, def) : addSeries({ ...def, spotId: r.spot.id });
+    if (once.length) skipped += applyOnce(s, once);
     const stores = !r.series && isMaster() && r.allStores ? addSeriesToAllStores(r.spot, def) : 0;
     const when = byDay(days, slots, weekly)
       ? slotsByDay(days, slots, weekly).map(([d, list]) => `${d} ${list.map(slotTime).join(', ')}`).join(' · ')

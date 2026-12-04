@@ -2,9 +2,9 @@
    PLAN – die eine Quelle für den Durchsagenplan
    - Kategorien, Store-Regeln (Öffnungszeiten, Quiet Hours), Slot-Raster
    - Schedules: die Liste „Scheduling Spots“ im Calendar – je ein Name, eine
-     Kategorie und höchstens ein Spot (Original aus dem Plan oder aus dem
-     SpotTool, im Calendar aus der Creation History in eine Kategorie
-     gezogen); das SpotTool zeigt nur an, ob ein Spot in der Liste steht
+     Kategorie und höchstens ein Spot – jeder Spot ist eine Karte der
+     Creation History im SpotTool (die des Basisplans genauso wie die im
+     Calendar in eine Kategorie gezogenen); das SpotTool zeigt nur an, ob ein Spot in der Liste steht
      (Ready) oder läuft (Scheduled)
    - Wochen im Calendar: jede Woche wird beim ersten Öffnen aus den Serien
      befüllt (Basisplan + im Calendar angelegte), danach lebt jeder Slot
@@ -186,8 +186,8 @@ const emitPlanChange = kind => {
 
 /* ---------------------------------------------------------------
    Schedules – die Einträge der Liste „Scheduling Spots“
-   Spot und Schedule sind zwei Dinge: der Spot ist die Aufnahme (aus dem
-   SpotTool bzw. die Originale des Basisplans), die Schedule nur das, worauf
+   Spot und Schedule sind zwei Dinge: der Spot ist die Aufnahme (eine Karte
+   der Creation History im SpotTool), die Schedule nur das, worauf
    er in die Stores fährt – Name, Kategorie, Serien und Slots im Calendar.
    In einer Schedule steckt immer höchstens ein Spot; „Change audio“ tauscht
    ihn aus, das ✕ nimmt ihn heraus – die Schedule bleibt dann leer stehen.
@@ -353,21 +353,21 @@ const MO_FR = ['Mo', 'Tu', 'We', 'Th', 'Fr'];
 const MO_SA = ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
 
 const SPOT_LIBRARY = [
-  { title: 'Weihnachtsöffnungszeiten Hinweis', category: 'special' },
-  { title: 'IKEA Family Punkte Aktion Juli',   category: 'commercial' },
-  { title: 'IKEA FOOD Frühstücksangebot',      category: 'commercial' },
-  { title: 'IKEA FAMILY Durchsage',            category: 'marketing' },
-  { title: 'SCAN & PAY Durchsage',             category: 'standard' },
-  { title: 'IKEA Geschenkkarte Durchsage',     category: 'standard' },
-  { title: 'Neuer Gesenkter Preis Durchsage',  category: 'commercial' },
-  { title: 'ZLS Durchsage',                    category: 'standard' },
-  { title: 'SMÅLAND Kipa Durchsage',           category: 'special' },
-  { title: 'Stille Stunde Durchsage',          category: 'special' },
-  { title: 'Café Bar Schlussdurchsage',        category: 'commercial' },
-  { title: '1. Schlussdurchsage',              category: 'closing' },
-  { title: '2. Schlussdurchsage',              category: 'closing' },
-  { title: '3. Schlussdurchsage',              category: 'closing' },
-  { title: '4. Schlussdurchsage',              category: 'closing' },
+  { title: 'Weihnachtsöffnungszeiten Hinweis', category: 'special', duration: 14 },
+  { title: 'IKEA Family Punkte Aktion Juli',   category: 'commercial', duration: 13 },
+  { title: 'IKEA FOOD Frühstücksangebot',      category: 'commercial', duration: 11 },
+  { title: 'IKEA FAMILY Durchsage',            category: 'marketing', duration: 12 },
+  { title: 'SCAN & PAY Durchsage',             category: 'standard', duration: 9 },
+  { title: 'IKEA Geschenkkarte Durchsage',     category: 'standard', duration: 10 },
+  { title: 'Neuer Gesenkter Preis Durchsage',  category: 'commercial', duration: 11 },
+  { title: 'ZLS Durchsage',                    category: 'standard', duration: 8 },
+  { title: 'SMÅLAND Kipa Durchsage',           category: 'special', duration: 10 },
+  { title: 'Stille Stunde Durchsage',          category: 'special', duration: 12 },
+  { title: 'Café Bar Schlussdurchsage',        category: 'commercial', duration: 9 },
+  { title: '1. Schlussdurchsage',              category: 'closing', duration: 8 },
+  { title: '2. Schlussdurchsage',              category: 'closing', duration: 8 },
+  { title: '3. Schlussdurchsage',              category: 'closing', duration: 9 },
+  { title: '4. Schlussdurchsage',              category: 'closing', duration: 10 },
 ];
 
 /* Je Spot und Tagen die Uhrzeiten – der Plan macht daraus je Spot eine Serie,
@@ -392,6 +392,17 @@ const BASE_PLAN = [
   { spot: 'SMÅLAND Kipa Durchsage',           days: ['Sa'], times: ['10:30'] },
   { spot: 'Café Bar Schlussdurchsage',        days: MO_SA, times: ['16:45'] },
 ];
+
+/* wann ein Spot des Basisplans im SpotTool entstand und eingeplant wurde –
+   zwei bis sechs Tage vor seinem Start (Karte in der Creation History) */
+function recordedAt(title) {
+  const n = SPOT_LIBRARY.findIndex(s => s.title === title);
+  const e = BASE_PLAN.find(x => x.spot === title);
+  const at = new Date(Math.min(parseDate(e && e.start || PLAN_START), parseDate(PLAN_START)));
+  at.setDate(at.getDate() - 2 - n % 5);
+  at.setHours(8 + n * 3 % 9, (n * 37 + 11) % 60);
+  return at;
+}
 
 /* Spots aus dem SpotTool im Basisplan (Titel wie in der Creation History) */
 const SPOTTOOL_SEED = {
@@ -710,8 +721,7 @@ function seedPlan(store) {
     if (!slots.length) return;
     const n = SPOT_LIBRARY.findIndex(s => s.title === e.spot);
     const start = parseDate(e.start || PLAN_START);
-    const at = new Date(Math.min(start, parseDate(PLAN_START)));
-    at.setDate(at.getDate() - 2 - n % 5);
+    const at = recordedAt(e.spot);
     const [name, role] = e.master ? [MASTER_USER, 'master'] : e.by ? [e.by, e.role] : store.team[n % store.team.length];
     userSeries.push({
       id: ++seriesUid, spotId: findSpot(e.spot).id, days, slots,

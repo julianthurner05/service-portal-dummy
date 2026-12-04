@@ -834,6 +834,8 @@
 
 /* ---- Einstellungen im Ready-Feld ---- */
 .cal-repeat__head { display: flex; align-items: center; gap: 12px; }
+/* die Linie unter dem Namen ragt 5px unter den Kopf */
+.cal-repeat__head:has(.cal-repeat__name) { margin-bottom: 5px; }
 
 .cal-repeat__close {
   margin-left: auto;
@@ -855,9 +857,9 @@
 .cal-repeat__name {
   flex: 1 1 auto;
   min-width: 0;
-  height: 28px;
-  margin: -4px 0;
-  padding: 0;
+  height: 31px;
+  margin: -4px 0 -7px;
+  padding: 0 0 3px;
   border-bottom: 1px solid var(--white-25);
   background: none;
   font: inherit;
@@ -883,7 +885,7 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  margin: 10px 0 0;
+  margin: 13px 0 0;
   font-size: var(--fs-small);
   letter-spacing: var(--ls-small);
   color: var(--text-55);
@@ -1129,7 +1131,7 @@
 
 /* der Spot in der Schedule: kleine Karte wie im SpotTool – oben Datum,
    „Change audio“ und ✕, darunter Titel (bis zwei Zeilen) und Player; leer gestrichelt */
-.cal-spot { margin-top: 22px; padding: 12px 14px 14px; border-radius: 10px; background: var(--edit-field); }
+.cal-spot { margin-top: 28px; padding: 12px 14px 14px; border-radius: 10px; background: var(--edit-field); }
 .cal-spot__top { display: flex; align-items: center; justify-content: space-between; gap: 8px; height: 22px; }
 .cal-spot__date { min-width: 0; font-size: var(--fs-small); letter-spacing: var(--ls-small); color: var(--text-55); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .cal-spot__acts { flex: none; display: flex; align-items: center; gap: 2px; margin-right: -6px; }
