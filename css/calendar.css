@@ -82,8 +82,19 @@
 }
 
 .cal-weekbar .cal-week__label { color: var(--text-100); }
-.cal-weekbar .cal-week__nav { color: var(--text-80); }
-.cal-weekbar .cal-week__nav:hover { background: var(--weekbar-hover); color: var(--text-100); }
+.cal-weekbar .cal-week__nav,
+.cal-weekbar .cal-today { color: var(--text-80); }
+.cal-weekbar .cal-week__nav:hover,
+.cal-weekbar .cal-today:hover { background: var(--weekbar-hover); color: var(--text-100); }
+
+/* Today: zurück in die aktuelle Woche – gleiche Schrift wie die ganze Leiste */
+.cal-weekbar .cal-today {
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 8px;
+  font-size: var(--fs-menu);
+  transition: background var(--transition), color var(--transition);
+}
 
 .cal-weekbar__divider { flex: none; width: 1px; height: 18px; margin: 0 4px; background: var(--white-25); }
 

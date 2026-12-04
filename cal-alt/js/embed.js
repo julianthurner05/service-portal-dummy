@@ -662,6 +662,7 @@ const calPrev = document.getElementById('cal-prev');
 const calNext = document.getElementById('cal-next');
 calPrev.addEventListener('click', () => { calWeekStart.setDate(calWeekStart.getDate() - 7); renderCalendar(); });
 calNext.addEventListener('click', () => { calWeekStart.setDate(calWeekStart.getDate() + 7); renderCalendar(); });
+document.getElementById('cal-today').addEventListener('click', () => { calWeekStart = startWeek(); mobileDay = startDay(); renderCalendar(); });
 
 document.addEventListener('keydown', e => {
   if (e.key === 'ArrowLeft') calPrev.click();
