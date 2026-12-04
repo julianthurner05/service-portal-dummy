@@ -827,7 +827,7 @@ function daysLabel(days) {
    'series' Klick auf einen Slot einer Serie: Tage, Laufzeit, Uhrzeiten */
 let repeat = null;                    /* { kind, item, week, spot, date, days: Set, end, override,
                                           drop/single: mode 'day'|'weekly', perDay 'once'|'repeat', every, until,
-                                          series: series, times: [slot, …] } */
+                                          series: series, times: [slot, …], weekly: [{ day, slot, to }] (Entwurf) } */
 
 /* Uhrzeiten eines Tages mit der aktuellen Einstellung (Slot-Indizes) */
 function repeatSlots(r) {
@@ -841,6 +841,9 @@ function repeatSlots(r) {
 }
 
 const isWeekly = r => r.kind === 'series' || r.mode === 'weekly';
+
+/* wöchentliche Ausnahmen des Entwurfs, die gerade wirken (Tag und Uhrzeit der Serie gewählt) */
+const draftWeekly = r => (r.kind === 'series' ? cleanWeekly(r.weekly, DAYS.filter(d => r.days.has(d)), r.times) : []);
 
 /* legt „Done“ eine neue Serie an? (dann auch in alle Stores möglich) */
 const isNewSeries = r => (r.kind === 'series' ? !r.series : r.mode === 'weekly');
@@ -914,6 +917,7 @@ function openSeries(spot, series = null) {
     start: series ? series.start : mondayOf(new Date()),
     days: new Set(series ? series.days : []), end: series && series.end ? fmtDate(series.end) : null,
     times: series ? [...series.slots].sort((a, b) => a - b) : [], override: false,
+    weekly: series ? (series.weekly || []).map(w => ({ ...w })) : [],
     readonly: series ? !canEditEntry(series) : !canPlaceSpot(spot), allStores: false,
   };
   enterEditing(spot);
@@ -969,18 +973,29 @@ function spotCard(r, audio) {
     </div>`;
 }
 
-/* Ausnahmen der Serie, die noch kommen: verschoben je eine Zeile
-   („Tue 8 Dec · 10:00 → 10:30“), entfernt je Tag eine Zeile mit den
-   durchgestrichenen Uhrzeiten; ↺ nimmt sie zurück */
+/* Ausnahmen der Serie:
+   jede Woche – an einem Wochentag läuft eine Uhrzeit nicht (Skip) oder zu
+   einer anderen Uhrzeit („Every Sat 18:45 → Skip“), im Entwurf bearbeitbar,
+   gilt mit Done; „Add“ legt eine für den gewählten Wochentag an (die späteste
+   Uhrzeit, die dort noch keine hat).
+   einmal – was noch kommt: verschoben je eine Zeile („Tue 8 Dec · 10:00 →
+   10:30“), entfernt je Tag eine Zeile mit den durchgestrichenen Uhrzeiten;
+   ↺ nimmt sie zurück */
 const shortDate = d => `${DAY_NAMES[dayIdx(d)].slice(0, 3)} ${d.getDate()} ${MONTH_SHORT[d.getMonth()]}`;
+const dayShort = d => DAY_NAMES[DAYS.indexOf(d)].slice(0, 3);
 
-function exceptionList(r) {
+/* sichtbare Regeln des Entwurfs (mit ihrem Platz in r.weekly) */
+const draftRules = r => r.weekly.map((w, i) => ({ w, i })).filter(({ w }) => r.days.has(w.day) && r.times.includes(w.slot));
+
+/* Wochentage, an denen noch eine Uhrzeit ohne Regel ist */
+const ruleDays = r => DAYS.filter(d => r.days.has(d) && r.times.some(t => !r.weekly.some(w => w.day === d && w.slot === t)));
+
+function onceRows(r) {
   const sr = r.series;
-  if (!sr || !sr.except) return '';
+  if (!sr || !sr.except) return [];
   const list = sr.except
-    .filter(x => { const d = parseDate(x.date); return excAhead(x) && seriesOn(sr, d, dayIdx(d)) && sr.slots.includes(x.slot); })
+    .filter(x => { const d = parseDate(x.date); return excAhead(x) && seriesOn(sr, d, dayIdx(d)) && daySlots(sr, dayIdx(d)).includes(x.slot); })
     .sort((a, b) => parseDate(a.date) - parseDate(b.date) || a.slot - b.slot);
-  if (!list.length) return '';
   const rows = [];
   const removed = new Map();
   list.forEach(x => {
@@ -995,15 +1010,41 @@ function exceptionList(r) {
     removed.get(x.date).slots.push(x.slot);
   });
   rows.forEach(row => { if (row.d) row.text = `${shortDate(row.d)} · ${row.slots.map(t => `<s>${slotTime(t)}</s>`).join(' ')}`; });
+  return rows;
+}
+
+function exceptionList(r) {
+  const rules = draftRules(r);
+  const once = onceRows(r);
+  const canAdd = !r.readonly && ruleDays(r).length > 0;
+  if (!rules.length && !once.length && !canAdd) return '';
+  const ruleRow = ({ w, i }) => (r.readonly ? `
+        <div class="cal-exc">
+          <span class="cal-exc__text">Every ${dayShort(w.day)} · ${w.to === null ? `<s>${slotTime(w.slot)}</s>` : `${slotTime(w.slot)} → ${slotTime(w.to)}`}</span>
+        </div>` : `
+        <div class="cal-rule">
+          <span class="cal-rule__text">Every</span>
+          <div class="cal-tchip"><div class="dropdown" data-dd="rule-day" data-rule="${i}"></div></div>
+          <div class="cal-tchip"><div class="dropdown" data-dd="rule-slot" data-rule="${i}"></div></div>
+          <span class="cal-rule__text">→</span>
+          <div class="cal-tchip"><div class="dropdown" data-dd="rule-to" data-rule="${i}"></div></div>
+          <button class="cal-exc__reset cal-rule__x" data-rule-x="${i}" type="button" aria-label="Remove" data-tip="Remove">${icon('x')}</button>
+        </div>`);
   return `
     <p class="cal-repeat__label">Exceptions</p>
+    ${rules.length || canAdd ? `
+    <div class="cal-rules">
+      ${rules.map(ruleRow).join('')}
+      ${canAdd ? '<div class="dropdown cal-times__add" data-dd="add-rule"></div>' : ''}
+    </div>` : ''}
+    ${once.length ? `
     <div class="cal-excs">
-      ${rows.map(row => `
+      ${once.map(row => `
         <div class="cal-exc">
           <span class="cal-exc__text">${row.text}</span>
           ${r.readonly ? '' : `<button class="cal-exc__reset" data-exc="${row.date}|${row.slots.join(',')}" type="button" aria-label="Reset" data-tip="Reset">${icon('reuse')}</button>`}
         </div>`).join('')}
-    </div>`;
+    </div>` : ''}`;
 }
 
 function renderRepeat() {
@@ -1095,7 +1136,11 @@ function renderRepeat() {
         options: free(cur),
         value: slotTime(cur),
         tall: true,
-        onChange: v => { r.times = r.times.map(s => (s === cur ? slotIndex(v) : s)).sort((a, b) => a - b); renderRepeat(); },
+        onChange: v => {
+          r.times = r.times.map(s => (s === cur ? slotIndex(v) : s)).sort((a, b) => a - b);
+          r.weekly.forEach(w => { if (w.slot === cur) w.slot = slotIndex(v); });   /* Ausnahmen gehen mit */
+          renderRepeat();
+        },
       });
     });
     const addTime = calTraySettings.querySelector('[data-dd="add-time"]');
@@ -1104,6 +1149,49 @@ function renderRepeat() {
       placeholder: 'Add',
       tall: true,
       onChange: v => { r.times = [...r.times, slotIndex(v)].sort((a, b) => a - b); renderRepeat(); },
+    });
+
+    /* wöchentliche Ausnahmen: Tag, Uhrzeit der Serie, Skip oder eine andere Uhrzeit am selben Tag */
+    const dayOpt = d => ({ value: d, label: dayShort(d) });
+    const timeOpt = s => ({ value: slotTime(s), label: slotTime(s) });
+    calTraySettings.querySelectorAll('[data-dd^="rule-"]').forEach(dd => {
+      const w = r.weekly[+dd.dataset.rule];
+      const dayI = DAYS.indexOf(w.day);
+      const others = r.weekly.filter(o => o !== w);
+      if (dd.dataset.dd === 'rule-day') {
+        buildDropdown(dd, {
+          options: DAYS.filter(d => r.days.has(d) && !others.some(o => o.day === d && o.slot === w.slot)).map(dayOpt),
+          value: w.day,
+          onChange: v => { w.day = v; renderRepeat(); },
+        });
+      } else if (dd.dataset.dd === 'rule-slot') {
+        buildDropdown(dd, {
+          options: r.times.filter(s => !others.some(o => o.day === w.day && o.slot === s)).map(timeOpt),
+          value: slotTime(w.slot),
+          tall: true,
+          onChange: v => { w.slot = slotIndex(v); if (w.to === w.slot) w.to = null; renderRepeat(); },
+        });
+      } else {
+        /* frei an dem Tag: keine andere Uhrzeit der Serie, keine Quiet Hour */
+        const taken = new Set(daySlots({ slots: r.times.filter(s => s !== w.slot), weekly: others }, dayI));
+        buildDropdown(dd, {
+          options: [{ value: 'skip', label: 'Skip' },
+            ...[...Array(CAL_SLOTS).keys()].filter(s => s !== w.slot && !taken.has(s) && !weekdayBlocked(dayI, s)).map(timeOpt)],
+          value: w.to === null ? 'skip' : slotTime(w.to),
+          tall: true,
+          onChange: v => { w.to = v === 'skip' ? null : slotIndex(v); renderRepeat(); },
+        });
+      }
+    });
+    const addRule = calTraySettings.querySelector('[data-dd="add-rule"]');
+    if (addRule) buildDropdown(addRule, {
+      options: ruleDays(r).map(d => ({ value: d, label: `Every ${DAY_NAMES[DAYS.indexOf(d)]}` })),
+      placeholder: 'Add',
+      onChange: d => {
+        const slot = [...r.times].reverse().find(t => !r.weekly.some(w => w.day === d && w.slot === t));
+        r.weekly.push({ day: d, slot, to: null });
+        renderRepeat();
+      },
     });
   } else if (repeating) {
     buildDropdown(calTraySettings.querySelector('[data-dd="every"]'), {
@@ -1163,7 +1251,7 @@ function previewCells() {
     return out;
   }
   const end = endOf(r);
-  const p = seriesPlan(calWeekStart, old, { days: [...r.days], slots, start: repeatStart(r), end: end ? dayStart(end) : null }, r.spot.id);
+  const p = seriesPlan(calWeekStart, old, { days: [...r.days], slots, start: repeatStart(r), end: end ? dayStart(end) : null, weekly: draftWeekly(r) }, r.spot.id);
   /* aus einem einzelnen Slot wird eine Serie: läuft sie nicht über seinen Platz, fällt er weg */
   if (r.kind !== 'series' && own && !p.keep.includes(r.item.id)) p.remove.push(r.item.id);
   return { keep: p.keep, remove: p.remove, place: p.place, conflict: p.conflict.map(c => c.id) };
@@ -1225,6 +1313,12 @@ calTraySettings.addEventListener('click', e => {
   const act = e.target.closest('[data-act]');
   const pick = e.target.closest('[data-series]');
   const exc = e.target.closest('[data-exc]');
+  const ruleX = e.target.closest('[data-rule-x]');
+  if (ruleX) {
+    r.weekly.splice(+ruleX.dataset.ruleX, 1);
+    renderRepeat();
+    return;
+  }
   if (exc) {
     /* Ausnahme zurück: der Slot kommt wieder an seinen Platz in der Serie */
     const [date, list] = exc.dataset.exc.split('|');
@@ -1338,13 +1432,15 @@ function applyRepeat() {
   if (r.kind === 'series') {
     /* nichts geändert: nur zu */
     const s = r.series;
+    const weekly = draftWeekly(r);
     const sorted = list => [...list].sort((a, b) => a - b).join();
-    if (s && days.join() === s.days.join() && sorted(slots) === sorted(s.slots) && +(end ? dayStart(end) : 0) === +(s.end || 0)) {
+    if (s && days.join() === s.days.join() && sorted(slots) === sorted(s.slots) && +(end ? dayStart(end) : 0) === +(s.end || 0)
+        && weeklySig(weekly) === weeklySig(s.weekly)) {
       closeRepeat();
       return;
     }
     recordUndo();
-    const def = { days, slots: [...slots], start: r.start, end, override: r.override };
+    const def = { days, slots: [...slots], start: r.start, end, override: r.override, weekly };
     const { skipped } = r.series ? updateSeries(r.series.id, def) : addSeries({ ...def, spotId: r.spot.id });
     const stores = !r.series && isMaster() && r.allStores ? addSeriesToAllStores(r.spot, def) : 0;
     showToast('success', `“${entryName(r.spot)}” ${r.series ? 'now runs' : 'runs'} every ${daysLabel(days)} ${timesLabel(slots)}${end ? ` until ${longDate(end)}` : ''}${stores ? ` in all ${stores + 1} stores` : ''}.${skippedNote(skipped)}`);

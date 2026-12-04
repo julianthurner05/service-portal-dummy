@@ -1206,6 +1206,15 @@
 .cal-exc__reset:hover { background: var(--edit-field-hover); color: var(--text-100); }
 .cal-exc__reset .icon { width: 12px; height: 12px; }
 
+/* jede Woche: „Every [Sat] [18:45] → [Skip]  ✕“ – Chips wie bei den Uhrzeiten, darunter „Add“ */
+.cal-rules { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+.cal-rules + .cal-excs { margin-top: 8px; }
+.cal-rule { display: flex; align-items: center; gap: 6px; align-self: stretch; }
+.cal-rule__text { font-size: var(--fs-small); letter-spacing: var(--ls-small); color: var(--text-55); }
+.cal-rule__x { margin-left: auto; }
+.cal-rule__x .icon { width: 10px; height: 10px; stroke-width: 2; }
+.cal-rules .cal-times__add .dropdown__menu { min-width: 150px; }
+
 
 
 @media (max-width: 980px) {

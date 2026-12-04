@@ -377,10 +377,11 @@ const BASE_PLAN = [
   { spot: 'Weihnachtsöffnungszeiten Hinweis', days: MO_SA, times: ['11:00', '17:00'], start: '01.12.2026', end: '23.12.2026', master: true },
   { spot: 'IKEA Family Punkte Aktion Juli',   days: MO_SA, times: ['10:00', '15:00'], start: '01.07.2026', end: '31.07.2026', master: true },
   { spot: 'IKEA FOOD Frühstücksangebot',      days: MO_SA, times: ['09:00', '09:45'] },
-  { spot: 'IKEA FAMILY Durchsage',            days: MO_FR, times: ['10:00', '13:00', '16:00', '18:45'] },
-  { spot: 'IKEA FAMILY Durchsage',            days: ['Sa'], times: ['10:00', '13:00', '16:00'] },
-  { spot: 'SCAN & PAY Durchsage',             days: MO_FR, times: ['10:30', '12:30', '15:30', '17:30'] },
-  { spot: 'SCAN & PAY Durchsage',             days: ['Sa'], times: ['11:30', '13:30', '15:30'] },
+  /* samstags schließt der Store früher: dort laufen einzelne Uhrzeiten jede Woche nicht oder später (weekly) */
+  { spot: 'IKEA FAMILY Durchsage',            days: MO_SA, times: ['10:00', '13:00', '16:00', '18:45'],
+    weekly: [{ day: 'Sa', time: '18:45', to: null }] },
+  { spot: 'SCAN & PAY Durchsage',             days: MO_SA, times: ['10:30', '12:30', '15:30', '17:30'],
+    weekly: [{ day: 'Sa', time: '10:30', to: '11:30' }, { day: 'Sa', time: '12:30', to: '13:30' }, { day: 'Sa', time: '17:30', to: null }] },
   { spot: 'IKEA Geschenkkarte Durchsage',     days: MO_SA, times: ['11:00', '14:00'] },
   { spot: 'Neuer Gesenkter Preis Durchsage',  days: MO_FR, times: ['11:30', '14:30', '16:30', '18:30'] },
   { spot: 'Neuer Gesenkter Preis Durchsage',  days: ['Sa'], times: ['12:30', '14:30', '16:30'] },
@@ -446,7 +447,7 @@ function buildWeek(monday, seriesList, spotList) {
   dates.forEach((date, di) => order.forEach(r => {
     const spot = spotList.find(x => x.id === r.spotId);
     if (!spot || spot.retired || !seriesOn(r, date, di)) return;
-    r.slots.forEach(slot => {
+    daySlots(r, di).forEach(slot => {
       const x = excOf(r, date, slot);
       if (x && !x.to) return;
       const day = x ? dayIdx(parseDate(x.to.date)) : di;
@@ -473,13 +474,15 @@ let seriesUid = 0;
 const userSeries = [];                /* alle Serien: { id, spotId, days: ['Mo', …], slots: [slot, …], start: Date, end: Date | null, override,
                                           by: wer sie eingeplant hat, role: dessen Rolle, at: Date,
                                           except: [{ date: 'dd.mm.yyyy', slot, to: { date, slot } | null }] – Ausnahmen,
+                                          weekly: [{ day: 'Sa', slot, to: slot | null }] – wöchentliche Ausnahmen,
                                           past: true – abgeschlossener Teil einer später bearbeiteten Serie } */
 
 const dayStart = d => new Date(d.getFullYear(), d.getMonth(), d.getDate());
 
 /* Kopie einer Serie mit eigenen Listen (Verlauf, Speichern) */
 const copySeries = r => ({ ...r, days: [...r.days], slots: [...r.slots],
-                           except: (r.except || []).map(x => ({ ...x, to: x.to && { ...x.to } })) });
+                           except: (r.except || []).map(x => ({ ...x, to: x.to && { ...x.to } })),
+                           weekly: (r.weekly || []).map(w => ({ ...w })) });
 
 function seriesOn(r, date, dayI) {
   if (dayI >= CAL_DAYS || !r.days.includes(DAYS[dayI])) return false;
@@ -487,12 +490,44 @@ function seriesOn(r, date, dayI) {
   return d >= r.start && (!r.end || d <= r.end);
 }
 
+/* ---- Wöchentliche Ausnahmen (weekly): an einem Wochentag läuft eine
+   Uhrzeit der Serie jede Woche nicht (to: null) oder zu einer anderen
+   Uhrzeit am selben Tag (to: slot) – z. B. samstags nicht um 18:45, weil
+   der Store früher schließt. Angelegt nur im Bearbeitungsfeld der Serie. ---- */
+const ruleOf = (r, dayI, slot) => (r.weekly || []).find(w => w.day === DAYS[dayI] && w.slot === slot) || null;
+
+/* wo die Serie an einem Wochentag spielt: ihre Uhrzeiten nach den wöchentlichen Ausnahmen */
+function daySlots(r, dayI) {
+  const out = new Set();
+  r.slots.forEach(s => {
+    const w = ruleOf(r, dayI, s);
+    const at = w ? w.to : s;
+    if (at !== null && at !== undefined) out.add(at);
+  });
+  return [...out].sort((a, b) => a - b);
+}
+
+/* nur, was wirkt: Tag und Uhrzeit der Serie, je Tag und Uhrzeit eine, nach Tag und Uhrzeit sortiert */
+function cleanWeekly(weekly, days, slots) {
+  const seen = new Set();
+  return (weekly || [])
+    .filter(w => {
+      const key = `${w.day}:${w.slot}`;
+      if (!days.includes(w.day) || !slots.includes(w.slot) || w.to === w.slot || seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    })
+    .map(w => ({ day: w.day, slot: w.slot, to: w.to ?? null }))
+    .sort((a, b) => DAYS.indexOf(a.day) - DAYS.indexOf(b.day) || a.slot - b.slot);
+}
+const weeklySig = list => (list || []).map(w => `${w.day}${w.slot}>${w.to ?? '-'}`).join();
+
 /* ---- Ausnahmen: ein Slot einer Serie, in einer Woche verschoben (to) oder
    entfernt (to: null). Die Serie selbst bleibt, wie sie ist – auch ohne
-   Ende. date/slot: wo der Slot laut Serie stünde. ---- */
+   Ende. date/slot: wo der Slot laut Serie stünde (nach den wöchentlichen). ---- */
 const excOf = (r, date, slot) => (r.except || []).find(x => x.date === fmtDate(date) && x.slot === slot) || null;
 const excTo = (r, date, slot) => (r.except || []).find(x => x.to && x.to.date === fmtDate(date) && x.to.slot === slot) || null;
-const seriesSlotAt = (r, date, dayI, slot) => seriesOn(r, date, dayI) && r.slots.includes(slot) && !excOf(r, date, slot);
+const seriesSlotAt = (r, date, dayI, slot) => seriesOn(r, date, dayI) && daySlots(r, dayI).includes(slot) && !excOf(r, date, slot);
 
 /* ein Slot einer Serie wird verschoben – zurück an seinen Platz hebt die
    Ausnahme wieder auf */
@@ -561,7 +596,7 @@ function weekdayBlocked(dayI, slot) {
    Serie bleibt nur ein Tag, der wirklich anders läuft. Gleicher Zeitraum,
    gleiches „Replace“ und dieselbe Person sind Voraussetzung. */
 function mergeSeries(spotId) {
-  const eff = (slots, day) => slots.filter(x => !weekdayBlocked(DAYS.indexOf(day), x)).sort((a, b) => a - b).join();
+  const eff = (r, day) => daySlots(r, DAYS.indexOf(day)).filter(x => !weekdayBlocked(DAYS.indexOf(day), x)).join();
   for (let changed = true; changed;) {
     changed = false;
     const own = userSeries.filter(r => r.spotId === spotId && !r.past);
@@ -572,9 +607,11 @@ function mergeSeries(spotId) {
         if (a.by !== b.by || a.role !== b.role) continue;
         if (a.days.some(d => b.days.includes(d))) continue;
         const u = [...new Set([...a.slots, ...b.slots])].sort((x, y) => x - y);
-        if (![a, b].every(r => r.days.every(d => eff(r.slots, d) === eff(u, d)))) continue;
+        const m = { slots: u, weekly: [...(a.weekly || []), ...(b.weekly || [])] };
+        if (![a, b].every(r => r.days.every(d => eff(r, d) === eff(m, d)))) continue;
         a.days = DAYS.filter(d => a.days.includes(d) || b.days.includes(d));
         a.slots = u;
+        a.weekly = cleanWeekly(m.weekly, a.days, u);
         if (b.except && b.except.length) a.except = [...(a.except || []), ...b.except];
         userSeries.splice(userSeries.indexOf(b), 1);
         weeks.forEach(items => items.forEach(it => { if (it.seriesId === b.id) it.seriesId = a.id; }));
@@ -596,8 +633,12 @@ function seedPlan(store) {
   spotUid = itemUid = seriesUid = 0;
   SPOT_LIBRARY.forEach(s => addSpot(s));
   const shifted = t => hhmm(minutesOf(t) + store.shift);
-  [...closingPlan(), ...quietPlan(), ...BASE_PLAN.map(e => ({ ...e, times: e.times.map(shifted) }))].forEach(e => {
+  const shiftRule = w => ({ ...w, time: shifted(w.time), to: w.to && shifted(w.to) });
+  [...closingPlan(), ...quietPlan(), ...BASE_PLAN.map(e => ({ ...e, times: e.times.map(shifted), weekly: (e.weekly || []).map(shiftRule) }))].forEach(e => {
     const slots = e.times.map(slotIndex).filter(s => s >= 0 && s < CAL_SLOTS);
+    const inGrid = t => t && slotIndex(t) >= 0 && slotIndex(t) < CAL_SLOTS;
+    const weekly = (e.weekly || []).filter(w => inGrid(w.time) && (!w.to || inGrid(w.to)))
+      .map(w => ({ day: w.day, slot: slotIndex(w.time), to: w.to ? slotIndex(w.to) : null }));
     if (!slots.length) return;
     const n = SPOT_LIBRARY.findIndex(s => s.title === e.spot);
     const start = parseDate(e.start || PLAN_START);
@@ -607,6 +648,7 @@ function seedPlan(store) {
     userSeries.push({
       id: ++seriesUid, spotId: findSpot(e.spot).id, days: [...e.days], slots,
       start, end: e.end ? parseDate(e.end) : null, override: false,
+      weekly: cleanWeekly(weekly, e.days, slots),
       by: name, role, at,
     });
   });
@@ -641,16 +683,16 @@ function spotAt(monday, dayI, slot, spotId) {
    werden, und wird sofort in die schon geöffneten Wochen eingetragen.
    override: belegte Slots werden ersetzt statt übersprungen.
    Liefert { placed, skipped } für die schon geöffneten Wochen. */
-function addSeries({ spotId, days, slots, start, end = null, override = false }) {
+function addSeries({ spotId, days, slots, start, end = null, override = false, weekly = [] }) {
   const r = { id: ++seriesUid, spotId, days, slots, start: dayStart(start), end: end ? dayStart(end) : null, override,
-              by: CURRENT_USER, role: currentRole, at: new Date() };
+              weekly: cleanWeekly(weekly, days, slots), by: CURRENT_USER, role: currentRole, at: new Date() };
   userSeries.push(r);
   let placed = 0, skipped = 0;
   weeks.forEach((items, key) => {
     const monday = parseDate(key);
     weekDates(monday).forEach((date, di) => {
       if (!seriesOn(r, date, di)) return;
-      slots.forEach(slot => {
+      daySlots(r, di).forEach(slot => {
         /* gespielt oder gesperrt (zu, Feiertag, Quiet Hour) zählt nicht als belegt */
         if (slot < playedSlots(date) || cellBlocked(date, slot)) return;
         if (override) clearCellFor(monday, di, slot, spotId);
@@ -671,7 +713,7 @@ function addSeries({ spotId, days, slots, start, end = null, override = false })
 /* Was eine Serie mit neuer Einstellung in einer Woche ändert – dieselbe
    Rechnung für die Vorschau im Calendar und fürs Übernehmen, damit beide
    gleich aussehen. old: die bestehende Serie (null = neu), next: { days,
-   slots, start, end }. Gespieltes bleibt, wie es ist. Ausnahmen bleiben,
+   slots, start, end, weekly }. Gespieltes bleibt, wie es ist. Ausnahmen bleiben,
    solange es ihren Slot in der Serie noch gibt – sonst fallen sie mit ihm
    weg (ein verschobener Slot verschwindet dann). Ein Slot, der schon lief
    und dabei übersprungen wurde (belegt), bleibt, wie er ist.
@@ -684,8 +726,8 @@ function seriesPlan(monday, old, next, spotId) {
   const played = it => it.slot < playedSlots(dates[it.day]);
   dates.slice(0, CAL_DAYS).forEach((date, di) => {
     const done = playedSlots(date);
-    const was = old && seriesOn(old, date, di) ? old.slots : [];
-    const is = seriesOn(next, date, di) ? next.slots : [];
+    const was = old && seriesOn(old, date, di) ? daySlots(old, di) : [];
+    const is = seriesOn(next, date, di) ? daySlots(next, di) : [];
     new Set([...was, ...is]).forEach(slot => {
       if (slot < done) return;
       const before = was.includes(slot), after = is.includes(slot);
@@ -729,15 +771,16 @@ function splitSeries(r) {
   });
 }
 
-/* Serie bearbeiten (Tage, Uhrzeiten, Ende) – gilt ab jetzt: Gespieltes bleibt,
+/* Serie bearbeiten (Tage, Uhrzeiten, Ende, wöchentliche Ausnahmen) – gilt ab jetzt: Gespieltes bleibt,
    in den geöffneten Wochen kommt nur der Unterschied dazu bzw. weg (seriesPlan);
    Ausnahmen bleiben, solange es ihren Slot noch gibt */
-function updateSeries(seriesId, { days, slots, end = null, override = false }) {
+function updateSeries(seriesId, { days, slots, end = null, override = false, weekly = [] }) {
   const r = userSeries.find(x => x.id === seriesId);
   if (!r) return { placed: 0, skipped: 0 };
-  const next = { days: [...days], slots: [...slots], start: r.start, end: end ? dayStart(end) : null };
+  const next = { days: [...days], slots: [...slots], start: r.start, end: end ? dayStart(end) : null, weekly: cleanWeekly(weekly, days, slots) };
   const sorted = list => [...list].sort((a, b) => a - b).join();
-  if (next.days.join() === r.days.join() && sorted(next.slots) === sorted(r.slots) && +(next.end || 0) === +(r.end || 0)) {
+  if (next.days.join() === r.days.join() && sorted(next.slots) === sorted(r.slots) && +(next.end || 0) === +(r.end || 0)
+      && weeklySig(next.weekly) === weeklySig(r.weekly)) {
     return { placed: 0, skipped: 0 };
   }
   let placed = 0, skipped = 0;
@@ -760,7 +803,7 @@ function updateSeries(seriesId, { days, slots, end = null, override = false }) {
     });
   });
   splitSeries(r);
-  Object.assign(r, { days: next.days, slots: next.slots, end: next.end, override: r.override || override });
+  Object.assign(r, { days: next.days, slots: next.slots, end: next.end, weekly: next.weekly, override: r.override || override });
   mergeSeries(r.spotId);
   emitPlanChange('week');
   return { placed, skipped };
@@ -1032,7 +1075,7 @@ function clearPlanHistory() {
    Basisplan im Code ändert.
    --------------------------------------------------------------- */
 const PLAN_KEY = 'sounddna-plan';
-const PLAN_VERSION = 11;
+const PLAN_VERSION = 12;
 const UNSAVED_KEY = 'sounddna-unsaved';
 const ROLE_KEY = 'sounddna-role';
 const STORE_KEY = 'sounddna-store';
@@ -1068,7 +1111,7 @@ function setSavedSnap(snap) {
    ändert (das bekommt der gespeicherte Stand gleich mit). */
 const itemSig = i => `${i.spotId}:${i.day}:${i.slot}:${i.seriesId || 0}`;
 const weekSig = (items, gone) => items.filter(i => !gone.has(i.spotId)).map(itemSig).sort().join('|');
-const seriesSig = r => [r.id, r.spotId, r.days.join(), [...r.slots].sort((a, b) => a - b).join(), +r.start, +(r.end || 0), r.override ? 1 : 0].join('/');
+const seriesSig = r => [r.id, r.spotId, r.days.join(), [...r.slots].sort((a, b) => a - b).join(), +r.start, +(r.end || 0), r.override ? 1 : 0, weeklySig(r.weekly)].join('/');
 
 function planDiffers() {
   const saved = savedSnap;
