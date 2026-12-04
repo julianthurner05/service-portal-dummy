@@ -657,8 +657,8 @@
 
 .cal-tray.is-editing > :not(.cal-tray__settings) { display: none; }
 
-/* Bearbeitungsfeld: etwas mehr Luft rundum und zwischen den Abschnitten */
-.cal-tray.is-editing { padding: 24px 22px 22px; }
+/* Bearbeitungsfeld: knapper Rand, damit die Kästen Platz haben */
+.cal-tray.is-editing { padding: 18px 16px 16px; }
 
 .cal-tray__settings {
   flex: 1 1 auto;
@@ -1185,7 +1185,7 @@
    die Ausnahmen in einem zweiten – Zeilen durch eine feine Linie getrennt,
    Werte als schlichter Text (nur beim Zeigen hinterlegt) ---- */
 .cal-box { border-radius: 10px; background: var(--edit-field); }
-.cal-box__row { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding: 12px 14px 14px; }
+.cal-box__row { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding: 12px 12px 14px; }
 .cal-box__row + .cal-box__row { border-top: 1px solid var(--edit-bg); }
 .cal-box__label { margin: 0; font-size: var(--fs-small); letter-spacing: var(--ls-small); color: var(--text-40); }
 .cal-box__row > .cal-chips--days { align-self: stretch; }
@@ -1229,13 +1229,34 @@
 .cal-tchip__x .icon { width: 9px; height: 9px; stroke-width: 2; }
 .cal-tchip:not(:has(.cal-tchip__x)) { margin-right: 18px; }
 
-/* Ausnahmen: ein Kasten, jede Ausnahme ein Listeneintrag; einmalige scrollen, wenn es viele sind */
+/* je Wochentag: Tag vorne, seine Uhrzeiten dicht daneben (Remove steckt in
+   der Auswahl der Uhrzeit), + beim Zeigen */
+.cal-perday { align-self: stretch; display: flex; flex-direction: column; gap: 2px; margin: -4px 0; }
+.cal-perday__row { display: flex; align-items: flex-start; }
+.cal-perday__day { flex: none; width: 36px; line-height: 26px; font-size: var(--fs-small); letter-spacing: var(--ls-small); color: var(--text-55); }
+.cal-perday .cal-times { flex: 1 1 auto; margin: 0 -6px; }
+.cal-perday__add { opacity: 0; transition: opacity var(--transition); }
+.cal-perday__row:hover .cal-perday__add,
+.cal-perday__add.is-open { opacity: 1; }
+.cal-tray.is-editing .cal-perday__add .dropdown__toggle { min-width: 26px; justify-content: center; color: var(--text-55); }
+/* Remove bleibt oben stehen, während die Uhrzeiten darunter scrollen */
+.cal-tray.is-editing .cal-perday .dropdown__option[data-value="remove"] {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--edit-pop);
+  box-shadow: 0 1px 0 var(--edit-bg);
+}
+.cal-tray.is-editing .cal-perday .dropdown__option[data-value="remove"]:hover,
+.cal-tray.is-editing .cal-perday .dropdown__option[data-value="remove"].is-focus { background: linear-gradient(var(--hover), var(--hover)), var(--edit-pop); }
+
+/* Ausnahmen: ein Kasten, jede Ausnahme ein Listeneintrag; die Liste scrollt, wenn der Platz nicht reicht */
 .cal-xbox { display: flex; flex-direction: column; }
 .cal-xbox > * { flex: none; }
-.cal-xbox > .cal-box__label { padding: 12px 14px 8px; }
+.cal-xbox > .cal-box__label { padding: 12px 12px 8px; }
 .cal-xbox > .cal-excs { flex: 0 1 auto; min-height: 36px; }
-.cal-excs { display: flex; flex-direction: column; max-height: 160px; overflow-y: auto; }
-.cal-exc { display: flex; align-items: center; gap: 4px; min-height: 36px; padding: 0 8px 0 14px; border-top: 1px solid var(--edit-bg); }
+.cal-excs { display: flex; flex-direction: column; overflow-y: auto; }
+.cal-exc { display: flex; align-items: center; gap: 4px; min-height: 36px; padding: 0 8px 0 12px; border-top: 1px solid var(--edit-bg); }
 .cal-exc__text {
   flex: 1 1 auto;
   min-width: 0;
@@ -1262,7 +1283,9 @@
 .cal-exc__reset .icon { width: 12px; height: 12px; }
 
 /* jede Woche: „Every Sat 18:45 → Skip“ – Werte wählbar, ✕ beim Zeigen */
-.cal-rule { padding-left: 14px; }
+.cal-rule { padding-left: 12px; }
+/* einmalig: „Only Tue 8 Dec 10:00 → 10:30“ – wie „Every …“, nur für einen Tag */
+.cal-once .cal-exc__text { margin-left: 4px; }
 .cal-rule > .cal-plain:first-of-type { margin-left: -2px; }
 .cal-rule__text { font-size: var(--fs-small); letter-spacing: var(--ls-small); color: var(--text-55); }
 .cal-rule__text + .cal-plain { margin-left: -2px; }
@@ -1270,7 +1293,7 @@
 .cal-rule:hover .cal-rule__x,
 .cal-rule:has(.dropdown.is-open) .cal-rule__x { opacity: 1; }
 .cal-rule__x .icon { width: 10px; height: 10px; stroke-width: 2; }
-.cal-xbox__add { padding-left: 8px; }
+.cal-xbox__add { padding-left: 6px; }
 .cal-xbox__add .dropdown__menu { min-width: 150px; }
 
 @media (max-width: 980px) {

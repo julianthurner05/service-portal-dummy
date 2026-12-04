@@ -546,16 +546,22 @@ function rulesFor(day, base, want) {
   return out;
 }
 
-/* Uhrzeiten je Wochentag (Map Tag → Slots) als eine Serie: die Uhrzeiten der
-   meisten Tage (gleich viele: die mit mehr Uhrzeiten, dann der frühere Tag),
-   die anderen Tage als wöchentliche Ausnahmen */
+/* Uhrzeiten je Wochentag (Map Tag → Slots) als eine Serie: Uhrzeiten der
+   Serie sind die, die an mehr als der Hälfte der Tage laufen (gibt es keine:
+   die der meisten Tage – gleich viele: die mit mehr Uhrzeiten, dann der
+   frühere Tag), die Tage, die davon abweichen, wöchentliche Ausnahmen */
 function scheduleOf(sets) {
   const days = DAYS.filter(d => (sets.get(d) || []).length);
   if (!days.length) return { days: [], slots: [], weekly: [] };
-  const count = new Map();
-  days.forEach(d => { const k = sets.get(d).join(); count.set(k, (count.get(k) || 0) + 1); });
-  const best = [...count].reduce((a, b) => (b[1] > a[1] || (b[1] === a[1] && b[0].split(',').length > a[0].split(',').length) ? b : a));
-  const slots = best[0].split(',').map(Number);
+  const runs = new Map();
+  days.forEach(d => sets.get(d).forEach(s => runs.set(s, (runs.get(s) || 0) + 1)));
+  let slots = [...runs].filter(([, n]) => n * 2 > days.length).map(([s]) => s).sort((a, b) => a - b);
+  if (!slots.length) {
+    const count = new Map();
+    days.forEach(d => { const k = sets.get(d).join(); count.set(k, (count.get(k) || 0) + 1); });
+    const best = [...count].reduce((a, b) => (b[1] > a[1] || (b[1] === a[1] && b[0].split(',').length > a[0].split(',').length) ? b : a));
+    slots = best[0].split(',').map(Number);
+  }
   return { days, slots, weekly: cleanWeekly(days.flatMap(d => rulesFor(d, slots, sets.get(d))), days, slots) };
 }
 

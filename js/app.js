@@ -138,17 +138,33 @@ function buildDropdown(root, { options, value = null, placeholder = '', onChange
     if (el) { el.classList.add('is-focus'); el.scrollIntoView({ block: 'nearest' }); }
   };
 
+  /* in einer scrollenden Liste ([data-menu-float]) schwebt das Menü über
+     allem, statt abgeschnitten zu werden – passt es unten nicht mehr hin,
+     öffnet es nach oben; Scrollen schließt es */
+  const host = root.closest('[data-menu-float]');
   const open = () => {
     closeAllMenus();
     root.classList.add('is-open');
     menu.hidden = false;
+    if (host) {
+      const t = toggle.getBoundingClientRect();
+      menu.style.position = 'fixed';
+      menu.style.left = `${t.left}px`;
+      const h = menu.offsetHeight;
+      menu.style.top = `${t.bottom + 6 + h > innerHeight - 8 ? Math.max(8, t.top - 6 - h) : t.bottom + 6}px`;
+      host.addEventListener('scroll', close, { once: true });
+    }
     const sel = menu.querySelector('.is-selected');
     if (sel) {
       menu.scrollTop = sel.offsetTop - menu.clientHeight / 2 + sel.clientHeight / 2;
       setFocus(sel);
     }
   };
-  const close = () => { root.classList.remove('is-open'); menu.hidden = true; };
+  const close = () => {
+    root.classList.remove('is-open');
+    menu.hidden = true;
+    if (host) menu.style.position = menu.style.top = menu.style.left = '';
+  };
 
   toggle.addEventListener('click', e => {
     e.stopPropagation();
