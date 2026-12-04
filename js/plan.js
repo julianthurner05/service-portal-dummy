@@ -650,6 +650,32 @@ function resetException(seriesId, date, slot, dry = false) {
   return true;
 }
 
+/* Slots einer Serie an einem Tag, die dort wirklich stehen (an ihrem Platz, noch ohne Ausnahme) */
+const seriesSlotsOn = (r, date) =>
+  weekItems(mondayOf(date)).filter(i => i.seriesId === r.id && i.day === dayIdx(date) && !excTo(r, date, i.slot) && !excOf(r, date, i.slot))
+    .map(i => i.slot).sort((a, b) => a - b);
+
+/* einmalige Ausnahme festlegen (Bearbeitungsfeld): der Slot der Serie um
+   slot an dem Tag fällt aus (to null) oder läuft um to – to === slot hebt
+   sie auf. false, wenn die Zelle belegt ist */
+function setOnce(seriesId, date, slot, to) {
+  const r = userSeries.find(x => x.id === seriesId);
+  if (!r) return false;
+  const d = parseDate(date);
+  const dayI = dayIdx(d);
+  const monday = mondayOf(d);
+  const x = excOf(r, d, slot);
+  const cur = x ? excItem(r, x) : weekItems(monday).find(i => i.seriesId === r.id && i.day === dayI && i.slot === slot);
+  if (to === null) return cur ? removeItem(mondayOf(parseDate(x && x.to ? x.to.date : date)), cur.id) : !!x;
+  if (cur) return moveItem(mondayOf(parseDate(x && x.to ? x.to.date : date)), cur.id, dayI, to);
+  if (!x || !cellFree(monday, dayI, to)) return false;
+  weekItems(monday).push({ id: ++itemUid, spotId: r.spotId, day: dayI, slot: to, seriesId: r.id });
+  if (to === slot) r.except = r.except.filter(e => e !== x);
+  else x.to = { date, slot: to };
+  emitPlanChange('week');
+  return true;
+}
+
 /* an einem Wochentag grundsätzlich nicht zu vergeben: Tag zu oder Stille Stunde */
 function weekdayBlocked(dayI, slot) {
   return !STORE_HOURS[dayI] || isQuiet(dayI, slotTime(slot));

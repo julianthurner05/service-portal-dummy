@@ -522,18 +522,39 @@ function closeSlotMenu() {
   calGrid.querySelectorAll('.cal-item.is-menu').forEach(el => el.classList.remove('is-menu'));
 }
 
+/* dauerhaft raus (ab heute, wie Done im Bearbeitungsfeld): die Uhrzeit an
+   diesem Wochentag (every) bzw. an allen Tagen, an denen sie läuft (always) –
+   neu geordnet wie beim Anlegen; null, wenn dann nichts mehr liefe */
+function seriesWithout(r, dayI, slot, scope) {
+  const tmp = { days: new Set(r.days), times: [...r.slots], weekly: (r.weekly || []).map(w => ({ ...w })) };
+  const on = scope === 'always' ? r.days.filter(d => daySlots(r, DAYS.indexOf(d)).includes(slot)) : [DAYS[dayI]];
+  on.forEach(d => draftRemove(tmp, d, slot));
+  const days = DAYS.filter(d => tmp.days.has(d));
+  if (!days.length) return null;
+  return scheduleOf(new Map(slotsByDay(days, tmp.times, cleanWeekly(tmp.weekly, days, tmp.times))));
+}
+
+/* ✕ an einem Slot: was weg soll, nach Reichweite – einmal (dieser Slot,
+   der Tag, die Woche), dauerhaft (die Uhrzeit jeden Freitag bzw. immer),
+   alles ab hier. Dauerhaft nur an einem Slot der Serie an seinem Platz. */
 function openSlotMenu(x) {
   const it = weekItems(calWeekStart).find(i => i.id === +x.dataset.x);
   if (!it) return;
   closeAllMenus();
   closeSlotMenu();
   slotMenuItem = it;
+  const date = calWeekDays(calWeekStart)[it.day];
+  const sr = it.seriesId && userSeries.find(o => o.id === it.seriesId);
+  const home = sr && !sr.past && canEditEntry(sr) && !excTo(sr, date, it.slot) && daySlots(sr, it.day).includes(it.slot);
+  const runs = home ? sr.days.filter(d => daySlots(sr, DAYS.indexOf(d)).includes(it.slot)).length : 0;
   slotMenu.innerHTML = [
     ['slot', 'This slot'],
-    ['day', `All on ${DAY_NAMES[it.day]}`],
+    ['day', `All on ${shortDate(date)}`],
     ['week', 'All this week'],
+    home && seriesWithout(sr, it.day, it.slot, 'every') && ['every', `Every ${DAY_NAMES[it.day]}`],
+    runs > 1 && seriesWithout(sr, it.day, it.slot, 'always') && ['always', 'Always'],
     ['from', 'All from here on'],
-  ].map(([v, label]) => `<button class="context-menu__item" role="menuitem" data-remove="${v}" type="button">${label}</button>`).join('');
+  ].filter(Boolean).map(([v, label]) => `<button class="context-menu__item" role="menuitem" data-remove="${v}" type="button">${label}</button>`).join('');
   slotMenu.hidden = false;
   x.closest('.cal-item').classList.add('is-menu');
   /* unter dem ✕, rechtsbündig; unten zu wenig Platz → darüber */
@@ -576,7 +597,7 @@ slotMenu.addEventListener('click', e => {
   const btn = e.target.closest('[data-remove]');
   if (!btn || !slotMenuItem) return;
   e.stopPropagation();
-  const { id, spotId, day, slot } = slotMenuItem;
+  const { id, spotId, day, slot, seriesId } = slotMenuItem;
   const spot = spotById(spotId);
   const scope = btn.dataset.remove;
   closeSlotMenu();
@@ -584,6 +605,14 @@ slotMenu.addEventListener('click', e => {
   if (scope === 'slot') {
     removeItem(calWeekStart, id);
     renderCalendar();
+    return;
+  }
+  if (scope === 'every' || scope === 'always') {
+    const r = userSeries.find(sr => sr.id === seriesId);
+    const next = seriesWithout(r, day, slot, scope);
+    updateSeries(r.id, { ...next, end: r.end, override: false });
+    renderCalendar();
+    showToast('success', `“${entryName(spot)}” no longer runs ${scope === 'every' ? `on ${DAY_NAMES[day]}s ` : ''}at ${slotTime(slot)}.`);
     return;
   }
   const n = removeSpotSlots(spotId, scope, calWeekStart, day, slot);
@@ -1042,10 +1071,6 @@ const draftRules = r => r.weekly.map((w, i) => ({ w, i }))
   .sort((a, b) => DAYS.indexOf(a.w.day) - DAYS.indexOf(b.w.day) || (a.w.slot ?? a.w.to) - (b.w.slot ?? b.w.to));
 const ruleDays = r => DAYS.filter(d => r.days.has(d));
 
-/* „Every Sat 18:45 → 19:00“ als Text (Viewer) */
-const ruleText = w => `Every ${dayShort(w.day)} ${w.slot === null ? `Extra ${slotTime(w.to)}`
-  : w.to === null ? `<s>${slotTime(w.slot)}</s>` : `${slotTime(w.slot)} → ${slotTime(w.to)}`}`;
-
 /* frei für eine Ausnahme an ihrem Tag: keine andere Uhrzeit der Serie dort, keine Quiet Hour */
 function freeOn(r, w, dayI) {
   const others = r.weekly.filter(o => o !== w);
@@ -1140,58 +1165,67 @@ function draftMove(r, d, p, d2, q) {
   else if (r.times.includes(p)) r.weekly.push({ day: d, slot: p, to: q });
 }
 
+/* einmalige Ausnahmen, die noch kommen – je eine, nach Datum und Uhrzeit */
 function onceRows(r) {
   const sr = r.series;
   if (!sr || !sr.except) return [];
-  const list = sr.except
+  return sr.except
     .filter(x => { const d = parseDate(x.date); return excAhead(x) && seriesOn(sr, d, dayIdx(d)) && daySlots(sr, dayIdx(d)).includes(x.slot); })
-    .sort((a, b) => parseDate(a.date) - parseDate(b.date) || a.slot - b.slot);
-  const rows = [];
-  const removed = new Map();
-  list.forEach(x => {
-    const d = parseDate(x.date);
-    if (x.to) {
-      const to = parseDate(x.to.date);
-      rows.push({ date: x.date, slots: [x.slot],
-        text: `${shortDate(d)} ${slotTime(x.slot)} → ${x.to.date === x.date ? '' : `${DAY_NAMES[dayIdx(to)].slice(0, 3)} `}${slotTime(x.to.slot)}` });
-      return;
-    }
-    if (!removed.has(x.date)) { const row = { date: x.date, slots: [], d }; removed.set(x.date, row); rows.push(row); }
-    removed.get(x.date).slots.push(x.slot);
-  });
-  rows.forEach(row => { if (row.d) row.text = `${shortDate(row.d)} ${row.slots.map(t => `<s>${slotTime(t)}</s>`).join(' ')}`; });
-  return rows;
+    .sort((a, b) => parseDate(a.date) - parseDate(b.date) || a.slot - b.slot)
+    .map(x => ({ x, d: parseDate(x.date) }));
+}
+
+/* wohin der Slot an dem Tag wandert: Uhrzeit, an einem anderen Tag mit Tag davor */
+const onceTo = x => `${x.to.date === x.date ? '' : `${DAY_NAMES[dayIdx(parseDate(x.to.date))].slice(0, 3)} `}${slotTime(x.to.slot)}`;
+
+/* Add → Only once…: an dem Tag fällt die späteste Uhrzeit aus, die noch kommt und noch keine Ausnahme hat */
+function addOnce(r, date) {
+  const sr = r.series;
+  const d = parseDate(date);
+  const dayI = dayIdx(d);
+  if (!seriesOn(sr, d, dayI)) { showToast('error', `“${entryName(r.spot)}” doesn't run on ${longDate(d)}.`); return; }
+  const open = seriesSlotsOn(sr, d).filter(s => s >= playedSlots(d));
+  if (!open.length) { showToast('error', `Nothing left to change on ${longDate(d)}.`); return; }
+  recordUndo();
+  setOnce(sr.id, date, open[open.length - 1], null);
 }
 
 function exceptionList(r, perDay) {
   const rules = perDay ? [] : draftRules(r);
   const once = onceRows(r);
-  const canAdd = !perDay && !r.readonly && ruleDays(r).length > 0 && r.times.length > 0;
+  const canAdd = !r.readonly && ((!perDay && ruleDays(r).length > 0 && r.times.length > 0) || !!r.series);
   if (!rules.length && !once.length && !canAdd) return '';
-  const ruleRow = ({ w, i }) => (r.readonly ? `
-        <div class="cal-exc">
-          <span class="cal-exc__text">${ruleText(w)}</span>
-        </div>` : `
+  /* je Zeile dieselben Spalten: Every/Only · Tag · Uhrzeit · → · Ziel · ✕ */
+  const text = t => `<span class="cal-rule__text">${t}</span>`;
+  const cell = t => `<span class="cal-exc__cell">${t}</span>`;
+  const x = attr => `<button class="cal-exc__reset cal-rule__x" ${attr} type="button" aria-label="Remove">${icon('x')}</button>`;
+  const ruleRow = ({ w, i }) => `
         <div class="cal-exc cal-rule">
-          <span class="cal-rule__text">Every</span>
+          ${text('Every')}
+          ${r.readonly ? `${cell(dayShort(w.day))}${cell(w.slot === null ? 'Extra' : slotTime(w.slot))}${text(w.slot === null ? '' : '→')}${cell(w.to === null ? 'Skip' : slotTime(w.to))}<span></span>` : `
           <div class="dropdown cal-plain" data-dd="rule-day" data-rule="${i}"></div>
           <div class="dropdown cal-plain" data-dd="rule-slot" data-rule="${i}"></div>
-          ${w.slot === null ? '' : '<span class="cal-rule__text">→</span>'}
+          ${text(w.slot === null ? '' : '→')}
           <div class="dropdown cal-plain" data-dd="rule-to" data-rule="${i}"></div>
-          <button class="cal-exc__reset cal-rule__x" data-rule-x="${i}" type="button" aria-label="Remove" data-tip="Remove">${icon('x')}</button>
-        </div>`);
+          ${x(`data-rule-x="${i}"`)}`}
+        </div>`;
+  const onceRow = ({ x: e, d }, i) => `
+        <div class="cal-exc cal-rule cal-once">
+          ${text('Only')}
+          ${cell(shortDate(d))}
+          ${r.readonly ? `${cell(slotTime(e.slot))}${text('→')}${cell(e.to ? onceTo(e) : 'Skip')}<span></span>` : `
+          <div class="dropdown cal-plain" data-dd="once-slot" data-once="${i}"></div>
+          ${text('→')}
+          <div class="dropdown cal-plain" data-dd="once-to" data-once="${i}"></div>
+          ${x(`data-exc="${e.date}|${e.slot}"`)}`}
+        </div>`;
   return `
     <div class="cal-box cal-xbox">
       <p class="cal-box__label">Exceptions</p>
       ${rules.length || once.length ? `
       <div class="cal-excs" data-menu-float>
         ${rules.map(ruleRow).join('')}
-        ${once.map(row => `
-          <div class="cal-exc cal-once">
-            <span class="cal-rule__text">Only</span>
-            <span class="cal-exc__text">${row.text}</span>
-            ${r.readonly ? '' : `<button class="cal-exc__reset" data-exc="${row.date}|${row.slots.join(',')}" type="button" aria-label="Reset" data-tip="Reset">${icon('reuse')}</button>`}
-          </div>`).join('')}
+        ${once.map(onceRow).join('')}
       </div>` : ''}
       ${canAdd ? '<div class="cal-exc cal-xbox__add"><div class="dropdown cal-plain cal-times__add" data-dd="add-rule"></div></div>' : ''}
     </div>`;
@@ -1384,11 +1418,60 @@ function renderRepeat() {
         });
       }
     });
+    /* einmalig: welche Uhrzeit an dem Tag (eine der Serie ohne andere Ausnahme)
+       und wohin – Skip oder eine freie Uhrzeit am selben Tag; gilt sofort */
+    const once = onceRows(r);
+    const sr = r.series;
+    calTraySettings.querySelectorAll('[data-dd^="once-"]').forEach(dd => {
+      const { x, d } = once[+dd.dataset.once];
+      const dayI = dayIdx(d);
+      const played = playedSlots(d);
+      if (dd.dataset.dd === 'once-slot') {
+        buildDropdown(dd, {
+          options: [x.slot, ...seriesSlotsOn(sr, d).filter(s => s >= played)].sort((a, b) => a - b).map(timeOpt),
+          value: slotTime(x.slot),
+          tall: true,
+          onChange: v => {
+            const p = slotIndex(v);
+            const to = x.to && x.to.date === x.date && x.to.slot !== p ? x.to.slot : null;
+            if (!resetException(sr.id, x.date, x.slot, true)) {
+              showToast('error', `${slotTime(x.slot)} on ${longDate(d)} is taken.`);
+              renderRepeat();
+              return;
+            }
+            recordUndo();
+            resetException(sr.id, x.date, x.slot);
+            if (!setOnce(sr.id, x.date, p, to)) setOnce(sr.id, x.date, p, null);
+          },
+        });
+        return;
+      }
+      const cur = excItem(sr, x);
+      const monday = mondayOf(d);
+      buildDropdown(dd, {
+        options: [{ value: 'skip', label: 'Skip' },
+                  ...[...Array(CAL_SLOTS).keys()].filter(t => t !== x.slot && t >= played && cellFree(monday, dayI, t, cur ? cur.id : null)).map(timeOpt)],
+        value: !x.to ? 'skip' : x.to.date === x.date ? slotTime(x.to.slot) : onceTo(x),
+        tall: true,
+        onChange: v => {
+          recordUndo();
+          setOnce(sr.id, x.date, x.slot, v === 'skip' ? null : slotIndex(v));
+        },
+      });
+    });
+
     const addRule = calTraySettings.querySelector('[data-dd="add-rule"]');
     if (addRule) buildDropdown(addRule, {
-      options: ruleDays(r).map(d => ({ value: d, label: `Every ${DAY_NAMES[DAYS.indexOf(d)]}` })),
+      options: [...(perDay ? [] : ruleDays(r).map(d => ({ value: d, label: `Every ${DAY_NAMES[DAYS.indexOf(d)]}` }))),
+                ...(r.series ? [{ value: 'once', label: 'Only once…' }] : [])],
       placeholder: 'Add',
       onChange: d => {
+        /* einmalig: Tag im Kalender wählen */
+        if (d === 'once') {
+          renderRepeat();
+          openDatepicker(calTraySettings.querySelector('.cal-xbox__add'), { value: null, min: dayStart(new Date()), onSelect: date => addOnce(r, date) });
+          return;
+        }
         /* die späteste Uhrzeit ohne Ausnahme fällt aus – haben alle eine, eine Uhrzeit extra */
         const slot = [...r.times].reverse().find(t => !r.weekly.some(w => w.day === d && w.slot === t));
         const w = { day: d, slot: slot ?? null, to: null };

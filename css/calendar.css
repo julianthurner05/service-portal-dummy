@@ -388,7 +388,7 @@
 }
 
 /* leere Schedule (kein Spot drin): ohne Fläche, gestrichelt in der
-   Kategoriefarbe; Hover und Bearbeiten füllen sie wie sonst */
+   Kategoriefarbe – auch beim Zeigen bleibt sie leer, nur die Linie wird kräftiger */
 .cal-slot--spot.is-empty .cal-slot__inner,
 .cal-cell.is-preview.is-empty .cal-slot__inner {
   background: var(--slot-empty);
@@ -416,7 +416,8 @@
 .cal-item.is-empty:hover .cal-slot__inner,
 .cal-item.is-empty.is-lit .cal-slot__inner,
 .cal-item.is-empty.is-menu .cal-slot__inner {
-  background: color-mix(in srgb, var(--cat) var(--cat-tint), var(--cat-base));
+  background: var(--slot-empty);
+  outline-color: var(--cat);
 }
 
 .cal-item__label {
@@ -824,7 +825,7 @@
   outline: 1px dashed color-mix(in srgb, var(--cat) 75%, transparent);
   outline-offset: -1px;
 }
-.cal-tray__item.is-empty:hover { background: color-mix(in srgb, var(--cat) var(--cat-tint), var(--cat-base)); }
+.cal-tray__item.is-empty:hover { background: var(--slot-empty); outline-color: var(--cat); }
 .cal-tray__item.is-empty .cal-item__label { color: var(--text-55); }
 .cal-tray__item.has-end.is-empty .cal-item__label { right: 52px; }
 
@@ -1250,50 +1251,47 @@
 .cal-tray.is-editing .cal-perday .dropdown__option[data-value="remove"]:hover,
 .cal-tray.is-editing .cal-perday .dropdown__option[data-value="remove"].is-focus { background: linear-gradient(var(--hover), var(--hover)), var(--edit-pop); }
 
-/* Ausnahmen: ein Kasten, jede Ausnahme ein Listeneintrag; die Liste scrollt, wenn der Platz nicht reicht */
+/* Ausnahmen: ein Kasten, jede Ausnahme eine Zeile; die Liste scrollt, wenn der Platz nicht reicht */
 .cal-xbox { display: flex; flex-direction: column; }
 .cal-xbox > * { flex: none; }
 .cal-xbox > .cal-box__label { padding: 12px 12px 8px; }
 .cal-xbox > .cal-excs { flex: 0 1 auto; min-height: 36px; }
-.cal-excs { display: flex; flex-direction: column; overflow-y: auto; }
 .cal-exc { display: flex; align-items: center; gap: 4px; min-height: 36px; padding: 0 8px 0 12px; border-top: 1px solid var(--edit-bg); }
-.cal-exc__text {
-  flex: 1 1 auto;
-  min-width: 0;
-  font-size: var(--fs-small);
-  letter-spacing: var(--ls-small);
-  color: var(--text-80);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+
+/* wie eine Tabelle, nur ohne Linien: Every/Only · Tag · Uhrzeit · → · Ziel · ✕ –
+   jede Spalte so breit wie ihr breitester Eintrag, über alle Zeilen */
+.cal-excs {
+  display: grid;
+  grid-template-columns: max-content max-content max-content max-content minmax(0, 1fr) max-content;
+  align-content: start;
+  overflow-y: auto;
 }
-.cal-exc__text s { color: var(--text-55); text-decoration-color: var(--text-55); }
+.cal-excs > .cal-exc { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; column-gap: 2px; }
+.cal-excs .dropdown { justify-self: start; }
+.cal-exc__cell { padding: 0 6px; font-size: var(--fs-small); letter-spacing: var(--ls-small); color: var(--text-80); white-space: nowrap; }
+.cal-rule__text { font-size: var(--fs-small); letter-spacing: var(--ls-small); color: var(--text-55); }
+.cal-rule__text:first-child { padding-right: 2px; }
+
+/* ✕ rechts, erst beim Zeigen auf die Zeile */
 .cal-exc__reset {
-  flex: none;
   display: grid;
   place-items: center;
+  justify-self: end;
   width: 24px;
   height: 24px;
-  margin-left: auto;
   border-radius: 7px;
   color: var(--text-55);
   transition: background var(--transition), color var(--transition), opacity var(--transition);
 }
 .cal-exc__reset:hover { background: var(--edit-field-hover); color: var(--text-100); }
-.cal-exc__reset .icon { width: 12px; height: 12px; }
-
-/* jede Woche: „Every Sat 18:45 → Skip“ – Werte wählbar, ✕ beim Zeigen */
-.cal-rule { padding-left: 12px; }
-/* einmalig: „Only Tue 8 Dec 10:00 → 10:30“ – wie „Every …“, nur für einen Tag */
-.cal-once .cal-exc__text { margin-left: 4px; }
-.cal-rule > .cal-plain:first-of-type { margin-left: -2px; }
-.cal-rule__text { font-size: var(--fs-small); letter-spacing: var(--ls-small); color: var(--text-55); }
-.cal-rule__text + .cal-plain { margin-left: -2px; }
 .cal-rule__x { opacity: 0; }
 .cal-rule:hover .cal-rule__x,
 .cal-rule:has(.dropdown.is-open) .cal-rule__x { opacity: 1; }
 .cal-rule__x .icon { width: 10px; height: 10px; stroke-width: 2; }
-.cal-xbox__add { padding-left: 6px; }
+
+/* Add; „Only once…“ öffnet das Datum darüber */
+.cal-xbox__add { position: relative; padding-left: 6px; }
+.cal-xbox__add .datepicker { top: auto; bottom: calc(100% + 6px); }
 .cal-xbox__add .dropdown__menu { min-width: 150px; }
 
 @media (max-width: 980px) {
