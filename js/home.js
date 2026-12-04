@@ -12,7 +12,7 @@ const homeWeekTotal  = document.getElementById('home-week-total');
 
 const SPOTS_BASELINE = 140;    /* bereits vor dem Dummy generierte Spots */
 const PLAN_SPOTS_PER_MONTH = 100;
-const PLAN_USED_BEFORE = 31;   /* in diesem Monat vor dem Dummy schon generiert */
+const GENERATED_BEFORE = 31;   /* in diesem Monat vor dem Dummy schon generiert */
 
 
 let homePlayer = null;         /* Player für den letzten Spot (Dummy, wie in der History) */
@@ -34,7 +34,7 @@ function renderHome() {
   const perDay = perDayList.map(list => list.length);
   const weekTotal = perDay.reduce((a, b) => a + b, 0);
   const todayIdx = dayIdx(now);
-  const spotsOnAir = new Set(perDayList.flat().map(x => entrySpot(x.spot))).size;   /* Spots, nicht Schedules */
+  const spotsOnAir = new Set(perDayList.flat().map(x => x.at.spot)).size;   /* Spots, nicht Schedules */
 
   const nowMin = now.getHours() * 60 + now.getMinutes();
   const todayAll = perDayList[todayIdx];
@@ -43,13 +43,15 @@ function renderHome() {
   /* ---- Kennzahlen ---- */
   const generated = SPOTS_BASELINE + cards.filter(c => c._state.status !== 'error').length;
 
-  const usedThisMonth = PLAN_USED_BEFORE + cards.filter(c => /^(Today|Yesterday|Mon|Sun)/.test(c.querySelector('.card__date').textContent) && c._state.status !== 'error').length;
+  const generatedThisMonth = GENERATED_BEFORE + cards.filter(c => /^(Today|Yesterday|Mon|Sun)/.test(c.querySelector('.card__date').textContent) && c._state.status !== 'error').length;
+  /* Kontingent: ein Spot zählt, sobald er in diesem Monat einmal gespielt hat (plan.js) */
+  const usedThisMonth = spotsPlayedThisMonth(now);
   const left = Math.max(0, PLAN_SPOTS_PER_MONTH - usedThisMonth);
   const resetDate = new Date(now.getFullYear(), now.getMonth() + 1, 1);
 
   homeStats.innerHTML = [
     { label: 'Spots left this month', value: left, hint: `of ${PLAN_SPOTS_PER_MONTH} in your plan · resets ${MONTH_SHORT[resetDate.getMonth()]} 1`, bar: usedThisMonth / PLAN_SPOTS_PER_MONTH },
-    { label: 'Spots generated', value: generated, hint: `${usedThisMonth} this month` },
+    { label: 'Spots generated', value: generated, hint: `${generatedThisMonth} this month` },
     { label: 'Spots on air', value: spotsOnAir, hint: 'this week' },
     { label: 'Announcements this week', value: weekTotal, hint: `${perDay[todayIdx]} today` },
   ].map(s => `
@@ -71,8 +73,8 @@ function renderHome() {
     ? upcoming.slice(0, 5).map(x => `
         <div class="home-next__row">
           <span class="home-next__time">${x.time}</span>
-          <span class="home-next__dot" style="background:${catColor(x.spot.category)}"></span>
-          <span class="home-next__title">${escapeHtml(entryName(x.spot))}</span>
+          <span class="home-next__dot" style="background:${catColor(x.at.category)}"></span>
+          <span class="home-next__title">${escapeHtml(x.at.name)}</span>
         </div>`).join('')
     : '<p class="home-empty">Nothing more scheduled for today.</p>';
 

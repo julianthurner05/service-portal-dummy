@@ -300,13 +300,23 @@ Lebe Smart!</textarea>
           </div>
         </div>
         <aside class="cal-tray" id="cal-tray">
-          <div class="cal-tray__head">
-            <p class="cal-tray__title">Scheduling Spots</p>
-            <button class="cal-tray__add" id="cal-add-spots" type="button" aria-label="Add spots" aria-expanded="false" data-tip="Add spots" data-tip-pos="bottom">
-              <svg class="icon"><use href="#i-plus"/></svg>
-            </button>
+          <!-- Creation History: „+“ klappt das Feld nach links auf, die Spots
+               lassen sich in eine Kategorie der Liste ziehen -->
+          <div class="cal-lib" id="cal-lib">
+            <div class="cal-lib__inner">
+              <div class="cal-tray__head"><p class="cal-tray__title">Creation History</p></div>
+              <div class="cal-lib__list" id="cal-lib-list"></div>
+            </div>
           </div>
-          <div class="cal-tray__list" id="cal-tray-list"></div>
+          <div class="cal-tray__main">
+            <div class="cal-tray__head">
+              <p class="cal-tray__title">Scheduling Spots</p>
+              <button class="cal-tray__add" id="cal-add-spots" type="button" aria-label="Add spots" aria-expanded="false" data-tip="Add spots" data-tip-pos="bottom">
+                <svg class="icon"><use href="#i-plus"/></svg>
+              </button>
+            </div>
+            <div class="cal-tray__list" id="cal-tray-list"></div>
+          </div>
           <div class="cal-tray__settings" id="cal-tray-settings" hidden></div>
         </aside>
       </div>
@@ -701,24 +711,6 @@ Lebe Smart!</textarea>
         <input type="text" id="audio-picker-search" placeholder="Search spots..." autocomplete="off">
       </div>
       <div class="lightbox__list" id="audio-picker-list"></div>
-    </div>
-  </div>
-
-  <!-- Add spots: Spots aus dem SpotTool in die Liste „Scheduling Spots“
-       ziehen – neben der Liste, ohne Abdunkeln, der Calendar bleibt bedienbar -->
-  <div class="lightbox lightbox--side" id="spot-adder" hidden>
-    <div class="lightbox__panel" role="dialog" aria-labelledby="spot-adder-title">
-      <div class="lightbox__head">
-        <h2 class="lightbox__title" id="spot-adder-title">Add spots</h2>
-        <button class="lightbox__close" id="spot-adder-close" aria-label="Close" data-tip="Close" data-tip-pos="bottom">
-          <svg class="icon"><use href="#i-x"/></svg>
-        </button>
-      </div>
-      <div class="lightbox__search">
-        <svg class="icon"><use href="#i-search"/></svg>
-        <input type="text" id="spot-adder-search" placeholder="Search spots..." autocomplete="off">
-      </div>
-      <div class="lightbox__list" id="spot-adder-list"></div>
     </div>
   </div>
 
