@@ -509,15 +509,16 @@
   height: calc(100vh - var(--top-gap) - var(--main-pad-b));
   flex: none;
   display: flex;
+  justify-content: flex-end;       /* die Liste hängt rechts – sie bleibt stehen, wenn das Feld auf- und zugeht */
   padding: 20px 18px 18px;
   overflow: hidden;
   background: var(--tray-bg);
   border-radius: var(--radius-lg);
-  box-shadow: inset 0 0 0 1px transparent;
-  transition: box-shadow var(--transition), background var(--dur) var(--ease), width 300ms var(--ease);
+  box-shadow: inset 0 0 0 1px transparent, 0 0 0 transparent;
+  transition: box-shadow var(--transition), background var(--dur) var(--ease), width 300ms var(--ease), margin-left 300ms var(--ease);
 }
 
-.cal-tray.is-drop { box-shadow: inset 0 0 0 1px var(--white-25); }
+.cal-tray.is-drop { box-shadow: inset 0 0 0 1px var(--white-25), 0 0 0 transparent; }
 
 /* die Liste – fest breit, damit sie beim Aufklappen der Creation History
    stehen bleibt */
@@ -529,21 +530,27 @@
   flex-direction: column;
 }
 
-/* „+“: das Feld geht nach links auf, der Kalender rückt zusammen. Links die
-   Creation History, eine Linie über die ganze Höhe trennt sie von der Liste;
-   beim Aufgehen schiebt sie sich von rechts herein */
-.cal-tray.is-adding { width: calc(var(--tray-w) + var(--lib-w)); }
+/* „+“: das Feld geht nach links über dem Kalender auf – der Kalender bleibt,
+   wie er ist, und die Liste an ihrer Stelle (Breite und linker Rand ändern
+   sich gleich weit). Links die Creation History, eine Linie über die ganze
+   Höhe trennt sie von der Liste; sie schiebt sich von rechts herein und
+   beim Zugehen wieder hinaus. Die Leisten unten bleiben darüber. */
+.cal-tray.is-adding {
+  z-index: 58;                     /* über der Tageszeile (55), unter Kopfstreifen (60) und Leisten (70) */
+  width: calc(var(--tray-w) + var(--lib-w));
+  margin-left: calc(-1 * var(--lib-w));
+  box-shadow: inset 0 0 0 1px transparent, var(--shadow);
+}
+.cal-tray.is-adding.is-drop { box-shadow: inset 0 0 0 1px var(--white-25), var(--shadow); }
 
 .cal-lib {
-  display: none;
+  display: flex;
   flex: 1 1 0;
   min-width: 0;
   justify-content: flex-end;
   margin: -20px 0 -18px;
   overflow: hidden;
 }
-.cal-tray.is-adding .cal-lib { display: flex; }
-
 .cal-lib__inner {
   flex: none;
   width: calc(var(--lib-w) - 18px);
@@ -580,8 +587,8 @@
   gap: 8px;
 }
 
-/* Spot aus dem SpotTool als kleine Karte – Datum (und Tag, wenn er schon in
-   der Liste steckt), Titel, Player; zum Ziehen in eine Kategorie */
+/* Spot aus dem SpotTool als kleine Karte – Datum, Titel, Player; zum
+   Ziehen in eine Kategorie. Steckt er schon in der Liste: ausgegraut */
 .cal-lib__card {
   flex: none;
   padding: 10px 10px 12px 14px;
@@ -593,9 +600,8 @@
 .cal-lib__card:hover { background: var(--white-10); }
 .cal-lib__card:active { cursor: grabbing; }
 .cal-lib__card .cal-audio { cursor: default; }
-.cal-lib__card.is-listed { background: var(--white-3); cursor: default; }
-.cal-lib__card.is-listed .cal-spot__title { color: var(--text-55); }
-.cal-lib__card .badge { height: 20px; padding: 0 7px; gap: 5px; font-size: 11px; }
+.cal-lib__card.is-listed { opacity: 0.4; cursor: default; }
+.cal-lib__card.is-listed:hover { background: var(--white-6); }
 .cal-lib__none { padding: 6px 2px; font-size: var(--fs-small); letter-spacing: var(--ls-small); color: var(--text-40); }
 
 /* Viewer: keine Liste – der Kalender nimmt die ganze Breite. Ein Klick auf
@@ -1194,7 +1200,9 @@
   }
   .cal-col__head { position: static; }
   .cal-tray { position: static; width: 100%; height: auto; flex-direction: column; }
-  .cal-tray.is-adding { width: 100%; }
+  .cal-tray { justify-content: flex-start; }
+  .cal-tray.is-adding { width: 100%; margin-left: 0; box-shadow: none; }
+  .cal-tray:not(.is-adding) .cal-lib { display: none; }
   .cal-tray__main { width: auto; }
   .cal-lib { flex: none; margin: 0 0 18px; justify-content: stretch; }
   .cal-lib__inner { flex: 1; width: auto; margin: 0; padding: 0 0 18px; border-right: none; border-bottom: var(--hairline); }

@@ -640,8 +640,8 @@ document.addEventListener('keydown', e => {
    die fertigen Spots aus dem SpotTool (zum Anhören, mit Suche wie im
    SpotTool, ⌘K springt hinein), rechts die Liste. In
    eine Kategorie gezogen wird ein Spot dort eine neue Schedule. Steckt er
-   schon in der Liste, trägt er seinen Tag aus dem SpotTool (Ready /
-   Scheduled) und lässt sich nicht noch einmal ziehen.
+   schon in der Liste, ist er ausgegraut und lässt sich nicht noch einmal
+   ziehen. Zu ist die Spalte nur schmal gerechnet (inert, nicht erreichbar).
    --------------------------------------------------------------- */
 const calLib     = document.getElementById('cal-lib');
 const calLibList = document.getElementById('cal-lib-list');
@@ -654,6 +654,7 @@ function openLibrary() {
   closeRepeat();
   calLibSearch.value = '';
   renderLibrary();
+  calLib.inert = false;
   calTray.classList.add('is-adding');
   calAddBtn.setAttribute('aria-expanded', 'true');
   calAddBtn.dataset.tip = 'Close';
@@ -663,26 +664,22 @@ function closeLibrary() {
   if (!libraryOpen()) return;
   if (activePlayer && calLib.contains(activePlayer.el)) activePlayer.stop();
   calTray.classList.remove('is-adding');
+  calLib.inert = true;
   calAddBtn.setAttribute('aria-expanded', 'false');
   calAddBtn.dataset.tip = 'Add spots';
 }
-
-const LIB_TAGS = {
-  ready:     () => `<span class="badge">${icon('check')}Ready</span>`,
-  scheduled: () => `<span class="badge">${icon('gantt')}Scheduled</span>`,
-};
 
 function renderLibrary() {
   if (activePlayer && calLib.contains(activePlayer.el)) activePlayer.stop();
   const list = spotToolAudios();
   calLibList.innerHTML = '<p class="cal-lib__none" hidden></p>';
   list.forEach(a => {
-    const status = spotStatus(a.title);
+    const listed = spotListed(a.title);
     const card = document.createElement('div');
-    card.className = `cal-lib__card${status ? ' is-listed' : ''}`;
-    card.draggable = !status && canEdit();
+    card.className = `cal-lib__card${listed ? ' is-listed' : ''}`;
+    card.draggable = !listed && canEdit();
     card.innerHTML = `
-      <div class="cal-spot__top"><span class="cal-spot__date"></span>${status ? LIB_TAGS[status]() : ''}</div>
+      <div class="cal-spot__top"><span class="cal-spot__date"></span></div>
       <p class="cal-spot__title"></p>
       <div class="cal-audio">
         <button class="play-btn" aria-label="Play" type="button">${icon('play', 'icon--filled')}</button>
