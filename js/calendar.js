@@ -261,6 +261,8 @@ function setLit(spotId) {
 
 calGrid.addEventListener('mousemove', e => {
   if (calDrag) return;
+  /* im Bearbeitungsmodus zeigt der Entwurf, was läuft – kein Aufleuchten (auch nicht der weggenommenen) */
+  if (repeat) { setLit(null); return; }
   const item = e.target.closest('.cal-item');
   setLit(item ? item.dataset.spot : null);
 });
@@ -356,6 +358,8 @@ calendarView.addEventListener('dragstart', e => {
     requestAnimationFrame(() => pos.el.classList.add('is-dragging'));
     return;
   }
+  /* sonst nichts aus dem Raster ziehen, solange die Serie bearbeitet wird (weggenommene Slots sind Ablageziele) */
+  if (draftEditing() && e.target.closest('.cal-grid')) { e.preventDefault(); return; }
   const el = e.target.closest('.cal-item[draggable="true"], .cal-tray__item[draggable="true"]');
   if (!el) return;
   closeRepeat();

@@ -339,6 +339,10 @@
    Verschieben – das wird eine wöchentliche Ausnahme */
 .calendar-view.is-draft .cal-item.is-target:not(.is-past),
 .calendar-view.is-draft .cal-cell.is-preview:not(.is-past) { pointer-events: auto; cursor: grab; }
+/* weggenommen: frei wie eine leere Zelle – dorthin lässt sich wieder ein Slot ziehen */
+.calendar-view.is-draft .cal-item.is-removed:not(.is-past) { pointer-events: auto; cursor: default; }
+.cal-item.is-removed:hover .cal-slot__inner { background: var(--slot-empty); }
+.cal-item.is-removed.is-drop .cal-slot__inner { background: var(--white-14); box-shadow: inset 0 0 0 1px var(--white-25); }
 .cal-cell.is-preview { position: relative; }
 .cal-cell.is-preview:hover .cal-item__x { opacity: 1; pointer-events: auto; }
 .cal-cell.is-preview.is-dragging { opacity: 0.4; }
