@@ -637,19 +637,22 @@ document.addEventListener('keydown', e => {
 
 /* ---------------------------------------------------------------
    Creation History – „+“ an der Liste klappt das Feld nach links auf: links
-   die fertigen Spots aus dem SpotTool (zum Anhören), rechts die Liste. In
+   die fertigen Spots aus dem SpotTool (zum Anhören, mit Suche wie im
+   SpotTool, ⌘K springt hinein), rechts die Liste. In
    eine Kategorie gezogen wird ein Spot dort eine neue Schedule. Steckt er
    schon in der Liste, trägt er seinen Tag aus dem SpotTool (Ready /
    Scheduled) und lässt sich nicht noch einmal ziehen.
    --------------------------------------------------------------- */
 const calLib     = document.getElementById('cal-lib');
 const calLibList = document.getElementById('cal-lib-list');
+const calLibSearch = document.getElementById('cal-lib-search');
 const calAddBtn  = document.getElementById('cal-add-spots');
 
 const libraryOpen = () => calTray.classList.contains('is-adding');
 
 function openLibrary() {
   closeRepeat();
+  calLibSearch.value = '';
   renderLibrary();
   calTray.classList.add('is-adding');
   calAddBtn.setAttribute('aria-expanded', 'true');
@@ -672,7 +675,7 @@ const LIB_TAGS = {
 function renderLibrary() {
   if (activePlayer && calLib.contains(activePlayer.el)) activePlayer.stop();
   const list = spotToolAudios();
-  calLibList.innerHTML = list.length ? '' : '<p class="cal-lib__none">No spots</p>';
+  calLibList.innerHTML = '<p class="cal-lib__none" hidden></p>';
   list.forEach(a => {
     const status = spotStatus(a.title);
     const card = document.createElement('div');
@@ -698,7 +701,32 @@ function renderLibrary() {
     });
     calLibList.appendChild(card);
   });
+  filterLibrary();
 }
+
+/* Suche: blendet nur aus – ein laufender Player spielt weiter */
+function filterLibrary() {
+  const q = calLibSearch.value.trim().toLowerCase();
+  const cards = [...calLibList.querySelectorAll('.cal-lib__card')];
+  let shown = 0;
+  cards.forEach(card => {
+    const hit = card._spot.title.toLowerCase().includes(q);
+    card.hidden = !hit;
+    if (hit) shown++;
+    else if (activePlayer && card.contains(activePlayer.el)) activePlayer.stop();
+  });
+  const none = calLibList.querySelector('.cal-lib__none');
+  none.textContent = cards.length ? 'No spots match your search.' : 'No spots';
+  none.hidden = shown > 0;
+}
+
+calLibSearch.addEventListener('input', filterLibrary);
+document.addEventListener('keydown', e => {
+  if (calendarView.hidden || !libraryOpen() || !(e.metaKey || e.ctrlKey) || e.key.toLowerCase() !== 'k') return;
+  e.preventDefault();
+  calLibSearch.focus();
+  calLibSearch.select();
+});
 
 calAddBtn.addEventListener('click', () => (libraryOpen() ? closeLibrary() : openLibrary()));
 document.addEventListener('keydown', e => {

@@ -554,6 +554,21 @@
   border-right: var(--hairline);
 }
 
+/* Suche wie in der Creation History des SpotTools: Lupe, Feld, Linie darunter */
+.cal-lib__search {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+  padding: 0 2px 10px;
+  border-bottom: var(--hairline);
+}
+.cal-lib__search .icon { flex: none; width: 14px; height: 14px; color: var(--text-55); }
+.cal-lib__search input { flex: 1; min-width: 0; font-size: var(--fs-small); letter-spacing: var(--ls-small); }
+
+.cal-lib__card[hidden] { display: none; }
+
 .cal-lib__list {
   flex: 1 1 auto;
   min-height: 0;
