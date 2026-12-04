@@ -34,7 +34,7 @@ function renderHome() {
   const perDay = perDayList.map(list => list.length);
   const weekTotal = perDay.reduce((a, b) => a + b, 0);
   const todayIdx = dayIdx(now);
-  const spotsOnAir = new Set(perDayList.flat().map(x => x.spot.id)).size;
+  const spotsOnAir = new Set(perDayList.flat().map(x => entrySpot(x.spot))).size;   /* Spots, nicht Schedules */
 
   const nowMin = now.getHours() * 60 + now.getMinutes();
   const todayAll = perDayList[todayIdx];
@@ -72,7 +72,7 @@ function renderHome() {
         <div class="home-next__row">
           <span class="home-next__time">${x.time}</span>
           <span class="home-next__dot" style="background:${catColor(x.spot.category)}"></span>
-          <span class="home-next__title">${escapeHtml(x.spot.title)}</span>
+          <span class="home-next__title">${escapeHtml(entryName(x.spot))}</span>
         </div>`).join('')
     : '<p class="home-empty">Nothing more scheduled for today.</p>';
 

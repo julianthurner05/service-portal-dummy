@@ -1,7 +1,8 @@
 /* ================================================================
    SPOT CREATION – Formular, Karten, Zustände, Suche
-   „Ready for Schedule“ setzt einen fertigen Spot auf die gleichnamige
-   Liste im Calendar (plan.js); von dort wird er eingeplant.
+   Eingeplant wird nur im Calendar („Add spots“ holt Spots von hier in die
+   Liste). Die Karten zeigen den Stand nur an: Ready – steht in der Liste,
+   Scheduled – steckt in einer Schedule, die läuft oder noch kommt.
    ================================================================ */
 
 const cardTemplate   = document.getElementById('card-template');
@@ -117,14 +118,13 @@ function setCardState(card, state) {
   }
 }
 
-/** options: { title, date, duration, scheduled, received, texts, status, isNew } */
+/** options: { title, date, duration, received, texts, status, isNew } */
 function createCard(options) {
   const frag = cardTemplate.content.cloneNode(true);
   const card = frag.querySelector('.card');
 
   card.querySelector('.card__date').textContent = options.date;
   card.querySelector('.card__title').textContent = options.title;
-  card.querySelector('.badge--scheduled').hidden = !options.scheduled;
   card.querySelector('.badge--received').hidden = !options.received;
   if (options.isNew) card.classList.add('card--new-anim');
 
@@ -156,8 +156,6 @@ function wireCardMenu(card) {
     const willOpen = menu.hidden;
     closeAllMenus();
     if (willOpen) {
-      menu.querySelector('[data-action="ready"] .context-menu__label').textContent =
-        isSpotReady(card._state.title) ? 'Remove from Scheduling Spots' : 'Ready for Schedule';
       menu.hidden = false;
       kebab.classList.add('is-open');
     }
@@ -172,9 +170,6 @@ function wireCardMenu(card) {
       case 'receive':
         card.querySelector('.badge--received').hidden = false;
         break;
-      case 'ready':
-        toggleCardReady(card);
-        break;
       case 'reuse':
         titleInput.value = card._state.title;
         textFirst.value = card._state.texts.first;
@@ -184,11 +179,11 @@ function wireCardMenu(card) {
         titleInput.focus({ preventScroll: true });
         break;
       case 'delete': {
+        /* steckt er in Schedules, bleiben die leer stehen (plan.js) */
         setCardState(card, 'deleted');
-        const removed = retireSpot(card._state.title);
+        const emptied = retireSpot(card._state.title);
         clearPlanHistory();
-        syncReadyBadges();
-        if (removed) showToast('success', `Removed from ${removed} calendar slot${removed === 1 ? '' : 's'}.`);
+        if (emptied) showToast('success', `${emptied} schedule${emptied === 1 ? ' is' : 's are'} empty now.`);
         break;
       }
     }
@@ -197,41 +192,28 @@ function wireCardMenu(card) {
 }
 
 /* ---------------------------------------------------------------
-   Verbindung zum Calendar
+   Verbindung zum Calendar – nur lesend
    --------------------------------------------------------------- */
-/* Spot auf die Liste „Ready for Schedule“ setzen bzw. wieder herunternehmen */
-function toggleCardReady(card) {
-  if (['pending', 'error', 'deleted'].includes(card._state.status)) {
-    showToast('error', card._state.status === 'pending' ? 'The spot is still being generated.' : 'This spot can’t be scheduled.');
-    return;
-  }
-  const { title, duration } = card._state;
-  const ready = !isSpotReady(title);
-  /* ohne Kategorie – die bekommt er im Calendar durch Ziehen in eine Gruppe */
-  setSpotReady({ title, category: null, duration, source: 'spottool' }, ready);
-  clearPlanHistory();
-  syncReadyBadges();
-  showToast('success', ready ? `“${title}” is ready – drag it into a category in the calendar.` : `“${title}” removed from Scheduling Spots.`);
-}
-
-/* fertige Aufnahmen – Auswahl beim Audio-Austauschen im Calendar */
+/* fertige Aufnahmen – Auswahl bei „Add spots“ und „Change audio“ im Calendar */
 const spotToolAudios = () => [...historyList.querySelectorAll('.card')]
   .filter(card => !['pending', 'error', 'deleted'].includes(card._state.status))
   .map(card => ({ title: card._state.title, date: card.querySelector('.card__date').textContent, duration: card._state.duration }));
 
-/* Ready-Badge an allen Karten nach der Liste ausrichten */
-function syncReadyBadges() {
+/* Ready / Scheduled an allen Karten nach dem Plan ausrichten – nach jeder
+   Änderung dort (einmal pro Frame) */
+function syncSpotBadges() {
   historyList.querySelectorAll('.card').forEach(card => {
-    card.querySelector('.badge--ready').hidden = card._state.status === 'deleted' || !isSpotReady(card._state.title);
+    const st = card._state.status === 'deleted' ? null : spotStatus(card._state.title);
+    card.querySelector('.badge--ready').hidden = st !== 'ready';
+    card.querySelector('.badge--scheduled').hidden = st !== 'scheduled';
   });
 }
 
-/* im Calendar eingeplant → Badge an allen Karten dieses Spots */
-function setCardScheduled(title) {
-  historyList.querySelectorAll('.card').forEach(card => {
-    if (card._state.title === title && card._state.status !== 'deleted') card.querySelector('.badge--scheduled').hidden = false;
-  });
-}
+let badgeFrame = 0;
+onPlanChange(() => {
+  cancelAnimationFrame(badgeFrame);
+  badgeFrame = requestAnimationFrame(syncSpotBadges);
+});
 
 /* ---------------------------------------------------------------
    EXTRA: Create – Validierung, Generier-Zustand, Meldungen
@@ -253,7 +235,6 @@ createBtn.addEventListener('click', () => {
     title,
     date: nowLabel(),
     duration: 6 + Math.floor(Math.random() * 7),
-    scheduled: false,
     received: false,
     texts: {
       first: textFirst.value,
@@ -313,26 +294,25 @@ const demoAnnouncement =
   'Liebe IKEA Kundin, lieber IKEA Kunde!\nEntdecke jede Woche ein neues Angebot für IKEA Family Mitglieder. RIAN, Beistelltisch um nur € 9,99 statt um € 29,99. Das und viele weitere Angebote findest du unter ikea.at/Innsbruck.\nLebe Smart!';
 
 const demoSpots = [
-  { title: 'IKEA FOOD Vösendorf Schlussdurchsage Café Bar_2', date: 'Today, 10:21',     duration: 9,  scheduled: true, received: true },
+  { title: 'IKEA FOOD Vösendorf Schlussdurchsage Café Bar_2', date: 'Today, 10:21',     duration: 9,  received: true },
   { title: 'IKEA FOOD Mittagsangebot Köttbullar',             date: 'Today, 10:02',     duration: 12, received: true },
-  { title: 'IKEA Family Angebot RIAN Beistelltisch',          date: 'Today, 09:48',     duration: 14, scheduled: true },
+  { title: 'IKEA Family Angebot RIAN Beistelltisch',          date: 'Today, 09:48',     duration: 14 },
   { title: 'Smaland Abholung Durchsage_1',                    date: 'Yesterday, 17:40', duration: 8 },
   { title: 'Öffnungszeiten Feiertag Westbahnhof',             date: 'Yesterday, 11:12', duration: 11, status: 'error' },
-  { title: 'Schlussdurchsage Restaurant_3',                   date: 'Yesterday, 09:31', duration: 10, scheduled: true, received: true },
-  { title: 'IKEA Family Punkte Aktion September',             date: 'Mon, 10:02',       duration: 15, scheduled: true },
+  { title: 'Schlussdurchsage Restaurant_3',                   date: 'Yesterday, 09:31', duration: 10, received: true },
+  { title: 'IKEA Family Punkte Aktion September',             date: 'Mon, 10:02',       duration: 15 },
   { title: 'Parkdeck Hinweis Wochenende',                     date: 'Mon, 08:24',       duration: 7,  status: 'deleted' },
   { title: 'Fundbüro Durchsage Kassenbereich',                date: 'Sun, 14:47',       duration: 9 },
-  { title: 'IKEA Vösendorf Aktion TISDAG Frühstück',          date: 'Sun, 09:15',       duration: 13, scheduled: true, received: true },
+  { title: 'IKEA Vösendorf Aktion TISDAG Frühstück',          date: 'Sun, 09:15',       duration: 13, received: true },
 ];
 
 demoSpots.forEach(spot => {
   historyList.appendChild(
     createCard({
-      scheduled: false,
       received: false,
       ...spot,
       texts: { first: demoAnnouncement, second: '' },
     })
   );
 });
-syncReadyBadges();                       /* gespeicherter Plan: Ready-Badges wie zuletzt */
+syncSpotBadges();                        /* gespeicherter Plan: Tags wie zuletzt */

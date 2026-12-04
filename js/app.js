@@ -297,6 +297,7 @@ function showView(view) {
   });
   document.body.classList.toggle('view-calendar', isCalendar);   /* vor dem Rendern – der Calendar misst den Innenabstand */
   if (isCalendar) renderCalendar();
+  else if (typeof closeSpotAdder === 'function') closeSpotAdder();
   if (isHome) renderHome();
   document.body.classList.toggle('no-history', !isCreation);
 

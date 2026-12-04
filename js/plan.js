@@ -1,8 +1,10 @@
 /* ================================================================
    PLAN – die eine Quelle für den Durchsagenplan
    - Kategorien, Store-Regeln (Öffnungszeiten, Quiet Hours), Slot-Raster
-   - Spot-Bibliothek: Spots aus dem Plan + Spots aus dem SpotTool; was
-     „ready“ ist, steht in der Liste „Scheduling Spots“ im Calendar
+   - Schedules: die Liste „Scheduling Spots“ im Calendar – je ein Name, eine
+     Kategorie und höchstens ein Spot (Original aus dem Plan oder aus dem
+     SpotTool, über „Add spots“ im Calendar geholt); das SpotTool zeigt nur
+     an, ob ein Spot in der Liste steht (Ready) oder läuft (Scheduled)
    - Wochen im Calendar: jede Woche wird beim ersten Öffnen aus den Serien
      befüllt (Basisplan + im Calendar angelegte), danach lebt jeder Slot
      für sich; Serien lassen sich nachträglich bearbeiten
@@ -179,40 +181,65 @@ const emitPlanChange = kind => {
 };
 
 /* ---------------------------------------------------------------
-   Spot-Bibliothek
+   Schedules – die Einträge der Liste „Scheduling Spots“
+   Spot und Schedule sind zwei Dinge: der Spot ist die Aufnahme (aus dem
+   SpotTool bzw. die Originale des Basisplans), die Schedule nur das, worauf
+   er in die Stores fährt – Name, Kategorie, Serien und Slots im Calendar.
+   In einer Schedule steckt immer höchstens ein Spot; „Change audio“ tauscht
+   ihn aus, das ✕ nimmt ihn heraus – die Schedule bleibt dann leer stehen.
+   Ein Spot, der so herausfällt, bleibt im SpotTool und lässt sich über
+   „Add spots“ wieder in die Liste holen.
    --------------------------------------------------------------- */
 let spotUid = 0;
-const spots = [];                     /* { id, title, category (null = noch keine), duration, source: 'plan' | 'spottool', ready, retired,
-                                          audio (null = Original, sonst { title } aus dem SpotTool) } */
+const spots = [];                     /* { id, title (der Spot, mit dem sie angelegt wurde), name (umbenannt, sonst title),
+                                          category (null = noch keine), duration, source: 'plan' | 'spottool', ready, retired,
+                                          audio (null = der Spot title, { title } = ein anderer Spot, { title: null } = leer) } */
 
 const findSpot = title => spots.find(s => s.title === title) || null;
 const spotById = id => spots.find(s => s.id === id) || null;
 
-/* front: neue SpotTool-Spots stehen in der Liste oben */
-function addSpot({ title, category = 'standard', duration = 9, source = 'plan', ready = true, front = false }) {
+/* Name der Schedule und der Spot darin (null = leer) */
+const entryName = s => s.name || s.title;
+const entrySpot = s => (s.audio ? s.audio.title : s.title);
+
+/* hat die Schedule Serien oder Slots im Calendar? */
+const entryPlaced = s => userSeries.some(r => r.spotId === s.id) || [...weeks.values()].some(items => items.some(i => i.spotId === s.id));
+
+/* läuft noch bzw. kommt noch – eingeplant und nicht abgelaufen */
+const entryLive = s => !s.retired && entryPlaced(s) && !isSpotExpired(s);
+
+function addSpot({ title, category = 'standard', duration = 9, source = 'plan', ready = true }) {
   let s = findSpot(title);
   if (s) {
     if (s.retired) { s.retired = false; emitPlanChange('spots'); }
     return s;
   }
   s = { id: ++spotUid, title, category, duration, source, ready, retired: false, audio: null };
-  if (front) spots.unshift(s); else spots.push(s);
+  spots.push(s);
   emitPlanChange('spots');
   return s;
 }
 
-/* „Ready for Schedule“: der Spot steht in der Liste im Calendar.
-   Frisch aus dem SpotTool hat er noch keine Kategorie (null) – er steht
-   unten unter „Ready for Schedule“ und wird erst durch Ziehen in eine Kategorie
-   einplanbar. Aus der Liste nehmen lässt eingeplante Slots stehen. */
-function setSpotReady(meta, ready) {
-  const s = addSpot({ ...meta, ready });
-  if (s.ready !== ready) {
-    s.ready = ready;
-    if (ready) moveSpotToEnd(s);
-    emitPlanChange('spots');
-  }
+/* „Add spots“ im Calendar: ein Spot aus dem SpotTool kommt als neue Schedule
+   in die Liste – in die Gruppe, in die er gezogen wurde, sonst unten unter
+   „Ready for Schedule“ (dann noch ohne Kategorie). Steckt er schon in einer
+   Schedule der Liste, kommt keine zweite dazu. */
+const spotListed = title => spots.some(s => !s.retired && s.ready && entrySpot(s) === title);
+
+function addToList({ title, duration }, category = null) {
+  if (spotListed(title)) return null;
+  const s = { id: ++spotUid, title, category, duration, source: 'spottool', ready: true, retired: false, audio: null };
+  spots.push(s);
+  emitPlanChange('spots');
   return s;
+}
+
+/* Tag im SpotTool: 'scheduled' – steckt in einer Schedule, die im Calendar
+   läuft oder noch kommt; 'ready' – steht nur in der Liste; sonst null */
+function spotStatus(title) {
+  const mine = spots.filter(s => !s.retired && s.ready && entrySpot(s) === title);
+  if (mine.some(entryLive)) return 'scheduled';
+  return mine.length ? 'ready' : null;
 }
 
 function moveSpotToEnd(s) {
@@ -231,37 +258,52 @@ function setSpotCategory(spotId, category) {
   return true;
 }
 
-const isSpotReady = title => { const s = findSpot(title); return !!s && s.ready && !s.retired; };
-
 const paletteSpots = () => spots.filter(s => s.ready && !s.retired);
 
-/* Spot gelöscht: aus der Palette nehmen und aus dieser und allen kommenden
-   Wochen entfernen. Liefert die Zahl der entfernten Slots. */
-function retireSpot(title) {
-  const s = findSpot(title);
-  if (!s || s.retired) return 0;
-  s.retired = true;
-  s.ready = false;
-  for (let i = userSeries.length - 1; i >= 0; i--) if (userSeries[i].spotId === s.id) userSeries.splice(i, 1);
-  const thisWeek = mondayOf(new Date());
-  let removed = 0;
-  weeks.forEach((items, key) => {
-    if (parseDate(key) < thisWeek) return;
-    for (let i = items.length - 1; i >= 0; i--) {
-      if (items[i].spotId === s.id) { items.splice(i, 1); removed++; }
-    }
+/* Spot im SpotTool gelöscht: jede Schedule, in der er steckt, wird leer –
+   eingeplante bleiben mit ihren Slots stehen, noch nicht eingeplante
+   verschwinden aus der Liste. Das braucht kein „Save“: der gespeicherte Stand
+   bekommt dieselbe Änderung. Liefert die Zahl der leeren Schedules. */
+function emptySchedules(list, title, placed) {
+  let n = 0;
+  list.forEach(s => {
+    if (s.retired || entrySpot(s) !== title) return;
+    if (placed(s)) { s.audio = { title: null }; n++; }
+    else { s.retired = true; s.ready = false; }
   });
-  emitPlanChange('spots');
-  if (removed) emitPlanChange('week');
-  return removed;
+  return n;
 }
 
-/* Audio austauschen (z. B. im SpotTool umgetextet): Slots, Serien und
-   Kategorie bleiben, nur die Aufnahme wechselt. null = wieder das Original */
+function retireSpot(title) {
+  const n = emptySchedules(spots, title, entryPlaced);
+  if (savedSnap) {
+    const inSaved = s => savedSnap.series.some(r => r.spotId === s.id) || savedSnap.weeks.some(([, items]) => items.some(i => i.spotId === s.id));
+    emptySchedules(savedSnap.spots, title, inSaved);
+    writeLocal(savedKey(currentStore.id), savedSnap);
+    dirtyMemo = null;
+  }
+  emitPlanChange('spots');
+  emitPlanChange('week');
+  return n;
+}
+
+/* Spot in der Schedule tauschen (Change audio) bzw. herausnehmen: Slots,
+   Serien, Name und Kategorie bleiben, nur der Spot darin wechselt.
+   null = wieder der Spot, mit dem sie angelegt wurde, { title: null } = leer */
 function setSpotAudio(spotId, audio) {
   const s = spotById(spotId);
   if (!s) return;
   s.audio = audio;
+  emitPlanChange('spots');
+  emitPlanChange('week');
+}
+
+/* Schedule umbenennen – leer oder wie der Spot: wieder der ursprüngliche Name */
+function renameEntry(spotId, name) {
+  const s = spotById(spotId);
+  if (!s) return;
+  const v = name.trim();
+  if (!v || v === s.title) delete s.name; else s.name = v;
   emitPlanChange('spots');
 }
 
@@ -321,6 +363,12 @@ const BASE_PLAN = [
   { spot: 'SMÅLAND Kipa Durchsage',           days: ['Sa'], times: ['10:30'] },
   { spot: 'Café Bar Schlussdurchsage',        days: ['Mo', 'Tu', 'Th', 'Fr', 'Sa'], times: ['16:45'] },
 ];
+
+/* Spots aus dem SpotTool im Basisplan (Titel wie in der Creation History) */
+const SPOTTOOL_SEED = {
+  swap:  [['Café Bar Schlussdurchsage', 'IKEA FOOD Vösendorf Schlussdurchsage Café Bar_2']],
+  ready: [{ title: 'IKEA Family Angebot RIAN Beistelltisch', duration: 14 }],
+};
 
 /* Schlussdurchsagen: die vier Slots vor Ladenschluss – je Schließzeit eine
    Serie. Ganz normale Slots: verschieben, löschen, Serie bearbeiten */
@@ -457,6 +505,10 @@ function seedPlan(store) {
     });
   });
   spots.forEach(sp => mergeSeries(sp.id));
+  /* Beispiele mit Spots aus dem SpotTool: die Café-Bar-Schedule fährt eine
+     neuere Aufnahme, ein frischer Spot wartet unter „Ready for Schedule“ */
+  SPOTTOOL_SEED.swap.forEach(([schedule, spot]) => { const s = findSpot(schedule); if (s) s.audio = { title: spot }; });
+  SPOTTOOL_SEED.ready.forEach(meta => addToList(meta));
   planRev = savedRev = revUid = 0;
 }
 
@@ -509,7 +561,9 @@ function addSeries({ spotId, days, slots, start, end = null, override = false })
 
 /* Serie bearbeiten (Tage, Uhrzeiten, Ende) – gilt ab jetzt: Gespieltes bleibt,
    in den geöffneten Wochen kommt nur der Unterschied dazu bzw. weg, einzeln
-   gelöschte oder verschobene Slots bleiben also, wie sie sind. */
+   gelöschte oder verschobene Slots bleiben also, wie sie sind. Ein
+   verschobener Slot geht nur mit, wenn die Serie an seinem Tag nicht mehr
+   läuft (Tag abgewählt, Ende davor). */
 function updateSeries(seriesId, { days, slots, end = null, override = false }) {
   const r = userSeries.find(x => x.id === seriesId);
   if (!r) return { placed: 0, skipped: 0 };
@@ -521,6 +575,12 @@ function updateSeries(seriesId, { days, slots, end = null, override = false }) {
     weekDates(monday).forEach((date, di) => {
       const played = playedSlots(date);
       const wasOn = seriesOn(old, date, di), isOn = seriesOn(r, date, di);
+      if (wasOn && !isOn) {
+        for (let i = items.length - 1; i >= 0; i--) {
+          const it = items[i];
+          if (it.seriesId === r.id && it.day === di && it.slot >= played && !old.slots.includes(it.slot)) items.splice(i, 1);
+        }
+      }
       new Set([...old.slots, ...r.slots]).forEach(slot => {
         if (slot < played) return;
         const before = wasOn && old.slots.includes(slot);
@@ -608,30 +668,44 @@ function removeSpotSlots(spotId, scope, monday, day = null, slot = 0) {
 }
 
 /* ---------------------------------------------------------------
-   Abgelaufen: ein Spot war nur zeitlich begrenzt geplant (alle seine Serien
-   haben ein Ende), alle Zeiträume sind vorbei und er hat in dieser und den
-   kommenden Wochen keine Slots mehr
+   Abgelaufen: eine Schedule war nur zeitlich begrenzt geplant (alle ihre
+   Serien haben ein Ende) und es kommt kein Slot mehr – auch heute nicht.
+   „until“ ist der letzte Tag, an dem sie wirklich läuft: das Ende der
+   Serien auf einen ihrer Wochentage zurückgerechnet, dazu einzelne Slots
+   (z. B. was nach „All from here on“ am selben Tag davor stehen bleibt).
    --------------------------------------------------------------- */
+function seriesLastDay(r) {
+  const d = new Date(r.end);
+  for (let k = 0; k < 7; k++, d.setDate(d.getDate() - 1)) {
+    if (d < r.start) return null;
+    if (seriesOn(r, d, dayIdx(d)) && isOpen(d)) return dayStart(d);
+  }
+  return null;
+}
+
 function spotEnd(spot) {
-  const ends = [];
-  let open = false;
-  userSeries.forEach(r => {
-    if (r.spotId !== spot.id) return;
-    if (r.end) ends.push(r.end); else open = true;
+  let last = null;
+  for (const r of userSeries) {
+    if (r.spotId !== spot.id) continue;
+    if (!r.end) return null;                         /* unbefristet */
+    const d = seriesLastDay(r);
+    if (d && (!last || d > last)) last = d;
+  }
+  weeks.forEach((items, key) => {
+    const dates = weekDates(parseDate(key));
+    items.forEach(i => { if (i.spotId === spot.id && (!last || dates[i.day] > last)) last = dayStart(dates[i.day]); });
   });
-  if (open || !ends.length) return null;            /* unbefristet oder nie geplant */
-  return new Date(Math.max(...ends));
+  return last;                                       /* null: nie geplant */
 }
 
 function isSpotExpired(spot) {
   const end = spotEnd(spot);
+  if (!end) return false;
   const today = dayStart(new Date());
-  if (!end || end >= today) return false;
-  const thisWeek = mondayOf(today);
-  for (const [key, items] of weeks) {
-    if (parseDate(key) >= thisWeek && items.some(i => i.spotId === spot.id)) return false;
-  }
-  return true;
+  if (end > today) return false;
+  if (end < today) return true;
+  /* endet heute: abgelaufen, sobald heute nichts mehr kommt */
+  return !spotSlotsAhead(spot.id, mondayOf(today), dayIdx(today)).length;
 }
 
 /* läuft in den nächsten Tagen aus (für einen Hinweis in der Liste) */
@@ -676,11 +750,11 @@ function removeItem(monday, id) {
   return true;
 }
 
-/* alle Durchsagen eines Tages, nach Uhrzeit – für Home */
+/* alle Durchsagen eines Tages, nach Uhrzeit – für Home; leere Schedules spielen nichts */
 function announcementsOn(date) {
   const di = dayIdx(date);
   return weekItems(mondayOf(date))
-    .filter(i => i.day === di)
+    .filter(i => i.day === di && entrySpot(spotById(i.spotId)))
     .map(i => ({ time: slotTime(i.slot), slot: i.slot, spot: spotById(i.spotId) }))
     .sort((a, b) => a.slot - b.slot);
 }
@@ -771,7 +845,7 @@ function clearPlanHistory() {
    Basisplan im Code ändert.
    --------------------------------------------------------------- */
 const PLAN_KEY = 'sounddna-plan';
-const PLAN_VERSION = 9;
+const PLAN_VERSION = 10;
 const UNSAVED_KEY = 'sounddna-unsaved';
 const ROLE_KEY = 'sounddna-role';
 const STORE_KEY = 'sounddna-store';
@@ -802,8 +876,9 @@ function setSavedSnap(snap) {
 /* Ungespeichert heißt: der Plan sieht anders aus als der gespeicherte Stand.
    Wer etwas ändert und es wieder zurückstellt (Slot zurückgeschoben, Tag
    wieder an), hat also nichts zu speichern. Verglichen werden Slots (ohne
-   ihre IDs), Serien und Kategorie/Audio der Spots – nicht, was das SpotTool
-   ändert (Liste, Ready, gelöschte Spots). */
+   ihre IDs), Serien und von den Schedules Name, Kategorie, der Spot darin und
+   ob sie in der Liste stehen (Add spots) – nicht, was das Löschen im SpotTool
+   ändert (das bekommt der gespeicherte Stand gleich mit). */
 const itemSig = i => `${i.spotId}:${i.day}:${i.slot}:${i.seriesId || 0}`;
 const weekSig = (items, gone) => items.filter(i => !gone.has(i.spotId)).map(itemSig).sort().join('|');
 const seriesSig = r => [r.id, r.spotId, r.days.join(), [...r.slots].sort((a, b) => a - b).join(), +r.start, +(r.end || 0), r.override ? 1 : 0].join('/');
@@ -812,11 +887,11 @@ function planDiffers() {
   const saved = savedSnap;
   const gone = new Set(spots.filter(sp => sp.retired).map(sp => sp.id));
   const savedSpots = new Map(saved.spots.map(sp => [sp.id, sp]));
-  const audioOf = sp => (sp.audio ? sp.audio.title : null);
   for (const sp of spots) {
     if (sp.retired) continue;
     const o = savedSpots.get(sp.id);
-    if (o ? o.category !== sp.category || audioOf(o) !== audioOf(sp) : sp.category !== null) return true;
+    if (!o || o.retired) return true;
+    if (o.category !== sp.category || entrySpot(o) !== entrySpot(sp) || entryName(o) !== entryName(sp) || o.ready !== sp.ready) return true;
   }
   const sig = list => list.filter(r => !gone.has(r.spotId)).map(seriesSig).sort().join('\n');
   if (sig(userSeries) !== sig(saved.series)) return true;
@@ -862,21 +937,14 @@ function commitPlan() {
   emitPlanChange('saved');
 }
 
-/* „Discard“: zurück auf den gespeicherten Stand. Was das SpotTool seither
-   geändert hat (neue Spots, Ready, gelöscht), bleibt – das braucht ja kein
-   Save. Mit ⌘Z lässt sich das Verwerfen zurücknehmen. */
+/* „Discard“: zurück auf den gespeicherten Stand – auch, was seither über
+   „Add spots“ in die Liste kam. Im SpotTool Gelöschtes steckt dort schon
+   drin (retireSpot). Mit ⌘Z lässt sich das Verwerfen zurücknehmen. */
 function discardPlan() {
   if (!planDirty() || !savedSnap) return false;
-  const now = spots.map(sp => ({ ...sp }));
   recordUndo();
   planMuted = true;
   restorePlan(savedSnap);
-  now.forEach(c => {
-    const sp = spotById(c.id);
-    if (!sp) { spots.push(c); return; }
-    sp.ready = c.ready;
-    if (c.retired && !sp.retired) retireSpot(sp.title);
-  });
   planRev = savedRev;
   planMuted = false;
   emitPlanChange('spots');
@@ -967,7 +1035,7 @@ function addSeriesToAllStores(spot, def) {
     openStore(st);
     const had = findSpot(spot.title);
     const sp = addSpot({ title: spot.title, category: spot.category, duration: spot.duration, source: spot.source });
-    if (!had) sp.audio = spot.audio;
+    if (!had) { sp.audio = spot.audio; if (spot.name) sp.name = spot.name; }
     if (!sp.category) sp.category = spot.category;
     sp.ready = true;
     planRev = ++revUid;

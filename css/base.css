@@ -940,6 +940,21 @@ body.view-alt .main { padding: 0; overflow: hidden; scrollbar-gutter: auto; }
 
 .lightbox__empty { padding: 20px 12px; font-size: var(--fs-menu); color: var(--text-40); }
 
+/* Add spots (Calendar): neben der Liste, ohne Abdunkeln – Calendar und
+   Liste bleiben bedienbar, die Spots lassen sich hinüberziehen */
+.lightbox--side.is-side { padding: 0; background: none; pointer-events: none; }
+.lightbox--side.is-side .lightbox__panel {
+  position: fixed;
+  width: 460px;
+  max-width: none;
+  max-height: none;
+  pointer-events: auto;
+}
+.lightbox--side .picker-row { grid-template-columns: minmax(0, 1fr) 150px auto; gap: 14px; }
+.lightbox--side .picker-row[draggable="true"] { cursor: grab; }
+.lightbox--side .picker-row[draggable="true"]:active { cursor: grabbing; }
+.lightbox--side .picker-row.is-current .picker-row__choose { cursor: default; }
+
 .picker-row {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 190px auto;

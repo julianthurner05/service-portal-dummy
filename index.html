@@ -300,7 +300,12 @@ Lebe Smart!</textarea>
           </div>
         </div>
         <aside class="cal-tray" id="cal-tray">
-          <p class="cal-tray__title">Scheduling Spots</p>
+          <div class="cal-tray__head">
+            <p class="cal-tray__title">Scheduling Spots</p>
+            <button class="cal-tray__add" id="cal-add-spots" type="button" aria-label="Add spots" aria-expanded="false" data-tip="Add spots" data-tip-pos="bottom">
+              <svg class="icon"><use href="#i-plus"/></svg>
+            </button>
+          </div>
           <div class="cal-tray__list" id="cal-tray-list"></div>
           <div class="cal-tray__settings" id="cal-tray-settings" hidden></div>
         </aside>
@@ -699,6 +704,24 @@ Lebe Smart!</textarea>
     </div>
   </div>
 
+  <!-- Add spots: Spots aus dem SpotTool in die Liste „Scheduling Spots“
+       ziehen – neben der Liste, ohne Abdunkeln, der Calendar bleibt bedienbar -->
+  <div class="lightbox lightbox--side" id="spot-adder" hidden>
+    <div class="lightbox__panel" role="dialog" aria-labelledby="spot-adder-title">
+      <div class="lightbox__head">
+        <h2 class="lightbox__title" id="spot-adder-title">Add spots</h2>
+        <button class="lightbox__close" id="spot-adder-close" aria-label="Close" data-tip="Close" data-tip-pos="bottom">
+          <svg class="icon"><use href="#i-x"/></svg>
+        </button>
+      </div>
+      <div class="lightbox__search">
+        <svg class="icon"><use href="#i-search"/></svg>
+        <input type="text" id="spot-adder-search" placeholder="Search spots..." autocomplete="off">
+      </div>
+      <div class="lightbox__list" id="spot-adder-list"></div>
+    </div>
+  </div>
+
   <!-- Impressum / Datenschutz / Lizenzen -->
   <div class="lightbox" id="legal" hidden>
     <div class="lightbox__panel lightbox__panel--doc" role="dialog" aria-modal="true">
@@ -841,10 +864,6 @@ Lebe Smart!</textarea>
             <button class="context-menu__item" role="menuitem" data-action="receive">
               <svg class="icon"><use href="#i-send"/></svg>
               Receive
-            </button>
-            <button class="context-menu__item" role="menuitem" data-action="ready">
-              <svg class="icon"><use href="#i-calendar"/></svg>
-              <span class="context-menu__label">Ready for Schedule</span>
             </button>
             <button class="context-menu__item" role="menuitem" data-action="reuse">
               <svg class="icon"><use href="#i-reuse"/></svg>

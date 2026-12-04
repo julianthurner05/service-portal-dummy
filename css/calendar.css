@@ -361,6 +361,17 @@
   background: color-mix(in srgb, var(--cat) var(--cat-tint), var(--cat-base));
 }
 
+/* leere Schedule (kein Spot drin): ohne Fläche, gestrichelt in der
+   Kategoriefarbe; Hover und Bearbeiten füllen sie wie sonst */
+.cal-slot--spot.is-empty .cal-slot__inner,
+.cal-cell.is-preview.is-empty .cal-slot__inner {
+  background: var(--slot-empty);
+  outline: 1px dashed color-mix(in srgb, var(--cat) 75%, transparent);
+  outline-offset: -1px;
+}
+.cal-slot--spot.is-empty .cal-item__label { color: var(--text-55); }
+.cal-item.is-empty.is-removed .cal-slot__inner { outline-color: transparent; }
+
 .cal-item { cursor: grab; }
 .cal-item:active { cursor: grabbing; }
 .cal-item:not([draggable="true"]) { cursor: pointer; }   /* nur ansehen */
@@ -376,6 +387,11 @@
 }
 
 .cal-item.is-lit .cal-item__label { color: var(--text-100); }
+.cal-item.is-empty:hover .cal-slot__inner,
+.cal-item.is-empty.is-lit .cal-slot__inner,
+.cal-item.is-empty.is-menu .cal-slot__inner {
+  background: color-mix(in srgb, var(--cat) var(--cat-tint), var(--cat-base));
+}
 
 .cal-item__label {
   position: absolute;
@@ -498,6 +514,9 @@
   pointer-events: none;
 }
 
+.cal-ghost.is-new { background: var(--white-10); box-shadow: inset 0 0 0 1px var(--white-25); }
+.cal-ghost.is-empty { background: var(--slot-empty); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--cat) 75%, transparent); }
+
 /* Quiet Hour – ein Block über alle betroffenen Slots, Label mittig */
 .cal-quiet {
   display: flex;
@@ -594,11 +613,33 @@
 .cal-tray.is-editing .dropdown__menu { background: var(--edit-pop); }
 .cal-tray.is-editing .ghost-btn--invert { color: var(--edit-on-ink); }
 
+.cal-tray__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: -4px -6px 12px 0;
+}
+
 .cal-tray__title {
-  margin-bottom: 16px;
   font-size: var(--fs-base);
   color: var(--text-80);
 }
+
+/* „+“ öffnet „Add spots“ */
+.cal-tray__add {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  color: var(--text-55);
+  transition: background var(--transition), color var(--transition);
+}
+.cal-tray__add:hover,
+.cal-tray__add[aria-expanded="true"] { background: var(--white-10); color: var(--text-100); }
+.cal-tray__add .icon { width: 14px; height: 14px; }
 
 .cal-tray__list {
   flex: 1 1 auto;
@@ -722,6 +763,15 @@
 
 .cal-tray__item.is-new:hover { background: var(--white-6); }
 
+.cal-tray__item.is-empty {
+  background: var(--slot-empty);
+  outline: 1px dashed color-mix(in srgb, var(--cat) 75%, transparent);
+  outline-offset: -1px;
+}
+.cal-tray__item.is-empty:hover { background: color-mix(in srgb, var(--cat) var(--cat-tint), var(--cat-base)); }
+.cal-tray__item.is-empty .cal-item__label { color: var(--text-55); }
+.cal-tray__item.has-end.is-empty .cal-item__label { right: 52px; }
+
 .cal-tray__item.is-expired { opacity: 0.5; transition: background var(--dur) var(--ease), opacity var(--dur) var(--ease); }
 .cal-tray__item.is-expired:hover { opacity: 0.85; }
 
@@ -744,6 +794,23 @@
 .cal-repeat__close:hover { background: var(--white-10); color: var(--text-100); }
 .cal-repeat__close .icon { width: 12px; height: 12px; }
 .cal-repeat__dot { width: 8px; height: 8px; border-radius: 50%; flex: none; background: var(--cat); }
+
+.cal-repeat__name {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 30px;
+  margin: -5px 0 -5px -8px;
+  padding: 0 8px;
+  border-radius: 7px;
+  background: none;
+  font: inherit;
+  font-size: var(--fs-base);
+  color: var(--text-100);
+  text-overflow: ellipsis;
+  transition: background var(--transition);
+}
+.cal-repeat__name:hover { background: var(--edit-field); }
+.cal-repeat__name:focus { outline: none; background: var(--edit-field-hover); }
 
 .cal-repeat__title {
   min-width: 0;
@@ -1001,20 +1068,44 @@
 
 .cal-tray__settings [disabled] { opacity: 0.4; pointer-events: none; }
 
-/* Audio im Panel: anhören, bei getauschtem Audio mit dessen Namen */
-.cal-audio { display: flex; align-items: center; gap: 12px; height: 34px; padding: 0 12px; border-radius: 9px; background: var(--edit-field); }
-.cal-audio .play-btn .icon { width: 14px; height: 14px; }
-.cal-audio .card__time { min-width: 32px; font-size: var(--fs-small); color: var(--text-66); }
-.cal-audio__change { margin-top: 8px; }
-.cal-audio__name {
-  margin: -2px 0 8px;
-  font-size: var(--fs-small);
-  letter-spacing: var(--ls-small);
-  color: var(--text-80);
+/* der Spot in der Schedule: kleine Karte wie im SpotTool – Datum und ✕
+   oben, Titel, Player; leer gestrichelt */
+.cal-spot { padding: 10px 10px 12px 14px; border-radius: 10px; background: var(--edit-field); }
+.cal-spot__top { display: flex; align-items: center; justify-content: space-between; height: 22px; }
+.cal-spot__date { font-size: var(--fs-small); letter-spacing: var(--ls-small); color: var(--text-55); }
+.cal-spot__x {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  color: var(--text-55);
+  transition: background var(--transition), color var(--transition);
+}
+.cal-spot__x:hover { background: var(--white-10); color: var(--text-100); }
+.cal-spot__x .icon { width: 11px; height: 11px; }
+.cal-spot__title {
+  margin: 2px 4px 0 0;
+  font-size: var(--fs-menu);
+  color: var(--text-100);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
+.cal-spot.is-empty {
+  display: grid;
+  place-items: center;
+  height: 88px;
+  background: none;
+  outline: 1px dashed var(--white-25);
+  outline-offset: -1px;
+}
+.cal-spot__empty { font-size: var(--fs-small); letter-spacing: var(--ls-small); color: var(--text-55); }
+
+.cal-audio { display: flex; align-items: center; gap: 12px; margin-top: 10px; padding-right: 4px; }
+.cal-audio .play-btn .icon { width: 14px; height: 14px; }
+.cal-audio .card__time { min-width: 32px; font-size: var(--fs-small); color: var(--text-66); }
+.cal-audio__change { margin-top: 8px; }
 
 /* Serie: Wochentage direkt unter dem Label, Uhrzeiten als Chips + „Add“ */
 .cal-chips--flush { margin-top: 0; }
