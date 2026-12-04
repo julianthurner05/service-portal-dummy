@@ -1138,7 +1138,8 @@
 .cal-tray__settings [disabled] { opacity: 0.4; pointer-events: none; }
 
 /* der Spot in der Schedule: kleine Karte wie im SpotTool – oben Datum und
-   ✕, darunter Titel (bis zwei Zeilen), Player und „Change audio“; leer gestrichelt */
+   ✕, darunter Titel (bis zwei Zeilen) und Player, „Change audio“ unter der
+   Karte; leer gestrichelt */
 .cal-spot { margin-top: 28px; padding: 12px 14px 14px; border-radius: 10px; background: var(--edit-field); }
 .cal-spot__top { display: flex; align-items: center; justify-content: space-between; gap: 8px; height: 22px; }
 .cal-spot__date { min-width: 0; font-size: var(--fs-small); letter-spacing: var(--ls-small); color: var(--text-55); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -1153,7 +1154,7 @@
 }
 .cal-spot__change:hover,
 .cal-spot__change.is-active { background: var(--white-10); color: var(--text-100); }
-.cal-spot__swap { display: block; margin: 8px 0 -4px -7px; }
+.cal-spot__swap { align-self: flex-start; margin: 8px 0 -2px 7px; }
 .cal-spot__x {
   flex: none;
   margin-right: -6px;

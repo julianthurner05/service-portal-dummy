@@ -425,8 +425,12 @@ calGrid.addEventListener('drop', e => {
     const to = draftDrop(e);
     if (to) {
       e.preventDefault();
+      const o = calDrag.once;
       /* Kopie: dort zusätzlich – auf einem weggenommenen Slot hebt sie dessen Skip auf */
       if (isCopy(e)) draftAdd(repeat, DAYS[to.day], to.slot);
+      /* einmalig verschoben: an seinen Platz zurück hebt die Ausnahme auf, sonst wandert sie mit */
+      else if (o && to.slot === o.slot) repeat.once = repeat.once.filter(x => x !== o);
+      else if (o) o.to = { date: o.date, slot: to.slot };
       else draftMove(repeat, DAYS[calDrag.day], calDrag.slot, DAYS[to.day], to.slot);
     }
     endDrag();
@@ -564,11 +568,13 @@ function openSlotMenu(x) {
 
 calGrid.addEventListener('click', e => {
   const x = e.target.closest('.cal-item__x');
-  /* Bearbeitungsmodus einer Serie: ✕ nimmt die Uhrzeit an diesem Wochentag raus – jede Woche (Entwurf) */
+  /* Bearbeitungsmodus einer Serie: ✕ nimmt die Uhrzeit an diesem Wochentag raus – jede Woche (Entwurf);
+     ein einmalig verschobener Slot fällt nur an seinem Tag aus */
   const pos = x && draftEditing() && draftPos(x);
   if (pos) {
     e.stopPropagation();
-    draftRemove(repeat, DAYS[pos.day], pos.slot);
+    if (pos.once) pos.once.to = null;
+    else draftRemove(repeat, DAYS[pos.day], pos.slot);
     renderRepeat();
     return;
   }
@@ -974,8 +980,8 @@ function audioOf(spot) {
   return { title, duration: card ? card.duration : spot.duration, date: card ? card.date : '' };
 }
 
-/* der Spot als kleine Karte wie im SpotTool – oben Datum, „Change audio“
-   und ✕, darunter Titel und Player; leer: gestrichelte Fläche */
+/* der Spot als kleine Karte wie im SpotTool – oben Datum und ✕, darunter
+   Titel und Player, „Change audio“ unter der Karte; leer: gestrichelte Fläche */
 function spotCard(r, audio) {
   if (!audio.title) return `
     <div class="cal-spot is-empty">
@@ -994,8 +1000,8 @@ function spotCard(r, audio) {
         <div class="slider"><div class="slider__track"></div><div class="slider__progress"></div><div class="slider__thumb"></div></div>
         <span class="card__time"></span>
       </div>
-      ${r.readonly ? '' : `<button class="cal-spot__change cal-spot__swap${audioSpot ? ' is-active' : ''}" data-act="audio" type="button">Change audio</button>`}
-    </div>`;
+    </div>
+    ${r.readonly ? '' : `<button class="cal-spot__change cal-spot__swap${audioSpot ? ' is-active' : ''}" data-act="audio" type="button">Change audio</button>`}`;
 }
 
 /* Ausnahmen der Serie:
@@ -1050,25 +1056,36 @@ function settleDraft(r) {
    noteRemove). Position = Wochentag + Uhrzeit, wo der Slot laut Entwurf steht. ---- */
 const draftEditing = () => !!(repeat && repeat.kind === 'series' && !repeat.readonly);
 
-/* Slot (oder Vorschau-Zelle) des Entwurfs unter dem Element: { day, slot, el };
-   ein diese Woche einmalig verschobener Slot zählt an seinem Platz in der Serie */
+/* Slot (oder Vorschau-Zelle) des Entwurfs unter dem Element: { day, slot, el, once };
+   ein diese Woche einmalig verschobener Slot zählt an seinem Platz in der Serie,
+   once ist dann seine einmalige Ausnahme im Entwurf */
 function draftPos(target) {
   const cell = target.closest('.cal-cell.is-preview:not(.is-past)');
-  if (cell) return { day: +cell.dataset.day, slot: +cell.dataset.slot, el: cell };
-  const el = target.closest('.cal-item.is-target:not(.is-past)');
-  const it = el && weekItems(calWeekStart).find(i => i.id === +el.dataset.id);
-  if (!it) return null;
-  const x = repeat.series && excTo(repeat.series, calWeekDays(calWeekStart)[it.day], it.slot);
-  return x ? { day: dayIdx(parseDate(x.date)), slot: x.slot, el } : { day: it.day, slot: it.slot, el };
+  const el = cell || target.closest('.cal-item.is-target:not(.is-past)');
+  const it = !cell && el && weekItems(calWeekStart).find(i => i.id === +el.dataset.id);
+  if (!cell && !it) return null;
+  const day = cell ? +cell.dataset.day : it.day;
+  const slot = cell ? +cell.dataset.slot : it.slot;
+  const date = calWeekDays(calWeekStart)[day];
+  const once = repeat.once.find(o => o.to && o.to.date === fmtDate(date) && o.to.slot === slot) || null;
+  const x = !cell && repeat.series && excTo(repeat.series, date, slot);
+  return x ? { day: dayIdx(parseDate(x.date)), slot: x.slot, el, once } : { day, slot, el, once };
 }
 
-/* Ziel beim Verschieben: eine Zelle, die im Entwurf frei ist (auch ein Slot der Serie, der dort wegfällt) */
+/* Ziel beim Verschieben: eine Zelle, die im Entwurf frei ist (auch ein Slot der Serie, der dort wegfällt);
+   ein einmalig verschobener Slot bleibt an seinem Tag */
 function draftDrop(e) {
   const el = e.target.closest('.cal-cell:not(.is-preview):not(.is-past), .cal-item.is-removed:not(.is-past)');
   if (!el) return null;
-  if (el.classList.contains('cal-cell')) return { day: +el.dataset.day, slot: +el.dataset.slot, el };
-  const it = weekItems(calWeekStart).find(i => i.id === +el.dataset.id);
-  return it && it.spotId === repeat.spot.id ? { day: it.day, slot: it.slot, el } : null;
+  let to = null;
+  if (el.classList.contains('cal-cell')) to = { day: +el.dataset.day, slot: +el.dataset.slot, el };
+  else {
+    const it = weekItems(calWeekStart).find(i => i.id === +el.dataset.id);
+    to = it && it.spotId === repeat.spot.id ? { day: it.day, slot: it.slot, el } : null;
+  }
+  const o = calDrag && calDrag.once;
+  if (to && o && !isCopy(e) && fmtDate(calWeekDays(calWeekStart)[to.day]) !== o.date) return null;
+  return to;
 }
 
 /* an einem Wochentag eine Uhrzeit raus: Extra fällt weg, Verschobenes wird
