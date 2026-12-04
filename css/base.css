@@ -940,57 +940,6 @@ body.view-alt .main { padding: 0; overflow: hidden; scrollbar-gutter: auto; }
 
 .lightbox__empty { padding: 20px 12px; font-size: var(--fs-menu); color: var(--text-40); }
 
-.picker-row {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 190px auto;
-  align-items: center;
-  gap: 18px;
-  padding: 12px 12px;
-  border-radius: var(--radius-md);
-  transition: background var(--transition);
-}
-
-.picker-row:hover { background: var(--hover); }
-.picker-row.is-current { background: var(--white-6); }
-
-.picker-row__title {
-  font-size: var(--fs-menu);
-  color: var(--text-80);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.picker-row__meta {
-  margin-top: 3px;
-  font-size: var(--fs-small);
-  letter-spacing: var(--ls-small);
-  color: var(--text-40);
-}
-
-.picker-row__player {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.picker-row__player .play-btn .icon { width: 16px; height: 16px; }
-.picker-row__player .card__time { min-width: 32px; font-size: var(--fs-small); }
-
-.picker-row__choose {
-  height: 32px;
-  padding: 0 14px;
-  border-radius: 8px;
-  background: var(--nav-active);
-  color: var(--text-inverse);
-  font-size: var(--fs-small);
-  letter-spacing: var(--ls-small);
-  transition: background var(--transition);
-}
-
-.picker-row__choose:hover { background: var(--text-100); }
-.picker-row.is-current .picker-row__choose { background: var(--white-14); color: var(--text-80); }
-
 /* ================================================================
    TOASTS (rechts oben)
    ================================================================ */

@@ -626,95 +626,21 @@ mainEl.addEventListener('scroll', () => { if (!slotMenu.hidden) closeSlotMenu();
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSlotMenu(); });
 
 /* ---------------------------------------------------------------
-   „Choose audio“ – wie im alten Scheduler: Lightbox mit den fertigen
-   Spots aus dem SpotTool, jeder zum Anhören. Die Schedule behält Name,
-   Slots, Serien und Kategorie, nur der Spot darin wechselt.
-   --------------------------------------------------------------- */
-const audioPicker       = document.getElementById('audio-picker');
-const audioPickerList   = document.getElementById('audio-picker-list');
-const audioPickerSearch = document.getElementById('audio-picker-search');
-let audioSpot = null;
-
-function openAudioPicker(spot) {
-  stopPanelAudio();
-  audioSpot = spot;
-  audioPickerSearch.value = '';
-  renderAudioPicker();
-  audioPicker.hidden = false;
-  setTimeout(() => audioPickerSearch.focus(), 50);
-}
-
-function closeAudioPicker() {
-  if (activePlayer && audioPicker.contains(activePlayer.el)) activePlayer.stop();
-  audioPicker.hidden = true;
-  audioSpot = null;
-}
-
-function renderAudioPicker() {
-  const spot = audioSpot;
-  const q = audioPickerSearch.value.trim().toLowerCase();
-  /* jede Aufnahme kommt aus dem SpotTool; leer ist nichts ausgewählt */
-  const list = spotToolAudios().filter(a => a.title.toLowerCase().includes(q));
-  const currentTitle = entrySpot(spot);
-
-  audioPickerList.innerHTML = list.length ? '' : '<p class="lightbox__empty">No spots found.</p>';
-  list.forEach(a => {
-    const current = a.title === currentTitle;
-    const row = document.createElement('div');
-    row.className = `picker-row${current ? ' is-current' : ''}`;
-    row.innerHTML = `
-      <div class="picker-row__info">
-        <p class="picker-row__title"></p>
-        <p class="picker-row__meta"></p>
-      </div>
-      <div class="picker-row__player">
-        <button class="play-btn" aria-label="Play">${icon('play', 'icon--filled')}</button>
-        <div class="slider"><div class="slider__track"></div><div class="slider__progress"></div><div class="slider__thumb"></div></div>
-        <span class="card__time"></span>
-      </div>
-      <button class="picker-row__choose" type="button">${current ? 'Selected' : 'Choose'}</button>`;
-    row.querySelector('.picker-row__title').textContent = a.title;
-    row.querySelector('.picker-row__meta').textContent = a.date;
-    createPlayer({
-      playBtn: row.querySelector('.play-btn'),
-      slider: row.querySelector('.slider'),
-      timeEl: row.querySelector('.card__time'),
-      duration: a.duration,
-      resetOnStop: true,
-    });
-    row.querySelector('.picker-row__choose').addEventListener('click', () => {
-      closeAudioPicker();
-      if (current) return;
-      recordUndo();
-      setSpotAudio(spot.id, a.title === spot.title ? null : { title: a.title });
-      showToast('success', `“${entryName(spot)}” now plays “${a.title}”.`);
-    });
-    audioPickerList.appendChild(row);
-  });
-}
-
-document.getElementById('audio-picker-close').addEventListener('click', closeAudioPicker);
-audioPicker.addEventListener('click', e => { if (e.target === audioPicker) closeAudioPicker(); });
-audioPickerSearch.addEventListener('input', renderAudioPicker);
-/* Esc schließt nur die Lightbox – das Bearbeitungsfeld dahinter bleibt offen */
-document.addEventListener('keydown', e => {
-  if (e.key !== 'Escape' || audioPicker.hidden) return;
-  e.stopImmediatePropagation();
-  closeAudioPicker();
-});
-
-/* ---------------------------------------------------------------
    Creation History – „+“ an der Liste klappt das Feld nach links auf: links
    die fertigen Spots aus dem SpotTool (zum Anhören, mit Suche wie im
    SpotTool, ⌘K springt hinein), rechts die Liste. In
    eine Kategorie gezogen wird ein Spot dort eine neue Schedule. Steckt er
    schon in der Liste, ist er ausgegraut und lässt sich nicht noch einmal
    ziehen. Zu ist die Spalte nur schmal gerechnet (inert, nicht erreichbar).
+   „Change audio“ im Bearbeitungsfeld klappt sie genauso auf: ein Klick auf
+   eine Karte setzt den Spot der Schedule – sie behält Name, Slots, Serien
+   und Kategorie, nur der Spot darin wechselt.
    --------------------------------------------------------------- */
 const calLib     = document.getElementById('cal-lib');
 const calLibList = document.getElementById('cal-lib-list');
 const calLibSearch = document.getElementById('cal-lib-search');
 const calAddBtn  = document.getElementById('cal-add-spots');
+let audioSpot = null;                 /* Schedule, deren Spot gerade gewählt wird */
 
 const libraryOpen = () => calTray.classList.contains('is-adding');
 
@@ -728,11 +654,29 @@ function openLibrary() {
   calAddBtn.dataset.tip = 'Close';
 }
 
+/* „Change audio“ / „Choose audio“: dasselbe Feld neben dem Bearbeitungsfeld */
+function openAudioPicker(spot) {
+  stopPanelAudio();
+  audioSpot = spot;
+  calLibSearch.value = '';
+  renderLibrary();
+  calLib.inert = false;
+  calTray.classList.add('is-adding', 'is-choosing');
+  syncAudioBtn();
+  const cur = calLibList.querySelector('.is-current');
+  if (cur) cur.scrollIntoView({ block: 'center' });
+}
+
+const syncAudioBtn = () => calTraySettings.querySelectorAll('[data-act="audio"]')
+  .forEach(b => b.classList.toggle('is-active', !!audioSpot));
+
 function closeLibrary() {
   if (!libraryOpen()) return;
   if (activePlayer && calLib.contains(activePlayer.el)) activePlayer.stop();
-  calTray.classList.remove('is-adding');
+  calTray.classList.remove('is-adding', 'is-choosing');
   calLib.inert = true;
+  audioSpot = null;
+  syncAudioBtn();
   calAddBtn.setAttribute('aria-expanded', 'false');
   calAddBtn.dataset.tip = 'Add spots';
 }
@@ -740,12 +684,13 @@ function closeLibrary() {
 function renderLibrary() {
   if (activePlayer && calLib.contains(activePlayer.el)) activePlayer.stop();
   const list = spotToolAudios();
+  const current = audioSpot && entrySpot(audioSpot);
   calLibList.innerHTML = '<p class="cal-lib__none" hidden></p>';
   list.forEach(a => {
-    const listed = spotListed(a.title);
+    const listed = !audioSpot && spotListed(a.title);
     const card = document.createElement('div');
-    card.className = `cal-lib__card${listed ? ' is-listed' : ''}`;
-    card.draggable = !listed && canEdit();
+    card.className = `cal-lib__card${listed ? ' is-listed' : ''}${audioSpot && a.title === current ? ' is-current' : ''}`;
+    card.draggable = !audioSpot && !listed && canEdit();
     card.innerHTML = `
       <div class="cal-spot__top"><span class="cal-spot__date"></span></div>
       <p class="cal-spot__title"></p>
@@ -794,9 +739,24 @@ document.addEventListener('keydown', e => {
 });
 
 calAddBtn.addEventListener('click', () => (libraryOpen() ? closeLibrary() : openLibrary()));
+/* Esc schließt nur das Feld – ein Bearbeitungsfeld daneben bleibt offen */
 document.addEventListener('keydown', e => {
-  if (e.key !== 'Escape' || !libraryOpen() || !audioPicker.hidden) return;
+  if (e.key !== 'Escape' || !libraryOpen()) return;
+  if (audioSpot) e.stopImmediatePropagation();
   closeLibrary();
+});
+
+/* Spot wählen (Change audio): Klick auf die Karte, nicht in den Player */
+calLibList.addEventListener('click', e => {
+  const card = e.target.closest('.cal-lib__card');
+  if (!audioSpot || !card || e.target.closest('.cal-audio')) return;
+  const spot = audioSpot;
+  const a = card._spot;
+  closeLibrary();
+  if (a.title === entrySpot(spot)) return;
+  recordUndo();
+  setSpotAudio(spot.id, a.title === spot.title ? null : { title: a.title });
+  showToast('success', `“${entryName(spot)}” now plays “${a.title}”.`);
 });
 
 /* ziehen – nur über Titel und Fläche, im Player wird gespult */
@@ -937,6 +897,7 @@ function stopPanelAudio() {
 
 function closeRepeat() {
   if (!repeat) return;
+  if (audioSpot) closeLibrary();
   stopPanelAudio();
   clearPreview();
   repeat = null;
@@ -1019,17 +980,13 @@ function spotCard(r, audio) {
   if (!audio.title) return `
     <div class="cal-spot is-empty">
       <p class="cal-spot__empty">Empty</p>
-      ${r.readonly ? '' : '<button class="cal-spot__change" data-act="audio" type="button">Choose audio</button>'}
+      ${r.readonly ? '' : `<button class="cal-spot__change${audioSpot ? ' is-active' : ''}" data-act="audio" type="button">Choose audio</button>`}
     </div>`;
   return `
     <div class="cal-spot">
       <div class="cal-spot__top">
         <span class="cal-spot__date">${escapeHtml(audio.date)}</span>
-        ${r.readonly ? '' : `
-        <span class="cal-spot__acts">
-          <button class="cal-spot__change" data-act="audio" type="button">Change audio</button>
-          <button class="cal-spot__x" data-act="clear" type="button" aria-label="Remove spot" data-tip="Remove spot">${icon('x')}</button>
-        </span>`}
+        ${r.readonly ? '' : `<button class="cal-spot__x" data-act="clear" type="button" aria-label="Remove spot" data-tip="Remove spot">${icon('x')}</button>`}
       </div>
       <p class="cal-spot__title">${escapeHtml(audio.title)}</p>
       <div class="cal-audio">
@@ -1037,6 +994,7 @@ function spotCard(r, audio) {
         <div class="slider"><div class="slider__track"></div><div class="slider__progress"></div><div class="slider__thumb"></div></div>
         <span class="card__time"></span>
       </div>
+      ${r.readonly ? '' : `<button class="cal-spot__change cal-spot__swap${audioSpot ? ' is-active' : ''}" data-act="audio" type="button">Change audio</button>`}
     </div>`;
 }
 
@@ -1693,7 +1651,7 @@ calTraySettings.addEventListener('click', e => {
   /* ✕ nimmt „infinite“ weg (Feld wird leer), ∞ setzt es wieder */
   else if (act && act.dataset.act === 'end-aux') r.end = r.end === null ? '' : null;
   else if (act && act.dataset.act === 'close') { closeRepeat(); return; }
-  else if (act && act.dataset.act === 'audio') { openAudioPicker(r.spot); return; }
+  else if (act && act.dataset.act === 'audio') { if (audioSpot) closeLibrary(); else openAudioPicker(r.spot); return; }
   else if (act && act.dataset.act === 'clear') {
     /* Spot raus – die Schedule bleibt mit allen Slots leer stehen */
     const title = entrySpot(r.spot);
