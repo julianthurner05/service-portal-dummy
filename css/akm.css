@@ -31,10 +31,7 @@
   background: var(--card-bg);
 }
 
-/* Kacheln und Eingabe auf dem Feld: eine Spur heller als das Feld */
-.akm-top .tile { background: var(--white-6); }
-.akm-top .tile:hover { background: var(--white-10); }
-.akm-top .tile.is-active { background: var(--nav-active); }
+/* Eingabe auf dem Feld: eine Spur heller als das Feld (Kacheln: .tiles--on-card) */
 .akm-top .akm-input { background: var(--white-6); }
 .akm-top .akm-input:hover,
 .akm-top .akm-input:focus { background: var(--white-10); }

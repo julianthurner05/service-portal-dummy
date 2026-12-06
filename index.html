@@ -349,7 +349,7 @@ Lebe Smart!</textarea>
         <div class="akm-inputs">
           <div class="akm-field">
             <p class="akm-field__label">Branche</p>
-            <div class="tiles tiles--5" id="akm-branche"></div>
+            <div class="tiles tiles--5 tiles--on-card" id="akm-branche"></div>
           </div>
 
           <!-- Regler auf logarithmischer Skala, die Zahl daneben bleibt tippbar
@@ -433,129 +433,139 @@ Lebe Smart!</textarea>
       <p class="akm-disclaimer">Die Ersparnis gilt nur, wenn am Standort keine andere lizenzpflichtige Musikquelle läuft, zum Beispiel Radio, TV mit Ton oder Live-Musik.</p>
     </section>
 
-    <!-- Channel Builder: Branche → Teilbereich → Klangraum → Genres, daneben
-         der Steckbrief, der sich bei jeder Änderung sofort aktualisiert -->
+    <!-- Channel Builder: links bearbeiten (Ort, Klangraum), rechts der Channel,
+         der sich bei jeder Änderung sofort aktualisiert -->
     <section class="cb-view" data-screen="channel" lang="de" hidden>
       <div class="cb-layout">
-        <div class="cb-steps">
+        <div class="cb-edit">
 
-          <section class="cb-step">
-            <h2 class="cb-step__title"><span class="cb-step__num">1</span>Branche</h2>
-            <div class="tiles" id="cb-branchen"></div>
-          </section>
+          <section class="cb-card">
+            <h2 class="cb-card__title"><span class="cb-step__num">1</span>Ort</h2>
+            <p class="cb-label">Branche</p>
+            <div class="tiles tiles--on-card" id="cb-branchen"></div>
 
-          <!-- Schritte 2 bis 4 klappen auf, sobald eine Branche gewählt ist -->
-          <div class="collapse" id="cb-more">
-            <div class="collapse__inner">
-
-              <section class="cb-step">
-                <h2 class="cb-step__title"><span class="cb-step__num">2</span>Teilbereich</h2>
-                <div class="cb-chips" id="cb-teilbereiche"></div>
+            <!-- Teilbereich und Fläche klappen auf, sobald eine Branche gewählt ist -->
+            <div class="collapse" id="cb-ort-more">
+              <div class="collapse__inner">
+                <div class="cb-sub">
+                  <p class="cb-label">Teilbereich</p>
+                  <div class="cb-chips" id="cb-teilbereiche"></div>
+                </div>
                 <div class="cb-sub" id="cb-flaeche" hidden>
                   <p class="cb-label">Fläche</p>
                   <div class="cb-chips" id="cb-flaechen"></div>
                 </div>
-              </section>
+              </div>
+            </div>
+          </section>
 
-              <section class="cb-step">
-                <h2 class="cb-step__title"><span class="cb-step__num">3</span>Klangraum</h2>
+          <!-- Klangraum klappt mit der ersten Branche auf. Regler im Stil der
+               Website: die ganze Zeile ist die Bahn, der Griff ein Strich -->
+          <div class="collapse" id="cb-more">
+            <div class="collapse__inner">
+              <section class="cb-card">
+                <h2 class="cb-card__title"><span class="cb-step__num">2</span>Klangraum</h2>
 
-                <div class="cb-slider">
-                  <div class="cb-slider__head">
-                    <label class="cb-label" for="cb-energie">Energie</label>
-                    <span class="cb-level" id="cb-energie-level"></span>
+                <div class="cb-group">
+                  <label class="cb-label" for="cb-energie">Energie</label>
+                  <div class="cb-pill cb-pill--stufen" id="cb-energie-pill">
+                    <span class="cb-pill__fill"></span>
+                    <span class="cb-pill__thumb"></span>
+                    <input class="cb-pill__input" id="cb-energie" type="range" min="0" max="100" step="any" value="50">
                   </div>
-                  <div class="cb-slider__track" id="cb-energie-track">
-                    <input class="range" id="cb-energie" type="range" min="0" max="100" step="any" value="50">
-                  </div>
-                  <div class="cb-poles"><span>ruhig</span><span>belebt</span></div>
+                  <div class="cb-stufen" id="cb-stufen" aria-hidden="true"></div>
                 </div>
 
-                <div class="cb-slider">
-                  <div class="cb-slider__head"><label class="cb-label" for="cb-stimmung">Stimmung</label></div>
-                  <div class="cb-slider__track">
-                    <input class="range" id="cb-stimmung" type="range" min="0" max="100" step="1" value="50">
+                <div class="cb-group">
+                  <label class="cb-label" for="cb-stimmung">Stimmung</label>
+                  <div class="cb-pill cb-pill--bipolar">
+                    <span class="cb-pill__fill"></span>
+                    <span class="cb-pill__pol" data-tag="warm">dezent und warm</span>
+                    <span class="cb-pill__pol cb-pill__pol--rechts">hell und strahlend</span>
+                    <span class="cb-pill__thumb"></span>
+                    <input class="cb-pill__input" id="cb-stimmung" type="range" min="0" max="100" step="1" value="50">
                   </div>
-                  <div class="cb-poles"><span data-tag="warm">dezent und warm</span><span>hell und strahlend</span></div>
                 </div>
 
-                <div class="cb-slider">
-                  <div class="cb-slider__head"><label class="cb-label" for="cb-modern">Modernität</label></div>
-                  <div class="cb-slider__track">
-                    <input class="range" id="cb-modern" type="range" min="0" max="100" step="1" value="50">
+                <div class="cb-group">
+                  <label class="cb-label" for="cb-modern">Modernität</label>
+                  <div class="cb-pill cb-pill--bipolar">
+                    <span class="cb-pill__fill"></span>
+                    <span class="cb-pill__pol" data-tag="vintage">zeitlos und klassisch</span>
+                    <span class="cb-pill__pol cb-pill__pol--rechts" data-tag="futuristic">jung und aktuell</span>
+                    <span class="cb-pill__thumb"></span>
+                    <input class="cb-pill__input" id="cb-modern" type="range" min="0" max="100" step="1" value="50">
                   </div>
-                  <div class="cb-poles"><span data-tag="vintage">zeitlos und klassisch</span><span data-tag="futuristic">jung und aktuell</span></div>
                 </div>
 
                 <!-- Charakter als Spektren; warm, vintage und futuristic kommen
                      aus Stimmung und Modernität (kein eigener Regler) -->
-                <div class="cb-sub">
+                <div class="cb-group">
                   <p class="cb-label">Charakter</p>
                   <div class="cb-spektren" id="cb-charakter"></div>
                 </div>
               </section>
-
-              <!-- Ergebnis, provisorisch: der fertige Channel mit Dummy-Tracks -->
-              <section class="cb-step">
-                <h2 class="cb-step__title"><span class="cb-step__num">4</span>Channel</h2>
-                <div class="cb-channel">
-                  <div class="cb-channel__head">
-                    <div class="cb-channel__cover" id="cb-cover"><svg class="icon"><use href="#i-wave"/></svg></div>
-                    <div class="cb-channel__info">
-                      <p class="cb-channel__name" id="cb-channel-name"></p>
-                      <p class="cb-channel__meta" id="cb-channel-meta"></p>
-                      <div class="cb-channel__player">
-                        <button class="play-btn" id="cb-play" type="button" aria-label="Play"><svg class="icon icon--filled"><use href="#i-play"/></svg></button>
-                        <div class="slider" id="cb-slider"><div class="slider__track"></div><div class="slider__progress"></div><div class="slider__thumb"></div></div>
-                        <span class="cb-channel__time" id="cb-time"></span>
-                      </div>
-                    </div>
-                  </div>
-
-                  <button class="more-toggle cb-details-toggle" id="cb-details-toggle" type="button" aria-expanded="false" aria-controls="cb-details">
-                    <span>Details</span>
-                    <svg class="icon"><use href="#i-chevron-down"/></svg>
-                  </button>
-                  <div class="collapse" id="cb-details">
-                    <div class="collapse__inner">
-                      <div class="cb-channel__facts">
-                        <div><p class="cb-label">Genres</p><div class="cb-tags" id="cb-channel-genres"></div></div>
-                        <div><p class="cb-label">Charakter</p><div class="cb-tags" id="cb-channel-moods"></div></div>
-                        <div><p class="cb-label">Energie</p><p class="cb-channel__fact" id="cb-channel-energie"></p></div>
-                        <div><p class="cb-label">BPM</p><p class="cb-channel__fact" id="cb-channel-bpm"></p></div>
-                      </div>
-                    </div>
-                  </div>
-
-                  <ol class="cb-tracks" id="cb-tracks"></ol>
-                </div>
-              </section>
-
             </div>
           </div>
         </div>
 
-        <!-- Steckbrief vorerst ausgeblendet – „hidden“ entfernen, dann steht er
-             wieder rechts neben den Schritten -->
-        <aside class="cb-sheet" hidden>
-          <h2 class="cb-step__title"><span class="cb-step__num">5</span>Steckbrief</h2>
-          <p class="cb-sheet__name" id="cb-name">–</p>
-          <p class="cb-sheet__where" id="cb-where"></p>
+        <!-- rechts: der Channel als Ergebnis (provisorisch, mit Dummy-Tracks) -->
+        <aside class="cb-result">
+          <div class="cb-channel is-empty" id="cb-channel">
+            <div class="cb-channel__head">
+              <div class="cb-channel__cover" id="cb-cover"><svg class="icon"><use href="#i-wave"/></svg></div>
+              <div class="cb-channel__info">
+                <p class="cb-channel__name" id="cb-channel-name"></p>
+                <p class="cb-channel__meta" id="cb-channel-meta"></p>
+              </div>
+            </div>
 
-          <div class="cb-row">
-            <span class="cb-row__label">Genre-Mix</span>
-            <div class="cb-mix" id="cb-mix"></div>
-          </div>
-          <div class="cb-row">
-            <span class="cb-row__label">Charakter-Moods</span>
-            <div class="cb-tags" id="cb-moods"></div>
-          </div>
-          <div class="cb-row">
-            <span class="cb-row__label">Raster-Spalte</span>
-            <span class="cb-row__value" id="cb-spalte"></span>
+            <div class="cb-channel__player">
+              <button class="play-btn" id="cb-play" type="button" aria-label="Play"><svg class="icon icon--filled"><use href="#i-play"/></svg></button>
+              <div class="slider" id="cb-slider"><div class="slider__track"></div><div class="slider__progress"></div><div class="slider__thumb"></div></div>
+              <span class="cb-channel__time" id="cb-time"></span>
+            </div>
+
+            <button class="more-toggle cb-details-toggle" id="cb-details-toggle" type="button" aria-expanded="false" aria-controls="cb-details">
+              <span>Details</span>
+              <svg class="icon"><use href="#i-chevron-down"/></svg>
+            </button>
+            <div class="collapse" id="cb-details">
+              <div class="collapse__inner">
+                <div class="cb-channel__facts">
+                  <div><p class="cb-label">Genres</p><div class="cb-tags" id="cb-channel-genres"></div></div>
+                  <div><p class="cb-label">Charakter</p><div class="cb-tags" id="cb-channel-moods"></div></div>
+                  <div><p class="cb-label">Energie</p><p class="cb-channel__fact" id="cb-channel-energie"></p></div>
+                  <div><p class="cb-label">BPM</p><p class="cb-channel__fact" id="cb-channel-bpm"></p></div>
+                </div>
+              </div>
+            </div>
+
+            <ol class="cb-tracks" id="cb-tracks"></ol>
           </div>
 
-          <div class="cb-levels" id="cb-levels"></div>
+          <!-- Steckbrief vorerst ausgeblendet – „hidden“ entfernen, dann steht er
+               unter dem Channel -->
+          <div class="cb-sheet" hidden>
+            <h2 class="cb-card__title"><span class="cb-step__num">3</span>Steckbrief</h2>
+            <p class="cb-sheet__name" id="cb-name">–</p>
+            <p class="cb-sheet__where" id="cb-where"></p>
+
+            <div class="cb-row">
+              <span class="cb-row__label">Genre-Mix</span>
+              <div class="cb-mix" id="cb-mix"></div>
+            </div>
+            <div class="cb-row">
+              <span class="cb-row__label">Charakter-Moods</span>
+              <div class="cb-tags" id="cb-moods"></div>
+            </div>
+            <div class="cb-row">
+              <span class="cb-row__label">Raster-Spalte</span>
+              <span class="cb-row__value" id="cb-spalte"></span>
+            </div>
+
+            <div class="cb-levels" id="cb-levels"></div>
+          </div>
         </aside>
       </div>
     </section>

@@ -242,17 +242,22 @@ function cbTracks(mix, bpm) {
 /* ---- Ansicht ---- */
 const $cb = id => document.getElementById(id);
 const cbBranchenEl   = $cb('cb-branchen');
+const cbOrtMore      = $cb('cb-ort-more');
 const cbMore         = $cb('cb-more');
 const cbTeileEl      = $cb('cb-teilbereiche');
 const cbFlaecheWrap  = $cb('cb-flaeche');
 const cbFlaechenEl   = $cb('cb-flaechen');
 const cbEnergie      = $cb('cb-energie');
-const cbEnergieTrack = $cb('cb-energie-track');
-const cbEnergieLevel = $cb('cb-energie-level');
+const cbEnergiePill  = $cb('cb-energie-pill');
+const cbStufenEl     = $cb('cb-stufen');
 const cbStimmung     = $cb('cb-stimmung');
 const cbModern       = $cb('cb-modern');
 const cbCharakterEl  = $cb('cb-charakter');
 const cbView         = document.querySelector('.cb-view');
+const cbChannel      = $cb('cb-channel');
+
+/* Pill-Regler: --p (0 … 1) steuert Füllung und Griff */
+const cbSetzePill = (input, wert) => input.closest('.cb-pill').style.setProperty('--p', wert / 100);
 
 function cbButton(cls, html, onClick) {
   const el = document.createElement('button');
@@ -309,17 +314,24 @@ function cbWaehleBranche(b) {
     cbFlaechenEl.appendChild(el);
   });
 
-  if (erste) setCollapse(cbMore, true);
+  if (erste) { setCollapse(cbOrtMore, true); setCollapse(cbMore, true); }
   cbUpdate();
 }
 
-/* 3 Klangraum: Energie rastet beim Loslassen auf eine der fünf Stufen ein */
+/* 2 Klangraum: Energie rastet beim Loslassen auf eine der fünf Stufen ein.
+   Rastpunkte in der Bahn, darunter die Stufen-Namen zum Anklicken */
 CB_STUFEN.forEach((s, i) => {
-  const t = document.createElement('span');
-  t.className = 'cb-tick';
-  t.style.left = `calc(8px + (100% - 16px) * ${i / (CB_STUFEN.length - 1)})`;
-  t.style.background = s.farbe;
-  cbEnergieTrack.insertBefore(t, cbEnergie);
+  const x = i / (CB_STUFEN.length - 1);
+  const rast = document.createElement('span');
+  rast.className = 'cb-rast';
+  rast.style.setProperty('--x', x);
+  rast.style.background = s.farbe;
+  cbEnergiePill.insertBefore(rast, cbEnergiePill.firstChild);
+
+  const name = cbButton('cb-stufe', s.label, () => cbFahreEnergie(i * CB_STUFE_ABSTAND));
+  name.tabIndex = -1;   /* per Tastatur geht es über den Regler selbst */
+  name.style.setProperty('--x', x);
+  cbStufenEl.appendChild(name);
 });
 
 let cbEnergieAnim = null;
@@ -356,21 +368,21 @@ cbEnergie.addEventListener('keydown', e => {
 cbStimmung.addEventListener('input', () => { cb.stimmung = +cbStimmung.value; cbUpdate(); });
 cbModern.addEventListener('input', () => { cb.modern = +cbModern.value; cbUpdate(); });
 
-/* Charakter-Spektren: volle Breite wie die Regler darüber, Pole darunter */
+/* Charakter-Spektren: Gegensatzpaare als Pill-Regler, die Pole stehen im Feld */
 CB_SPEKTREN.forEach(([links, rechts], i) => {
   const row = document.createElement('div');
-  row.className = 'cb-slider';
+  row.className = 'cb-pill cb-pill--bipolar';
   row.innerHTML = `
-    <div class="cb-slider__track">
-      <span class="cb-tick cb-tick--mitte"></span>
-      <input class="range" type="range" min="0" max="100" step="1" value="50" aria-label="${links} bis ${rechts}">
-    </div>
-    <div class="cb-poles"><span data-tag="${links}">${links}</span><span data-tag="${rechts}">${rechts}</span></div>`;
+    <span class="cb-pill__fill"></span>
+    <span class="cb-pill__pol" data-tag="${links}">${links}</span>
+    <span class="cb-pill__pol cb-pill__pol--rechts" data-tag="${rechts}">${rechts}</span>
+    <span class="cb-pill__thumb"></span>
+    <input class="cb-pill__input" type="range" min="0" max="100" step="1" value="50" aria-label="${links} bis ${rechts}">`;
   row.querySelector('input').addEventListener('input', e => { cb.spektren[i] = +e.target.value; cbUpdate(); });
   cbCharakterEl.appendChild(row);
 });
 
-/* 4 Channel: Dummy-Vorhören, Details aufklappbar */
+/* rechts: der Channel – Dummy-Vorhören, Details aufklappbar */
 const cbPlayer = createPlayer({ playBtn: $cb('cb-play'), slider: $cb('cb-slider'), timeEl: $cb('cb-time'), duration: 30 });
 
 const cbDetailsToggle = $cb('cb-details-toggle');
@@ -380,7 +392,7 @@ cbDetailsToggle.addEventListener('click', () => {
   setCollapse($cb('cb-details'), open);
 });
 
-/* 5 Steckbrief (ausgeblendet): Level-Zeilen einmal aufbauen, danach nur Werte setzen */
+/* Steckbrief (ausgeblendet): Level-Zeilen einmal aufbauen, danach nur Werte setzen */
 const CB_WERTE = [
   { label: 'Danceability', wert: i => cbVonBis(cbDance(i)) },
   { label: 'Valence',      wert: i => cbVonBis(cbValence(i)) },
@@ -407,7 +419,13 @@ function cbUpdate() {
   const charakter = cbCharakter();
   const bpm = cbBpm(stufe);
 
-  cbEnergieLevel.innerHTML = `<span class="cb-dot" style="background:${s.farbe}"></span>${s.label}`;
+  /* Regler: Füllung und Griff aus dem Zustand, Energie in der Farbe der Stufe */
+  cbSetzePill(cbEnergie, cb.energie);
+  cbSetzePill(cbStimmung, cb.stimmung);
+  cbSetzePill(cbModern, cb.modern);
+  cbCharakterEl.querySelectorAll('.cb-pill__input').forEach((el, i) => cbSetzePill(el, cb.spektren[i]));
+  cbEnergiePill.style.setProperty('--stufe', s.farbe);
+  cbStufenEl.querySelectorAll('.cb-stufe').forEach((el, i) => el.classList.toggle('is-active', i === stufe));
   cbEnergie.setAttribute('aria-valuetext', s.label);
 
   /* Pole leuchten, wenn sie einen Charakter-Mood liefern */
@@ -421,7 +439,8 @@ function cbUpdate() {
   const genresHtml = mix.length ? mix.map(m => cbTag(`${m.anteil} % ${m.name}`)).join('') : cbLeer;
   const charakterHtml = charakter.length ? charakter.map(cbTag).join('') : cbLeer;
 
-  /* 4 Channel */
+  /* Channel */
+  cbChannel.classList.toggle('is-empty', !cb.branche);
   $cb('cb-channel-name').textContent = name;
   $cb('cb-channel-meta').textContent = herkunft;
   $cb('cb-cover').style.setProperty('--cover', s.farbe);
@@ -437,7 +456,7 @@ function cbUpdate() {
       <span class="cb-track__dauer">${cbDauer(t.dauer)}</span>
     </li>`).join('');
 
-  /* 5 Steckbrief */
+  /* Steckbrief */
   $cb('cb-name').textContent = name;
   $cb('cb-where').textContent = herkunft;
   $cb('cb-where').hidden = !cb.branche;

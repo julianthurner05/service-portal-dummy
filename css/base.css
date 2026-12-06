@@ -502,6 +502,11 @@ body.view-alt .main { padding: 0; overflow: hidden; scrollbar-gutter: auto; }
 .tile.is-active .icon { color: var(--text-inverse); }
 .tile.is-active .tile__sub { color: var(--ink-50); }
 
+/* Kacheln auf einer Karte (--card-bg): eine Spur heller als die Karte */
+.tiles--on-card .tile { background: var(--white-6); }
+.tiles--on-card .tile:hover { background: var(--white-10); }
+.tiles--on-card .tile.is-active { background: var(--nav-active); }
+
 /* Handy: Kacheln untereinander als Zeilen, Icon links */
 @media (max-width: 600px) {
   .tiles,
