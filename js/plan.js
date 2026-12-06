@@ -1018,6 +1018,40 @@ function placeSpot(monday, spotId, dayI, slot, override = false) {
   return it;
 }
 
+/* Einzelne Slots eines Spots in einer Woche schließen sich zusammen: laufen
+   sie an mindestens zwei Tagen zur selben Uhrzeit, werden sie eine Serie, die
+   nur diese Woche läuft (Ende Samstag) – Muster und Ausnahmen wie im
+   Bearbeitungsfeld (scheduleOf). Gibt es so eine Serie schon, kommt jeder
+   weitere einzelne Slot des Spots in dieser Woche dazu. Hat der Spot eine
+   Serie, die länger läuft, bleiben sie einzeln. Gespieltes bleibt, wie es ist.
+   Liefert die Serie, wenn sich etwas zusammengeschlossen hat. */
+function mergeSingles(monday, spotId) {
+  const dates = weekDates(monday);
+  const first = dayStart(monday);
+  const last = dayStart(dates[CAL_DAYS - 1]);
+  const cur = runningSeries(spotId, monday);
+  const week = cur && cur.end && cur.start >= first && cur.end <= last ? cur : null;
+  if (cur && !week) return null;
+  const items = weekItems(monday);
+  const singles = items.filter(i => i.spotId === spotId && !i.seriesId && i.slot >= playedSlots(dates[i.day]) && canEditItem(i));
+  if (!singles.length) return null;
+  const sets = new Map();
+  [...(week ? items.filter(i => i.seriesId === week.id) : []), ...singles].forEach(i =>
+    sets.set(DAYS[i.day], [...(sets.get(DAYS[i.day]) || []), i.slot].sort((x, y) => x - y)));
+  if (!week) {
+    const runs = new Map();
+    sets.forEach(list => list.forEach(t => runs.set(t, (runs.get(t) || 0) + 1)));
+    if (![...runs.values()].some(n => n >= 2)) return null;
+  }
+  /* die Serie liegt ganz in dieser Woche – was dort steht, ist sie */
+  const r = week || { id: ++seriesUid, spotId, start: first, end: last, override: false, by: CURRENT_USER, role: currentRole, at: new Date() };
+  Object.assign(r, scheduleOf(sets), { except: [] });
+  if (!week) userSeries.push(r);
+  singles.forEach(i => { i.seriesId = r.id; delete i.by; delete i.role; delete i.at; });
+  emitPlanChange('week');
+  return r;
+}
+
 function moveItem(monday, id, dayI, slot) {
   const it = weekItems(monday).find(i => i.id === id);
   if (!it || !cellFree(monday, dayI, slot, id)) return false;

@@ -442,18 +442,26 @@ calGrid.addEventListener('drop', e => {
   e.preventDefault();
   const day = +cell.dataset.day;
   const slot = +cell.dataset.slot;
+  const { spotId } = calDrag;
   recordUndo();
   let placed = null;
   if (isCopy(e)) {
-    placeSpot(calWeekStart, calDrag.spotId, day, slot);
+    placeSpot(calWeekStart, spotId, day, slot);
   } else if (calDrag.from === 'grid') {
     moveItem(calWeekStart, calDrag.id, day, slot);
   } else {
-    placed = placeSpot(calWeekStart, calDrag.spotId, day, slot);
+    placed = placeSpot(calWeekStart, spotId, day, slot);
   }
+  /* einzelne Slots zur selben Uhrzeit an mehreren Tagen: eine Serie für diese Woche */
+  const merged = mergeSingles(calWeekStart, spotId);
   calDrag = null;
   renderCalendar();
-  if (placed) openRepeat(placed);
+  if (placed && merged) {
+    /* gleich als Serie bearbeiten – Cancel nimmt das Ablegen zurück */
+    openSeries(spotById(spotId), merged);
+    repeat.dropped = true;
+    repeat.steps = undoStack.length;
+  } else if (placed) openRepeat(placed);
 });
 
 /* Liste als Ablage:
@@ -1684,6 +1692,11 @@ calTraySettings.addEventListener('click', e => {
   else if (act && act.dataset.act === 'cancel') {
     const dropped = r.kind === 'drop';
     closeRepeat();
+    /* abgelegt und gleich zur Serie zusammengeschlossen: beides zurück */
+    if (r.dropped) {
+      if (undoStack.length === r.steps) { discardPlanStep(); renderCalendar(); }
+      return;
+    }
     if (dropped) {
       /* Ablegen rückgängig: der Slot verschwindet, ohne Spur im Verlauf –
          kam seither etwas dazu (Audio getauscht), nur der Slot */
@@ -1785,6 +1798,7 @@ function applyRepeat() {
       if (cellBlocked(r.date, slot)) return;      /* Stille Stunde: dort spielt nichts, die Wiederholung läuft durch */
       if (!placeSpot(r.week, r.spot.id, r.item.day, slot, r.override) && !spotAt(r.week, r.item.day, slot, r.spot.id)) skipped++;
     });
+    mergeSingles(r.week, r.spot.id);
     showToast('success', `“${entryName(r.spot)}” runs ${perDay} on ${longDate(r.date)}.${skippedNote(skipped)}`);
   } else {
     recordUndo();
