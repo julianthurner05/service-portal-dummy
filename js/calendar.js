@@ -980,8 +980,9 @@ function audioOf(spot) {
   return { title, duration: card ? card.duration : spot.duration, date: card ? card.date : '' };
 }
 
-/* der Spot als kleine Karte wie im SpotTool – oben Datum und ✕, darunter
-   Titel und Player, „Change audio“ unter der Karte; leer: gestrichelte Fläche */
+/* der Spot als kleine Karte wie im SpotTool – oben Datum, darunter Titel und
+   Player; unter der Karte „Change audio“ links, „Remove audio“ rechts;
+   leer: gestrichelte Fläche */
 function spotCard(r, audio) {
   if (!audio.title) return `
     <div class="cal-spot is-empty">
@@ -992,7 +993,6 @@ function spotCard(r, audio) {
     <div class="cal-spot">
       <div class="cal-spot__top">
         <span class="cal-spot__date">${escapeHtml(audio.date)}</span>
-        ${r.readonly ? '' : `<button class="cal-spot__x" data-act="clear" type="button" aria-label="Remove spot" data-tip="Remove spot">${icon('x')}</button>`}
       </div>
       <p class="cal-spot__title">${escapeHtml(audio.title)}</p>
       <div class="cal-audio">
@@ -1001,7 +1001,11 @@ function spotCard(r, audio) {
         <span class="card__time"></span>
       </div>
     </div>
-    ${r.readonly ? '' : `<button class="cal-spot__change cal-spot__swap${audioSpot ? ' is-active' : ''}" data-act="audio" type="button">Change audio</button>`}`;
+    ${r.readonly ? '' : `
+    <div class="cal-spot__acts">
+      <button class="cal-spot__change${audioSpot ? ' is-active' : ''}" data-act="audio" type="button">Change audio</button>
+      <button class="cal-spot__change" data-act="clear" type="button">Remove audio</button>
+    </div>`}`;
 }
 
 /* Ausnahmen der Serie:
