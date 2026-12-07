@@ -35,6 +35,101 @@ function quotaOfMonth(now) {
   return { played: played.size, ahead: ahead.size };
 }
 
+/* ---- Music: der im Channel Builder gespeicherte Channel – ohne einen ein
+        Standard für den Demo-Store. Die Tracks laufen ab Öffnung im Kreis;
+        in der Stillen Stunde und außerhalb der Öffnungszeit ist Ruhe ---- */
+const MUSIC_DEFAULT = { branche: 'retail', teil: 'living', flaeche: 'Große Fläche', energie: 2, stimmung: 50, modern: 50, spektren: [50, 50, 50] };
+let musicCache = { stand: undefined, tracks: [] };
+
+function musicTracks() {
+  if (typeof cbTracks !== 'function') return [];          /* channel.js noch nicht geladen */
+  let stand = null;
+  try { stand = localStorage.getItem(CB_KEY); } catch { /* privat – dann der Standard */ }
+  if (stand === musicCache.stand) return musicCache.tracks;
+
+  let s = null;
+  try { s = JSON.parse(stand); } catch { /* kaputt – dann der Standard */ }
+  const brancheOf = st => CB_BRANCHEN.find(b => b.value === st?.branche);
+  if (!brancheOf(s)) s = MUSIC_DEFAULT;
+  const b = brancheOf(s);
+
+  /* die Rechenwege des Builders lesen dessen Zustand: kurz auf den
+     gespeicherten Channel stellen, danach wieder zurück */
+  const keep = { ...cb };
+  Object.assign(cb, {
+    branche: b,
+    teil: b.teile.find(t => t.value === s.teil) || null,
+    flaeche: s.flaeche ?? null,
+    energie: cbClamp(s.energie ?? 2, 0, CB_STUFEN.length - 1) * CB_STUFE_ABSTAND,
+    stimmung: s.stimmung ?? 50,
+    modern: s.modern ?? 50,
+    spektren: s.spektren || CB_SPEKTREN.map(() => 50),
+  });
+  try {
+    musicCache = { stand, tracks: cbTracks(cbMix(), cbBpm(cbStufe())) };
+  } finally {
+    Object.assign(cb, keep);
+  }
+  return musicCache.tracks;
+}
+
+const clockLabel = t => t.replace(/^0/, '');               /* „09:00“ → „9:00“ */
+
+/* nächste Öffnung – heute, morgen oder am Wochentag */
+function nextOpening(now) {
+  for (let i = 0; i < 14; i++) {
+    const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i);
+    const h = hoursOn(d);
+    if (!h) continue;
+    const [hh, mm] = h[0].split(':').map(Number);
+    if (new Date(d.getFullYear(), d.getMonth(), d.getDate(), hh, mm) <= now) continue;
+    const day = i === 0 ? '' : i === 1 ? 'tomorrow ' : `${DAY_NAMES[dayIdx(d)]} `;
+    return `${day}${clockLabel(h[0])}`;
+  }
+  return null;
+}
+
+/* was gerade läuft: playing (Track und verstrichene Sekunden), quiet, closed */
+function musicNow(now) {
+  const hours = hoursOn(now);
+  const mins = now.getHours() * 60 + now.getMinutes();
+  if (!hours || mins < minutesOf(hours[0]) || mins >= minutesOf(hours[1])) return { state: 'closed', opens: nextOpening(now) };
+
+  const quiet = QUIET_HOURS.find(q => q.day === dayIdx(now) && mins >= minutesOf(q.from) && mins < minutesOf(q.to));
+  if (quiet) return { state: 'quiet', until: quiet.to };
+
+  const tracks = musicTracks();
+  if (!tracks.length) return { state: 'closed', opens: null };
+  const [hh, mm] = hours[0].split(':').map(Number);
+  const opened = new Date(now.getFullYear(), now.getMonth(), now.getDate(), hh, mm);
+  let t = Math.floor((now - opened) / 1000) % tracks.reduce((sum, x) => sum + x.dauer, 0);
+  let i = 0;
+  while (t >= tracks[i].dauer) { t -= tracks[i].dauer; i++; }
+  return { state: 'playing', track: tracks[i], index: i, elapsed: t };
+}
+
+const musicKey = m => [m.state, m.index, m.track?.titel, m.opens, m.until].join('|');
+const musicPct = m => (m.state === 'playing' ? m.elapsed / m.track.dauer * 100 : 0);
+
+function musicTileHtml(m) {
+  const value = m.state === 'playing'
+    ? `${escapeHtml(m.track.titel)} <span class="home-stat__of">${escapeHtml(m.track.genre)}</span>`
+    : m.state === 'quiet'
+      ? `Quiet hour <span class="home-stat__of">until ${clockLabel(m.until)}</span>`
+      : `Store closed${m.opens ? ` <span class="home-stat__of">opens ${m.opens}</span>` : ''}`;
+  return `
+    <div class="home-stat home-stat--music" data-key="${escapeHtml(musicKey(m))}">
+      <div class="home-stat__top">
+        <p class="home-stat__label">Now playing</p>
+        <p class="home-music__status"><span class="home-music__dot"></span>Player online</p>
+      </div>
+      <div>
+        <p class="home-stat__value">${value}</p>
+        <div class="home-music__progress" aria-hidden="true"><span class="home-music__elapsed" style="width:${musicPct(m)}%"></span></div>
+      </div>
+    </div>`;
+}
+
 let homePlayer = null;         /* Player für den letzten Spot (Dummy, wie in der History) */
 
 function renderHome() {
@@ -65,7 +160,8 @@ function renderHome() {
   const pct = n => Math.round(Math.min(n, cap) / cap * 100);
   const quotaState = q.played > cap ? ' is-over' : q.played + q.ahead > cap ? ' is-tight' : '';
 
-  /* oben das Label, unten „15 of 20“ mit der Leiste darunter */
+  /* links das Kontingent (oben das Label, unten „15 of 20“ mit der Leiste),
+     rechts Music */
   homeStats.innerHTML = `
     <div class="home-stat home-stat--quota${quotaState}">
       <p class="home-stat__label">Spots played in ${now.toLocaleDateString('en-GB', { month: 'long' })}</p>
@@ -76,7 +172,7 @@ function renderHome() {
           <span class="home-quota__ahead" style="width:${pct(q.played + q.ahead) - pct(q.played)}%"></span>
         </div>
       </div>
-    </div>`;
+    </div>${musicTileHtml(musicNow(now))}`;
 
   /* ---- Up next: am Desktop so viele, wie in die Karte passen (home.css) ---- */
   homeNext.innerHTML = upcoming.length
@@ -128,6 +224,16 @@ function renderHome() {
 
 /* Live: alle 30 Sekunden auffrischen, solange Home sichtbar ist */
 setInterval(() => { if (!homeView.hidden && !(homePlayer && homePlayer.playing)) renderHome(); }, 30000);
+
+/* Music: jede Sekunde die Leiste weiter, beim nächsten Track die Kachel neu */
+setInterval(() => {
+  if (homeView.hidden) return;
+  const tile = homeStats.querySelector('.home-stat--music');
+  if (!tile) return;
+  const m = musicNow(new Date());
+  if (tile.dataset.key !== musicKey(m)) { tile.outerHTML = musicTileHtml(m); return; }
+  tile.querySelector('.home-music__elapsed').style.width = `${musicPct(m)}%`;
+}, 1000);
 
 /* Navigation aus dem Dashboard heraus */
 homeView.addEventListener('click', e => {
