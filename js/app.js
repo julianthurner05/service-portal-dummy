@@ -26,27 +26,45 @@ const ICON_INFINITY = use('infinity');
 const SVG_PLAY      = use('play');
 const SVG_PAUSE     = use('pause');
 
-/* ---- Meldungen rechts oben ---- */
-function showToast(type, message) {
+/* ---- Meldungen rechts oben – auf Wunsch mit einem Knopf daneben
+        (action: { label: 'Undo', run }). Liefert die Funktion zum Schließen ---- */
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+
+function showToast(type, message, action = null) {
   const toast = document.createElement('div');
   toast.className = `toast toast--${type}`;
   toast.innerHTML = `
     ${icon(type === 'success' ? 'check' : 'alert')}
     <span class="toast__text"></span>
+    ${action ? '<button class="toast__action" type="button"></button>' : ''}
     <button class="toast__close" aria-label="Dismiss">${icon('x')}</button>`;
   toast.querySelector('.toast__text').textContent = message;
   toastsEl.appendChild(toast);
 
   let dismissed = false;
+  let timer = 0;
   const dismiss = () => {
     if (dismissed) return;
     dismissed = true;
+    clearTimeout(timer);
+    /* ohne Animation (reduzierte Bewegung) kommt kein animationend */
+    if (reducedMotion.matches) { toast.remove(); return; }
     toast.classList.add('is-leaving');
     toast.addEventListener('animationend', () => toast.remove(), { once: true });
   };
 
+  if (action) {
+    const btn = toast.querySelector('.toast__action');
+    btn.textContent = action.label;
+    btn.addEventListener('click', () => { dismiss(); action.run(); });
+  }
   toast.querySelector('.toast__close').addEventListener('click', dismiss);
-  setTimeout(dismiss, type === 'error' ? 9500 : 6500);
+
+  /* mit Knopf länger; solange die Maus darauf liegt, bleibt er stehen */
+  timer = setTimeout(dismiss, type === 'error' || action ? 9500 : 6500);
+  toast.addEventListener('mouseenter', () => clearTimeout(timer));
+  toast.addEventListener('mouseleave', () => { if (!dismissed) timer = setTimeout(dismiss, 3000); });
+  return dismiss;
 }
 
 /* ---- Bestätigungsdialog: liefert ein Promise<boolean> ---- */

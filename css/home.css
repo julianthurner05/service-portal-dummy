@@ -39,7 +39,8 @@
   flex-shrink: 0;
 }
 
-/* Kennzahlen */
+/* Kennzahlen: das Kontingent als gefüllte Fläche über zwei Spalten,
+   daneben offen die Woche */
 .home-stats {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -47,9 +48,8 @@
 }
 
 .home-stat {
-  height: 118px;
+  min-height: 118px;
   padding: 0 var(--pad-panel);
-  border: var(--hairline);
   border-radius: var(--radius-lg);
   display: flex;
   flex-direction: column;
@@ -74,19 +74,36 @@
   color: var(--text-40);
 }
 
-.home-stat__bar {
-  margin-top: 4px;
-  height: 3px;
+/* Kontingent: gespielt (voll) und bis Monatsende noch eingeplant (heller) */
+.home-stat--quota {
+  grid-column: span 2;
+  padding: 22px var(--pad-panel);
+  background: var(--card-bg);
+}
+
+.home-stat__of {
+  margin-left: 8px;
+  font-size: var(--fs-base);
+  letter-spacing: var(--ls-base);
+  color: var(--text-40);
+}
+
+.home-quota {
+  margin-top: 6px;
+  height: 4px;
+  display: flex;
   border-radius: 2px;
   background: var(--white-10);
   overflow: hidden;
 }
 
-.home-stat__bar-fill {
-  height: 100%;
-  border-radius: 2px;
-  background: var(--nav-active);
-}
+.home-quota__played { background: var(--nav-active); }
+.home-quota__ahead  { background: var(--white-25); }
+
+/* wird es knapp, zeigt sich das am noch Eingeplanten; drüber: rot */
+.home-stat--quota.is-tight .home-quota__ahead { background: var(--gelb-soft); }
+.home-stat--quota.is-over .home-quota__played { background: var(--fehler-text); }
+.home-stat--quota.is-over .home-stat__hint { color: var(--fehler-text); }
 
 /* Karten */
 .home-grid {
@@ -98,7 +115,7 @@
 
 .home-card {
   padding: var(--pad-panel);
-  border: var(--hairline);
+  background: var(--white-3);             /* Fläche statt Linie */
   border-radius: var(--radius-lg);
   display: flex;
   flex-direction: column;

@@ -83,10 +83,10 @@
   --text-66:        rgba(var(--fg), 0.66);
   --text-60:        rgba(var(--fg), 0.6);
   --text-55:        rgba(var(--fg), 0.55);
-  --text-40:        rgba(var(--fg), 0.4);
+  --text-40:        rgba(var(--fg), 0.5);    /* Nebentext, Hinweise: 0,5 statt 0,4 – mind. 4,5:1 Kontrast */
   --text-25:        rgba(var(--fg), 0.25);
 
-  --text-label:       var(--text-25);   /* Feld-Labels */
+  --text-label:       rgba(var(--fg), 0.5);   /* Feld-Labels – mind. 4,5:1 Kontrast */
   --text-placeholder: var(--text-40);   /* Platzhalter */
   --text-inverse:   var(--ink);
 
@@ -184,6 +184,8 @@
 
   --fehler-text:    #a3384f;
   --gruen-soft:     #2f8a50;
+  --text-40:        rgba(var(--fg), 0.6);    /* Dunkel auf Weiß braucht mehr Deckkraft für 4,5:1 */
+  --text-label:     rgba(var(--fg), 0.6);
   --gelb-soft:      #8f7426;                 /* „Recommended“, „läuft bald ab“: dunkler für hellen Grund */
 
   --shadow:         0 6px 24px rgba(9, 13, 49, 0.10);

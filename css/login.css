@@ -76,6 +76,22 @@
 
 .login__field input { flex: 1; min-width: 0; }
 
+/* Passwort anzeigen: Auge rechts im Feld */
+.login__reveal {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  margin-right: -8px;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  color: var(--text-40);
+  transition: color var(--transition), background var(--transition);
+}
+
+.login__reveal:hover { color: var(--text-100); background: var(--white-6); }
+.login__reveal .icon { width: 17px; height: 17px; }
+
 .login__submit {
   margin-top: 8px;
   height: 54px;

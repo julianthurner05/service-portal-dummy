@@ -10,10 +10,31 @@ const homeDate   = document.getElementById('home-date');
 const homeTodayCount = document.getElementById('home-today-count');
 const homeWeekTotal  = document.getElementById('home-week-total');
 
-const SPOTS_BASELINE = 140;    /* bereits vor dem Dummy generierte Spots */
-const PLAN_SPOTS_PER_MONTH = 100;
-const GENERATED_BEFORE = 31;   /* in diesem Monat vor dem Dummy schon generiert */
+/* ---- Abo: Standard-Abos haben 20, 30 oder 40 Spots im Monat – der
+        Demo-Store hat 20. Ein Spot zählt in einem Monat einmal, sobald er
+        darin gespielt hat – egal wie oft und in wie vielen Schedules.
+        Generiert, aber nie gespielt, zählt nicht ---- */
+const SUBSCRIPTION_SPOTS = 20;
 
+/* gespielte Spots des Monats – und die, die bis Monatsende laut Calendar
+   noch zum ersten Mal drankommen (zählen dann auch) */
+function quotaOfMonth(now) {
+  const first = new Date(now.getFullYear(), now.getMonth(), 1);
+  const last = new Date(now.getFullYear(), now.getMonth() + 1, 0);
+  const played = new Set();
+  const ahead = new Set();
+  for (let m = mondayOf(first); m <= last; m = new Date(m.getFullYear(), m.getMonth(), m.getDate() + 7)) {
+    const dates = weekDates(m);
+    peekWeek(m).forEach(it => {
+      const date = dates[it.day];
+      if (date < first || date > last) return;
+      const spot = entryAt(spotById(it.spotId), date, it.slot).spot;
+      if (spot) (it.slot < playedSlots(date, now) ? played : ahead).add(spot);
+    });
+  }
+  played.forEach(s => ahead.delete(s));
+  return { played: played.size, ahead: ahead.size };
+}
 
 let homePlayer = null;         /* Player für den letzten Spot (Dummy, wie in der History) */
 
@@ -27,6 +48,7 @@ function renderHome() {
   document.getElementById('home-location').textContent = currentStore.name;
   document.getElementById('home-hours').textContent = storeHoursLabel();
   document.getElementById('home-quiet').textContent = quietHoursLabel();
+  document.getElementById('home-subscription').textContent = `${SUBSCRIPTION_SPOTS} spots per month`;
 
   /* ---- Woche & heute – alles aus dem Calendar ---- */
   const week = weekDates(mondayOf(now));
@@ -40,27 +62,37 @@ function renderHome() {
   const todayAll = perDayList[todayIdx];
   const upcoming = todayAll.filter(x => minutesOf(x.time) >= nowMin);
 
-  /* ---- Kennzahlen ---- */
-  const generated = SPOTS_BASELINE + cards.filter(c => c._state.status !== 'error').length;
-
-  const generatedThisMonth = GENERATED_BEFORE + cards.filter(c => /^(Today|Yesterday|Mon|Sun)/.test(c.querySelector('.card__date').textContent) && c._state.status !== 'error').length;
-  /* Kontingent: ein Spot zählt, sobald er in diesem Monat einmal gespielt hat (plan.js) */
-  const usedThisMonth = spotsPlayedThisMonth(now);
-  const left = Math.max(0, PLAN_SPOTS_PER_MONTH - usedThisMonth);
+  /* ---- Kontingent: gespielt (voll), bis Monatsende noch eingeplant (heller) ---- */
+  const q = quotaOfMonth(now);
+  const cap = SUBSCRIPTION_SPOTS;
+  const pct = n => Math.round(Math.min(n, cap) / cap * 100);
   const resetDate = new Date(now.getFullYear(), now.getMonth() + 1, 1);
+  const quotaHint = [
+    q.played > cap ? `${q.played - cap} over` : `${cap - q.played} left`,
+    q.ahead ? `${q.ahead} more scheduled` : '',
+    `resets ${MONTH_SHORT[resetDate.getMonth()]} 1`,
+  ].filter(Boolean).join(' · ');
+  const quotaState = q.played > cap ? ' is-over' : q.played + q.ahead > cap ? ' is-tight' : '';
 
-  homeStats.innerHTML = [
-    { label: 'Spots left this month', value: left, hint: `of ${PLAN_SPOTS_PER_MONTH} in your plan · resets ${MONTH_SHORT[resetDate.getMonth()]} 1`, bar: usedThisMonth / PLAN_SPOTS_PER_MONTH },
-    { label: 'Spots generated', value: generated, hint: `${generatedThisMonth} this month` },
-    { label: 'Spots on air', value: spotsOnAir, hint: 'this week' },
-    { label: 'Announcements this week', value: weekTotal, hint: `${perDay[todayIdx]} today` },
-  ].map(s => `
+  homeStats.innerHTML = `
+    <div class="home-stat home-stat--quota${quotaState}">
+      <p class="home-stat__label">Spots played in ${now.toLocaleDateString('en-GB', { month: 'long' })}</p>
+      <p class="home-stat__value">${q.played}<span class="home-stat__of">of ${cap}</span></p>
+      <div class="home-quota" role="img" aria-label="${q.played} of ${cap}">
+        <span class="home-quota__played" style="width:${pct(q.played)}%"></span>
+        <span class="home-quota__ahead" style="width:${pct(q.played + q.ahead) - pct(q.played)}%"></span>
+      </div>
+      <p class="home-stat__hint">${quotaHint}</p>
+    </div>
+    ${[
+      { label: 'Spots on air', value: spotsOnAir, hint: 'this week' },
+      { label: 'Announcements this week', value: weekTotal, hint: `${perDay[todayIdx]} today` },
+    ].map(s => `
     <div class="home-stat">
       <p class="home-stat__label">${s.label}</p>
       <p class="home-stat__value">${s.value}</p>
-      ${s.bar !== undefined ? `<div class="home-stat__bar"><div class="home-stat__bar-fill" style="width:${Math.round(s.bar * 100)}%"></div></div>` : ''}
       <p class="home-stat__hint">${s.hint}</p>
-    </div>`).join('');
+    </div>`).join('')}`;
 
   /* ---- Up next ---- */
   if (upcoming.length) {

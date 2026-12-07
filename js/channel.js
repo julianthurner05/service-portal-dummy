@@ -471,6 +471,56 @@ function cbUpdate() {
     row.querySelectorAll('[data-wert]').forEach(c => { c.textContent = CB_WERTE[+c.dataset.wert].wert(i); });
     row.querySelector('.cb-lvl__moods').textContent = cbMoods(i).join(', ');
   });
+
+  cbSyncSave();
 }
 
+/* ---- Speichern: der Channel bleibt im Browser und ist beim nächsten Öffnen
+        wieder da. Bis zur nächsten Änderung steht am Knopf „Gespeichert“;
+        Ungespeichertes zeigt der Menüpunkt mit einem Punkt ---- */
+const CB_KEY = 'sounddna-channel';
+const cbSaveBtn = $cb('cb-save');
+const cbStand = () => JSON.stringify({
+  branche: cb.branche?.value ?? null, teil: cb.teil?.value ?? null, flaeche: cb.flaeche,
+  energie: cbStufe(), stimmung: cb.stimmung, modern: cb.modern, spektren: cb.spektren,
+});
+let cbGespeichert = null;
+try { cbGespeichert = localStorage.getItem(CB_KEY); } catch { /* privat – dann ohne */ }
+
+function cbSyncSave() {
+  const offen = Boolean(cb.branche) && cbStand() !== cbGespeichert;
+  const gespeichert = Boolean(cb.branche) && !offen;
+  cbSaveBtn.classList.toggle('is-saved', gespeichert);
+  cbSaveBtn.disabled = !offen;
+  cbSaveBtn.querySelector('span').textContent = gespeichert ? 'Gespeichert' : 'Channel speichern';
+  setDraftDot('channel', offen);
+}
+
+cbSaveBtn.addEventListener('click', () => {
+  cbGespeichert = cbStand();
+  try { localStorage.setItem(CB_KEY, cbGespeichert); } catch { /* privat – dann nur bis zum Neuladen */ }
+  cbSyncSave();
+  showToast('success', 'Channel gespeichert.');
+});
+
+/* gespeicherten Channel beim Laden wieder einstellen */
+function cbLade() {
+  let s = null;
+  try { s = JSON.parse(cbGespeichert); } catch { /* kaputt – dann leer */ }
+  const b = s && CB_BRANCHEN.find(x => x.value === s.branche);
+  if (!b) return;
+  cbWaehleBranche(b);
+  const t = b.teile.find(x => x.value === s.teil);
+  if (t) { cb.teil = t; cbMarkiere(cbTeileEl, t.value); }
+  if ((b.flaechen || []).includes(s.flaeche)) { cb.flaeche = s.flaeche; cbMarkiere(cbFlaechenEl, s.flaeche); }
+  cb.energie = cbClamp(s.energie ?? 2, 0, CB_STUFEN.length - 1) * CB_STUFE_ABSTAND;
+  cb.stimmung = s.stimmung ?? 50;
+  cb.modern = s.modern ?? 50;
+  cbEnergie.value = cb.energie;
+  cbStimmung.value = cb.stimmung;
+  cbModern.value = cb.modern;
+  cbCharakterEl.querySelectorAll('.cb-pill__input').forEach((el, i) => { cb.spektren[i] = s.spektren?.[i] ?? 50; el.value = cb.spektren[i]; });
+}
+
+cbLade();
 cbUpdate();

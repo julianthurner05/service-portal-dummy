@@ -32,7 +32,7 @@
   white-space: nowrap;
 }
 
-.recipient-line__label { color: var(--text-25); margin-right: 4px; }
+.recipient-line__label { color: var(--text-label); margin-right: 4px; }
 .recipient-line__sep { color: var(--text-25); }
 .recipient-line__email { color: var(--text-40); }
 
@@ -53,6 +53,25 @@
 }
 
 .title-field__input { flex: 1; font-size: 17px; }
+
+/* ---- Fehler am Feld: Linie und Label rot, die Meldung unter dem Feld
+        (absolut, damit nichts darunter verrutscht) ---- */
+.title-field,
+.lang-block { position: relative; }
+
+.title-field.has-error { border-bottom-color: var(--fehler); }
+.has-error .title-field__label,
+.has-error .lang-block__label { color: var(--fehler-text); }
+
+.field-error {
+  position: absolute;
+  left: 2px;
+  top: calc(100% + 8px);
+  font-size: var(--fs-small);
+  letter-spacing: var(--ls-small);
+  color: var(--fehler-text);
+  animation: view-in var(--dur-fast) var(--ease);
+}
 
 /* ---- Sprachblöcke ---- */
 .lang-block { margin-top: 44px; padding: 0 2px; }
@@ -381,6 +400,12 @@
   color: var(--text-100);
   min-width: 34px;
   text-align: right;
+}
+
+/* Handy: Wortzahl und Sprechdauer untereinander, Create bleibt einzeilig */
+@media (max-width: 600px) {
+  .composer__stats { flex-direction: column; align-items: flex-start; gap: 2px; }
+  .composer__footer .primary-btn { flex: none; white-space: nowrap; }
 }
 
 /* Laptop-Höhen: Texteingabe kompakter (auf 14-Zoll war sie zu groß) */

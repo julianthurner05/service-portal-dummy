@@ -64,8 +64,50 @@ function onComposerInput() {
   updateCreationDraft();
 }
 
-[textFirst, textSecond].forEach(el => el.addEventListener('input', onComposerInput));
-titleInput.addEventListener('input', updateCreationDraft);
+/* ---- Fehler direkt am Feld: Linie und Label rot, die Meldung darunter;
+        verschwindet, sobald man in dem Feld schreibt ---- */
+const titleField = titleInput.closest('.title-field');
+const firstBlock = textFirst.closest('.lang-block');
+
+function setFieldError(field, holder, message) {
+  let note = holder.querySelector('.field-error');
+  holder.classList.toggle('has-error', Boolean(message));
+  if (!message) {
+    note?.remove();
+    field.removeAttribute('aria-invalid');
+    field.removeAttribute('aria-describedby');
+    return;
+  }
+  if (!note) {
+    note = document.createElement('p');
+    note.className = 'field-error';
+    note.id = `${field.id}-error`;
+    holder.appendChild(note);
+  }
+  note.textContent = message;
+  field.setAttribute('aria-invalid', 'true');
+  field.setAttribute('aria-describedby', note.id);
+}
+
+const clearFieldErrors = () => {
+  setFieldError(titleInput, titleField, null);
+  setFieldError(textFirst, firstBlock, null);
+};
+
+/* „Clear all“ lässt sich zurücknehmen – bis man wieder schreibt */
+let dismissClearUndo = null;
+const dropClearUndo = () => { dismissClearUndo?.(); dismissClearUndo = null; };
+
+[textFirst, textSecond].forEach(el => el.addEventListener('input', () => {
+  dropClearUndo();
+  onComposerInput();
+}));
+textFirst.addEventListener('input', () => setFieldError(textFirst, firstBlock, null));
+titleInput.addEventListener('input', () => {
+  dropClearUndo();
+  setFieldError(titleInput, titleField, null);
+  updateCreationDraft();
+});
 
 /* Felder leeren und den Leerzustand als neue Basis merken */
 function resetComposer() {
@@ -73,12 +115,29 @@ function resetComposer() {
   textFirst.value = '';
   textSecond.value = '';
   creationInitial = composerSnapshot();
+  clearFieldErrors();
   onComposerInput();
 }
 
 document.getElementById('composer-clear').addEventListener('click', () => {
+  const before = { title: titleInput.value, first: textFirst.value, second: textSecond.value, initial: creationInitial };
+  const hadText = before.title || before.first || before.second;
   resetComposer();
   titleInput.focus({ preventScroll: true });
+  if (!hadText) return;
+  dropClearUndo();
+  dismissClearUndo = showToast('success', 'Fields cleared.', {
+    label: 'Undo',
+    run: () => {
+      dismissClearUndo = null;
+      titleInput.value = before.title;
+      textFirst.value = before.first;
+      textSecond.value = before.second;
+      creationInitial = before.initial;
+      onComposerInput();
+      titleInput.focus({ preventScroll: true });
+    },
+  });
 });
 
 /* Geöffnete Höhe des Blocks als min-height merken (oben verankert) */
@@ -93,6 +152,20 @@ document.fonts.ready.then(() => {
   freezeCreationHeight();
 });
 window.addEventListener('resize', () => { if (secondLangOpen) freezeCreationHeight(); });
+
+/* Höhe neu messen, sobald sich die Breite eines Felds ändert – auch beim
+   Sichtbarwerden: in einer versteckten View misst ein Textfeld 0 */
+const fieldWidths = new WeakMap();
+const fieldObserver = new ResizeObserver(entries => {
+  let grew = false;
+  entries.forEach(({ target, contentRect }) => {
+    if (fieldWidths.get(target) === contentRect.width) return;
+    fieldWidths.set(target, contentRect.width);
+    if (contentRect.width) { autosize(target); grew = true; }
+  });
+  if (grew && secondLangOpen) freezeCreationHeight();
+});
+[textFirst, textSecond].forEach(el => fieldObserver.observe(el));
 
 onComposerInput();
 
@@ -171,6 +244,8 @@ function wireCardMenu(card) {
         card.querySelector('.badge--received').hidden = false;
         break;
       case 'reuse':
+        dropClearUndo();
+        clearFieldErrors();
         titleInput.value = card._state.title;
         textFirst.value = card._state.texts.first;
         textSecond.value = card._state.texts.second;
@@ -178,17 +253,70 @@ function wireCardMenu(card) {
         onComposerInput();
         titleInput.focus({ preventScroll: true });
         break;
-      case 'delete': {
-        /* steckt er in Schedules, bleiben die leer stehen (plan.js) */
-        setCardState(card, 'deleted');
-        const emptied = retireSpot(card._state.title);
-        clearPlanHistory();
-        if (emptied) showToast('success', `${emptied} schedule${emptied === 1 ? ' is' : 's are'} empty now.`);
-        break;
-      }
+      case 'delete':
+        closeAllMenus();
+        deleteSpot(card);
+        return;
     }
     closeAllMenus();
   });
+}
+
+/* ---- Löschen: steckt der Spot in Schedules der Liste, erst nachfragen –
+        die bleiben dann leer stehen bzw. fallen aus der Liste (plan.js).
+        Danach lässt es sich über die Meldung zurücknehmen ---- */
+async function deleteSpot(card) {
+  const title = card._state.title;
+  const listed = spots.filter(s => !s.retired && s.ready && entrySpot(s) === title);
+  if (listed.length) {
+    const placed = listed.filter(entryPlaced);
+    const text = !placed.length ? 'It will leave the Scheduling Spots list.'
+      : placed.length === 1 ? `“${entryName(placed[0])}” keeps its slots, but without audio.`
+      : `${placed.length} schedules keep their slots, but without audio.`;
+    const ok = await confirmDialog({ title: `Delete “${title}”?`, text, confirmLabel: 'Delete' });
+    if (!ok || card._state.status === 'deleted') return;
+  }
+
+  /* nur die Schedules, die das Löschen ändert – alles andere bleibt, wie es ist */
+  const hit = s => !s.retired && entrySpot(s) === title;
+  const before = {
+    status: card._state.status,
+    received: !card.querySelector('.badge--received').hidden,
+    spots: spots.filter(hit).map(s => ({ ...s })),
+    saved: savedSnap ? savedSnap.spots.filter(hit).map(s => ({ ...s })) : null,
+  };
+  setCardState(card, 'deleted');
+  const emptied = retireSpot(title);
+  clearPlanHistory();
+  showToast('success', emptied ? `“${title}” deleted – ${emptied} schedule${emptied === 1 ? ' is' : 's are'} empty now.` : `“${title}” deleted.`, {
+    label: 'Undo',
+    run: () => undoDelete(card, before),
+  });
+}
+
+/* die Schedules so zurückstellen, wie sie vor dem Löschen waren – im
+   Entwurf und im gespeicherten Stand (der bekommt das Löschen ja sofort mit) */
+function restoreSpotFields(list, beforeList) {
+  const byId = new Map(beforeList.map(s => [s.id, s]));
+  list.forEach(s => {
+    const b = byId.get(s.id);
+    if (!b) return;
+    Object.keys(s).forEach(k => { if (!(k in b)) delete s[k]; });
+    Object.assign(s, b);
+  });
+}
+
+function undoDelete(card, before) {
+  restoreSpotFields(spots, before.spots);
+  if (savedSnap && before.saved) {
+    restoreSpotFields(savedSnap.spots, before.saved);
+    writeLocal(savedKey(currentStore.id), savedSnap);
+    dirtyMemo = null;
+  }
+  setCardState(card, before.status);
+  card.querySelector('.badge--received').hidden = !before.received;
+  emitPlanChange('spots');
+  emitPlanChange('week');
 }
 
 /* ---------------------------------------------------------------
@@ -220,14 +348,11 @@ onPlanChange(() => {
    --------------------------------------------------------------- */
 createBtn.addEventListener('click', () => {
   const title = titleInput.value.trim();
-  if (!title) {
-    showToast('error', 'Please enter a title first.');
-    titleInput.focus({ preventScroll: true });
-    return;
-  }
-  if (!textFirst.value.trim()) {
-    showToast('error', 'Announcement text is missing.');
-    textFirst.focus({ preventScroll: true });
+  const noText = !textFirst.value.trim();
+  setFieldError(titleInput, titleField, title ? null : 'Please enter a title first.');
+  setFieldError(textFirst, firstBlock, noText ? 'Announcement text is missing.' : null);
+  if (!title || noText) {
+    (title ? textFirst : titleInput).focus({ preventScroll: true });
     return;
   }
 

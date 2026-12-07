@@ -11,9 +11,25 @@ const loginEmail    = document.getElementById('login-email');
 const loginPassword = document.getElementById('login-password');
 const loginSubmit   = document.getElementById('login-submit');
 
+/* Passwort anzeigen / verbergen */
+const loginReveal = document.getElementById('login-reveal');
+
+function setPasswordShown(shown) {
+  loginPassword.type = shown ? 'text' : 'password';
+  loginReveal.setAttribute('aria-pressed', String(shown));
+  loginReveal.setAttribute('aria-label', shown ? 'Hide password' : 'Show password');
+  loginReveal.innerHTML = icon(shown ? 'eye-off' : 'eye');
+}
+
+loginReveal.addEventListener('click', () => {
+  setPasswordShown(loginPassword.type === 'password');
+  loginPassword.focus();
+});
+
 function showLogin() {
   showView('home');   /* nach dem Log-out startet man wieder auf Home */
   loginPassword.value = '';
+  setPasswordShown(false);
   loginEl.classList.remove('is-hidden');
   closeAllMenus();
   setTimeout(() => loginPassword.focus(), 400);

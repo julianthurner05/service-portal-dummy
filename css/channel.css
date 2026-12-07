@@ -172,6 +172,8 @@
 }
 
 .cb-pill__input:focus { outline: none; }
+/* Tastatur: der Fokus des unsichtbaren Reglers zeigt sich an der ganzen Zeile */
+.cb-pill:has(.cb-pill__input:focus-visible) { outline: 1.5px solid var(--text-60); outline-offset: 2px; }
 .cb-pill__input::-webkit-slider-runnable-track { height: 100%; }
 .cb-pill__input::-webkit-slider-thumb { -webkit-appearance: none; width: calc(2 * var(--inset)); height: 48px; }
 .cb-pill__input::-moz-range-track { height: 100%; background: transparent; }
@@ -270,6 +272,19 @@
 
 .cb-channel__info { flex: 1; min-width: 0; }
 
+/* gespeichert: nur noch ein Status mit Haken */
+.cb-save { flex: none; }
+.cb-save:not(.is-saved) .icon { display: none; }
+.cb-save.is-saved,
+.cb-save.is-saved:hover {
+  padding: 0 4px;
+  background: none;
+  box-shadow: none;
+  transform: none;
+  color: var(--text-55);
+  cursor: default;
+}
+
 .cb-channel__name {
   font-size: 20px;
   line-height: 1.25;
@@ -298,7 +313,14 @@
 }
 
 /* Details aufklappbar (Button: .more-toggle in base.css) */
-.cb-details-toggle { margin-top: 18px; }
+/* Details links, Speichern rechts */
+.cb-channel__bar {
+  margin-top: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
 
 .cb-channel__facts {
   padding-top: 16px;
@@ -372,7 +394,7 @@
   color: var(--text-80);
 }
 
-.cb-empty { font-size: var(--fs-menu); color: var(--text-25); }
+.cb-empty { font-size: var(--fs-menu); color: var(--text-40); }
 
 /* ---- Steckbrief (vorerst ausgeblendet), unter dem Channel ---- */
 .cb-sheet {
@@ -446,7 +468,7 @@
 }
 
 .cb-lvl > span { white-space: nowrap; }
-.cb-lvl--head { padding-bottom: 2px; color: var(--text-25); }
+.cb-lvl--head { padding-bottom: 2px; color: var(--text-label); }
 .cb-lvl.is-active { background: var(--white-6); color: var(--text-100); }
 .cb-lvl__name { display: flex; align-items: center; gap: 6px; }
 .cb-lvl > .cb-lvl__moods { grid-column: 2 / -1; margin-top: 2px; white-space: normal; opacity: 0.75; }

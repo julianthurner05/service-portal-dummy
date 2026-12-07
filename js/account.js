@@ -30,7 +30,7 @@ buildDropdown(document.getElementById('acc-theme'), {
 
 /* ---- Log out ---- */
 document.getElementById('acc-logout').addEventListener('click', async () => {
-  const ok = await confirmDialog({ title: 'Log out?', text: 'You will need to sign in again to access the SpotTool.', confirmLabel: 'Log out' });
+  const ok = await confirmDialog({ title: 'Log out?', text: 'You will need to log in again.', confirmLabel: 'Log out' });
   if (!ok) return;
   showLogin();
 });

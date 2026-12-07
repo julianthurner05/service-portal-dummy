@@ -49,8 +49,9 @@ input, textarea {
 
 input:focus, textarea:focus { outline: none; }
 
-button:focus-visible {
-  outline: var(--hair-w) solid var(--text-40);
+/* Tastaturfokus: deutlich sichtbarer Ring (nur bei Tastaturbedienung) */
+:is(button, a, [tabindex]):focus-visible {
+  outline: 1.5px solid var(--text-60);
   outline-offset: 2px;
 }
 
@@ -204,7 +205,7 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
 .sidebar__section-label {
   font-size: var(--fs-section);
   letter-spacing: 0.035em;         /* eine Spur weiter als --ls-section */
-  color: var(--text-25);
+  color: var(--text-label);
   margin: 22px 0 7px;
   padding: 0 12px;                 /* linksbündig mit den Icons der Menüpunkte */
 }
@@ -989,6 +990,21 @@ body.view-alt .main { padding: 0; overflow: hidden; scrollbar-gutter: auto; }
 
 .toast__text { flex: 1; }
 
+/* Knopf in der Meldung (Undo) */
+.toast__action {
+  flex: none;
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 7px;
+  background: var(--white-10);
+  font-size: var(--fs-menu);
+  letter-spacing: var(--ls-menu);
+  color: var(--text-100);
+  transition: background var(--transition);
+}
+
+.toast__action:hover { background: var(--white-14); }
+
 .toast__close {
   display: flex;
   align-items: center;
@@ -1002,7 +1018,8 @@ body.view-alt .main { padding: 0; overflow: hidden; scrollbar-gutter: auto; }
   transition: opacity var(--transition), background var(--transition), color var(--transition);
 }
 
-.toast:hover .toast__close { opacity: 1; }
+.toast:hover .toast__close,
+.toast__close:focus-visible { opacity: 1; }
 .toast__close:hover { background: var(--white-10); color: var(--text-100); }
 .toast__close .icon { width: 11px; height: 11px; }
 
@@ -1054,10 +1071,15 @@ body.view-alt .main { padding: 0; overflow: hidden; scrollbar-gutter: auto; }
   transition: opacity var(--t-fade-out) var(--ease) 0s, translate var(--t-fade-out) var(--ease) 0s;
 }
 
-[data-tip]:hover::after {
+[data-tip]:is(:hover, :focus-visible)::after {
   opacity: 1;
   translate: -50% 0;
   transition-delay: 200ms;
+}
+
+/* blendet auch ein, wenn der Tooltip vorher gar nicht da war (schmale Layouts) */
+@starting-style {
+  [data-tip]:is(:hover, :focus-visible)::after { opacity: 0; translate: -50% 2px; }
 }
 
 [data-tip][data-tip-pos="bottom"]::after { bottom: auto; top: calc(100% + 8px); }
@@ -1118,9 +1140,10 @@ body.view-alt .main { padding: 0; overflow: hidden; scrollbar-gutter: auto; }
 }
 
 @media (max-width: 980px) {
+  /* minmax(0, …): die Spalte wächst nicht mit dem Inhalt über den Bildschirm hinaus */
   body,
   body.no-history {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto 1fr;
     overflow: auto;
     padding-top: 56px;
@@ -1136,6 +1159,9 @@ body.view-alt .main { padding: 0; overflow: hidden; scrollbar-gutter: auto; }
   }
 
   .history::after { display: none; }
+
+  /* unsichtbare Tooltips verbreitern sonst die Seite (die scrollt hier selbst) */
+  [data-tip]:not(:hover, :focus-visible)::after { display: none; }
 }
 
 /* Laptop-Höhen (z. B. 14-Zoll-MacBook): alles eine Spur kompakter,
