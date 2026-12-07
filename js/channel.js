@@ -371,7 +371,7 @@ CB_SPEKTREN.forEach(([links, rechts], i) => {
     <span class="cb-pill__pol" data-tag="${links}">${links}</span>
     <span class="cb-pill__pol cb-pill__pol--rechts" data-tag="${rechts}">${rechts}</span>
     <span class="cb-pill__thumb"></span>
-    <input class="cb-pill__input" type="range" min="0" max="100" step="1" value="50" aria-label="${links} bis ${rechts}">`;
+    <input class="cb-pill__input" type="range" min="0" max="100" step="any" value="50" aria-label="${links} bis ${rechts}">`;
   row.querySelector('input').addEventListener('input', e => { cb.spektren[i] = +e.target.value; cbUpdate(); });
   cbCharakterEl.appendChild(row);
 });
@@ -488,7 +488,8 @@ const CB_KEY = 'sounddna-channel';
 const cbSaveBtn = $cb('cb-save');
 const cbStand = () => JSON.stringify({
   branche: cb.branche?.value ?? null, teil: cb.teil?.value ?? null, flaeche: cb.flaeche,
-  energie: cbStufe(), stimmung: cb.stimmung, modern: cb.modern, spektren: cb.spektren,
+  energie: cbStufe(), stimmung: Math.round(cb.stimmung), modern: Math.round(cb.modern),
+  spektren: cb.spektren.map(Math.round),   /* die Regler laufen stufenlos, gespeichert wird ganzzahlig */
 });
 let cbGespeichert = null;
 try { cbGespeichert = localStorage.getItem(CB_KEY); } catch { /* privat – dann ohne */ }

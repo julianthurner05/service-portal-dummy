@@ -23,8 +23,9 @@
   background: var(--white-3);
 }
 
-/* Klangraum und Charakter sitzen untereinander in einer Klappe – Abstand
-   innen, damit er mitklappt */
+/* Energie, Klangraum und Charakter sitzen untereinander in einer Klappe –
+   Abstand innen, damit er mitklappt */
+#cb-more .cb-card--energie,
 #cb-more .cb-pair { margin-top: 16px; }
 
 .cb-pair {
@@ -110,6 +111,7 @@
   --rand: 0px;
   --inset: 1px;                              /* halber Griff */
   --bahn: calc(100% - 2 * var(--rand) - 2 * var(--inset));
+  --gleiten: 150ms cubic-bezier(0.22, 1, 0.36, 1);   /* Griff und Füllung folgen weich */
   position: relative;
   height: 48px;
   border-radius: var(--radius-md);
@@ -126,6 +128,7 @@
   width: calc(var(--rand) + var(--inset) + var(--bahn) * var(--p));
   background: var(--white-6);
   pointer-events: none;
+  transition: left var(--gleiten), width var(--gleiten);
 }
 
 /* Griff: ein kurzer weißer Strich, beim Anfassen wird er länger */
@@ -139,7 +142,7 @@
   border-radius: 99px;
   background: var(--text-100);
   pointer-events: none;
-  transition: height var(--dur-fast) var(--ease), margin var(--dur-fast) var(--ease);
+  transition: left var(--gleiten), height var(--dur-fast) var(--ease), margin var(--dur-fast) var(--ease);
 }
 
 .cb-pill:hover .cb-pill__thumb,
