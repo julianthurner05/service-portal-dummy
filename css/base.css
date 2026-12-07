@@ -204,8 +204,8 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
 
 .sidebar__section-label {
   font-size: var(--fs-section);
-  letter-spacing: 0.035em;         /* eine Spur weiter als --ls-section */
-  color: var(--text-label);
+  letter-spacing: var(--ls-section);
+  color: var(--text-25);
   margin: 22px 0 7px;
   padding: 0 12px;                 /* linksbündig mit den Icons der Menüpunkte */
 }

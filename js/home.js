@@ -56,7 +56,6 @@ function renderHome() {
   const perDay = perDayList.map(list => list.length);
   const weekTotal = perDay.reduce((a, b) => a + b, 0);
   const todayIdx = dayIdx(now);
-  const spotsOnAir = new Set(perDayList.flat().map(x => x.at.spot)).size;   /* Spots, nicht Schedules */
 
   const nowMin = now.getHours() * 60 + now.getMinutes();
   const todayAll = perDayList[todayIdx];
@@ -66,12 +65,6 @@ function renderHome() {
   const q = quotaOfMonth(now);
   const cap = SUBSCRIPTION_SPOTS;
   const pct = n => Math.round(Math.min(n, cap) / cap * 100);
-  const resetDate = new Date(now.getFullYear(), now.getMonth() + 1, 1);
-  const quotaHint = [
-    q.played > cap ? `${q.played - cap} over` : `${cap - q.played} left`,
-    q.ahead ? `${q.ahead} more scheduled` : '',
-    `resets ${MONTH_SHORT[resetDate.getMonth()]} 1`,
-  ].filter(Boolean).join(' · ');
   const quotaState = q.played > cap ? ' is-over' : q.played + q.ahead > cap ? ' is-tight' : '';
 
   homeStats.innerHTML = `
@@ -82,17 +75,7 @@ function renderHome() {
         <span class="home-quota__played" style="width:${pct(q.played)}%"></span>
         <span class="home-quota__ahead" style="width:${pct(q.played + q.ahead) - pct(q.played)}%"></span>
       </div>
-      <p class="home-stat__hint">${quotaHint}</p>
-    </div>
-    ${[
-      { label: 'Spots on air', value: spotsOnAir, hint: 'this week' },
-      { label: 'Announcements this week', value: weekTotal, hint: `${perDay[todayIdx]} today` },
-    ].map(s => `
-    <div class="home-stat">
-      <p class="home-stat__label">${s.label}</p>
-      <p class="home-stat__value">${s.value}</p>
-      <p class="home-stat__hint">${s.hint}</p>
-    </div>`).join('')}`;
+    </div>`;
 
   /* ---- Up next ---- */
   if (upcoming.length) {
