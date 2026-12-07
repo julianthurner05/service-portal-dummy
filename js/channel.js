@@ -79,7 +79,7 @@ const CB_SPALTEN = ['links', 'mitte', 'rechts'];
    Genre-Mix zu tanzbareren oder freieren Genres; Stimmung verschiebt die
    Valence-Ranges um bis zu ± 0,1 und wählt die Raster-Spalte; Klangbild
    lenkt den Mix zu akustischen oder elektronischen Genres; Zielgruppe ist
-   die Achse, auf der die Genres liegen; Klangbild und Anmutung liefern die
+   die Achse, auf der die Genres liegen; Klangbild und Positionierung liefern die
    Charakter-Moods */
 const CB_REGLER = [
   { key: 'energie',    label: 'Energie',    pole: ['Low', 'High'] },
@@ -87,7 +87,7 @@ const CB_REGLER = [
   { key: 'stimmung',   label: 'Stimmung',   pole: ['ernst', 'heiter'],             bipolar: true },
   { key: 'klangbild',  label: 'Klangbild',  pole: ['akustisch', 'elektronisch'],   bipolar: true, charakter: true },
   { key: 'zielgruppe', label: 'Zielgruppe', pole: ['erwachsen', 'jugendlich'],     bipolar: true },
-  { key: 'anmutung',   label: 'Anmutung',   pole: ['elegant', 'lässig'],           bipolar: true, charakter: true },
+  { key: 'positionierung', label: 'Positionierung', pole: ['exklusiv', 'zugänglich'], bipolar: true, charakter: true },
 ];
 const CB_RAST = 25;                 // Abstand der Stufen
 const CB_LETZTE = 100 / CB_RAST;    // Stufen 0 … 4
@@ -137,7 +137,7 @@ const CB_TITEL = [
 /* ---- Zustand ---- */
 const cb = {
   branche: null, teil: null, flaeche: null,
-  energie: 50, beat: 50, stimmung: 50, klangbild: 50, zielgruppe: 50, anmutung: 50,   // 0 … 100, 50 = Mitte
+  energie: 50, beat: 50, stimmung: 50, klangbild: 50, zielgruppe: 50, positionierung: 50,   // 0 … 100, 50 = Mitte
   name: '',                              // leer: der Name ergibt sich von selbst
 };
 
@@ -210,7 +210,7 @@ function cbValence(i) {
 
 const cbBpm = i => cbZwischen(CB_BPM[cb.teil?.bpm || 'standard'], i).map(Math.round);
 
-/* Charakter-Moods: die Pole von Klangbild und Anmutung, wenn sie zur Seite
+/* Charakter-Moods: die Pole von Klangbild und Positionierung, wenn sie zur Seite
    ausschlagen; der stärkere zuerst */
 function cbCharakter() {
   return CB_REGLER
@@ -545,13 +545,13 @@ cbSaveBtn.addEventListener('click', () => {
    ältere Stände hatten andere Regler (0 … 100), so gut es geht übernommen */
 function cbStufenAus(s) {
   const alt = v => (typeof v === 'number' ? v / CB_RAST : undefined);
-  const stufen = s.regler || {
+  const stufen = s.regler ? { ...s.regler, positionierung: s.regler.positionierung ?? s.regler.anmutung } : {
     energie:    s.energie,
     beat:       alt(s.dance),
     stimmung:   alt(s.valenz ?? s.stimmung),
     klangbild:  alt(s.spektren?.[0]),                                          // organic ↔ polished
     zielgruppe: alt(s.spektren?.[3] ?? s.modern),                              // vintage ↔ futuristic
-    anmutung:   alt(typeof s.spektren?.[2] === 'number' ? 100 - s.spektren[2] : undefined),   // playful ↔ elegant, umgedreht
+    positionierung: alt(typeof s.spektren?.[2] === 'number' ? 100 - s.spektren[2] : undefined),   // playful ↔ elegant, umgedreht
   };
   return Object.fromEntries(CB_REGLER.map(r => {
     const st = Number.isFinite(stufen[r.key]) ? Math.round(stufen[r.key]) : CB_LETZTE / 2;
