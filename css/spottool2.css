@@ -233,12 +233,19 @@ body.spottool-2 .history__list { margin-top: 0; gap: 10px; }
         oben rechts mittig auf dieser Zeile, die Punkte bündig mit dem
         Rand; unten links schließt das Play-Dreieck mit dem Polster ab.
         Datum und Titel stehen oben, der Player unten, der Platz liegt
-        dazwischen (space-between) ---- */
-body.spottool-2 { --st2-card-pad: 28px; }
+        dazwischen (space-between). Links 4 px weniger: Datum, Titel und
+        Dreieck bilden dort eine lange gerade Kante, und oben ragen die
+        Tags über die Zeile hinaus – mit dem vollen Abstand wirkte links
+        mehr Platz als auf den anderen Seiten ---- */
+body.spottool-2 {
+  --st2-card-pad: 28px;
+  --st2-card-pad-left: calc(var(--st2-card-pad) - 4px);
+}
 
 body.spottool-2 .card:not(.card--pending, .card--error, .card--deleted) {
   min-height: 192px;
   padding: var(--st2-card-pad);
+  padding-left: var(--st2-card-pad-left);
   gap: 14px;
 }
 
@@ -279,7 +286,9 @@ body.spottool-2 .card--deleted { background: none; }
 
 body.spottool-2 .card--pending,
 body.spottool-2 .card--error,
-body.spottool-2 .card--deleted { padding-inline: var(--st2-card-pad); }
+body.spottool-2 .card--deleted {
+  padding-inline: var(--st2-card-pad-left) var(--st2-card-pad);
+}
 
 /* Tags mit einer Fläche ohne Linie („New“ bleibt, wie es ist) … */
 body.spottool-2 .card .badge:not(.badge--new, .badge--failed) {
