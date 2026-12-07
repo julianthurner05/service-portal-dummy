@@ -322,3 +322,9 @@ body.spottool-2 .card__player .play-btn {
 
 body.spottool-2 .card__player .play-btn:hover { background: none; }
 body.spottool-2 .card__player .play-btn .icon { width: 14px; height: 14px; }
+
+/* Leiste: der noch nicht gespielte Teil blasser, ohne Thumb – die
+   gespielte Linie zeigt die Stelle (ziehen und klicken geht weiter) */
+body.spottool-2 .card__player { --track-rest: var(--white-14); }
+body.spottool-2 .card--new .card__player { --track-rest: rgba(var(--inv), 0.14); }
+body.spottool-2 .card__player .slider__thumb { display: none; }
