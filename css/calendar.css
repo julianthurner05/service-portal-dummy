@@ -1310,6 +1310,8 @@
 .cal-xbox > .cal-box__label { padding: 12px 12px 8px; }
 .cal-xbox > .cal-excs { flex: 0 1 auto; min-height: 36px; }
 .cal-exc { display: flex; align-items: center; gap: 4px; min-height: 36px; padding: 0 8px 0 12px; border-top: 1px solid var(--edit-bg); }
+/* die zuletzt dazugekommene (oder geänderte) Ausnahme: ganz leicht hervorgehoben */
+.cal-exc.is-new { background: var(--white-6); }
 
 /* wie eine Tabelle, nur ohne Linien: Every/Only · Tag · Uhrzeit · → · Ziel · ✕ –
    jede Spalte so breit wie ihr breitester Eintrag, über alle Zeilen */

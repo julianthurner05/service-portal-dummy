@@ -1373,7 +1373,7 @@ function exceptionList(r, perDay) {
   const cell = t => `<span class="cal-exc__cell">${t}</span>`;
   const x = attr => `<button class="cal-exc__reset cal-rule__x" ${attr} type="button" aria-label="Remove">${icon('x')}</button>`;
   const ruleRow = ({ w, i }) => `
-        <div class="cal-exc cal-rule">
+        <div class="cal-exc cal-rule" data-sig="w|${w.day}|${w.slot ?? ''}|${w.to ?? ''}">
           ${text('Every')}
           ${r.readonly ? `${cell(dayShort(w.day))}${cell(w.slot === null ? 'Extra' : slotTime(w.slot))}${text(w.slot === null ? '' : '→')}${cell(w.to === null ? 'Skip' : slotTime(w.to))}<span></span>` : `
           <div class="dropdown cal-plain" data-dd="rule-day" data-rule="${i}"></div>
@@ -1383,7 +1383,7 @@ function exceptionList(r, perDay) {
           ${x(`data-rule-x="${i}"`)}`}
         </div>`;
   const onceRow = ({ x: e, d }, i) => `
-        <div class="cal-exc cal-rule cal-once">
+        <div class="cal-exc cal-rule cal-once" data-sig="o|${e.date}|${e.slot}|${e.to ? `${e.to.date}|${e.to.slot}` : ''}">
           ${text('Only')}
           ${cell(shortDate(d))}
           ${r.readonly ? `${cell(slotTime(e.slot))}${text('→')}${cell(e.to ? onceTo(e) : 'Skip')}<span></span>` : `
@@ -1402,6 +1402,46 @@ function exceptionList(r, perDay) {
       </div>` : ''}
       ${canAdd ? '<div class="cal-exc cal-xbox__add"><div class="dropdown cal-plain cal-times__add" data-dd="add-rule"></div></div>' : ''}
     </div>`;
+}
+
+/* ---- Schritte im Entwurf: jede Änderung im Bearbeitungsfeld (auch Ziehen und ✕
+   im Kalender) ist ein Schritt – ⌘Z nimmt ihn zurück, ⇧⌘Z stellt ihn wieder her.
+   Ob sich der Entwurf geändert hat, zeigt sich beim Zeichnen des Felds. ---- */
+const DRAFT_KEYS = ['days', 'end', 'times', 'weekly', 'once', 'override', 'allStores', 'mode', 'perDay', 'every', 'until', 'wasPerDay'];
+const draftState = r => JSON.stringify(Object.fromEntries(DRAFT_KEYS.filter(k => r[k] !== undefined)
+  .map(k => [k, r[k] instanceof Set ? [...r[k]] : r[k]])));
+
+/* nach dem Zeichnen: ein neuer Stand ist ein Schritt. Was dabei in der Liste
+   der Ausnahmen dazukam (oder sich änderte), ist die neueste – ganz leicht
+   hervorgehoben, bis eine neuere kommt */
+function draftStep(r) {
+  const now = draftState(r);
+  const rows = [...calTraySettings.querySelectorAll('.cal-exc[data-sig]')].map(el => el.dataset.sig);
+  if (!r.hist) Object.assign(r, { hist: [], redo: [], fresh: [] });
+  else if (!r.restoring && now !== r.cur) {
+    r.hist.push({ state: r.cur, fresh: r.fresh });
+    if (r.hist.length > 100) r.hist.shift();
+    r.redo = [];
+    const added = rows.filter(s => !r.rows.includes(s));
+    r.fresh = added.length ? added : r.fresh.filter(s => rows.includes(s));
+  }
+  r.cur = now;
+  r.rows = rows;
+  calTraySettings.querySelectorAll('.cal-exc[data-sig]').forEach(el => el.classList.toggle('is-new', r.fresh.includes(el.dataset.sig)));
+}
+
+/* ⌘Z (bzw. ⇧⌘Z mit redo) im Feld – false, wenn es nichts zurückzunehmen bzw. wiederherzustellen gibt */
+function draftUndo(r, redo = false) {
+  const from = redo ? r.redo : r.hist;
+  if (!from || !from.length) return false;
+  (redo ? r.hist : r.redo).push({ state: r.cur, fresh: r.fresh });
+  const { state, fresh } = from.pop();
+  const v = JSON.parse(state);
+  DRAFT_KEYS.forEach(k => { if (k in v) r[k] = k === 'days' ? new Set(v[k]) : v[k]; else delete r[k]; });
+  r.fresh = fresh;
+  r.restoring = true;
+  try { renderRepeat(); } finally { r.restoring = false; }
+  return true;
 }
 
 function renderRepeat() {
@@ -1663,6 +1703,7 @@ function renderRepeat() {
       onChange: v => { r.until = v; renderRepeat(); },
     });
   }
+  draftStep(r);
   paintPreview();
 }
 
@@ -1954,12 +1995,20 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeRepeat(
 
 /* ---------------------------------------------------------------
    ⌘Z / Ctrl+Z: letzte Änderung im Calendar rückgängig, mit ⇧ wiederherstellen
-   (in Eingabefeldern bleibt es beim normalen Text-Rückgängig)
+   (in Eingabefeldern bleibt es beim normalen Text-Rückgängig). Bei offenem
+   Bearbeitungsfeld zuerst die Schritte im Entwurf; steht der Entwurf wieder
+   wie beim Öffnen, schließt ⌘Z das Feld und nimmt die letzte Änderung im
+   Calendar zurück. ⇧⌘Z ohne Schritt zum Wiederherstellen lässt einen
+   geänderten Entwurf offen.
    --------------------------------------------------------------- */
 document.addEventListener('keydown', e => {
   if (calendarView.hidden || !(e.metaKey || e.ctrlKey) || e.key.toLowerCase() !== 'z') return;
   if (e.target instanceof Element && e.target.closest('input, textarea, [contenteditable]')) return;
   e.preventDefault();
+  if (repeat && !repeat.readonly) {
+    if (draftUndo(repeat, e.shiftKey)) return;
+    if (repeat.hist && repeat.hist.length) return;
+  }
   dropUndoToast();
   closeRepeat();
   if (e.shiftKey ? redoPlan() : undoPlan()) renderCalendar();
