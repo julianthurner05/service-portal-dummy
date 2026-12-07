@@ -176,5 +176,5 @@
 
   .switch, .switch__knob, .nav-item__dot, .slider__thumb, .dropdown__dot, .cal-tray__dot,
   .cb-step__num, .cb-rast, .cb-dot, .cb-pill__thumb, .home-music__dot, .home-next__dot,
-  .home-quota, .home-day__piece { corner-shape: round; }
+  .home-quota, .home-music__progress, .home-course__pause { corner-shape: round; }
 }

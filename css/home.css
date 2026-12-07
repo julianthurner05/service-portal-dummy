@@ -74,7 +74,8 @@
 .home-stat--quota,
 .home-stat--music { background: var(--white-3); }
 
-.home-quota {
+.home-quota,
+.home-music__progress {
   margin-top: 10px;
   height: 4px;
   display: flex;
@@ -86,8 +87,8 @@
 .home-quota__played { background: var(--nav-active); }
 .home-quota__ahead  { background: var(--white-25); }
 
-/* Music: Player-Status oben rechts, unten Titel und Genre, darunter der
-   Tagesverlauf der Playlist */
+/* Music: Player-Status oben rechts, unten Titel und Genre, darunter die
+   verstrichene Zeit des Tracks */
 .home-music__status {
   display: inline-flex;
   align-items: center;
@@ -111,45 +112,10 @@
   text-overflow: ellipsis;
 }
 
-/* Tagesverlauf: ein Block je Stunde, so hoch wie die Energie, schon
-   Gespieltes hell, die Stille Stunde als Pause; darunter die
-   Tagesabschnitte, der laufende hell */
-.home-day { margin-top: 8px; }
-
-.home-day__strip {
-  display: flex;
-  align-items: flex-end;
-  gap: 2px;
-  height: 11px;
+.home-music__elapsed {
+  background: var(--nav-active);
+  transition: width 1s linear;
 }
-
-.home-day__piece {
-  min-width: 0;
-  height: var(--h);
-  border-radius: 2px;
-  background: linear-gradient(to right, var(--nav-active) var(--played), var(--white-14) var(--played));
-}
-
-.home-day__piece.is-quiet { height: 2px; background: var(--white-6); }
-
-.home-day__names {
-  display: flex;
-  gap: 2px;
-  margin-top: 5px;
-  line-height: 1.2;
-}
-
-.home-day__name {
-  min-width: 0;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-  font-size: var(--fs-small);
-  letter-spacing: var(--ls-small);
-  color: var(--text-40);
-}
-
-.home-day__name.is-now { color: var(--text-100); }
 
 /* wird es knapp, zeigt sich das am noch Eingeplanten; drüber: rot */
 .home-stat--quota.is-tight .home-quota__ahead { background: var(--gelb-soft); }
@@ -288,27 +254,51 @@
   color: var(--text-55);
 }
 
-/* Letzter Spot */
-.home-last {
-  display: flex;
-  flex-direction: column;
+/* Playlist-Tagesverlauf: oben die Abschnitte, darunter ein Balken je
+   Stunde – so hoch wie die Energie, die Stille Stunde als flache Pause –,
+   darunter die Stunden. Hell ist das Jetzt, wie heute bei This week. Sitzt
+   unten in der Karte, die Balken höchstens so hoch wie bei This week */
+.home-course {
+  flex: 1;
+  display: grid;
+  grid-template-rows: auto minmax(64px, 150px) auto;
+  align-content: end;
+  column-gap: 4px;
 }
 
-.home-last__title { font-size: var(--fs-card-title); line-height: 1.45; max-width: 320px; }
-
-.home-last__meta {
-  margin-top: 6px;
+.home-course__name,
+.home-course__hour {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
   font-size: var(--fs-small);
   letter-spacing: var(--ls-small);
   color: var(--text-40);
 }
 
-.home-last__player {
-  margin-top: 22px;
-  display: flex;
-  align-items: center;
-  gap: 18px;
+.home-course__name { grid-row: 1; margin-bottom: 10px; text-overflow: ellipsis; }
+.home-course__hour { grid-row: 3; margin-top: 8px; text-align: center; }
+
+.home-course__name.is-now,
+.home-course__hour.is-now { color: var(--text-100); }
+
+.home-course__bar {
+  grid-row: 2;
+  align-self: end;
+  border-radius: 6px 6px 3px 3px;
+  background: var(--white-14);
 }
+
+.home-course__pause {
+  grid-row: 2;
+  align-self: end;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--white-6);
+}
+
+.home-course__bar.is-now,
+.home-course__pause.is-now { background: var(--nav-active); }
 
 /* Desktop: das Dashboard füllt den Bereich ganz – unter dem Kontingent
    teilen sich die zwei Kartenreihen die übrige Höhe (auto-Reihen werden
@@ -325,4 +315,5 @@
 @media (max-width: 980px) {
   .home-grid,
   .home-stats { grid-template-columns: 1fr; }
+  .home-course { grid-template-rows: auto 100px auto; }
 }
