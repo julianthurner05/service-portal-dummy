@@ -1,14 +1,13 @@
 /* ================================================================
    SPOTTOOL 2 – dieselbe Ansicht wie SpotTool, reduziert gestaltet:
-   Titel und Texte in einer Fläche (das Blau der Dashboard-Felder),
-   Create Spot hängt unten daran, weniger Meta, eine ruhigere History.
+   der Titel darüber, die Texte in einer Fläche (das Blau der
+   Dashboard-Felder), weniger Meta, eine ruhigere History.
    Gilt nur unter body.spottool-2 – app.js setzt die Klasse für
    #spot-creation2, SpotTool selbst bleibt unverändert
    ================================================================ */
 
-/* Das Blau der Dashboard-Felder (var(--white-3) auf der Seite), hier
-   deckend: so dürfen sich Fläche, Fuß und Kehle überlappen, ohne dass es
-   irgendwo heller wird */
+/* Das Blau der Dashboard-Felder – deckend gemischt, auf der Seite genau
+   wie var(--white-3); für die Fläche und Create Spot */
 body.spottool-2 { --st2-surface: color-mix(in srgb, rgb(var(--fg)) 3%, var(--dunkelblau)); }
 
 /* ---- Oben nur noch Clear all – als leiser Textknopf ohne Rahmen ---- */
@@ -71,7 +70,7 @@ body.spottool-2 .composer__fields {
   flex-direction: column;
   margin-top: 16px;
   padding: var(--pad-panel);
-  border-radius: var(--radius-lg) var(--radius-lg) 0 var(--radius-lg);   /* unten rechts hängt Create Spot an */
+  border-radius: var(--radius-lg);
   background: var(--st2-surface);
 }
 
@@ -131,14 +130,12 @@ body.spottool-2 .lang-toggle__icon { width: 12px; height: 12px; }
 body.spottool-2 #second-lang-label { display: none; }
 body.spottool-2 .lang-collapse .lang-block { margin-top: calc(var(--pad-panel) - 7.5px); }
 
-/* ---- Fußzeile: links die Sprechdauer (eingerückt wie der Text in der
-        Fläche), die Wortzahl fällt weg. Rechts hängt Create Spot unten an
-        der Fläche: ein Fuß in derselben Farbe rund um den Knopf (zwei
-        Schatten – einer reicht nach oben in die Fläche hinein), links geht
-        er mit einer weichen Kehle in die Unterkante über ---- */
+/* ---- Fußzeile unter der Fläche: links die Sprechdauer (eingerückt wie
+        der Text in der Fläche), die Wortzahl fällt weg; rechts Create Spot
+        (Abstand wie zwischen Titel und Fläche) ---- */
 body.spottool-2 .composer__footer {
-  margin-top: 0;
-  padding: 8px 8px 8px 0;
+  margin-top: 16px;
+  padding: 0;
 }
 
 body.spottool-2 .composer__stats { padding-left: var(--pad-panel); }
@@ -156,30 +153,16 @@ body.spottool-2 .composer__max { display: inline; }
 
 body.spottool-2 #composer-duration strong { color: var(--text-100); }
 
-body.spottool-2 #create-btn,
-body.spottool-2 #create-btn:hover {          /* ohne den Schein beim Darüberfahren – der Fuß bleibt */
-  position: relative;
-  box-shadow: 0 0 0 8px var(--st2-surface), 0 -24px 0 8px var(--st2-surface);
-}
-
-/* Create Spot im Blau der Fläche, weiße Schrift – Knopf und Fuß sind eins;
-   beim Darüberfahren wird der Knopf eine Stufe heller */
+/* Create Spot steht für sich unter der Fläche, im Blau der Fläche mit
+   weißer Schrift; beim Darüberfahren eine Stufe heller, ohne Schein */
 body.spottool-2 #create-btn {
   background: var(--st2-surface);
   color: var(--text-100);
 }
 
-body.spottool-2 #create-btn:hover { background: color-mix(in srgb, rgb(var(--fg)) 7%, var(--dunkelblau)); }
-
-body.spottool-2 #create-btn::before {
-  content: "";
-  position: absolute;
-  top: -8px;                       /* = Unterkante der Fläche */
-  right: calc(100% + 8px);         /* links am Fuß */
-  width: 16px;
-  height: 16px;
-  background: radial-gradient(circle at 0 100%, transparent 15.5px, var(--st2-surface) 16px);
-  pointer-events: none;
+body.spottool-2 #create-btn:hover {
+  background: color-mix(in srgb, rgb(var(--fg)) 7%, var(--dunkelblau));
+  box-shadow: none;
 }
 
 /* ---- Empfänger und KI-Hinweis: leise ganz unten, ohne Box ---- */
@@ -227,7 +210,7 @@ body.spottool-2 .history__toolbar {
 
 body.spottool-2 .history__search {
   height: 40px;
-  padding: 0 var(--pad-panel);     /* Symbol auf der Linie des Kartentexts */
+  padding: 0 var(--pad-panel) 0 calc((40px - 15px) / 2);   /* links so viel Platz wie über und unter dem Symbol */
   gap: 12px;
   border-bottom: none;
   border-radius: var(--radius-lg);  /* dieselbe Rundung wie die Karten */
