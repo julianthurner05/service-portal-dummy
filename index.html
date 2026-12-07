@@ -104,6 +104,13 @@
         <span class="nav-item__dot" title="Unsaved changes"></span>
       </button>
 
+      <!-- Calendar 2: derselbe Calendar mit dem Schalter Week | Recurring -->
+      <button class="nav-item" data-view="calendar2">
+        <svg class="icon"><use href="#i-calendar"/></svg>
+        <span>Calendar 2</span>
+        <span class="nav-item__dot" title="Unsaved changes"></span>
+      </button>
+
       <button class="nav-item" data-view="scheduler-alt">
         <svg class="icon"><use href="#i-gantt"/></svg>
         <span>Scheduler (alt)</span>
@@ -291,6 +298,12 @@ Lebe Smart!</textarea>
               <span class="cal-weekbar__store"><span class="cal-weekbar__app">Announcement Calendar <span class="cal-weekbar__dot">·</span> </span><span id="cal-store-name"></span></span>
               <div class="dropdown cal-store" id="cal-store" hidden></div>
               <span class="cal-weekbar__divider"></span>
+              <!-- nur Calendar 2: was eine Änderung trifft – diese Woche oder jede Woche ab hier -->
+              <div class="cal-mode" id="cal-mode" role="group" aria-label="Edit mode">
+                <button class="cal-mode__btn is-active" data-mode="week" type="button" aria-pressed="true">Week</button>
+                <button class="cal-mode__btn" data-mode="recurring" type="button" aria-pressed="false">Recurring</button>
+              </div>
+              <span class="cal-weekbar__divider cal-mode-divider"></span>
               <button class="cal-week__nav" id="cal-prev" aria-label="Previous week" data-tip="Previous week">
                 <svg class="icon"><use href="#i-chevron-left"/></svg>
               </button>

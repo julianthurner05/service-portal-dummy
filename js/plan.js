@@ -775,9 +775,10 @@ function spotAt(monday, dayI, slot, spotId) {
    werden, und wird sofort in die schon geöffneten Wochen eingetragen.
    override: belegte Slots werden ersetzt statt übersprungen.
    Liefert { placed, skipped } für die schon geöffneten Wochen. */
-function addSeries({ spotId, days, slots, start, end = null, override = false, weekly = [] }) {
-  /* je Spot eine Serie: läuft schon eine, kommt das Neue dort hinein (ihr Ende bleibt) */
-  const cur = runningSeries(spotId, start);
+function addSeries({ spotId, days, slots, start, end = null, override = false, weekly = [], join = true }) {
+  /* je Spot eine Serie: läuft schon eine, kommt das Neue dort hinein (ihr Ende bleibt) –
+     join false (Calendar 2, Recurring): immer eine eigene */
+  const cur = join ? runningSeries(spotId, start) : null;
   if (cur) return updateSeries(cur.id, { ...joinedSchedule(cur, { days, slots, weekly }), end: cur.end, override });
   const r = { id: ++seriesUid, spotId, days, slots, start: dayStart(start), end: end ? dayStart(end) : null, override,
               weekly: cleanWeekly(weekly, days, slots), by: CURRENT_USER, role: currentRole, at: new Date() };
@@ -812,13 +813,15 @@ function addSeries({ spotId, days, slots, start, end = null, override = false, w
    weg (ein verschobener Slot verschwindet dann). Ein Slot, der schon lief
    und dabei übersprungen wurde (belegt), bleibt, wie er ist.
    Liefert keep / remove (Slot-IDs), place ({ day, slot }), conflict
-   ({ id, day, slot } – dort steht ein anderer Spot) und drop (Ausnahmen). */
-function seriesPlan(monday, old, next, spotId) {
+   ({ id, day, slot } – dort steht ein anderer Spot) und drop (Ausnahmen).
+   from: Stichtag – Tage davor bleiben, wie sie sind (Calendar 2, Recurring). */
+function seriesPlan(monday, old, next, spotId, from = null) {
   const out = { keep: [], remove: [], place: [], conflict: [], drop: [] };
   const items = weekItems(monday);
   const dates = weekDates(monday);
   const played = it => it.slot < playedSlots(dates[it.day]);
   dates.slice(0, CAL_DAYS).forEach((date, di) => {
+    if (from && dayStart(date) < from) return;
     const done = playedSlots(date);
     const was = old && seriesOn(old, date, di) ? daySlots(old, di) : [];
     const is = seriesOn(next, date, di) ? daySlots(next, di) : [];
@@ -847,30 +850,41 @@ function seriesPlan(monday, old, next, spotId) {
 /* Bearbeiten gilt ab heute: lief die Serie schon, bleibt ihr bisheriger
    Teil als eigene, abgeschlossene Serie bis gestern stehen – vergangene
    Wochen (auch noch nicht geöffnete) sehen weiter so aus, wie sie gespielt
-   haben */
-function splitSeries(r) {
+   haben. Mit einem späteren Stichtag (cut, Calendar 2: die gezeigte Woche)
+   läuft der bisherige Teil bis zum Vortag normal weiter. */
+function splitSeries(r, cut = null) {
   const today = dayStart(new Date());
-  if (r.start >= today) return;
-  const yesterday = new Date(today);
-  yesterday.setDate(today.getDate() - 1);
-  const ahead = x => parseDate(x.date) >= today || (x.to && parseDate(x.to.date) >= today);
-  const copy = { ...copySeries(r), id: ++seriesUid, end: r.end && r.end < yesterday ? r.end : yesterday, past: true };
+  const from = cut && cut > today ? cut : today;
+  if (r.start >= from) return;
+  const before = new Date(from);
+  before.setDate(from.getDate() - 1);
+  const ahead = x => parseDate(x.date) >= from || (x.to && parseDate(x.to.date) >= from);
+  const copy = { ...copySeries(r), id: ++seriesUid, end: r.end && r.end < before ? r.end : before };
+  if (from <= today) copy.past = true;
   copy.except = copy.except.filter(x => !ahead(x));
   r.except = (r.except || []).filter(ahead);
-  r.start = today;
+  r.start = from;
   userSeries.splice(userSeries.indexOf(r), 0, copy);
   weeks.forEach((items, key) => {
     const dates = weekDates(parseDate(key));
-    items.forEach(it => { if (it.seriesId === r.id && dates[it.day] < today) it.seriesId = copy.id; });
+    items.forEach(it => { if (it.seriesId === r.id && dates[it.day] < from) it.seriesId = copy.id; });
   });
 }
 
+/* Stichtag für „ab hier“: frühestens heute */
+const cutFrom = from => {
+  const today = dayStart(new Date());
+  return from && dayStart(from) > today ? dayStart(from) : null;
+};
+
 /* Serie bearbeiten (Tage, Uhrzeiten, Ende, wöchentliche Ausnahmen) – gilt ab jetzt: Gespieltes bleibt,
    in den geöffneten Wochen kommt nur der Unterschied dazu bzw. weg (seriesPlan);
-   Ausnahmen bleiben, solange es ihren Slot noch gibt */
-function updateSeries(seriesId, { days, slots, end = null, override = false, weekly = [] }) {
+   Ausnahmen bleiben, solange es ihren Slot noch gibt. from (Calendar 2,
+   Recurring): erst ab diesem Tag, die Wochen davor bleiben, wie sie sind */
+function updateSeries(seriesId, { days, slots, end = null, override = false, weekly = [] }, from = null) {
   const r = userSeries.find(x => x.id === seriesId);
   if (!r) return { placed: 0, skipped: 0 };
+  const cut = cutFrom(from);
   const next = { days: [...days], slots: [...slots], start: r.start, end: end ? dayStart(end) : null, weekly: cleanWeekly(weekly, days, slots) };
   const sorted = list => [...list].sort((a, b) => a - b).join();
   if (next.days.join() === r.days.join() && sorted(next.slots) === sorted(r.slots) && +(next.end || 0) === +(r.end || 0)
@@ -886,7 +900,7 @@ function updateSeries(seriesId, { days, slots, end = null, override = false, wee
   };
   weeks.forEach((items, key) => {
     const monday = parseDate(key);
-    const p = seriesPlan(monday, r, next, r.spotId);
+    const p = seriesPlan(monday, r, next, r.spotId, cut);
     const gone = new Set(p.remove);
     for (let i = items.length - 1; i >= 0; i--) if (gone.has(items[i].id)) items.splice(i, 1);
     if (p.drop.length) r.except = r.except.filter(x => !p.drop.includes(x));
@@ -896,10 +910,36 @@ function updateSeries(seriesId, { days, slots, end = null, override = false, wee
       if (!put(monday, day, slot)) skipped++;
     });
   });
-  splitSeries(r);
+  splitSeries(r, cut);
   Object.assign(r, { days: next.days, slots: next.slots, end: next.end, weekly: next.weekly, override: r.override || override });
   emitPlanChange('week');
   return { placed, skipped };
+}
+
+/* Serie ab einem Tag beenden (Calendar 2, Recurring: ihr letzter Slot im
+   Muster ist raus) – davor bleibt alles; beginnt sie erst dort, fällt sie
+   ganz weg. Gespieltes bleibt stehen, gehört dann aber zu keiner Serie mehr. */
+function endSeries(seriesId, from) {
+  const r = userSeries.find(x => x.id === seriesId);
+  if (!r) return;
+  const cut = cutFrom(from) || dayStart(new Date());
+  const before = new Date(cut);
+  before.setDate(cut.getDate() - 1);
+  if (r.start >= cut) userSeries.splice(userSeries.indexOf(r), 1);
+  else {
+    r.end = r.end && r.end < before ? r.end : before;
+    r.except = (r.except || []).filter(x => parseDate(x.date) < cut);
+  }
+  weeks.forEach((items, key) => {
+    const dates = weekDates(parseDate(key));
+    for (let i = items.length - 1; i >= 0; i--) {
+      const it = items[i];
+      if (it.seriesId !== r.id || dates[it.day] < cut) continue;
+      if (it.slot < playedSlots(dates[it.day])) { delete it.seriesId; Object.assign(it, { by: r.by, role: r.role, at: r.at }); }
+      else items.splice(i, 1);
+    }
+  });
+  emitPlanChange('week');
 }
 
 /* Gespielt: vergangene Tage ganz, heute alle Slots bis zur aktuellen Uhrzeit

@@ -302,7 +302,7 @@ function createPlayer({ playBtn, slider, timeEl = null, duration = 9, resetOnSto
    SpotTool (Spots erstellen) und Calendar (Spots einplanen) – die
    Creation History rechts gehört nur zum SpotTool. Die aktuelle Unterseite
    steht im Hash (#akm …), so bleibt man beim Neuladen, wo man war */
-const VIEWS = ['home', 'spot-creation', 'calendar', 'scheduler-alt', 'calendar-alt', 'akm', 'channel', 'account'];
+const VIEWS = ['home', 'spot-creation', 'calendar', 'calendar2', 'scheduler-alt', 'calendar-alt', 'akm', 'channel', 'account'];
 
 function viewFromUrl() {
   const view = location.hash.slice(1);
@@ -317,7 +317,7 @@ function showView(view) {
   navItems.forEach(n => n.classList.toggle('is-active', n.dataset.view === view));
 
   const isCreation = view === 'spot-creation';
-  const isCalendar = view === 'calendar';
+  const isCalendar = view === 'calendar' || view === 'calendar2';   /* Calendar 2: derselbe Calendar mit Week | Recurring */
   const isHome     = view === 'home';
 
   creationView.hidden = !isCreation;
@@ -335,7 +335,7 @@ function showView(view) {
     if (!v.hidden && !frame.src) frame.src = frame.dataset.src;
   });
   document.body.classList.toggle('view-calendar', isCalendar);   /* vor dem Rendern – der Calendar misst den Innenabstand */
-  if (isCalendar) renderCalendar();
+  if (isCalendar) showCalendar(view === 'calendar2');
   else if (typeof closeLibrary === 'function') closeLibrary();
   if (isHome) renderHome();
   document.body.classList.toggle('no-history', !isCreation);
