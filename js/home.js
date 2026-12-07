@@ -7,7 +7,6 @@ const homeNext   = document.getElementById('home-next');
 const homeChart  = document.getElementById('home-chart');
 const homeLast   = document.getElementById('home-last');
 const homeDate   = document.getElementById('home-date');
-const homeTodayCount = document.getElementById('home-today-count');
 const homeWeekTotal  = document.getElementById('home-week-total');
 
 /* ---- Abo: Standard-Abos haben 20, 30 oder 40 Spots im Monat – der
@@ -54,7 +53,6 @@ function renderHome() {
   const week = weekDates(mondayOf(now));
   const perDayList = week.map(date => announcementsOn(date));
   const perDay = perDayList.map(list => list.length);
-  const weekTotal = perDay.reduce((a, b) => a + b, 0);
   const todayIdx = dayIdx(now);
 
   const nowMin = now.getHours() * 60 + now.getMinutes();
@@ -67,25 +65,22 @@ function renderHome() {
   const pct = n => Math.round(Math.min(n, cap) / cap * 100);
   const quotaState = q.played > cap ? ' is-over' : q.played + q.ahead > cap ? ' is-tight' : '';
 
-  /* die Kachel selbst ist die Leiste: gespielt füllt sie von links, das
-     noch Eingeplante (bis Monatsende) heller dahinter */
+  /* oben das Label, unten „15 of 20“ mit der Leiste darunter */
   homeStats.innerHTML = `
     <div class="home-stat home-stat--quota${quotaState}">
-      <span class="home-quota__ahead" style="width:${pct(q.played + q.ahead)}%" aria-hidden="true"></span>
-      <span class="home-quota__played" style="width:${pct(q.played)}%" aria-hidden="true"></span>
       <p class="home-stat__label">Spots played in ${now.toLocaleDateString('en-GB', { month: 'long' })}</p>
-      <p class="home-stat__value">${q.played}<span class="home-stat__of">of ${cap}</span></p>
+      <div>
+        <p class="home-stat__value">${q.played} <span class="home-stat__of">of ${cap}</span></p>
+        <div class="home-quota" role="img" aria-label="${q.played} of ${cap}">
+          <span class="home-quota__played" style="width:${pct(q.played)}%"></span>
+          <span class="home-quota__ahead" style="width:${pct(q.played + q.ahead) - pct(q.played)}%"></span>
+        </div>
+      </div>
     </div>`;
 
-  /* ---- Up next ---- */
-  if (upcoming.length) {
-    const diff = minutesOf(upcoming[0].time) - nowMin;
-    homeTodayCount.textContent = diff === 0 ? 'playing now' : `next in ${diff} min · ${todayAll.length} today`;
-  } else {
-    homeTodayCount.textContent = `${todayAll.length} today`;
-  }
+  /* ---- Up next: am Desktop so viele, wie in die Karte passen (home.css) ---- */
   homeNext.innerHTML = upcoming.length
-    ? upcoming.slice(0, 5).map(x => `
+    ? upcoming.slice(0, 12).map(x => `
         <div class="home-next__row">
           <span class="home-next__time">${x.time}</span>
           <span class="home-next__dot" style="background:${catColor(x.at.category)}"></span>
@@ -93,13 +88,14 @@ function renderHome() {
         </div>`).join('')
     : '<p class="home-empty">Nothing more scheduled for today.</p>';
 
-  /* ---- Chart ---- */
-  homeWeekTotal.textContent = `${weekTotal} announcements`;
-  const max = Math.max(1, ...perDay);
-  homeChart.innerHTML = week.map((date, i) => `
+  /* ---- Chart: Montag bis Samstag, ohne Sonntag ---- */
+  const shown = perDay.slice(0, 6);
+  homeWeekTotal.textContent = `${shown.reduce((a, b) => a + b, 0)} announcements`;
+  const max = Math.max(1, ...shown);
+  homeChart.innerHTML = shown.map((n, i) => `
     <div class="home-bar${i === todayIdx ? ' home-bar--today' : ''}">
-      <span class="home-bar__count">${perDay[i] || ''}</span>
-      <div class="home-bar__track"><div class="home-bar__fill" style="height:${Math.max(4, Math.round(perDay[i] / max * 100))}%"></div></div>
+      <span class="home-bar__count">${n || ''}</span>
+      <div class="home-bar__track"><div class="home-bar__fill" style="height:${Math.max(4, Math.round(n / max * 100))}%"></div></div>
       <span class="home-bar__label">${DAYS[i]}</span>
     </div>`).join('');
 

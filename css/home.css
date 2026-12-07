@@ -3,7 +3,6 @@
    ================================================================ */
 .home-view {
   width: 100%;
-  max-width: 1120px;
   align-self: flex-start;          /* wächst mit dem Inhalt – so bleibt unten die Luft des .main-Paddings */
   min-height: 100%;
   display: flex;
@@ -49,37 +48,33 @@
   color: var(--text-40);
 }
 
+/* „15 of 20“ in einer Größe – die Zahl hell, der Rest gedämpft */
 .home-stat__value {
-  font-size: 26px;
-  line-height: 1.1;
-}
-
-/* Kontingent: dieselbe Fläche wie die Karten darunter – und selbst die
-   Leiste: gespielt füllt sie von links, noch eingeplant heller dahinter */
-.home-stat--quota { position: relative; overflow: hidden; background: var(--white-3); }
-.home-stat--quota > p { position: relative; }
-
-.home-quota__played,
-.home-quota__ahead {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 0;
-  pointer-events: none;
-}
-.home-quota__played { background: var(--white-10); }
-.home-quota__ahead  { background: var(--white-3); }
-
-.home-stat__of {
-  margin-left: 8px;
   font-size: var(--fs-base);
   letter-spacing: var(--ls-base);
-  color: var(--text-40);
 }
 
+.home-stat__of { color: var(--text-40); }
+
+/* Kontingent: dieselbe Fläche wie die Karten darunter; die Leiste zeigt
+   gespielt (voll) und bis Monatsende noch eingeplant (heller) */
+.home-stat--quota { background: var(--white-3); }
+
+.home-quota {
+  margin-top: 10px;
+  height: 4px;
+  display: flex;
+  border-radius: 2px;
+  background: var(--white-10);
+  overflow: hidden;
+}
+
+.home-quota__played { background: var(--nav-active); }
+.home-quota__ahead  { background: var(--white-25); }
+
 /* wird es knapp, zeigt sich das am noch Eingeplanten; drüber: rot */
-.home-stat--quota.is-tight .home-quota__ahead { background: color-mix(in srgb, var(--gelb-soft) 22%, transparent); }
-.home-stat--quota.is-over .home-quota__played { background: color-mix(in srgb, var(--fehler-text) 40%, transparent); }
+.home-stat--quota.is-tight .home-quota__ahead { background: var(--gelb-soft); }
+.home-stat--quota.is-over .home-quota__played { background: var(--fehler-text); }
 
 /* Karten */
 .home-grid {
@@ -135,6 +130,7 @@
   align-items: center;
   gap: 12px;
   height: 40px;
+  flex-shrink: 0;
   border-top: var(--hair-w) solid rgba(var(--fg), var(--hair-a-menu));
 }
 
@@ -169,7 +165,7 @@
 .home-chart {
   flex: 1;
   display: grid;
-  grid-template-columns: repeat(7, 1fr);
+  grid-template-columns: repeat(6, 1fr);
   gap: 10px;
   align-items: end;
   min-height: 132px;
@@ -187,7 +183,8 @@
 
 .home-bar__track {
   width: 100%;
-  height: 100px;
+  flex: 1;                         /* wächst mit der Karte */
+  min-height: 100px;
   display: flex;
   align-items: flex-end;
 }
@@ -236,6 +233,18 @@
   gap: 18px;
 }
 
+/* Desktop: das Dashboard füllt den Bereich ganz – unter dem Kontingent
+   teilen sich die zwei Kartenreihen die übrige Höhe (auto-Reihen werden
+   gestreckt; passt nicht alles, scrollt die Seite wie bisher). Up next zeigt
+   so viele ganze Zeilen, wie in seine Karte passen (was nicht passt, bricht
+   in eine unsichtbare zweite Spalte um) */
+@media (min-width: 981px) {
+  .home-grid { flex: 1; grid-template-rows: min-content auto auto; }
+  .home-next { flex: 1 1 0; min-height: 120px; flex-wrap: wrap; overflow: hidden; }
+  .home-next__row { width: 100%; }
+}
+
 @media (max-width: 980px) {
   .home-grid { grid-template-columns: 1fr; }
+  .home-next__row:nth-child(n+6) { display: none; }
 }
