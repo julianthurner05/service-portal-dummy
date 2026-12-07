@@ -32,8 +32,19 @@
   gap: 16px;
 }
 
-/* Charakter: ohne Schrittnummer, Innenabstand wie die Karten im Dashboard */
-.cb-card--charakter { padding: var(--pad-panel); }
+/* Charakter: ohne Schrittnummer, Innenabstand wie die Karten im Dashboard.
+   So hoch wie Klangraum (beide Zeilen 1fr), der Titel oben, die Regler unten
+   (space-between wie im Dashboard) */
+.cb-card--charakter {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: var(--pad-panel);
+}
+
+@media (min-width: 601px) {
+  .cb-pair { grid-auto-rows: 1fr; }
+}
 
 .cb-card__title {
   display: flex;
@@ -87,14 +98,17 @@
 .cb-group + .cb-group { margin-top: 36px; }   /* zwischen den Gruppen deutlich mehr Luft als in ihnen */
 .cb-spektren { display: flex; flex-direction: column; gap: 8px; }
 
-/* ---- Pill-Regler im Stil der Website: die ganze Zeile ist die Bahn, der
-        Griff ein kurzer Strich, die Beschriftungen stehen leise im Feld; ohne
-        Linienraster. Darüber liegt ein unsichtbarer Range-Input für Maus,
-        Touch und Tastatur. --p (0 … 1) setzt channel.js. ---- */
+/* ---- Pill-Regler im Stil der Website: die ganze Zeile ist das Feld, der
+        Griff ein kurzer Strich, die Beschriftungen stehen leise im Feld.
+        Darüber liegt ein unsichtbarer Range-Input für Maus, Touch und
+        Tastatur. --p (0 … 1) setzt channel.js. --rand ist der Weg vom
+        Feldrand bis zur Bahn: bei Energie 0 (Griff und Füllung laufen bis an
+        den Rand), bei Gegensatzpaaren endet die Bahn vor der Schrift ---- */
 .cb-pill {
   --p: 0.5;
-  --inset: 1px;                              /* halber Griff: der erste/letzte Wert liegt am Rand */
-  --bahn: calc(100% - 2 * var(--inset));
+  --rand: 0px;
+  --inset: 1px;                              /* halber Griff */
+  --bahn: calc(100% - 2 * var(--rand) - 2 * var(--inset));
   position: relative;
   height: 48px;
   border-radius: var(--radius-md);
@@ -111,7 +125,7 @@
   top: 0;
   bottom: 0;
   left: 0;
-  width: calc(var(--inset) + var(--bahn) * var(--p));
+  width: calc(var(--rand) + var(--inset) + var(--bahn) * var(--p));
   background: var(--white-6);
   pointer-events: none;
 }
@@ -120,7 +134,7 @@
 .cb-pill__thumb {
   position: absolute;
   top: 50%;
-  left: calc(var(--inset) + var(--bahn) * var(--p));
+  left: calc(var(--rand) + var(--inset) + var(--bahn) * var(--p));
   width: 2px;
   height: 20px;
   margin: -10px 0 0 -1px;
@@ -151,12 +165,15 @@
 .cb-pill__pol--rechts { left: auto; right: 16px; }
 .cb-pill__pol.is-on { color: var(--text-100); }
 
-/* unsichtbarer Input über der ganzen Zeile; sein Griff ist so breit wie
-   der Strich (2 × --inset), damit Zeiger und Strich exakt übereinstimmen */
+/* unsichtbarer Input über der Bahn; sein Griff ist so breit wie der Strich
+   (2 × --inset), damit Zeiger und Strich exakt übereinstimmen */
 .cb-pill__input {
   position: absolute;
-  inset: 0;
-  width: 100%;
+  top: 0;
+  bottom: 0;
+  left: var(--rand);
+  right: var(--rand);
+  width: auto;
   height: 100%;
   margin: 0;
   opacity: 0;
@@ -175,10 +192,27 @@
 .cb-pill__input::-moz-range-track { height: 100%; background: transparent; }
 .cb-pill__input::-moz-range-thumb { width: calc(2 * var(--inset)); height: 48px; border: 0; background: transparent; }
 
-/* Gegensatzpaare: Füllung von der Mitte zum Griff */
+/* Gegensatzpaare: die Bahn beginnt 16 px hinter der Beschriftung und endet
+   16 px vor der Beschriftung gegenüber. --pol-w ist die breiteste Beschriftung
+   der Karte (channel.js), so liegen Mitte und Striche in allen Reglern einer
+   Karte übereinander. Füllung von der Mitte zum Griff */
+.cb-pill--bipolar { --rand: calc(16px + var(--pol-w, 110px) + 16px); }
+
 .cb-pill--bipolar .cb-pill__fill {
-  left: calc(var(--inset) + var(--bahn) * min(var(--p), 0.5));
+  left: calc(var(--rand) + var(--inset) + var(--bahn) * min(var(--p), 0.5));
   width: calc(var(--bahn) * max(var(--p) - 0.5, 0.5 - var(--p)));
+}
+
+/* leichte Linealstriche alle 5 %, nur über der Bahn */
+.cb-pill--bipolar::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(var(--rand) + var(--inset));
+  width: calc(var(--bahn) + 1px);
+  background: repeating-linear-gradient(to right, var(--white-6) 0 1px, transparent 1px 5%);
+  pointer-events: none;
 }
 
 /* Energie: die Füllung nimmt die Farbe der Stufe an */
@@ -454,8 +488,12 @@
 
 /* Handy (Kacheln: base.css) */
 @media (max-width: 600px) {
-  .cb-pill__pol { left: 12px; }
-  .cb-pill__pol--rechts { left: auto; right: 12px; }
+  /* Gegensatzpaare: für die Bahn ist neben der Schrift kein Platz, die
+     Beschriftungen stehen unter dem Feld an den Enden der Bahn */
+  .cb-pill--bipolar { --rand: 12px; overflow: visible; margin-bottom: 28px; }   /* Platz wie unter Energie */
+  .cb-group { display: flow-root; }   /* der Abstand fällt nicht mit dem der nächsten Gruppe zusammen */
+  .cb-pill--bipolar .cb-pill__pol { top: calc(100% + 8px); left: var(--rand); translate: none; }
+  .cb-pill--bipolar .cb-pill__pol--rechts { left: auto; right: var(--rand); }
   .cb-card { padding: 22px 18px 24px; }
   .cb-channel { padding: 20px 18px; }
   .cb-channel__cover { width: 76px; height: 76px; }

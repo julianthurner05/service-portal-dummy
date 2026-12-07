@@ -376,6 +376,18 @@ CB_SPEKTREN.forEach(([links, rechts], i) => {
   cbCharakterEl.appendChild(row);
 });
 
+/* Gegensatzpaare: die Bahn endet vor der Schrift. Die breiteste Beschriftung
+   einer Karte gibt als --pol-w den Abstand vor, links und rechts gleich.
+   Gemessen wird, sobald die Beschriftungen sichtbar sind oder die Schrift lädt */
+const cbPolBreite = new ResizeObserver(() => {
+  document.querySelectorAll('.cb-card').forEach(card => {
+    const breite = Math.max(0, ...[...card.querySelectorAll('.cb-pill__pol')]
+      .map(p => Math.ceil(p.getBoundingClientRect().width)));
+    if (breite) card.style.setProperty('--pol-w', `${breite}px`);
+  });
+});
+document.querySelectorAll('.cb-pill__pol').forEach(p => cbPolBreite.observe(p));
+
 /* rechts: der Channel – Dummy-Vorhören, Details aufklappbar */
 const cbPlayer = createPlayer({ playBtn: $cb('cb-play'), slider: $cb('cb-slider'), timeEl: $cb('cb-time'), duration: 30 });
 
