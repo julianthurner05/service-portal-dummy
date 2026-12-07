@@ -226,7 +226,9 @@ function renderHome() {
 
   /* ---- gewählter Store ---- */
   document.getElementById('home-location').textContent = currentStore.name;
-  document.getElementById('home-hours').textContent = storeHoursLabel();
+  /* umbrechen nur nach einem Punkt, nie innerhalb eines Tages */
+  document.getElementById('home-hours').textContent = storeHoursLabel()
+    .split(' · ').map(t => t.replaceAll(' ', '\u00A0')).join('\u00A0· ');
   document.getElementById('home-quiet').textContent = quietHoursLabel();
   document.getElementById('home-subscription').textContent = `${SUBSCRIPTION_SPOTS} spots per month`;
 

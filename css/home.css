@@ -113,30 +113,26 @@
 .home-stat--quota.is-tight .home-quota__ahead { background: var(--gelb-soft); }
 .home-stat--quota.is-over .home-quota__played { background: var(--fehler-text); }
 
-/* Zwei Spalten wie die Bereiche in der Navigation: links Text-to-Store
-   (Kontingent, Up next, This week), rechts Music Service (Now playing,
-   Playlist, Store); oben je das Label wie in der Sidebar, bündig mit dem
-   Text in den Karten */
+/* Drei Spalten, je ein leichtes Feld statt einer Überschrift: Text-to-Store
+   (Kontingent, Up next, This week), Music Service (Now playing, Playlist)
+   und Allgemeines (Store). Die Karten liegen auf dem Feld, so heben sie
+   sich etwas heller ab; das Feld ist um seinen Innenabstand runder. Music
+   ist etwas breiter, damit über zwei Stunden „Quiet hour“ passt, Store so
+   breit, dass die Öffnungszeiten in eine Zeile passen (bei 1440 px) */
 .home-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr) minmax(0, 1.1fr);
   gap: 14px;
 }
 
-/* je Spalte: Label, Kachel, zwei Karten */
 .home-col {
   min-width: 0;
-  display: grid;
-  align-content: start;
-  gap: 14px;
-}
-
-.home-col__label {
-  padding: 0 var(--pad-panel);
-  font-size: var(--fs-section);
-  letter-spacing: var(--ls-section);
-  font-weight: 400;
-  color: var(--text-25);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px;
+  background: var(--white-3);
+  border-radius: calc(var(--radius-lg) + 8px);
 }
 
 /* Karten */
@@ -313,20 +309,26 @@
 .home-course__bar.is-now,
 .home-course__pause.is-now { background: var(--nav-active); }
 
-/* Desktop: das Dashboard füllt den Bereich ganz. Beide Spalten liegen auf
-   denselben vier Zeilen (Subgrid), so schließen Kacheln und Karten links und
-   rechts auf gleicher Höhe ab; die zwei Kartenzeilen teilen sich die übrige
-   Höhe, Store bleibt mindestens so hoch wie sein Inhalt (passt nicht alles,
-   scrollt die Seite wie bisher). Up next sitzt wie Store unten in der Karte;
-   ist sie zu niedrig für fünf Zeilen, zeigt es weniger, nur ganze (was nicht
-   passt, bricht in eine unsichtbare zweite Spalte um). Die Playlist-Balken
-   werden mit der Karte niedriger, höchstens 150px, mindestens 64px */
+/* Desktop: das Dashboard füllt den Bereich ganz, die Felder reichen bis
+   unten; in jedem Feld teilen sich die Karten unter der Kachel die übrige
+   Höhe (passt nicht alles, scrollt die Seite wie bisher). Up next sitzt wie
+   Store unten in der Karte; ist sie zu niedrig für fünf Zeilen, zeigt es
+   weniger, nur ganze (was nicht passt, bricht in eine unsichtbare zweite
+   Spalte um). Die Playlist-Balken wachsen mit der Karte, mindestens 64px */
+/* Store: wird die Spalte zu schmal, brechen die Werte um statt abgeschnitten
+   zu werden */
+.home-store .acc-row__value {
+  padding: 10px 0;
+  white-space: normal;
+  text-wrap: balance;
+}
+
 @media (min-width: 981px) {
-  .home-grid { flex: 1; grid-template-rows: min-content min-content auto auto; }
-  .home-col { grid-row: span 4; grid-template-rows: subgrid; }
+  .home-grid { flex: 1; }
+  .home-col > .home-card { flex: 1 1 0; }
   .home-next { flex: 1 1 0; min-height: 120px; flex-wrap: wrap; justify-content: flex-end; overflow: hidden; }
   .home-next__row { width: 100%; }
-  .home-course { flex: 1 1 0; min-height: 120px; }
+  .home-course { flex: 1 1 0; min-height: 120px; grid-template-rows: auto minmax(64px, 1fr) auto; }
 }
 
 @media (max-width: 980px) {
