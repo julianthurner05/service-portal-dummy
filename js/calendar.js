@@ -74,6 +74,16 @@ function showCalendar(v2) {
   calendarView.dataset.variant = variant;
   setCalMode('week', false);
   renderCalendar();
+  scrollToNow();
+}
+
+/* aktuelle Woche geöffnet (Menü, Today): die Jetzt-Linie ins Bild holen –
+   nach dem Layout, am Handy auch seitlich zur heutigen Spalte */
+function scrollToNow() {
+  requestAnimationFrame(() => {
+    const line = calGrid.querySelector('.cal-now');
+    if (line && !calendarView.hidden) line.scrollIntoView({ block: 'center', inline: 'center' });
+  });
 }
 
 function setCalMode(mode, render = true) {
@@ -130,11 +140,22 @@ function timeColumn() {
   return html + '</div></div>';
 }
 
+/* Wochenlabel in der Leiste: Zeitraum, dahinter blass die Kalenderwoche.
+   Jahr und Woche in eigenen Spans – am Handy fallen sie weg (calendar.css) */
 function weekRangeLabel(days) {
   const first = days[0], last = days[days.length - 1];
-  return first.getMonth() === last.getMonth()
-    ? `${MONTH_SHORT[first.getMonth()]} ${first.getDate()} – ${last.getDate()}, ${last.getFullYear()}`
-    : `${MONTH_SHORT[first.getMonth()]} ${first.getDate()} – ${MONTH_SHORT[last.getMonth()]} ${last.getDate()}, ${last.getFullYear()}`;
+  const range = first.getMonth() === last.getMonth()
+    ? `${MONTH_SHORT[first.getMonth()]} ${first.getDate()} – ${last.getDate()}`
+    : `${MONTH_SHORT[first.getMonth()]} ${first.getDate()} – ${MONTH_SHORT[last.getMonth()]} ${last.getDate()}`;
+  return `${range}<span class="cal-week__year">, ${last.getFullYear()}</span><span class="cal-week__kw">CW ${isoWeek(first)}</span>`;
+}
+
+/* Kalenderwoche nach ISO 8601: die Woche mit dem ersten Donnerstag des Jahres ist KW 1 */
+function isoWeek(d) {
+  const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+  t.setUTCDate(t.getUTCDate() + 4 - (t.getUTCDay() || 7));        /* Donnerstag derselben Woche */
+  const yearStart = new Date(Date.UTC(t.getUTCFullYear(), 0, 1));
+  return Math.ceil(((t - yearStart) / 86400000 + 1) / 7);
 }
 
 /* Slots, die schon gespielt haben (playedSlots, plan.js), sind nur noch zum Nachsehen */
@@ -142,12 +163,14 @@ let playedMark = '';                   /* Stand beim letzten Aufbau – ändert 
 
 function renderCalendar() {
   litSpot = null;
+  hideNameTip();
   rememberWeek(calWeekStart);
   calendarView.classList.toggle('is-viewer', !canEdit());
   calendarView.classList.toggle('is-recurring', inRecurring());
   if (!canEdit()) closeLibrary();
   const days = calWeekDays(calWeekStart);
-  calRange.textContent = inRecurring() ? patternLabel() : weekRangeLabel(days);
+  if (inRecurring()) calRange.textContent = patternLabel();
+  else calRange.innerHTML = weekRangeLabel(days);
   /* Recurring: nicht vor die aktuelle Woche */
   calPrev.disabled = inRecurring() && calWeekStart <= calWeekOf(new Date());
 
@@ -204,7 +227,8 @@ function weekGridHtml(days, today) {
         const editable = !past && canEditItem(it);
         const st = past ? entryAt(spot, date, s) : { name: entryName(spot), spot: entrySpot(spot), category: spot.category };
         const mark = ghosts && !past ? weekMark(it, date) : '';
-        html += `<div class="cal-slot cal-slot--spot cal-item${pastCls}${st.spot ? '' : ' is-empty'}${mark ? ` is-${mark}` : ''}"${editable ? ' draggable="true"' : ''} data-id="${it.id}" data-spot="${spot.id}" style="${catStyle(st.category)}">
+        /* per Tastatur erreichbar wie per Klick (Enter öffnet das Feld) – Gespieltes nicht */
+        html += `<div class="cal-slot cal-slot--spot cal-item${pastCls}${st.spot ? '' : ' is-empty'}${mark ? ` is-${mark}` : ''}"${editable ? ' draggable="true"' : ''}${past ? '' : ' tabindex="0" role="button"'} data-id="${it.id}" data-spot="${spot.id}" style="${catStyle(st.category)}">
             <div class="cal-slot__inner"></div>
             <span class="cal-item__label">${escapeHtml(st.name)}</span>
             ${editable ? `<button class="cal-item__x" data-x="${it.id}" aria-label="Remove slot" type="button">${icon('x')}</button>` : ''}
@@ -345,7 +369,7 @@ function patternGridHtml() {
         const r = !p.draft && userSeries.find(x => x.id === p.seriesId);
         /* offenes Feld: nur seine Slots lassen sich ziehen und wegnehmen */
         const editable = p.draft ? drafting : !repeat && canEditEntry(r);
-        html += `<div class="cal-slot cal-slot--spot cal-item${entrySpot(spot) ? '' : ' is-empty'}${p.draft ? ' is-target' : ''}${p.conflict ? ' is-conflict' : ''}"${editable ? ' draggable="true"' : ''} data-pat="${di}:${s}" data-series="${p.seriesId}" data-spot="${spot.id}" style="${catStyle(spot.category)}">
+        html += `<div class="cal-slot cal-slot--spot cal-item${entrySpot(spot) ? '' : ' is-empty'}${p.draft ? ' is-target' : ''}${p.conflict ? ' is-conflict' : ''}"${editable ? ' draggable="true"' : ''} tabindex="0" role="button" data-pat="${di}:${s}" data-series="${p.seriesId}" data-spot="${spot.id}" style="${catStyle(spot.category)}">
             <div class="cal-slot__inner"></div>
             <span class="cal-item__label">${escapeHtml(entryName(spot))}</span>
             ${editable ? `<button class="cal-item__x" aria-label="Remove slot" type="button">${icon('x')}</button>` : ''}
@@ -430,13 +454,13 @@ function patternRemove({ seriesId, spotId, day, slot }, scope) {
     sets.set(DAYS[day], (sets.get(DAYS[day]) || []).filter(s => s !== slot));
     setPattern(r, sets);
     renderCalendar();
-    showToast('success', `“${name}” no longer runs ${onDays(day, slot)}, from ${when}.`);
+    toastWithUndo(`“${name}” no longer runs ${onDays(day, slot)}, from ${when}.`);
     return;
   }
   const cut = patternFrom();
   removeSpotSlots(spotId, 'from', mondayOf(cut), dayIdx(cut), sameDay(cut, new Date()) ? playedSlots(cut) : 0);
   renderCalendar();
-  showToast('success', `“${name}” removed from ${when} on.`);
+  toastWithUndo(`“${name}” removed from ${when} on.`);
 }
 
 /* Tageszeile und Liste docken direkt unter der (sticky) Kopfzeile an. Sticky-
@@ -466,7 +490,7 @@ function trayItem(s, expired) {
   const tag = empty ? '<span class="cal-tray__end">Empty</span>'
     : end ? `<span class="cal-tray__end${spotEndsSoon(s) ? ' is-soon' : ''}">until ${end.getDate()} ${MONTH_SHORT[end.getMonth()]}</span>` : '';
   return `
-  <div class="cal-tray__item${expired ? ' is-expired' : ''}${empty ? ' is-empty' : ''}${tag ? ' has-end' : ''}" draggable="${canPlaceSpot(s) ? 'true' : 'false'}" data-spot="${s.id}" style="${catStyle(s.category)}">
+  <div class="cal-tray__item${expired ? ' is-expired' : ''}${empty ? ' is-empty' : ''}${tag ? ' has-end' : ''}" draggable="${canPlaceSpot(s) ? 'true' : 'false'}" tabindex="0" role="button" data-spot="${s.id}" style="${catStyle(s.category)}">
     <span class="cal-item__label">${escapeHtml(entryName(s))}</span>
     ${tag}
     ${canEdit() ? `<button class="cal-tray__x" aria-label="Remove" type="button">${icon('x')}</button>` : ''}
@@ -474,6 +498,7 @@ function trayItem(s, expired) {
 }
 
 function renderTray() {
+  if (nameTipFor && calTray.contains(nameTipFor)) hideNameTip();
   const all = paletteSpots();
   const expired = all.filter(isSpotExpired);
   const list = all.filter(s => !expired.includes(s));
@@ -536,7 +561,7 @@ async function askRemoveSchedule(spot) {
   recordUndo();
   removeSchedule(spot.id);
   renderCalendar();
-  showToast('success', `“${name}” removed.`);
+  toastWithUndo(`“${name}” removed.`);
 }
 
 /* ---- Hover: alle Slots desselben Spots leuchten auf – auch beim Zeigen
@@ -564,6 +589,48 @@ calTrayList.addEventListener('mouseover', e => {
   setLit(item ? item.dataset.spot : null);
 });
 calTrayList.addEventListener('mouseleave', () => setLit(null));
+
+/* ---- Abgeschnittene Namen (Slot, Liste): beim Zeigen und bei
+   Tastaturfokus ein Tooltip mit dem vollen Namen (wie [data-tip]) ---- */
+const nameTip = document.createElement('div');
+nameTip.className = 'name-tip';
+nameTip.setAttribute('aria-hidden', 'true');
+document.body.appendChild(nameTip);
+let nameTipFor = null;
+
+function showNameTip(el) {
+  if (el === nameTipFor) return;
+  hideNameTip();
+  const label = el.querySelector('.cal-item__label');
+  if (!label || label.scrollWidth <= label.clientWidth + 1) return;   /* passt – kein Tooltip */
+  nameTipFor = el;
+  nameTip.textContent = label.textContent;
+  const r = el.getBoundingClientRect();
+  const half = nameTip.offsetWidth / 2;
+  nameTip.style.left = `${Math.round(Math.min(Math.max(r.left + r.width / 2, half + 8), window.innerWidth - half - 8))}px`;
+  nameTip.style.top = `${Math.round(r.top - 8)}px`;
+  nameTip.classList.add('is-on');
+}
+
+function hideNameTip() {
+  nameTipFor = null;
+  nameTip.classList.remove('is-on');
+}
+
+calendarView.addEventListener('mouseover', e => {
+  const el = !calDrag && e.target.closest('.cal-item, .cal-tray__item');
+  if (el) showNameTip(el); else hideNameTip();
+});
+calendarView.addEventListener('mouseleave', hideNameTip);
+calendarView.addEventListener('focusin', e => {
+  const el = e.target.closest('.cal-item, .cal-tray__item');
+  if (el && e.target.matches(':focus-visible')) showNameTip(el); else hideNameTip();
+});
+calendarView.addEventListener('focusout', hideNameTip);
+calendarView.addEventListener('dragstart', hideNameTip);
+calendarView.addEventListener('scroll', hideNameTip, { capture: true, passive: true });
+mainEl.addEventListener('scroll', hideNameTip, { passive: true });
+window.addEventListener('scroll', hideNameTip, { passive: true });
 
 /* ---- Jetzt-Linie in der heutigen Spalte ---- */
 function renderNowLine() {
@@ -841,7 +908,9 @@ calTray.addEventListener('drop', e => {
     patternRemove(drag, 'every');
     return;
   }
+  let removed = null;
   if (calDrag.from === 'grid') {
+    removed = weekItems(calWeekStart).find(i => i.id === calDrag.id) || null;
     recordUndo();
     removeItem(calWeekStart, calDrag.id);
   } else if (calDrag.from === 'library') {
@@ -856,6 +925,7 @@ calTray.addEventListener('drop', e => {
   }
   endDrag();
   renderCalendar();
+  if (removed) toastWithUndo(slotRemovedText(spotById(removed.spotId), removed.day, removed.slot));
 });
 
 /* ---------------------------------------------------------------
@@ -871,9 +941,12 @@ document.body.appendChild(slotMenu);
 let slotMenuItem = null;               /* { id, spotId, day } */
 
 function closeSlotMenu() {
+  /* hatte das Menü den Fokus (Tastatur), geht er zurück ans ✕ */
+  const back = slotMenu.contains(document.activeElement) && calGrid.querySelector('.cal-item.is-menu .cal-item__x');
   slotMenu.hidden = true;
   slotMenuItem = null;
   calGrid.querySelectorAll('.cal-item.is-menu').forEach(el => el.classList.remove('is-menu'));
+  if (back) back.focus();
 }
 
 /* dauerhaft raus (ab heute, wie Done im Bearbeitungsfeld): die Uhrzeit an
@@ -890,7 +963,7 @@ function seriesWithout(r, dayI, slot) {
 /* ✕ an einem Slot: was weg soll, nach Reichweite – dieser Slot einmal oder
    für immer (die Uhrzeit an diesem Wochentag), der Tag, die Woche, alles ab
    hier. Für immer nur an einem Slot der Serie an seinem Platz. */
-function openSlotMenu(x) {
+function openSlotMenu(x, focus = false) {
   const it = weekItems(calWeekStart).find(i => i.id === +x.dataset.x);
   if (!it) return;
   closeAllMenus();
@@ -907,11 +980,12 @@ function openSlotMenu(x) {
     ['day', `All on ${shortDate(date)}`],
     ['week', 'All this week'],
     !week && ['from', 'All from here on'],
-  ]);
+  ], focus);
 }
 
-/* Menü unter dem ✕, rechtsbündig; unten zu wenig Platz → darüber */
-function showSlotMenu(x, entries) {
+/* Menü unter dem ✕, rechtsbündig; unten zu wenig Platz → darüber.
+   Per Tastatur geöffnet: Fokus gleich auf den ersten Eintrag */
+function showSlotMenu(x, entries, focus = false) {
   slotMenu.innerHTML = entries.filter(Boolean).map(([v, label]) => `<button class="context-menu__item" role="menuitem" data-remove="${v}" type="button">${label}</button>`).join('');
   slotMenu.hidden = false;
   x.closest('.cal-item').classList.add('is-menu');
@@ -920,11 +994,23 @@ function showSlotMenu(x, entries) {
   const top = r.bottom + 4 + h > window.innerHeight - 8 ? r.top - 4 - h : r.bottom + 4;
   slotMenu.style.top = `${Math.round(top)}px`;
   slotMenu.style.left = `${Math.round(r.right - slotMenu.offsetWidth)}px`;
+  if (focus) slotMenu.querySelector('button').focus();
 }
+
+/* im Menü: Pfeile hoch/runter wandern durch die Einträge (und blättern nicht die Woche) */
+slotMenu.addEventListener('keydown', e => {
+  if (!['ArrowDown', 'ArrowUp', 'ArrowLeft', 'ArrowRight'].includes(e.key)) return;
+  e.preventDefault();
+  e.stopPropagation();
+  const items = [...slotMenu.querySelectorAll('button')];
+  const i = items.indexOf(document.activeElement);
+  if (e.key === 'ArrowDown') items[(i + 1) % items.length].focus();
+  if (e.key === 'ArrowUp') items[(i - 1 + items.length) % items.length].focus();
+});
 
 /* Recurring: ✕ an einem Slot des Musters – an dem Wochentag zu der Uhrzeit
    nicht mehr, oder der Spot ganz raus ab hier */
-function openPatternMenu(x, el) {
+function openPatternMenu(x, el, focus = false) {
   const [day, slot] = el.dataset.pat.split(':').map(Number);
   if (!slotMenu.hidden && slotMenuItem && slotMenuItem.pat === el.dataset.pat) { closeSlotMenu(); return; }
   closeAllMenus();
@@ -933,7 +1019,7 @@ function openPatternMenu(x, el) {
   showSlotMenu(x, [
     ['every', `Every ${DAY_NAMES[day]} at ${slotTime(slot)}`],
     ['from', 'All from here on'],
-  ]);
+  ], focus);
 }
 
 /* Recurring: Klick ins Muster – ✕ (bei offenem Feld: Entwurf), sonst die Serie bearbeiten */
@@ -948,7 +1034,7 @@ function patternClick(e) {
     renderRepeat();
     return;
   }
-  if (x) { e.stopPropagation(); openPatternMenu(x, el); return; }
+  if (x) { e.stopPropagation(); openPatternMenu(x, el, e.detail === 0); return; }
   if (calendarView.classList.contains('is-editing') && !(repeat && repeat.readonly)) return;
   const r = userSeries.find(s => s.id === +el.dataset.series);
   if (r) openSeries(spotById(r.spotId), r);
@@ -970,7 +1056,7 @@ calGrid.addEventListener('click', e => {
   if (x) {
     e.stopPropagation();
     if (!slotMenu.hidden && slotMenuItem && slotMenuItem.id === +x.dataset.x) closeSlotMenu();
-    else openSlotMenu(x);
+    else openSlotMenu(x, e.detail === 0);     /* detail 0: per Tastatur ausgelöst */
     return;
   }
   /* Klick auf einen Slot: Serie bearbeiten bzw. einzelnen Slot wiederholen –
@@ -1004,22 +1090,36 @@ slotMenu.addEventListener('click', e => {
   if (scope === 'slot') {
     removeItem(calWeekStart, id);
     renderCalendar();
+    toastWithUndo(slotRemovedText(spot, day, slot));
     return;
   }
   if (scope === 'always') {
     const r = userSeries.find(sr => sr.id === seriesId);
     updateSeries(r.id, { ...seriesWithout(r, day, slot), end: r.end, override: false });
     renderCalendar();
-    showToast('success', `“${entryName(spot)}” no longer runs on ${DAY_NAMES[day]}s at ${slotTime(slot)}.`);
+    toastWithUndo(`“${entryName(spot)}” no longer runs on ${DAY_NAMES[day]}s at ${slotTime(slot)}.`);
     return;
   }
   const n = removeSpotSlots(spotId, scope, calWeekStart, day, slot);
   const slots = `${n} slot${n === 1 ? '' : 's'}`;
   const name = entryName(spot);
-  showToast('success',
+  toastWithUndo(
     scope === 'from' ? `“${name}” removed from ${longDate(calWeekDays(calWeekStart)[day])}, ${slotTime(slot)} on.`
     : scope === 'week' ? `${slots} of “${name}” removed this week.`
     : `${slots} of “${name}” removed on ${longDate(calWeekDays(calWeekStart)[day])}.`);
+});
+
+/* ein einzelner Slot entfernt (✕ → This slot, in die Liste gezogen) */
+const slotRemovedText = (spot, day, slot) =>
+  `“${entryName(spot)}” removed on ${shortDate(calWeekDays(calWeekStart)[day])} at ${slotTime(slot)}.`;
+
+/* Tastatur: Enter (oder Leertaste) auf einem Slot bzw. einem Eintrag der
+   Liste wirkt wie ein Klick – öffnet das Feld */
+calendarView.addEventListener('keydown', e => {
+  if (e.key !== 'Enter' && e.key !== ' ') return;
+  if (!(e.target instanceof Element) || !e.target.matches('.cal-item[role="button"], .cal-tray__item[role="button"]')) return;
+  e.preventDefault();
+  e.target.click();
 });
 
 /* Klick daneben, Scrollen, Esc → zu */
@@ -1196,7 +1296,7 @@ onPlanChange(kind => { if (kind === 'spots' && libraryOpen()) renderLibrary(); }
    - Times per day: einmal oder Repeat (alle N Minuten bis Uhrzeit)
    Weekly legt eine Serie an (plan.js), die auch für spätere Wochen gilt.
    --------------------------------------------------------------- */
-/* Enddatum: null = infinite, '' = noch nicht gewählt, sonst 'dd.mm.yyyy' */
+/* Enddatum: null = ohne Ende („No end“), '' = noch nicht gewählt, sonst 'dd.mm.yyyy' */
 const endOf = r => (r.end ? parseDate(r.end) : null);
 const MONTH_LONG = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
@@ -1225,15 +1325,15 @@ function openDatepicker(field, { value, min = null, onSelect, allowInfinite = fa
     }
     pop.innerHTML = `
       <div class="datepicker__head">
-        <button class="datepicker__nav" data-nav="-1" type="button">${icon('chevron-left')}</button>
+        <button class="datepicker__nav" data-nav="-1" type="button" aria-label="Previous month">${icon('chevron-left')}</button>
         <span class="datepicker__month">${MONTH_LONG[viewMonth]} ${viewYear}</span>
-        <button class="datepicker__nav" data-nav="1" type="button">${icon('chevron-right')}</button>
+        <button class="datepicker__nav" data-nav="1" type="button" aria-label="Next month">${icon('chevron-right')}</button>
       </div>
       <div class="datepicker__grid">
         ${DAYS.map(d => `<span class="datepicker__dow">${d}</span>`).join('')}
         ${cells}
       </div>
-      ${allowInfinite ? `<div class="datepicker__foot"><button class="datepicker__infinite" type="button">${icon('infinity')}Set to infinite</button></div>` : ''}`;
+      ${allowInfinite ? `<div class="datepicker__foot"><button class="datepicker__infinite" type="button">${icon('infinity')}No end</button></div>` : ''}`;
   };
 
   pop.addEventListener('click', e => {
@@ -1705,13 +1805,14 @@ function renderRepeat() {
   const row = (label, body) => `<div class="cal-box__row"><p class="cal-box__label">${label}</p>${body}</div>`;
   const endField = row('Runs until', `
       <div class="field field--date">
-        <button class="field__btn" data-act="end" type="button"><span class="${r.end === '' ? 'is-placeholder' : ''}">${r.end === null ? 'infinite' : (r.end || 'Select end date')}</span></button>
-        ${r.readonly ? '' : `<button class="field__aux" data-act="end-aux" type="button" aria-label="${r.end === null ? 'Remove infinite' : 'Set to infinite'}">${icon(r.end === null ? 'x' : 'infinity')}</button>`}
+        <button class="field__btn" data-act="end" type="button"><span class="${r.end === '' ? 'is-placeholder' : ''}">${r.end === null ? 'No end' : (r.end || 'Select end date')}</span></button>
+        ${r.readonly ? '' : `<button class="field__aux" data-act="end-aux" type="button" aria-label="${r.end === null ? 'Choose an end date' : 'Set to no end'}">${icon(r.end === null ? 'x' : 'infinity')}</button>`}
       </div>`);
   /* Week-Feld: der Tag des Slots bleibt gewählt, vergangene Tage gehen nicht */
   const panelDates = weekPanel ? calWeekDays(r.week) : null;
   const dayOff = i => weekPanel && i !== r.item.day && playedSlots(panelDates[i]) >= CAL_SLOTS;
-  const dayChips = `
+  /* nur ansehen (Viewer): die Tage als Text, nicht als Knöpfe */
+  const dayChips = r.readonly ? `<p class="cal-box__text">${daysLabel(ruleDays(r))}</p>` : `
       <div class="cal-chips cal-chips--days">
         ${DAYS.slice(0, CAL_DAYS).map((d, i) => `<button class="cal-chip cal-chip--day${r.days.has(d) ? ' is-active' : ''}" data-day="${d}" type="button"${dayOff(i) ? ' disabled' : ''}>${d}</button>`).join('')}
       </div>`;
@@ -1751,7 +1852,7 @@ function renderRepeat() {
     <div class="cal-repeat__body"${r.readonly ? ' inert' : ''}>
     <div class="cal-box">
       ${series ? `${row('Days', dayChips)}${endField}` : weekPanel ? row('Days', dayChips) : `
-        ${row('Days', `${check('weekly', weekly, 'Weekly')}${weekly ? dayChips : ''}`)}
+        ${row('Days', r.readonly && !weekly ? `<p class="cal-box__text">${shortDate(r.date)}</p>` : `${r.readonly ? '' : check('weekly', weekly, 'Weekly')}${weekly ? dayChips : ''}`)}
         ${weekly && !joinsSeries(r) ? endField : ''}`}
       ${series ? timesRow : row('Times per day', `
         ${check('repeat', repeating, 'Repeat')}
@@ -2277,9 +2378,33 @@ document.addEventListener('keydown', e => {
   if (calendarView.hidden || !(e.metaKey || e.ctrlKey) || e.key.toLowerCase() !== 'z') return;
   if (e.target instanceof Element && e.target.closest('input, textarea, [contenteditable]')) return;
   e.preventDefault();
+  dropUndoToast();
   closeRepeat();
   if (e.shiftKey ? redoPlan() : undoPlan()) renderCalendar();
 });
+
+/* Undo auch in der Meldung (Löschen, Entfernen, Discard) – wie ⌘Z, aber nur,
+   solange dieser Schritt der letzte ist: eine neue Änderung, ⌘Z, Save, ein
+   anderer Store oder eine andere Rolle nimmt die Meldung weg.
+   undo: eigener Rückweg statt ⌘Z (Discard über mehrere Stores) */
+let undoToastClose = null;
+function dropUndoToast() { undoToastClose?.(); undoToastClose = null; }
+
+function toastWithUndo(message, undo = null) {
+  dropUndoToast();
+  const step = undoStack[undoStack.length - 1];
+  undoToastClose = showToast('success', message, {
+    label: 'Undo',
+    run: () => {
+      undoToastClose = null;
+      if (undoStack[undoStack.length - 1] !== step) return;
+      closeRepeat();
+      if (undo) undo();
+      else if (undoPlan()) renderCalendar();
+    },
+  });
+}
+onPlanChange(kind => { if (['dirty', 'saved', 'store', 'access'].includes(kind)) dropUndoToast(); });
 
 /* neue oder gelöschte Spots aus dem SpotTool sofort in der Palette */
 onPlanChange(kind => {
@@ -2320,9 +2445,19 @@ document.getElementById('cal-save').addEventListener('click', savePlanNow);
 document.getElementById('cal-discard').addEventListener('click', () => {
   if (!anyUnsaved()) return;
   closeRepeat();
+  /* für Undo: die anderen Stores (Master Editor) stehen nur im Speicher –
+     vorher merken; den offenen merkt sich discardPlan für ⌘Z */
+  const others = unsavedList().filter(st => st !== currentStore).map(st => [st.id, readLocal(planKey(st.id), null)]);
+  const current = planDirty();
   const n = discardAll();
   renderCalendar();
-  showToast('success', `Changes${storesNote(n)} discarded.`);
+  toastWithUndo(`Changes${storesNote(n)} discarded.`, () => {
+    others.forEach(([id, data]) => { if (data) { writeLocal(planKey(id), data); unsavedStores.add(id); } });
+    writeLocal(UNSAVED_KEY, [...unsavedStores]);
+    if (current) undoPlan();
+    renderCalendar();
+    syncSaveState();
+  });
 });
 document.addEventListener('keydown', e => {
   if (calendarView.hidden || !(e.metaKey || e.ctrlKey) || e.key.toLowerCase() !== 's') return;
@@ -2366,7 +2501,7 @@ calPrev.addEventListener('click', () => {
   renderCalendar();
 });
 calNext.addEventListener('click', () => { calWeekStart.setDate(calWeekStart.getDate() + 7); renderCalendar(); });
-document.getElementById('cal-today').addEventListener('click', () => { calWeekStart = calWeekOf(new Date()); renderCalendar(); });
+document.getElementById('cal-today').addEventListener('click', () => { calWeekStart = calWeekOf(new Date()); renderCalendar(); scrollToNow(); });
 
 /* Klick auf die Woche: Datum wählen, der Kalender springt in dessen Woche */
 calRange.addEventListener('click', e => {

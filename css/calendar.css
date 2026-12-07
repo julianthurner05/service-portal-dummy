@@ -190,6 +190,10 @@
   transition: background var(--transition);
 }
 
+/* einzeilig; dahinter blass die Kalenderwoche */
+.cal-week__label { white-space: nowrap; }
+.cal-week__kw { margin-left: 8px; color: var(--text-55); }
+
 /* Klick auf die Woche: Datepicker öffnet nach oben */
 .cal-week__jump { position: relative; }
 .cal-weekbar .cal-week__label:hover { background: var(--weekbar-hover); }
@@ -295,7 +299,7 @@
   white-space: nowrap;
 }
 
-.cal-time--half { color: var(--text-25); font-size: 10px; }
+.cal-time--half { color: var(--text-40); font-size: 10px; }   /* mind. 4,5:1 Kontrast */
 
 /* ---- Zellen & Slots ---- */
 .cal-slot {
@@ -468,6 +472,13 @@
 .cal-item__x:hover { background: var(--white-14); color: var(--text-100); }
 .cal-item__x .icon { width: 9px; height: 9px; stroke-width: 2; }
 
+/* Tastatur: am fokussierten Slot steht das ✕ wie beim Zeigen, mit Fokus
+   auf dem ✕ selbst sowieso */
+.cal-item:focus-visible .cal-item__x,
+.cal-item__x:focus-visible { opacity: 1; pointer-events: auto; }
+.cal-item:is(:focus-visible, :has(.cal-item__x:focus-visible)) .cal-item__label { right: 20px; color: var(--text-100); }
+.cal-item__x:focus-visible { outline-offset: 0; }
+
 
 /* Drag-Bild (setDragImage in calendar.js): saubere Titel-Pille, außerhalb
    des Bildschirms gerendert */
@@ -500,7 +511,7 @@
   border-radius: 6px;
   font-size: var(--fs-small);
   letter-spacing: var(--ls-small);
-  color: var(--text-25);
+  color: var(--text-40);
 }
 
 /* Jetzt-Linie in der heutigen Spalte */
@@ -763,7 +774,7 @@
   border-radius: 6px;
   font-size: var(--fs-small);
   letter-spacing: var(--ls-small);
-  color: var(--text-25);
+  color: var(--text-40);
 }
 
 /* „Expired“: zeitlich begrenzt und ausgelaufen – ganz unten, ohne Linie */
@@ -791,7 +802,7 @@
 .cal-tray__group--expired.is-collapsed .cal-tray__chev { transform: rotate(-90deg); }
 .cal-tray__group--expired.is-collapsed .cal-tray__item { display: none; }
 .cal-tray__group--expired.is-collapsed .cal-tray__cat { margin-bottom: 0; }
-.cal-tray__count { margin-left: auto; color: var(--text-25); }
+.cal-tray__count { margin-left: auto; color: var(--text-40); }
 
 
 /* Spot in der Liste: sieht aus wie ein Slot im Kalender – nur der Titel */
@@ -868,6 +879,15 @@
 .cal-tray__item.has-end:hover .cal-item__label { right: 86px; }
 .cal-tray__item.has-end.is-empty:hover .cal-item__label { right: 72px; }
 .cal-tray__item:hover .cal-tray__end { right: 28px; }
+
+/* Tastatur: wie beim Zeigen */
+.cal-tray__item:focus-visible .cal-tray__x,
+.cal-tray__x:focus-visible { opacity: 1; pointer-events: auto; }
+.cal-tray__x:focus-visible { outline-offset: 0; }
+.cal-tray__item:is(:focus-visible, :has(.cal-tray__x:focus-visible)) .cal-item__label { right: 26px; }
+.cal-tray__item.has-end:is(:focus-visible, :has(.cal-tray__x:focus-visible)) .cal-item__label { right: 86px; }
+.cal-tray__item.has-end.is-empty:is(:focus-visible, :has(.cal-tray__x:focus-visible)) .cal-item__label { right: 72px; }
+.cal-tray__item:is(:focus-visible, :has(.cal-tray__x:focus-visible)) .cal-tray__end { right: 28px; }
 
 /* ---- Einstellungen im Ready-Feld ---- */
 .cal-repeat__head { display: flex; align-items: center; gap: 12px; }
@@ -1104,7 +1124,7 @@
 }
 
 .datepicker__day:hover { background: var(--hover); color: var(--text-100); }
-.datepicker__day.is-muted { color: var(--text-25); }
+.datepicker__day.is-muted { color: var(--text-40); }
 .datepicker__day.is-disabled { color: var(--text-25); opacity: 0.4; cursor: default; pointer-events: none; }
 
 .datepicker__day.is-today::after {
@@ -1222,6 +1242,8 @@
 .cal-box__row + .cal-box__row { border-top: 1px solid var(--edit-bg); }
 .cal-box__label { margin: 0; font-size: var(--fs-small); letter-spacing: var(--ls-small); color: var(--text-40); }
 .cal-box__row > .cal-chips--days { align-self: stretch; }
+/* nur ansehen (Viewer): Tage bzw. Datum als Text statt als Knöpfe */
+.cal-box__text { margin: 0; font-size: var(--fs-small); letter-spacing: var(--ls-small); color: var(--text-80); }
 
 /* Wochentage: aus = nur Schrift, an = weiß */
 .cal-box .cal-chips--days { margin-top: 0; gap: 4px; }
@@ -1336,6 +1358,9 @@
     overflow-x: auto;
   }
   .cal-col__head { position: static; }
+  /* Zeitspalte bleibt beim seitlichen Scrollen links stehen – über der
+     Jetzt-Linie (50) und der Tageszeile (55), die Tage laufen darunter durch */
+  .cal-col--time { position: sticky; left: 0; z-index: 56; background: var(--dunkelblau); }
   .cal-tray { position: static; width: 100%; height: auto; flex-direction: column; }
   .cal-tray { justify-content: flex-start; }
   .cal-tray.is-adding,
@@ -1353,6 +1378,8 @@
 /* ganz schmal: in der Leiste nur der Store (wie im Calendar (alt)) */
 @media (max-width: 600px) {
   .cal-weekbar__app { display: none; }
+  .cal-week__year,
+  .cal-week__kw { display: none; }
 }
 
 /* ---------------------------------------------------------------
@@ -1401,8 +1428,8 @@
 }
 .cal-item.is-moved .cal-item__label,
 .cal-item.is-once .cal-item__label { right: 14px; }
-.cal-item.is-moved:hover::after,
-.cal-item.is-once:hover::after,
+.cal-item.is-moved:is(:hover, :focus-visible)::after,
+.cal-item.is-once:is(:hover, :focus-visible)::after,
 .cal-item.is-menu::after { opacity: 0; }
 
 /* Week: wo ein Slot einer Serie diese Woche fehlt – blasser Platzhalter in
@@ -1422,3 +1449,32 @@
 .cal-recur { display: flex; align-items: center; justify-content: space-between; gap: 10px; align-self: stretch; }
 .cal-recur__when { font-size: var(--fs-small); letter-spacing: var(--ls-small); color: var(--text-80); }
 .cal-recur .cal-spot__change { margin-right: -7px; }
+
+/* ---------------------------------------------------------------
+   Abgeschnittene Namen (Slot, Liste): Tooltip mit dem vollen Namen beim
+   Zeigen und bei Tastaturfokus – aussehen wie [data-tip], aber schwebend
+   (die Slots brauchen ::after selbst, und das Raster schneidet ab)
+   --------------------------------------------------------------- */
+.name-tip {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 1000;
+  translate: -50% calc(-100% + 2px);
+  padding: 4px 9px 5px;
+  border-radius: 7px;
+  background: var(--nav-active);
+  box-shadow: var(--shadow);
+  font-size: 11px;
+  letter-spacing: 0.01em;
+  color: var(--text-inverse);
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--t-fade-out) var(--ease) 0s, translate var(--t-fade-out) var(--ease) 0s;
+}
+.name-tip.is-on {
+  opacity: 1;
+  translate: -50% -100%;
+  transition-delay: 200ms;
+}
