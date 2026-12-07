@@ -19,41 +19,66 @@ body.spottool-2 .creation-toolbar .ghost-btn {
 
 body.spottool-2 .creation-toolbar .ghost-btn:hover { color: var(--text-100); }
 
-/* ---- Eine Fläche für den ganzen Spot: Titel, erste und zweite Sprache
-        liegen zusammen darin. Die Hülle (.composer__fields in index.html)
-        ist in SpotTool keine eigene Box ---- */
+/* ---- Der Titel steht über der Fläche, ohne Label: links in der Zeile
+        von Clear all, eingerückt wie der Text in der Fläche ---- */
+body.spottool-2 .creation-block {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-content: start;            /* die Mindesthöhe aus JS bleibt unten frei */
+  column-gap: 16px;
+}
+
+body.spottool-2 .creation-block > * { grid-column: 1 / -1; }
+
+body.spottool-2 .creation-toolbar {
+  grid-row: 1;
+  grid-column: 2;
+  margin: 0;
+}
+
+body.spottool-2 .title-field {
+  grid-row: 1;
+  grid-column: 1;
+  height: 30px;
+  margin-top: 0;
+  padding: 0 0 0 var(--pad-panel);
+  border-bottom: none;
+}
+
+/* Das Label bleibt für Screenreader, sichtbar ist nur der Titel selbst */
+body.spottool-2 .title-field__label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+body.spottool-2 .title-field__input {
+  height: 30px;
+  font-size: var(--fs-heading);
+  letter-spacing: var(--ls-heading);
+}
+
+/* ---- Darunter eine Fläche für die Texte, erste und zweite Sprache. Die
+        Hülle (.composer__fields in index.html) ist in SpotTool keine
+        eigene Box ---- */
 .composer__fields { display: contents; }
 
 body.spottool-2 .composer__fields {
   display: flex;
   flex-direction: column;
-  margin-top: 10px;
+  margin-top: 16px;
   padding: var(--pad-panel);
   border-radius: var(--radius-lg) var(--radius-lg) 0 var(--radius-lg);   /* unten rechts hängt Create Spot an */
   background: var(--st2-surface);
 }
 
-/* In der Fläche: keine eigenen Flächen, keine Linien. Alle weißen Texte –
-   Titel, erste und zweite Sprache – gleich groß (17 px), luftig; die
-   Labels klein darüber, mit etwas Abstand */
-body.spottool-2 .title-field {
-  height: auto;
-  margin-top: 0;
-  flex-direction: column;
-  align-items: stretch;
-  gap: 12px;
-  padding: 0;
-  border-bottom: none;
-}
-
-body.spottool-2 .title-field__input {
-  flex: none;                      /* in der Spalte sonst Höhe 0 + Inhalt */
-  height: 30px;
-  font-size: 17px;
-  letter-spacing: var(--ls-body);
-}
-
+/* In der Fläche: keine eigenen Flächen, keine Linien. Beide Texte gleich
+   groß (17 px), luftig; die Labels klein darüber, mit etwas Abstand */
 body.spottool-2 .lang-block { margin-top: 40px; padding: 0; }
+body.spottool-2 .composer__fields > .lang-block:first-child { margin-top: 0; }
 body.spottool-2 .lang-block__label { margin-bottom: 12px; }
 
 body.spottool-2 .lang-block__textarea {
@@ -62,13 +87,22 @@ body.spottool-2 .lang-block__textarea {
 }
 
 /* Fehler: Label und Meldung rot; die Meldung steht rechts in der
-   Label-Zeile statt darunter (sonst klebt sie am nächsten Label) */
-body.spottool-2 .title-field .field-error,
+   Label-Zeile statt darunter (sonst klebt sie am nächsten Label). Beim
+   Titel wird der Platzhalter rot, die Meldung steht rechts in seiner Zeile */
 body.spottool-2 .composer__fields > .lang-block .field-error {
   top: 1px;
   left: auto;
   right: 0;
 }
+
+body.spottool-2 .title-field .field-error {
+  top: 0;
+  left: auto;
+  right: 0;
+  line-height: 30px;
+}
+
+body.spottool-2 .title-field.has-error .title-field__input::placeholder { color: var(--fehler-text); }
 
 /* ---- Second Language: der Schalter ist zugleich das Label des zweiten
         Felds – ohne Linien, das doppelte Label im Feld fällt weg ---- */
@@ -195,17 +229,20 @@ body.spottool-2 .history__list { margin-top: 0; gap: 10px; }
   body.spottool-2 .history__toolbar { top: 56px; margin-top: 0; padding-top: 12px; }
 }
 
-/* ---- Karten: rundum derselbe Abstand, das Kartenpolster. Oben links
-        sitzt das Datum genau in der Ecke: die Zeile ist so hoch wie seine
-        Großbuchstaben, die Tags sind höher und ragen über sie hinaus. ⋮
-        steht oben rechts mittig auf dieser Zeile, die Punkte bündig mit
-        dem rechten Rand. Unten schließt der Play-Knopf mit dem Polster ab.
-        Datum, Titel und Player verteilen sich der Höhe nach
-        (space-between), mindestens mit dem Polster dazwischen ---- */
+/* ---- Karten im Blau der Dashboard-Felder und etwas höher als in
+        SpotTool. Rundum derselbe Abstand, das Kartenpolster: oben links
+        sitzt das Datum genau in der Ecke (die Zeile ist so hoch wie seine
+        Großbuchstaben, die Tags sind höher und ragen über sie hinaus), ⋮
+        oben rechts mittig auf dieser Zeile, die Punkte bündig mit dem
+        Rand; unten links schließt das Play-Dreieck mit dem Polster ab.
+        Datum und Titel stehen oben, der Player unten, der Platz liegt
+        dazwischen (space-between) ---- */
 body.spottool-2 .card:not(.card--pending, .card--error, .card--deleted) {
-  justify-content: space-between;
-  gap: var(--pad-card);
+  min-height: 192px;
+  gap: 14px;
 }
+
+body.spottool-2 .card:not(.card--new, .card--pending, .card--error, .card--deleted) { background: var(--white-3); }
 
 body.spottool-2 .card__top {
   position: relative;              /* ⋮ richtet sich nach dieser Zeile */
@@ -222,20 +259,25 @@ body.spottool-2 .card__menu-wrap {
   right: -13px;                    /* die Punkte bündig mit dem rechten Rand */
 }
 
-/* Titel immer zwei Zeilen hoch – so sind alle Karten gleich hoch */
 body.spottool-2 .card:not(.card--pending, .card--error, .card--deleted) .card__title-row {
   margin: 0;
-  min-height: calc(2 * 1.45 * var(--fs-card-title));
+  min-height: 0;
 }
 
-body.spottool-2 .card__player { margin-top: 0; }
+/* Die Player-Zeile steht unten und ist so hoch wie das Play-Dreieck
+   (14-px-Symbol, das Dreieck füllt 18 von 24 Einheiten); Knopf, Leiste
+   und Zeit ragen gleichmäßig darüber hinaus */
+body.spottool-2 .card__player {
+  height: calc(14px * 18 / 24);
+  margin-top: auto;
+}
 
-/* Fehler und Gelöscht: der Titel mit demselben Abstand oben und unten wie
-   links (das Polster minus den Leerraum der Zeile über den Großbuchstaben) */
+/* Fehler, Gelöscht und Generieren: ohne Fläche, nur die gedämpfte Zeile;
+   der Text beginnt auf derselben Linie wie in den Karten */
 body.spottool-2 .card--error,
-body.spottool-2 .card--deleted {
-  padding-block: calc(var(--pad-card) - (1.45 - 0.7275) * var(--fs-card-title) / 2);
-}
+body.spottool-2 .card--deleted { background: none; }
+
+body.spottool-2 .card--pending { padding-inline: var(--pad-card); }
 
 /* Tags mit einer Fläche ohne Linie („New“ bleibt, wie es ist) … */
 body.spottool-2 .card .badge:not(.badge--new, .badge--failed) {
@@ -257,19 +299,14 @@ body.spottool-2 .card--error .badge--failed {
   color: var(--fehler-text);
 }
 
-/* Play ist ein kleiner runder Knopf mit Fläche */
+/* Play: nur das kleine Symbol, ohne Kreis. Zum Klicken bleibt der Knopf
+   34 px groß; seitlich so eingezogen, dass das Dreieck bündig mit dem
+   Polster beginnt und die Leiste 20 px dahinter */
 body.spottool-2 .card__player .play-btn {
   width: 34px;
   height: 34px;
-  margin: 0;
-  border-radius: 50%;
-  corner-shape: round;
-  background: var(--white-6);
+  margin: 0 -12px 0 -13.5px;
 }
 
-body.spottool-2 .card__player .play-btn:hover { background: var(--white-10); }
+body.spottool-2 .card__player .play-btn:hover { background: none; }
 body.spottool-2 .card__player .play-btn .icon { width: 14px; height: 14px; }
-
-/* auf der hellen neuen Karte dasselbe in Tinte */
-body.spottool-2 .card--new .card__player .play-btn { background: var(--ink-6); }
-body.spottool-2 .card--new .card__player .play-btn:hover { background: rgba(var(--inv), 0.1); }
