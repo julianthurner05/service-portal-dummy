@@ -185,8 +185,8 @@ function courseParts(day) {
 function newsItems(now) {
   const day = n => new Date(now.getFullYear(), now.getMonth(), now.getDate() + n);
   return [
-    { kind: 'Maintenance', date: day((7 - now.getDay()) % 7 || 7), time: '02:00–04:00',
-      text: 'Portal offline, music keeps playing' },
+    { kind: 'Maintenance', date: day((7 - now.getDay()) % 7 || 7), weekday: true,
+      text: 'Portal offline 02:00–04:00, music keeps playing' },
     { kind: 'Update', date: day(-3), text: 'SpotTool 2: Creation History and a second language' },
     { kind: 'Update', date: day(-11), text: 'New: AKM-Ersparnisrechner' },
   ];
@@ -197,34 +197,37 @@ function renderNews(now) {
   homeNews.innerHTML = newsItems(now).map(n => `
     <li class="home-news__item">
       <div class="home-news__top">
+        <span class="home-news__date">${fmt(n.date, n.weekday)}</span>
         <span class="home-news__tag${n.kind === 'Maintenance' ? ' home-news__tag--maintenance' : ''}">${n.kind}</span>
-        <span class="home-news__date">${fmt(n.date, n.time)}${n.time ? ` · ${n.time}` : ''}</span>
       </div>
       <p class="home-news__text">${n.text}</p>
     </li>`).join('');
 }
 
-/* Loudness-Kurve des Tages: alle 10 Minuten ein Wert – die Energie des
-   Abschnitts, über ±30 min gemittelt (so gehen die Abschnitte weich
-   ineinander über), dazu ein leichtes Auf und Ab, das je Tag gleich bleibt;
-   in der Stillen Stunde unten und ruhig. y: 0 oben, 100 unten */
+/* Loudness-Kurve des Tages: alle 5 Minuten ein Wert – die Energie der
+   Abschnitte, über ±45 min gemittelt (so gehen sie weich ineinander über),
+   dazu ein ruhiges, langes Auf und Ab, das je Tag gleich bleibt. In die
+   Stille Stunde fällt sie in ±25 min und liegt dort flach unten.
+   y: 0 oben, 100 unten */
 function courseLoudness(parts, day) {
   const open = parts[0].a;
   const close = parts[parts.length - 1].b;
   const at = m => parts.find(p => m >= p.a && m < p.b) || parts[parts.length - 1];
+  const clamp = m => Math.min(close - 1, Math.max(open, m));
   const seed = day.getDate() * 7 + day.getMonth() * 31;
   const pts = [];
-  for (let m = open; m < close + 10; m += 10) {
+  for (let m = open; m < close + 5; m += 5) {
     const x = Math.min(m, close);
-    let sum = 0, calm = 0, n = 0;
-    for (let k = -30; k <= 30; k += 5) {
-      const p = at(Math.min(close - 1, Math.max(open, x + k)));
-      sum += p.quiet ? -1.3 : p.level;
-      calm += p.quiet ? 0 : 1;
-      n++;
+    let sum = 0, n = 0, quiet = 0, qn = 0;
+    for (let k = -45; k <= 45; k += 5) {
+      const p = at(clamp(x + k));
+      if (!p.quiet) { sum += p.level; n++; }
     }
-    const wave = (0.28 * Math.sin(x / 23 + seed) + 0.14 * Math.sin(x / 9 + seed * 1.7)) * calm / n;
-    pts.push([x - open, Math.min(97, Math.max(4, 100 - (sum / n + wave + 1.4) * 17))]);
+    for (let k = -25; k <= 25; k += 1) { quiet += at(clamp(x + k)).quiet ? 1 : 0; qn++; }
+    const q = quiet / qn;
+    const energy = (n ? sum / n : 0) + 0.2 * Math.sin(x / 32 + seed);
+    const v = (1 - q) * energy + q * -1.3;
+    pts.push([x - open, Math.min(97, Math.max(4, 100 - (v + 1.4) * 17))]);
   }
   return pts;
 }

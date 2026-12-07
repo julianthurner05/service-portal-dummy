@@ -400,8 +400,8 @@
   .home-store .acc-row__value { padding: 0; text-align: left; }
 }
 
-/* What's new: je Meldung oben die Art als gefüllter Tag (Wartung gelb) und
-   das Datum, darunter der Text; Zeilen wie bei Up next */
+/* What's new: je Meldung oben links das Datum, rechts die Art als gefüllter
+   Tag (Wartung gelb), darunter der Text; Zeilen wie bei Up next */
 .home-news { display: flex; flex-direction: column; list-style: none; margin: 0; padding: 0; }
 
 .home-news__item {
@@ -413,11 +413,12 @@
 .home-news__item:first-child { border-top: none; padding-top: 0; }
 .home-news__item:last-child { padding-bottom: 0; }
 
-/* passt das Datum nicht neben den Tag, steht es darunter */
+/* passt der Tag nicht neben das Datum, steht er darunter */
 .home-news__top {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  justify-content: space-between;
   gap: 6px 10px;
   margin-bottom: 8px;
 }
