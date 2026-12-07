@@ -205,21 +205,22 @@ body.spottool-2 .ai-note {
 }
 
 /* ================================================================
-   HISTORY – ohne Linie und ohne Überschrift; oben die Suche als Fläche,
-   die beim Scrollen stehen bleibt; die Karten wie in SpotTool
+   HISTORY – ohne Linie; die Überschrift bündig mit Suche und Karten
+   (nicht eingerückt), darunter die Suche als Fläche, die beim Scrollen
+   oben stehen bleibt
    ================================================================ */
 body.spottool-2 .history { border-left: none; }
-body.spottool-2 .history__heading { display: none; }
+body.spottool-2 .history__heading { margin-left: 0; }
 
-/* Die Suche bleibt oben stehen. Ein Streifen in der Seitenfarbe – von der
-   Oberkante bis kurz unter die Suche – deckt die Karten ab, die darunter
-   durchlaufen, mit harter Kante. Er reicht ins obere Polster der History
-   (34 px, base.css), so steht die Suche in Ruhe und beim Scrollen gleich */
+/* Die Suche bleibt oben stehen – dort, wo die Überschrift beginnt (34 px,
+   das obere Polster der History, base.css). Ein Streifen in der
+   Seitenfarbe, von der Oberkante bis kurz unter die Suche, deckt die
+   Karten ab, die darunter durchlaufen, mit harter Kante */
 body.spottool-2 .history__toolbar {
   position: sticky;
   top: -34px;
   z-index: 6;
-  margin: -34px 0 0;
+  margin: 0;
   padding: 34px 0 14px;
   background: var(--dunkelblau);
 }
@@ -238,7 +239,7 @@ body.spottool-2 .history__list { margin-top: 0; gap: 10px; }
 
 /* Schmal scrollt die Seite selbst – die Suche bleibt unter der Kopfleiste */
 @media (max-width: 980px) {
-  body.spottool-2 .history__toolbar { top: 56px; margin-top: 0; padding-top: 12px; }
+  body.spottool-2 .history__toolbar { top: 56px; margin-top: 8px; padding-top: 12px; }
 }
 
 /* ---- Karten im Blau der Dashboard-Felder und etwas höher als in
@@ -317,11 +318,12 @@ body.spottool-2 .card--error .badge--failed {
 
 /* Play: nur das kleine Symbol, ohne Kreis. Zum Klicken bleibt der Knopf
    34 px groß; seitlich so eingezogen, dass das Dreieck bündig mit dem
-   Polster beginnt und die Leiste 20 px dahinter steht */
+   Polster beginnt (1 px weiter innen, wie die Großbuchstaben des Titels)
+   und die Leiste 20 px dahinter steht */
 body.spottool-2 .card__player .play-btn {
   width: 34px;
   height: 34px;
-  margin: 0 -12px 0 -13.5px;
+  margin: 0 -12px 0 -12.5px;
 }
 
 body.spottool-2 .card__player .play-btn:hover { background: none; }
