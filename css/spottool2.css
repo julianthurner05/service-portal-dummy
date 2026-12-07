@@ -33,9 +33,9 @@ body.spottool-2 .composer__fields {
   background: var(--st2-surface);
 }
 
-/* In der Fläche: keine eigenen Flächen, keine Linien. Der Titel ist die
-   Überschrift des Spots, die Texte darunter etwas kleiner und luftig;
-   die Labels klein darüber, mit etwas Abstand */
+/* In der Fläche: keine eigenen Flächen, keine Linien. Alle weißen Texte –
+   Titel, erste und zweite Sprache – gleich groß (17 px), luftig; die
+   Labels klein darüber, mit etwas Abstand */
 body.spottool-2 .title-field {
   height: auto;
   margin-top: 0;
@@ -49,8 +49,8 @@ body.spottool-2 .title-field {
 body.spottool-2 .title-field__input {
   flex: none;                      /* in der Spalte sonst Höhe 0 + Inhalt */
   height: 30px;
-  font-size: var(--fs-heading);
-  letter-spacing: var(--ls-heading);
+  font-size: 17px;
+  letter-spacing: var(--ls-body);
 }
 
 body.spottool-2 .lang-block { margin-top: 40px; padding: 0; }
@@ -98,11 +98,32 @@ body.spottool-2 .composer__footer {
 body.spottool-2 .composer__stats { padding-left: var(--pad-panel); }
 body.spottool-2 #composer-words { display: none; }
 
+/* Sprechdauer als „~ 0:31 / 0:50 spoken“ – kurz und mit der Höchstlänge;
+   hell ist nur die Dauer selbst. SpotTool zeigt weiter „~ 00:31 spoken“ */
+.composer__time-short,
+.composer__max { display: none; }
+
+body.spottool-2 .composer__time { display: none; }
+
+body.spottool-2 .composer__time-short,
+body.spottool-2 .composer__max { display: inline; }
+
+body.spottool-2 #composer-duration strong { color: var(--text-100); }
+
 body.spottool-2 #create-btn,
 body.spottool-2 #create-btn:hover {          /* ohne den Schein beim Darüberfahren – der Fuß bleibt */
   position: relative;
   box-shadow: 0 0 0 8px var(--st2-surface), 0 -24px 0 8px var(--st2-surface);
 }
+
+/* Create Spot nicht weiß: das hellste der Flächen-Blaus, weiße Schrift;
+   beim Darüberfahren eine Stufe heller */
+body.spottool-2 #create-btn {
+  background: var(--menu-blau);
+  color: var(--text-100);
+}
+
+body.spottool-2 #create-btn:hover { background: color-mix(in srgb, rgb(var(--fg)) 6%, var(--menu-blau)); }
 
 body.spottool-2 #create-btn::before {
   content: "";
@@ -139,7 +160,7 @@ body.spottool-2 .ai-note {
 
 /* ================================================================
    HISTORY – ohne Linie und ohne Überschrift; oben die Suche als Fläche,
-   die beim Scrollen stehen bleibt; Karten im Dashboard-Blau
+   die beim Scrollen stehen bleibt; die Karten wie in SpotTool
    ================================================================ */
 body.spottool-2 .history { border-left: none; }
 body.spottool-2 .history__heading { display: none; }
@@ -159,10 +180,10 @@ body.spottool-2 .history__toolbar {
 
 body.spottool-2 .history__search {
   height: 40px;
-  padding: 0 var(--pad-panel);     /* Symbol auf der Linie des Kartentexts */
+  padding: 0 var(--pad-card);      /* Symbol auf der Linie des Kartentexts */
   gap: 12px;
   border-bottom: none;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-lg);  /* dieselbe Rundung wie die Karten */
   background: var(--white-3);
 }
 
@@ -174,27 +195,49 @@ body.spottool-2 .history__list { margin-top: 0; gap: 10px; }
   body.spottool-2 .history__toolbar { top: 56px; margin-top: 0; padding-top: 12px; }
 }
 
-/* Karten: dieselbe Fläche wie die Dashboard-Felder; Neu, Fehler,
-   Gelöscht und Generieren behalten ihre eigene Darstellung */
-body.spottool-2 .card:not(.card--new, .card--error, .card--deleted, .card--pending) { background: var(--white-3); }
-
-/* Etwas mehr Höhe: oben Datum und Tags, knapp darunter der Titel, unten
-   der Player – der Platz liegt dazwischen */
+/* ---- Karten: rundum derselbe Abstand, das Kartenpolster. Oben links
+        sitzt das Datum genau in der Ecke: die Zeile ist so hoch wie seine
+        Großbuchstaben, die Tags sind höher und ragen über sie hinaus. ⋮
+        steht oben rechts mittig auf dieser Zeile, die Punkte bündig mit
+        dem rechten Rand. Unten schließt der Play-Knopf mit dem Polster ab.
+        Datum, Titel und Player verteilen sich der Höhe nach
+        (space-between), mindestens mit dem Polster dazwischen ---- */
 body.spottool-2 .card:not(.card--pending, .card--error, .card--deleted) {
-  min-height: 192px;
-  padding: var(--pad-panel);
+  justify-content: space-between;
+  gap: var(--pad-card);
 }
 
-body.spottool-2 .card:not(.card--pending, .card--error, .card--deleted) .card__title-row {
+body.spottool-2 .card__top {
+  position: relative;              /* ⋮ richtet sich nach dieser Zeile */
   min-height: 0;
-  margin: 6px 0 0;
+  row-gap: 20px;                   /* brechen Tags um, stoßen sie nicht aneinander */
 }
 
-/* ⋮ immer sichtbar, auf Höhe der Datumszeile */
-body.spottool-2 .card__menu-wrap { top: 22px; right: 10px; }
+body.spottool-2 .card__date { line-height: 1cap; }
+body.spottool-2 .card__top .badge { margin-block: calc((1cap - 24px) / 2); }
 
-/* Tags als Fläche ohne Linie – „New“ bleibt, wie es ist */
-body.spottool-2 .card .badge:not(.badge--new) {
+body.spottool-2 .card__menu-wrap {
+  top: calc(50% - 14px);           /* Knopf 28 px, mittig auf der Datumszeile */
+  right: -13px;                    /* die Punkte bündig mit dem rechten Rand */
+}
+
+/* Titel immer zwei Zeilen hoch – so sind alle Karten gleich hoch */
+body.spottool-2 .card:not(.card--pending, .card--error, .card--deleted) .card__title-row {
+  margin: 0;
+  min-height: calc(2 * 1.45 * var(--fs-card-title));
+}
+
+body.spottool-2 .card__player { margin-top: 0; }
+
+/* Fehler und Gelöscht: der Titel mit demselben Abstand oben und unten wie
+   links (das Polster minus den Leerraum der Zeile über den Großbuchstaben) */
+body.spottool-2 .card--error,
+body.spottool-2 .card--deleted {
+  padding-block: calc(var(--pad-card) - (1.45 - 0.7275) * var(--fs-card-title) / 2);
+}
+
+/* Tags mit einer Fläche ohne Linie („New“ bleibt, wie es ist) … */
+body.spottool-2 .card .badge:not(.badge--new, .badge--failed) {
   border-color: transparent;
   background: var(--white-6);
 }
@@ -204,37 +247,16 @@ body.spottool-2 .card--new .badge:not(.badge--new) {
   background: var(--ink-6);
 }
 
-/* Zeit leiser (auf der hellen neuen Karte bleibt sie dunkel) */
-body.spottool-2 .card:not(.card--new) .card__time { color: var(--text-40); }
-
-/* Fehler und Gelöscht: ohne Fläche, nur die gedämpfte Zeile; „Failed“ als
-   rot getönter Tag. Diese Zeilen und Generieren beginnen auf derselben
-   Linie wie die Kartentexte */
-body.spottool-2 .card--error,
-body.spottool-2 .card--deleted { background: none; }
-
+/* … „Failed“ dagegen nur als rote Schrift, ohne Tag */
 body.spottool-2 .card--error .badge--failed {
-  border-color: transparent;
-  background: color-mix(in srgb, var(--fehler) 14%, transparent);
+  height: auto;
+  padding: 0;
+  border: none;
+  background: none;
   color: var(--fehler-text);
 }
 
-body.spottool-2 .card--pending,
-body.spottool-2 .card--error,
-body.spottool-2 .card--deleted {
-  padding-left: var(--pad-panel);
-  padding-right: var(--pad-panel);
-}
-
-/* ---- Player: ein runder Play-Knopf als Fläche, eine weiche, etwas
-        dickere Leiste statt der Haarlinie; der Punkt zum Ziehen erscheint
-        erst beim Darüberfahren ---- */
-body.spottool-2 .card__player {
-  margin-top: auto;
-  padding-top: 22px;
-  gap: 14px;
-}
-
+/* Play ist ein kleiner runder Knopf mit Fläche */
 body.spottool-2 .card__player .play-btn {
   width: 34px;
   height: 34px;
@@ -247,23 +269,6 @@ body.spottool-2 .card__player .play-btn {
 body.spottool-2 .card__player .play-btn:hover { background: var(--white-10); }
 body.spottool-2 .card__player .play-btn .icon { width: 14px; height: 14px; }
 
-body.spottool-2 .card__player .slider__track,
-body.spottool-2 .card__player .slider__progress {
-  height: 4px;
-  border-radius: 2px;
-  corner-shape: round;
-}
-
-body.spottool-2 .card__player .slider__track { background: var(--white-10); }
-
-body.spottool-2 .card__player .slider__thumb {
-  opacity: 0;
-  transition: opacity var(--transition);
-}
-
-body.spottool-2 .card__player:hover .slider__thumb { opacity: 1; }
-
 /* auf der hellen neuen Karte dasselbe in Tinte */
 body.spottool-2 .card--new .card__player .play-btn { background: var(--ink-6); }
 body.spottool-2 .card--new .card__player .play-btn:hover { background: rgba(var(--inv), 0.1); }
-body.spottool-2 .card--new .card__player .slider__track { background: rgba(var(--inv), 0.12); }

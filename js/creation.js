@@ -37,15 +37,22 @@ function setSecondLang(open) {
 
 langToggle.addEventListener('click', () => setSecondLang(!secondLangOpen));
 
-/* ---- Wortzahl & geschätzte Sprechdauer (~2,3 Wörter pro Sekunde) ---- */
+/* ---- Wortzahl & geschätzte Sprechdauer (~2,3 Wörter pro Sekunde) ----
+   SpotTool 2 zeigt die Dauer kurz (0:31) und daneben die Höchstlänge eines
+   Spots; SpotTool bleibt bei 00:31 (umgeschaltet in css/spottool2.css) */
 const countWords = t => (t.trim().match(/\S+/g) || []).length;
+const SPOT_MAX_SEC = 50;
+const shortTime = sec => `${Math.floor(sec / 60)}:${pad2(sec % 60)}`;
 
 function updateComposerStats() {
   const w1 = countWords(textFirst.value);
   const w2 = secondLangOpen ? countWords(textSecond.value) : 0;
   const total = w1 + w2;
+  const sec = Math.round(total / 2.3);
   composerWords.innerHTML = `<strong>${total}</strong> words${w2 ? ` · ${w1} / ${w2}` : ''}`;
-  composerDuration.innerHTML = `~ <strong>${formatTime(Math.round(total / 2.3))}</strong> spoken`;
+  composerDuration.innerHTML = `~ <strong class="composer__time">${formatTime(sec)}</strong>`
+    + `<strong class="composer__time-short">${shortTime(sec)}</strong>`
+    + `<span class="composer__max"> / ${shortTime(SPOT_MAX_SEC)}</span> spoken`;
 }
 
 /* ---- Entwurf: Punkt am Menüpunkt, sobald sich etwas seit dem letzten
