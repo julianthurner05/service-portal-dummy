@@ -125,7 +125,7 @@ function musicTileHtml(m) {
   return `
     <div class="home-stat home-stat--music" data-key="${escapeHtml(musicKey(m))}">
       <div class="home-stat__top">
-        <p class="home-stat__label">Now playing</p>
+        <p class="home-card__title">Now playing</p>
         <p class="home-music__status"><span class="home-music__dot"></span>Player online</p>
       </div>
       <div>
@@ -137,9 +137,8 @@ function musicTileHtml(m) {
 
 /* ---- Playlist-Tagesverlauf, die Karte statt „Last generated spot“: vier
         Tagesabschnitte, die Energie um das Level des Channels herum –
-        morgens ruhiger, nachmittags höher. Ein Balken je Stunde, so hoch wie
-        die Energie, die laufende Stunde hell (wie heute bei This week); die
-        Stille Stunde ist ein eigener Abschnitt, eine flache Pause. Gezeigt
+        morgens ruhiger, nachmittags höher. Daraus die Loudness-Kurve des
+        Tages; die Stille Stunde ist ein eigener Abschnitt, unten. Gezeigt
         wird heute bis Ladenschluss, danach der nächste offene Tag ---- */
 const DAYPARTS = [
   { name: 'Morning',   from: 0,       shift: -1 },
@@ -205,28 +204,46 @@ function renderNews(now) {
     </li>`).join('');
 }
 
-/* Energiekurve: je Abschnitt eine Spalte, so breit wie er lang ist; oben
-   der Name, unten die Uhrzeit, an der er beginnt (und am Ende der Schluss).
-   Dazwischen die Kurve über die ganze Breite: je Abschnitt so hoch wie seine
-   Energie, an den Grenzen weich übergeblendet, die Stille Stunde unten.
-   Gespielt ist die Linie hell, der Punkt steht bei jetzt */
-const courseY = p => (p.quiet ? 96 : 100 - (p.level + 1) * 18);
-const courseTime = m => (m % 60 ? `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}` : `${m / 60}`);
+/* Loudness-Kurve des Tages: alle 10 Minuten ein Wert – die Energie des
+   Abschnitts, über ±30 min gemittelt (so gehen die Abschnitte weich
+   ineinander über), dazu ein leichtes Auf und Ab, das je Tag gleich bleibt;
+   in der Stillen Stunde unten und ruhig. y: 0 oben, 100 unten */
+function courseLoudness(parts, day) {
+  const open = parts[0].a;
+  const close = parts[parts.length - 1].b;
+  const at = m => parts.find(p => m >= p.a && m < p.b) || parts[parts.length - 1];
+  const seed = day.getDate() * 7 + day.getMonth() * 31;
+  const pts = [];
+  for (let m = open; m < close + 10; m += 10) {
+    const x = Math.min(m, close);
+    let sum = 0, calm = 0, n = 0;
+    for (let k = -30; k <= 30; k += 5) {
+      const p = at(Math.min(close - 1, Math.max(open, x + k)));
+      sum += p.quiet ? -1.3 : p.level;
+      calm += p.quiet ? 0 : 1;
+      n++;
+    }
+    const wave = (0.28 * Math.sin(x / 23 + seed) + 0.14 * Math.sin(x / 9 + seed * 1.7)) * calm / n;
+    pts.push([x - open, Math.min(97, Math.max(4, 100 - (sum / n + wave + 1.4) * 17))]);
+  }
+  return pts;
+}
 
-function coursePath(parts, open) {
-  let d = `M0 ${courseY(parts[0])}`;
-  parts.forEach((p, i) => {
-    const q = parts[i + 1];
-    const [a, b, y] = [p.a - open, p.b - open, courseY(p)];
-    if (!q) { d += ` L${b} ${y}`; return; }
-    const y2 = courseY(q);
-    if (y2 === y) return;                                       /* gleiche Höhe: geht einfach weiter */
-    const t = Math.min(20, (b - a) / 2, (q.b - q.a) / 2);         /* Überblendung: 20 min je Seite */
-    d += ` L${b - t} ${y} C${b} ${y} ${b} ${y2} ${b + t} ${y2}`;
-  });
+/* glatte Kurve durch die Punkte (Catmull-Rom als Bézier) */
+function smoothPath(pts) {
+  const r = v => Math.round(v * 100) / 100;
+  let d = `M${r(pts[0][0])} ${r(pts[0][1])}`;
+  for (let i = 0; i < pts.length - 1; i++) {
+    const [p0, p1, p2, p3] = [pts[i - 1] || pts[i], pts[i], pts[i + 1], pts[i + 2] || pts[i + 1]];
+    d += ` C${r(p1[0] + (p2[0] - p0[0]) / 6)} ${r(p1[1] + (p2[1] - p0[1]) / 6)}`
+       + ` ${r(p2[0] - (p3[0] - p1[0]) / 6)} ${r(p2[1] - (p3[1] - p1[1]) / 6)} ${r(p2[0])} ${r(p2[1])}`;
+  }
   return d;
 }
 
+/* Playlist: oben die Kurve über einem ganz leichten Stundenraster, darunter
+   die Stunden, darunter die Abschnitte (der laufende hell). Gespielt ist die
+   Linie hell, der Punkt steht bei jetzt */
 function renderCourse(now) {
   const day = courseDay(now);
   if (!day) {
@@ -240,33 +257,35 @@ function renderCourse(now) {
   const parts = courseParts(day);
   const open = parts[0].a;
   const span = parts[parts.length - 1].b - open;
+  const pct = m => `${(m - open) / span * 100}%`;
   const nowMin = sameDay(day, now) ? now.getHours() * 60 + now.getMinutes() + now.getSeconds() / 60 : -1;
-  const played = nowMin > open ? Math.min(nowMin, open + span) - open : 0;
   const live = nowMin >= open && nowMin < open + span;
-  const d = coursePath(parts, open);
+  const played = nowMin > open ? Math.min(nowMin, open + span) - open : 0;
+  const d = smoothPath(courseLoudness(parts, day));
 
-  const cells = parts.flatMap((p, i) => [
-    `<span class="home-course__name${live && nowMin >= p.a && nowMin < p.b ? ' is-now' : ''}" style="grid-column:${i + 1}">${p.name}</span>`,
-    `<span class="home-course__time" style="grid-column:${i + 1}">${courseTime(p.a)}</span>`,
-  ]);
-  cells.push(`<span class="home-course__time home-course__time--end" style="grid-column:${parts.length}">${courseTime(open + span)}</span>`);
-  cells.push(`
+  const hours = [];
+  for (let h = Math.ceil(open / 60); h * 60 <= open + span; h++) hours.push(h * 60);
+  const grid = hours.filter(m => m > open && m < open + span).map(m => `M${m - open} 0V100`).join('');
+  const edge = m => (m === open ? ' is-first' : m === open + span ? ' is-last' : '');
+
+  homeCourse.style.gridTemplateColumns = '';
+  homeCourse.setAttribute('aria-label', parts
+    .filter(p => p.name)
+    .map(p => (p.quiet ? p.name : `${p.name} ${energyLabel(p.level)}`.trim()))
+    .join(', '));
+  homeCourse.innerHTML = `
     <div class="home-course__plot">
       <svg viewBox="0 0 ${span} 100" preserveAspectRatio="none" aria-hidden="true">
+        <path class="home-course__grid" d="${grid}"/>
         <clipPath id="home-course-played"><rect x="0" y="-10" width="${played}" height="120"/></clipPath>
         <path class="home-course__area" d="${d} L${span} 100 L0 100 Z"/>
         <path class="home-course__line" d="${d}"/>
         <path class="home-course__line home-course__line--played" d="${d}" clip-path="url(#home-course-played)"/>
       </svg>
       ${live ? `<span class="home-course__now" style="left:${played / span * 100}%"></span>` : ''}
-    </div>`);
-
-  homeCourse.style.gridTemplateColumns = parts.map(p => `${p.b - p.a}fr`).join(' ');
-  homeCourse.setAttribute('aria-label', parts
-    .filter(p => p.name)
-    .map(p => (p.quiet ? p.name : `${p.name} ${energyLabel(p.level)}`.trim()))
-    .join(', '));
-  homeCourse.innerHTML = cells.join('');
+    </div>
+    <div class="home-course__hours">${hours.map(m => `<span class="home-course__hour${edge(m)}" style="left:${pct(m)}">${m / 60}</span>`).join('')}</div>
+    <div class="home-course__names">${parts.filter(p => p.name).map(p => `<span class="home-course__name${live && nowMin >= p.a && nowMin < p.b ? ' is-now' : ''}" style="left:${pct(p.a)};width:${(p.b - p.a) / span * 100}%">${p.name}</span>`).join('')}</div>`;
 
   /* der Punkt sitzt auf der Kurve: die Höhe bei jetzt aus dem Pfad */
   const dot = homeCourse.querySelector('.home-course__now');
