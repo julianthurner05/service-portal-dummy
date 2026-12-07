@@ -658,11 +658,18 @@ let audioSpot = null;                 /* Schedule, deren Spot gerade gewählt wi
 
 const libraryOpen = () => calTray.classList.contains('is-adding');
 
+/* beim Zugehen bleibt das Feld über Tageszeile und Slots (und behält seinen
+   Schatten), bis es wieder schmal ist – sonst malen sie sich beim Einfahren darüber */
+let trayClosing = 0;
+const trayClosed = () => { clearTimeout(trayClosing); calTray.classList.remove('is-closing'); };
+calTray.addEventListener('transitionend', e => { if (e.target === calTray && e.propertyName === 'width' && !libraryOpen()) trayClosed(); });
+
 function openLibrary() {
   closeRepeat();
   calLibSearch.value = '';
   renderLibrary();
   calLib.inert = false;
+  trayClosed();
   calTray.classList.add('is-adding');
   calAddBtn.setAttribute('aria-expanded', 'true');
   calAddBtn.dataset.tip = 'Close';
@@ -675,6 +682,7 @@ function openAudioPicker(spot) {
   calLibSearch.value = '';
   renderLibrary();
   calLib.inert = false;
+  trayClosed();
   calTray.classList.add('is-adding', 'is-choosing');
   syncAudioBtn();
   const cur = calLibList.querySelector('.is-current');
@@ -688,6 +696,9 @@ function closeLibrary() {
   if (!libraryOpen()) return;
   if (activePlayer && calLib.contains(activePlayer.el)) activePlayer.stop();
   calTray.classList.remove('is-adding', 'is-choosing');
+  calTray.classList.add('is-closing');
+  clearTimeout(trayClosing);
+  trayClosing = setTimeout(trayClosed, 600);
   calLib.inert = true;
   audioSpot = null;
   syncAudioBtn();

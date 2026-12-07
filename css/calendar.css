@@ -567,6 +567,8 @@
   box-shadow: inset 0 0 0 1px transparent, var(--shadow);
 }
 .cal-tray.is-adding.is-drop { box-shadow: inset 0 0 0 1px var(--white-25), var(--shadow); }
+/* Zugehen: bis es wieder schmal ist, bleibt es darüber und behält den Schatten */
+.cal-tray.is-closing { z-index: 58; box-shadow: inset 0 0 0 1px transparent, var(--shadow); }
 
 .cal-lib {
   display: flex;
@@ -1309,7 +1311,8 @@
   .cal-col__head { position: static; }
   .cal-tray { position: static; width: 100%; height: auto; flex-direction: column; }
   .cal-tray { justify-content: flex-start; }
-  .cal-tray.is-adding { width: 100%; margin-left: 0; box-shadow: none; }
+  .cal-tray.is-adding,
+  .cal-tray.is-closing { width: 100%; margin-left: 0; box-shadow: none; }
   .cal-tray:not(.is-adding) .cal-lib { display: none; }
   .cal-tray__main { width: auto; }
   .cal-lib { flex: none; margin: 0 0 18px; justify-content: stretch; }
