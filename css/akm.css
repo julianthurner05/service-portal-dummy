@@ -12,7 +12,6 @@
 
 .akm-view {
   width: 100%;
-  max-width: 1080px;
   min-height: 100%;   /* damit der Disclaimer ganz unten stehen kann */
   align-self: flex-start;
   display: flex;
@@ -20,59 +19,71 @@
   animation: view-in var(--dur-fast) var(--ease);
 }
 
-/* oben: ein gefülltes Feld – Eingaben links, AKM-Kosten rechts daneben;
-   dasselbe Blau wie die Karten im Dashboard */
-.akm-top {
+/* Karten wie im Dashboard (Fläche, Abstände, Titel); rechts die Ergebnisse:
+   oben die AKM-Kosten neben Branche und Fläche, unten die Ersparnis neben
+   Musikdienst, bisher und mit sounddna */
+.akm-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 340px;
-  gap: 48px;
-  align-items: stretch;
-  padding: 30px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-areas:
+    "branche branche kosten"
+    "flaeche flaeche kosten"
+    "dienst  dienst  diff"
+    "bisher  sdna    diff";
+  gap: 14px;
+}
+
+/* die Hülle trägt nur is-empty, ihre Karten liegen direkt im Raster */
+.akm-compare { display: contents; }
+
+.akm-card--branche { grid-area: branche; }
+.akm-card--flaeche { grid-area: flaeche; }
+.akm-card--kosten  { grid-area: kosten; }
+.akm-card--dienst  { grid-area: dienst; }
+.akm-card--bisher  { grid-area: bisher; }
+.akm-card--sdna    { grid-area: sdna; }
+.akm-card--diff    { grid-area: diff; }
+
+/* wie .home-card: der Titel oben, der letzte Block unten, Platz dazwischen */
+.akm-card {
+  min-width: 0;
+  padding: var(--pad-panel);
   border-radius: var(--radius-lg);
   background: var(--white-3);
+  display: flex;
+  flex-direction: column;
 }
 
-/* Eingabe auf dem Feld: eine Spur heller als das Feld (Kacheln: .tiles--on-card) */
-.akm-top .akm-input { background: var(--white-6); }
-.akm-top .akm-input:hover,
-.akm-top .akm-input:focus { background: var(--white-10); }
-
-.akm-field + .akm-field { margin-top: 30px; }
-.akm-field__label + .tiles { margin-top: 8px; }   /* mehr Luft unter „Branche“ */
-
-/* Fläche: eigenes Feld wie die Kacheln, Eingabe darin eine Spur heller */
-.akm-field--box {
-  padding: 18px 20px 20px;
-  border-radius: var(--radius-lg);
-  background: var(--white-6);
+.akm-card__title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font-size: var(--fs-base);
+  font-weight: 400;
 }
 
-.akm-field__label {
-  display: block;
-  margin-bottom: 10px;
-  font-size: var(--fs-label);
-  letter-spacing: var(--ls-label);
-  color: var(--text-40);
-}
+.akm-card > .akm-card__title { margin-bottom: 14px; }
 
-/* Label links, tippbare Zahl rechts, darunter der Regler */
-.akm-field__head {
+.akm-card > .tiles,
+.akm-card > .range,
+.akm-compare__sum,
+.akm-result__value { margin-top: auto; }
+
+/* Titel links, tippbare Zahl rechts; das Feld ragt in den Innenabstand,
+   damit die Titel aller Karten auf einer Linie stehen */
+.akm-card__head {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  margin-bottom: 12px;
 }
 
-.akm-field__head .akm-field__label { margin-bottom: 0; }
+.akm-card__head .akm-input { margin: -9px 0; }
+.akm-card--flaeche .akm-card__head { margin-bottom: 26px; }
 
-/* Label mit Info-Icon daneben */
-.akm-field__title { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
-.akm-field__title .akm-field__label { margin-bottom: 0; }
-
-/* in der Leiste: Icon ohne eigene Höhe, damit die Labels auf einer Linie bleiben */
-.akm-compare .akm-field__title { display: flex; margin-bottom: 10px; }
-.akm-compare .akm-info { margin: -3px 0; }
+/* Bisher: die Aufschlüsselung als Meta rechts, wird es eng, darunter */
+.akm-card--bisher .akm-card__head { flex-wrap: wrap; gap: 4px 16px; margin-bottom: 14px; }
 
 .akm-info {
   width: 20px;
@@ -89,25 +100,25 @@
 .akm-info:hover { color: var(--text-100); }
 .akm-info .icon { width: 15px; height: 15px; }
 
+/* Eingabe auf der Karte: eine Spur heller (Kacheln: .tiles--on-card) */
 .akm-input {
   width: 128px;
   height: 40px;
+  flex: none;
   padding: 0 14px;
   border-radius: var(--radius-md);
-  background: var(--mittelblau);
+  background: var(--white-6);
   font-size: 17px;
   text-align: right;
   transition: background var(--transition);
 }
 
 .akm-input:hover,
-.akm-input:focus { background: var(--card-bg); }
+.akm-input:focus { background: var(--white-10); }
 
-/* ---- AKM-Kosten: Label, Hinweis und Annahmen oben, Betrag unten ---- */
-.akm-result { display: flex; flex-direction: column; }
-.akm-result .akm-note { margin-top: 0; }
-.akm-result .akm-more { align-self: flex-start; }
-.akm-result .akm-result__value { margin-top: auto; padding-top: 28px; }
+/* ---- AKM-Kosten: Hinweis und Annahmen oben, Betrag unten ---- */
+.akm-card--kosten .akm-more { align-self: flex-start; }
+.akm-card--kosten .akm-result__value { padding-top: 28px; }
 
 .akm-result__value {
   display: flex;
@@ -121,13 +132,20 @@
 /* „pro Jahr“ neben der Zahl; nur wenn sie zu lang wird, rutscht es darunter */
 .akm-result__value > :last-child { white-space: nowrap; }
 
+/* die Beträge werden in schmalen Karten kleiner, damit „pro Jahr“ daneben
+   Platz behält */
+.akm-card--kosten,
+.akm-card--diff { container-type: inline-size; }
+
 .akm-result__amount {
-  font-size: 56px;
+  font-size: min(56px, 21cqi);
   line-height: 1.1;
   letter-spacing: -0.01em;
   color: var(--text-100);
   transition: color var(--transition);
 }
+
+.akm-card--diff .akm-result__amount { font-size: min(44px, 16.5cqi); }
 
 .is-empty .akm-result__amount { color: var(--text-25); }
 
@@ -144,35 +162,13 @@
 .is-empty .akm-result__amount::before { content: none; }
 
 .akm-note {
-  margin-top: 20px;
   font-size: var(--fs-small);
   letter-spacing: var(--ls-small);
   line-height: 1.55;
   color: var(--text-40);
 }
 
-/* ---- Schritt 2, ohne Feld, von links nach rechts: bisher →
-        mit sounddna → Ersparnis ---- */
-.akm-compare {
-  margin-top: 40px;
-  padding-top: 36px;
-  border-top: 1px solid var(--white-10);   /* dünne Linie über der Leiste */
-}
-
-.akm-compare__row {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr)) minmax(0, 1.3fr);
-  grid-template-areas: "bisher sdna diff";
-  gap: 24px 32px;
-  align-items: start;
-}
-
-.akm-compare__cell--bisher { grid-area: bisher; }
-.akm-compare__cell--sdna   { grid-area: sdna; }
-.akm-compare__cell--diff   { grid-area: diff; }
-
-.akm-compare__cell--diff .akm-result__amount { font-size: 44px; }
-
+/* ---- Schritt 2: bisher → mit sounddna → Ersparnis ---- */
 .akm-compare__sum {
   font-size: 30px;
   line-height: 1.2;
@@ -183,7 +179,6 @@
 .akm-compare.is-empty .akm-compare__sum { color: var(--text-25); }
 
 .akm-compare__parts {
-  margin-top: 6px;
   font-size: var(--fs-small);
   letter-spacing: var(--ls-small);
   line-height: 1.5;
@@ -208,7 +203,7 @@
   pointer-events: none;
 }
 
-/* Annahmen: aufklappbar unter dem Ergebnis (Button: .more-toggle in base.css) */
+/* Annahmen: aufklappbar unter dem Hinweis (Button: .more-toggle in base.css) */
 .akm-more { margin-top: 14px; }
 
 .akm-list {
@@ -239,22 +234,32 @@
   background: var(--text-25);
 }
 
-/* schmaler: Kosten unter die Eingaben, Schritt 2 auf zwei Spalten */
+/* Desktop: das Raster füllt den Bereich wie das Dashboard (auto-Reihen
+   werden gestreckt, die Musikdienst-Zeile bleibt knapp; passt nicht alles,
+   scrollt die Seite) */
+@media (min-width: 981px) {
+  .akm-grid { flex: 1; grid-template-rows: auto auto min-content auto; }
+}
+
+/* schmaler: zwei Spalten, die Ergebnisse unter ihre Eingaben */
 @media (max-width: 980px) {
-  .akm-top { grid-template-columns: minmax(0, 1fr); gap: 32px; padding: 22px 20px 20px; }
-  .akm-disclaimer { bottom: 0; }   /* hier scrollt das ganze Fenster */
-  .akm-compare { margin-top: 32px; padding-top: 28px; }
-  .akm-compare__row {
+  .akm-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-template-areas: "bisher sdna" "diff diff";
+    grid-template-areas:
+      "branche branche"
+      "flaeche flaeche"
+      "kosten  kosten"
+      "dienst  dienst"
+      "bisher  sdna"
+      "diff    diff";
   }
+  .akm-disclaimer { bottom: 0; }   /* hier scrollt das ganze Fenster */
   .akm-result__amount,
-  .akm-compare__cell--diff .akm-result__amount { font-size: 42px; }
+  .akm-card--diff .akm-result__amount { font-size: 42px; }
   .akm-compare__sum { font-size: 24px; }
 }
 
-/* Handy: schmalere Eingabe, damit die Labels daneben Platz haben */
+/* Handy: schmalere Eingabe, damit die Titel daneben Platz haben */
 @media (max-width: 600px) {
   .akm-input { width: 100px; }
-  .akm-field--box { padding: 16px 16px 18px; }
 }

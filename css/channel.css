@@ -4,48 +4,36 @@
    ================================================================ */
 .cb-view {
   width: 100%;
-  max-width: 1120px;
   align-self: flex-start;
   animation: view-in var(--dur-fast) var(--ease);
 }
 
+/* Raster wie im Ersparnisrechner: links über zwei Spalten bearbeiten,
+   rechts in der dritten der Channel; Abstände wie im Dashboard */
 .cb-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 380px;
-  gap: 24px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
   align-items: start;
 }
 
-/* ---- links: Karten zum Bearbeiten – dasselbe Blau wie die Karten im Dashboard ---- */
+.cb-edit { grid-column: span 2; }
+
+/* ---- links: Karten zum Bearbeiten, wie die Karten im Dashboard ---- */
 .cb-card {
-  padding: 26px 28px 30px;
+  padding: var(--pad-panel);
   border-radius: var(--radius-lg);
   background: var(--white-3);
 }
 
 /* der Klangraum sitzt in einer Klappe – Abstand innen, damit er mitklappt */
-#cb-more .cb-card { margin-top: 16px; }
+#cb-more .cb-card { margin-top: 14px; }
 
+/* Titel wie .home-card__title */
 .cb-card__title {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 24px;
+  margin-bottom: 14px;
   font-size: var(--fs-base);
-  letter-spacing: var(--ls-base);
   font-weight: 400;
-  color: var(--text-80);
-}
-
-.cb-step__num {
-  width: 22px;
-  height: 22px;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  background: var(--white-10);
-  font-size: var(--fs-badge);
-  color: var(--text-80);
 }
 
 .cb-label {
@@ -244,7 +232,7 @@
 .cb-result { position: sticky; top: 0; }
 
 .cb-channel {
-  padding: 24px;
+  padding: var(--pad-panel);
   border-radius: var(--radius-lg);
   background: var(--white-3);
   transition: opacity var(--transition);
@@ -398,8 +386,8 @@
 
 /* ---- Steckbrief (vorerst ausgeblendet), unter dem Channel ---- */
 .cb-sheet {
-  margin-top: 16px;
-  padding: 24px 24px 22px;
+  margin-top: 14px;
+  padding: var(--pad-panel);
   border-radius: var(--radius-lg);
   background: var(--white-3);
 }
@@ -475,14 +463,13 @@
 
 /* ---- schmaler: Channel unter die Bearbeitung ---- */
 @media (max-width: 980px) {
-  .cb-layout { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .cb-layout { grid-template-columns: minmax(0, 1fr); }
+  .cb-edit { grid-column: auto; }
   .cb-result { position: static; }
 }
 
 /* Handy (Kacheln: base.css) */
 @media (max-width: 600px) {
-  .cb-card { padding: 22px 18px 24px; }
-  .cb-channel { padding: 20px 18px; }
   .cb-pill { --inset: 14px; }
   .cb-pill__pol { left: 12px; font-size: var(--fs-label); }
   .cb-pill__pol--rechts { left: auto; right: 12px; }
