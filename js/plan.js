@@ -809,7 +809,8 @@ function addSeries({ spotId, days, slots, start, end = null, override = false, w
    gleich aussehen. old: die bestehende Serie (null = neu), next: { days,
    slots, start, end, weekly }. Gespieltes bleibt, wie es ist. Ausnahmen bleiben,
    solange es ihren Slot in der Serie noch gibt – sonst fallen sie mit ihm
-   weg (ein verschobener Slot verschwindet dann). Ein Slot, der schon lief
+   weg (ein verschobener Slot verschwindet dann, außer er steht schon da,
+   wo die Serie jetzt läuft). Ein Slot, der schon lief
    und dabei übersprungen wurde (belegt), bleibt, wie er ist.
    Liefert keep / remove (Slot-IDs), place ({ day, slot }), conflict
    ({ id, day, slot } – dort steht ein anderer Spot) und drop (Ausnahmen). */
@@ -841,6 +842,10 @@ function seriesPlan(monday, old, next, spotId) {
       else out.conflict.push({ id: at.id, day: di, slot });
     });
   });
+  /* ein einmalig verschobener Slot, dessen Ausnahme wegfällt, der aber schon
+     auf einer neuen Uhrzeit der Serie steht (Fr 16:00 nur diese Woche auf
+     15:45, jetzt jeden Fr 15:45), bleibt stehen – statt beides: bleibt und fällt weg */
+  out.remove = out.remove.filter(id => !out.keep.includes(id));
   return out;
 }
 
