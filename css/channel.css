@@ -146,34 +146,40 @@
   overflow: hidden;
 }
 
-/* gewählter Teil: vom Anfang der Bahn bis über den Griff hinaus, um ihn
-   herum mit dem Polster als Rand, die Enden rund wie der Griff. Energie
-   füllt sich gleichmäßig wie ein Balken */
+/* gewählter Teil: eine gleichmäßige Fläche vom Anfang der Bahn (bei
+   Gegensatzpaaren von der Mitte) bis über den Griff hinaus, um ihn herum
+   mit dem Polster als Rand, die Enden rund wie der Griff. Steht der Regler
+   ganz außen, schlingt sie sich auch um den Pol bis an den Feldrand
+   (--um-l, --um-r; data-max: channel.js) – nur dieses Stück läuft kurz
+   nach, der Griff selbst folgt dem Zeiger direkt */
+@property --um-l { syntax: '<length>'; inherits: false; initial-value: 0px; }
+@property --um-r { syntax: '<length>'; inherits: false; initial-value: 0px; }
+
 .cb-pill__fill {
   position: absolute;
   top: 0;
   bottom: 0;
-  left: var(--rand);
-  width: calc(var(--bahn) * var(--p) + 2 * var(--inset));
+  left: calc(var(--rand) - var(--um-l));
+  width: calc(var(--bahn) * var(--p) + 2 * var(--inset) + var(--um-l) + var(--um-r));
   border-radius: calc(var(--hoehe) / 2);
-  background: var(--white-25);
+  background: var(--white-14);
   pointer-events: none;
+  transition: --um-l var(--dur-fast) var(--ease), --um-r var(--dur-fast) var(--ease);
 }
 
-/* Gegensatzpaare: von der Mitte bis zur äußeren Kante um den Griff, als
-   Verlauf, der zum Griff hin fast weiß wird – der Regler zeigt eine
-   Tendenz. Links der Mitte läuft der Verlauf andersherum, in der Mitte
-   gibt es keinen (data-seite: channel.js) */
+.cb-pill[data-max="links"] .cb-pill__fill { --um-l: var(--rand); }
+.cb-pill[data-max="rechts"] .cb-pill__fill { --um-r: var(--rand); }
+
+/* Gegensatzpaare: von der Mitte bis zur äußeren Kante um den Griff, in der
+   Mitte keine Fläche (data-seite: channel.js) */
 .cb-pill--bipolar .cb-pill__fill {
   left: calc(var(--rand) + var(--inset) + var(--bahn) * 0.5);
-  width: calc(var(--bahn) * (var(--p) - 0.5) + var(--inset));
-  background: linear-gradient(to right, rgba(var(--fg), 0), rgba(var(--fg), 0.4));
+  width: calc(var(--bahn) * (var(--p) - 0.5) + var(--inset) + var(--um-r));
 }
 
 .cb-pill--bipolar[data-seite="links"] .cb-pill__fill {
-  left: calc(var(--rand) + var(--bahn) * var(--p));
-  width: calc(var(--bahn) * (0.5 - var(--p)) + var(--inset));
-  background: linear-gradient(to left, rgba(var(--fg), 0), rgba(var(--fg), 0.4));
+  left: calc(var(--rand) + var(--bahn) * var(--p) - var(--um-l));
+  width: calc(var(--bahn) * (0.5 - var(--p)) + var(--inset) + var(--um-l));
 }
 
 .cb-pill--bipolar[data-seite="mitte"] .cb-pill__fill { display: none; }
@@ -191,18 +197,23 @@
   pointer-events: none;
 }
 
-/* Rastmarken: kurze Striche an den fünf Stufen; liegt der Griff darauf,
-   deckt er sie zu */
+/* Lineal: feine Striche über die ganze Bahn, an den fünf Stufen etwas
+   länger. Im gewählten Teil werden sie zum Griff hin heller (--a setzt
+   channel.js) – der Verlauf liegt auf den Strichen, nicht auf der Fläche.
+   Liegt der Griff auf einem Strich, deckt er ihn zu */
 .cb-pill__rast {
+  --a: 0.1;
   position: absolute;
   top: 50%;
   left: calc(var(--rand) + var(--inset) + var(--bahn) * var(--x));
   width: 1px;
-  height: 10px;
-  margin-top: -5px;
-  background: var(--white-14);
+  height: 8px;
+  margin-top: -4px;
+  background: rgba(var(--fg), var(--a));
   pointer-events: none;
 }
+
+.cb-pill__rast--stufe { --a: 0.18; height: 14px; margin-top: -7px; }
 
 /* die beiden Pole im Feld, links und rechts, immer leise */
 .cb-pill__pol {

@@ -92,6 +92,8 @@ const CB_REGLER = [
 const CB_RAST = 25;                 // Abstand der Stufen
 const CB_LETZTE = 100 / CB_RAST;    // Stufen 0 … 4
 const CB_MAGNET = 0.35;             // so viel vom halben Abstand hält eine Stufe den Griff fest
+const CB_LINEAL = 32;               // Striche-Abstände auf der Bahn, jeder achte ist eine Stufe
+const CB_STRICH = { von: 0.2, bis: 0.85 };   // Helligkeit der Striche im gewählten Teil: am Ursprung … am Griff
 
 const CB_DANCE  = { verschiebung: 0.1, min: 0.2, max: 0.95, gewicht: 0.5 };
 const CB_VALENZ = { verschiebung: 0.1, min: 0.3, max: 0.9 };
@@ -342,6 +344,7 @@ function cbWaehleBranche(b) {
    setzt sich der Griff auf die nächste; die Tastatur springt von Stufe zu
    Stufe */
 const cbInputs = {};
+const cbStriche = {};   // je Regler die Striche mit ihrer Lage 0 … 1
 const cbAnim = {};
 
 /* Magnet: nah an einer Stufe bleibt der Griff auf ihr stehen, dazwischen holt
@@ -377,7 +380,8 @@ const CB_TASTEN = { ArrowLeft: -1, ArrowDown: -1, PageDown: -1, ArrowRight: 1, A
 CB_REGLER.forEach(r => {
   const regel = document.createElement('div');
   regel.className = 'cb-regel';
-  const raster = Array.from({ length: CB_LETZTE + 1 }, (_, i) => `<span class="cb-pill__rast" style="--x:${i / CB_LETZTE}"></span>`).join('');
+  const raster = Array.from({ length: CB_LINEAL + 1 }, (_, i) =>
+    `<span class="cb-pill__rast${i % (CB_LINEAL / CB_LETZTE) ? '' : ' cb-pill__rast--stufe'}" style="--x:${i / CB_LINEAL}"></span>`).join('');
   regel.innerHTML = `
     <label class="cb-regel__name" for="cb-${r.key}">${r.label}</label>
     <div class="cb-pill${r.bipolar ? ' cb-pill--bipolar' : ''}">
@@ -391,6 +395,7 @@ CB_REGLER.forEach(r => {
 
   const input = regel.querySelector('input');
   cbInputs[r.key] = input;
+  cbStriche[r.key] = [...regel.querySelectorAll('.cb-pill__rast')].map((el, i) => ({ el, x: i / CB_LINEAL }));
   input.addEventListener('input', () => {
     cancelAnimationFrame(cbAnim[r.key]);
     cb[r.key] = cbMagnet(+input.value);
@@ -471,6 +476,14 @@ function cbUpdate() {
     const input = cbInputs[r.key], pill = input.parentElement, st = cbStufeVon(cb[r.key]);
     pill.style.setProperty('--p', cb[r.key] / 100);
     pill.dataset.seite = Math.abs(cb[r.key] - 50) < 0.5 ? 'mitte' : cb[r.key] < 50 ? 'links' : 'rechts';
+    pill.dataset.max = cb[r.key] > 99.9 ? 'rechts' : cb[r.key] < 0.1 ? 'links' : '';
+    /* Striche im gewählten Teil: vom Ursprung (links bzw. Mitte) zum Griff heller */
+    const von = r.bipolar ? 0.5 : 0, weg = cb[r.key] / 100 - von;
+    cbStriche[r.key].forEach(({ el, x }) => {
+      const t = Math.abs(weg) < 1e-3 ? -1 : (x - von) / weg;   // 0 am Ursprung, 1 am Griff
+      if (t >= 0 && t <= 1) el.style.setProperty('--a', (CB_STRICH.von + (CB_STRICH.bis - CB_STRICH.von) * t).toFixed(3));
+      else el.style.removeProperty('--a');
+    });
     input.setAttribute('aria-valuetext', cbStufenText(r, st));
   });
 
