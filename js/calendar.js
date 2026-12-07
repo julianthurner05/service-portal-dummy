@@ -95,22 +95,14 @@ function timeColumn() {
   return html + '</div></div>';
 }
 
-/* Wochenlabel in der Leiste: Zeitraum, dahinter blass die Kalenderwoche.
-   Jahr und Woche in eigenen Spans – am Handy fallen sie weg (calendar.css) */
+/* Wochenlabel in der Leiste: der Zeitraum. Das Jahr in eigenem Span – am
+   Handy fällt es weg (calendar.css) */
 function weekRangeLabel(days) {
   const first = days[0], last = days[days.length - 1];
   const range = first.getMonth() === last.getMonth()
     ? `${MONTH_SHORT[first.getMonth()]} ${first.getDate()} – ${last.getDate()}`
     : `${MONTH_SHORT[first.getMonth()]} ${first.getDate()} – ${MONTH_SHORT[last.getMonth()]} ${last.getDate()}`;
-  return `${range}<span class="cal-week__year">, ${last.getFullYear()}</span><span class="cal-week__kw">CW ${isoWeek(first)}</span>`;
-}
-
-/* Kalenderwoche nach ISO 8601: die Woche mit dem ersten Donnerstag des Jahres ist KW 1 */
-function isoWeek(d) {
-  const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
-  t.setUTCDate(t.getUTCDate() + 4 - (t.getUTCDay() || 7));        /* Donnerstag derselben Woche */
-  const yearStart = new Date(Date.UTC(t.getUTCFullYear(), 0, 1));
-  return Math.ceil(((t - yearStart) / 86400000 + 1) / 7);
+  return `${range}<span class="cal-week__year">, ${last.getFullYear()}</span>`;
 }
 
 /* Slots, die schon gespielt haben (playedSlots, plan.js), sind nur noch zum Nachsehen */

@@ -190,9 +190,8 @@
   transition: background var(--transition);
 }
 
-/* einzeilig; dahinter blass die Kalenderwoche */
+/* einzeilig */
 .cal-week__label { white-space: nowrap; }
-.cal-week__kw { margin-left: 8px; color: var(--text-55); }
 
 /* Klick auf die Woche: Datepicker öffnet nach oben */
 .cal-week__jump { position: relative; }
@@ -1378,8 +1377,7 @@
 /* ganz schmal: in der Leiste nur der Store (wie im Calendar (alt)) */
 @media (max-width: 600px) {
   .cal-weekbar__app { display: none; }
-  .cal-week__year,
-  .cal-week__kw { display: none; }
+  .cal-week__year { display: none; }
 }
 
 /* ---------------------------------------------------------------
