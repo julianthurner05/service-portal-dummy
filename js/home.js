@@ -39,13 +39,14 @@ function quotaOfMonth(now) {
         Standard für den Demo-Store. Die Tracks laufen ab Öffnung im Kreis;
         in der Stillen Stunde und außerhalb der Öffnungszeit ist Ruhe ---- */
 const MUSIC_DEFAULT = { branche: 'retail', teil: 'living', flaeche: 'Große Fläche', energie: 2, stimmung: 50, modern: 50, spektren: [50, 50, 50] };
-let musicCache = { stand: undefined, tracks: [] };
+let musicCache = { stand: undefined, stufe: 2, tracks: [] };
 
-function musicTracks() {
-  if (typeof cbTracks !== 'function') return [];          /* channel.js noch nicht geladen */
+/* der Channel: Energie-Stufe (0 … 4) und Tracks */
+function musicChannel() {
+  if (typeof cbTracks !== 'function') return musicCache;   /* channel.js noch nicht geladen */
   let stand = null;
   try { stand = localStorage.getItem(CB_KEY); } catch { /* privat – dann der Standard */ }
-  if (stand === musicCache.stand) return musicCache.tracks;
+  if (stand === musicCache.stand) return musicCache;
 
   let s = null;
   try { s = JSON.parse(stand); } catch { /* kaputt – dann der Standard */ }
@@ -66,11 +67,12 @@ function musicTracks() {
     spektren: s.spektren || CB_SPEKTREN.map(() => 50),
   });
   try {
-    musicCache = { stand, tracks: cbTracks(cbMix(), cbBpm(cbStufe())) };
+    const stufe = cbStufe();
+    musicCache = { stand, stufe, tracks: cbTracks(cbMix(), cbBpm(stufe)) };
   } finally {
     Object.assign(cb, keep);
   }
-  return musicCache.tracks;
+  return musicCache;
 }
 
 const clockLabel = t => t.replace(/^0/, '');               /* „09:00“ → „9:00“ */
@@ -98,7 +100,7 @@ function musicNow(now) {
   const quiet = QUIET_HOURS.find(q => q.day === dayIdx(now) && mins >= minutesOf(q.from) && mins < minutesOf(q.to));
   if (quiet) return { state: 'quiet', until: quiet.to };
 
-  const tracks = musicTracks();
+  const { tracks } = musicChannel();
   if (!tracks.length) return { state: 'closed', opens: null };
   const [hh, mm] = hours[0].split(':').map(Number);
   const opened = new Date(now.getFullYear(), now.getMonth(), now.getDate(), hh, mm);
@@ -109,9 +111,65 @@ function musicNow(now) {
 }
 
 const musicKey = m => [m.state, m.index, m.track?.titel, m.opens, m.until].join('|');
-const musicPct = m => (m.state === 'playing' ? m.elapsed / m.track.dauer * 100 : 0);
 
-function musicTileHtml(m) {
+/* ---- Tagesverlauf der Playlist: vier Tagesabschnitte, die Energie um das
+        Level des Channels herum – morgens ruhiger, nachmittags höher. Ein
+        Block je Stunde, die Stille Stunde ist eine Pause. Gezeigt wird heute
+        bis Ladenschluss, danach der nächste offene Tag ---- */
+const DAYPARTS = [
+  { name: 'Morning',   from: 0,       shift: -1 },
+  { name: 'Midday',    from: 11 * 60, shift: 0 },
+  { name: 'Afternoon', from: 14 * 60, shift: 1 },
+  { name: 'Evening',   from: 17 * 60, shift: 0 },
+];
+const energyLabel = l => (typeof CB_STUFEN === 'undefined' ? '' : CB_STUFEN[l].label);
+
+function courseDay(now) {
+  const mins = now.getHours() * 60 + now.getMinutes();
+  for (let i = 0; i < 14; i++) {
+    const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i);
+    const h = hoursOn(d);
+    if (h && (i > 0 || mins < minutesOf(h[1]))) return d;
+  }
+  return null;
+}
+
+function dayCourseHtml(now) {
+  const day = courseDay(now);
+  if (!day) return '';
+  const [open, close] = hoursOn(day).map(minutesOf);
+  const { stufe } = musicChannel();
+
+  const parts = DAYPARTS
+    .map((p, i) => ({ ...p, a: Math.max(open, p.from), b: Math.min(close, DAYPARTS[i + 1]?.from ?? 24 * 60) }))
+    .filter(p => p.b > p.a)
+    .map(p => ({ ...p, level: Math.min(Math.max(stufe + p.shift, 0), 4) }));
+
+  /* Stücke: die Abschnitte, an jeder vollen Stunde und an der Stillen Stunde geteilt */
+  const quiet = QUIET_HOURS.filter(q => q.day === dayIdx(day)).map(q => [minutesOf(q.from), minutesOf(q.to)]);
+  const pieces = [];
+  parts.forEach(p => {
+    const hours = Array.from({ length: 24 }, (_, h) => h * 60);
+    const cuts = [...new Set([p.a, p.b, ...hours, ...quiet.flat()].filter(t => t >= p.a && t <= p.b))].sort((x, y) => x - y);
+    cuts.slice(1).forEach((b, k) => {
+      const a = cuts[k];
+      pieces.push({ a, b, level: p.level, quiet: quiet.some(([qa, qb]) => a >= qa && b <= qb) });
+    });
+  });
+
+  /* schon gespielt: hell bis jetzt */
+  const nowMin = sameDay(day, now) ? now.getHours() * 60 + now.getMinutes() + now.getSeconds() / 60 : -1;
+  const played = (a, b) => (Math.min(Math.max((nowMin - a) / (b - a), 0), 1) * 100).toFixed(1);
+
+  const label = parts.map(p => `${p.name} ${energyLabel(p.level)}`.trim()).join(', ');
+  return `
+        <div class="home-day" role="img" aria-label="${escapeHtml(label)}">
+          <div class="home-day__strip">${pieces.map(p => `<span class="home-day__piece${p.quiet ? ' is-quiet' : ''}" style="flex:${p.b - p.a};--h:${3 + p.level * 2}px;--played:${p.quiet ? 0 : played(p.a, p.b)}%"></span>`).join('')}</div>
+          <div class="home-day__names">${parts.map(p => `<span class="home-day__name${nowMin >= p.a && nowMin < p.b ? ' is-now' : ''}" style="flex:${p.b - p.a}">${p.name}</span>`).join('')}</div>
+        </div>`;
+}
+
+function musicTileHtml(m, now) {
   const value = m.state === 'playing'
     ? `${escapeHtml(m.track.titel)} <span class="home-stat__of">${escapeHtml(m.track.genre)}</span>`
     : m.state === 'quiet'
@@ -125,7 +183,7 @@ function musicTileHtml(m) {
       </div>
       <div>
         <p class="home-stat__value">${value}</p>
-        <div class="home-music__progress" aria-hidden="true"><span class="home-music__elapsed" style="width:${musicPct(m)}%"></span></div>
+        ${dayCourseHtml(now)}
       </div>
     </div>`;
 }
@@ -172,7 +230,7 @@ function renderHome() {
           <span class="home-quota__ahead" style="width:${pct(q.played + q.ahead) - pct(q.played)}%"></span>
         </div>
       </div>
-    </div>${musicTileHtml(musicNow(now))}`;
+    </div>${musicTileHtml(musicNow(now), now)}`;
 
   /* ---- Up next: höchstens fünf, unten in der Karte – ist sie am Desktop
           zu niedrig, weniger (home.css) ---- */
@@ -226,14 +284,15 @@ function renderHome() {
 /* Live: alle 30 Sekunden auffrischen, solange Home sichtbar ist */
 setInterval(() => { if (!homeView.hidden && !(homePlayer && homePlayer.playing)) renderHome(); }, 30000);
 
-/* Music: jede Sekunde die Leiste weiter, beim nächsten Track die Kachel neu */
+/* Music: beim nächsten Track (oder bei Stille / Schluss) die Kachel gleich
+   neu; der Tagesverlauf rückt mit dem Auffrischen alle 30 Sekunden nach */
 setInterval(() => {
   if (homeView.hidden) return;
   const tile = homeStats.querySelector('.home-stat--music');
   if (!tile) return;
-  const m = musicNow(new Date());
-  if (tile.dataset.key !== musicKey(m)) { tile.outerHTML = musicTileHtml(m); return; }
-  tile.querySelector('.home-music__elapsed').style.width = `${musicPct(m)}%`;
+  const now = new Date();
+  const m = musicNow(now);
+  if (tile.dataset.key !== musicKey(m)) tile.outerHTML = musicTileHtml(m, now);
 }, 1000);
 
 /* Navigation aus dem Dashboard heraus */

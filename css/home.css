@@ -74,8 +74,7 @@
 .home-stat--quota,
 .home-stat--music { background: var(--white-3); }
 
-.home-quota,
-.home-music__progress {
+.home-quota {
   margin-top: 10px;
   height: 4px;
   display: flex;
@@ -87,8 +86,8 @@
 .home-quota__played { background: var(--nav-active); }
 .home-quota__ahead  { background: var(--white-25); }
 
-/* Music: Player-Status oben rechts, unten Titel und Genre, darunter die
-   verstrichene Zeit des Tracks */
+/* Music: Player-Status oben rechts, unten Titel und Genre, darunter der
+   Tagesverlauf der Playlist */
 .home-music__status {
   display: inline-flex;
   align-items: center;
@@ -112,10 +111,45 @@
   text-overflow: ellipsis;
 }
 
-.home-music__elapsed {
-  background: var(--nav-active);
-  transition: width 1s linear;
+/* Tagesverlauf: ein Block je Stunde, so hoch wie die Energie, schon
+   Gespieltes hell, die Stille Stunde als Pause; darunter die
+   Tagesabschnitte, der laufende hell */
+.home-day { margin-top: 8px; }
+
+.home-day__strip {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 11px;
 }
+
+.home-day__piece {
+  min-width: 0;
+  height: var(--h);
+  border-radius: 2px;
+  background: linear-gradient(to right, var(--nav-active) var(--played), var(--white-14) var(--played));
+}
+
+.home-day__piece.is-quiet { height: 2px; background: var(--white-6); }
+
+.home-day__names {
+  display: flex;
+  gap: 2px;
+  margin-top: 5px;
+  line-height: 1.2;
+}
+
+.home-day__name {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: var(--fs-small);
+  letter-spacing: var(--ls-small);
+  color: var(--text-40);
+}
+
+.home-day__name.is-now { color: var(--text-100); }
 
 /* wird es knapp, zeigt sich das am noch Eingeplanten; drüber: rot */
 .home-stat--quota.is-tight .home-quota__ahead { background: var(--gelb-soft); }
