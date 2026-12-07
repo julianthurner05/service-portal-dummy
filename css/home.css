@@ -29,14 +29,6 @@
   font-weight: 400;
 }
 
-/* Kennzahlen oben über die ganze Breite: links das Kontingent, rechts Music */
-.home-stats {
-  display: grid;
-  grid-column: 1 / -1;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
-}
-
 .home-stat {
   min-height: 118px;
   padding: var(--pad-panel);
@@ -121,12 +113,33 @@
 .home-stat--quota.is-tight .home-quota__ahead { background: var(--gelb-soft); }
 .home-stat--quota.is-over .home-quota__played { background: var(--fehler-text); }
 
-/* Karten */
+/* Zwei Spalten wie die Bereiche in der Navigation: links Text-to-Store
+   (Kontingent, Up next, This week), rechts Music Service (Now playing,
+   Playlist, Store); oben je das Label wie in der Sidebar, bündig mit dem
+   Text in den Karten */
 .home-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 14px;
 }
+
+/* je Spalte: Label, Kachel, zwei Karten */
+.home-col {
+  min-width: 0;
+  display: grid;
+  align-content: start;
+  gap: 14px;
+}
+
+.home-col__label {
+  padding: 0 var(--pad-panel);
+  font-size: var(--fs-section);
+  letter-spacing: var(--ls-section);
+  font-weight: 400;
+  color: var(--text-25);
+}
+
+/* Karten */
 
 
 /* Inhalt der Höhe nach verteilt: der Kopf oben, der letzte Block unten,
@@ -300,20 +313,23 @@
 .home-course__bar.is-now,
 .home-course__pause.is-now { background: var(--nav-active); }
 
-/* Desktop: das Dashboard füllt den Bereich ganz – unter dem Kontingent
-   teilen sich die zwei Kartenreihen die übrige Höhe (auto-Reihen werden
-   gestreckt; passt nicht alles, scrollt die Seite wie bisher). Up next sitzt
-   wie Store unten in der Karte; ist sie zu niedrig für fünf Zeilen, zeigt
-   es weniger, nur ganze (was nicht passt, bricht in eine unsichtbare zweite
-   Spalte um) */
+/* Desktop: das Dashboard füllt den Bereich ganz. Beide Spalten liegen auf
+   denselben vier Zeilen (Subgrid), so schließen Kacheln und Karten links und
+   rechts auf gleicher Höhe ab; die zwei Kartenzeilen teilen sich die übrige
+   Höhe, Store bleibt mindestens so hoch wie sein Inhalt (passt nicht alles,
+   scrollt die Seite wie bisher). Up next sitzt wie Store unten in der Karte;
+   ist sie zu niedrig für fünf Zeilen, zeigt es weniger, nur ganze (was nicht
+   passt, bricht in eine unsichtbare zweite Spalte um). Die Playlist-Balken
+   werden mit der Karte niedriger, höchstens 150px, mindestens 64px */
 @media (min-width: 981px) {
-  .home-grid { flex: 1; grid-template-rows: min-content auto auto; }
+  .home-grid { flex: 1; grid-template-rows: min-content min-content auto auto; }
+  .home-col { grid-row: span 4; grid-template-rows: subgrid; }
   .home-next { flex: 1 1 0; min-height: 120px; flex-wrap: wrap; justify-content: flex-end; overflow: hidden; }
   .home-next__row { width: 100%; }
+  .home-course { flex: 1 1 0; min-height: 120px; }
 }
 
 @media (max-width: 980px) {
-  .home-grid,
-  .home-stats { grid-template-columns: 1fr; }
+  .home-grid { grid-template-columns: 1fr; }
   .home-course { grid-template-rows: auto 100px auto; }
 }

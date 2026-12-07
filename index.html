@@ -142,43 +142,52 @@
         <h1 class="home-hero__title">Welcome back, Julian</h1>
       </div>
 
-      <!-- oben über die ganze Breite das Kontingent, darunter die Karten -->
+      <!-- zwei Spalten wie die Bereiche in der Navigation: links Text-to-Store,
+           rechts Music Service -->
       <div class="home-grid">
-        <div class="home-stats" id="home-stats"></div>
+        <section class="home-col" aria-labelledby="home-col-tts">
+          <h2 class="home-col__label" id="home-col-tts">Text-to-Store</h2>
+          <div id="home-quota-slot"></div>
 
-        <section class="home-card">
-          <div class="home-card__head">
-            <h2 class="home-card__title">Up next today</h2>
-          </div>
-          <div class="home-next" id="home-next"></div>
+          <section class="home-card">
+            <div class="home-card__head">
+              <h3 class="home-card__title">Up next today</h3>
+            </div>
+            <div class="home-next" id="home-next"></div>
+          </section>
+
+          <section class="home-card">
+            <div class="home-card__head">
+              <h3 class="home-card__title">This week</h3>
+              <span class="home-card__meta" id="home-week-total"></span>
+            </div>
+            <div class="home-chart" id="home-chart"></div>
+          </section>
         </section>
 
-        <section class="home-card">
-          <div class="home-card__head">
-            <h2 class="home-card__title">This week</h2>
-            <span class="home-card__meta" id="home-week-total"></span>
-          </div>
-          <div class="home-chart" id="home-chart"></div>
-        </section>
+        <section class="home-col" aria-labelledby="home-col-music">
+          <h2 class="home-col__label" id="home-col-music">Music Service</h2>
+          <div id="home-music-slot"></div>
 
-        <section class="home-card">
-          <div class="home-card__head">
-            <h2 class="home-card__title" id="home-course-title">Playlist today</h2>
-          </div>
-          <div class="home-course" id="home-course" role="img"></div>
-        </section>
+          <section class="home-card">
+            <div class="home-card__head">
+              <h3 class="home-card__title" id="home-course-title">Playlist today</h3>
+            </div>
+            <div class="home-course" id="home-course" role="img"></div>
+          </section>
 
-        <section class="home-card">
-          <div class="home-card__head">
-            <h2 class="home-card__title">Store</h2>
-          </div>
-          <div class="home-store">
-            <div class="acc-row"><span class="acc-row__label">Location</span><span class="acc-row__value" id="home-location"></span></div>
-            <div class="acc-row"><span class="acc-row__label">Opening hours</span><span class="acc-row__value" id="home-hours"></span></div>
-            <div class="acc-row"><span class="acc-row__label">Quiet hour</span><span class="acc-row__value" id="home-quiet"></span></div>
-            <div class="acc-row"><span class="acc-row__label">Subscription</span><span class="acc-row__value" id="home-subscription"></span></div>
-            <div class="acc-row"><span class="acc-row__label">Spots go to</span><span class="acc-row__value">julian.thurner@sound-dna.com</span></div>
-          </div>
+          <section class="home-card">
+            <div class="home-card__head">
+              <h3 class="home-card__title">Store</h3>
+            </div>
+            <div class="home-store">
+              <div class="acc-row"><span class="acc-row__label">Location</span><span class="acc-row__value" id="home-location"></span></div>
+              <div class="acc-row"><span class="acc-row__label">Opening hours</span><span class="acc-row__value" id="home-hours"></span></div>
+              <div class="acc-row"><span class="acc-row__label">Quiet hour</span><span class="acc-row__value" id="home-quiet"></span></div>
+              <div class="acc-row"><span class="acc-row__label">Subscription</span><span class="acc-row__value" id="home-subscription"></span></div>
+              <div class="acc-row"><span class="acc-row__label">Spots go to</span><span class="acc-row__value">julian.thurner@sound-dna.com</span></div>
+            </div>
+          </section>
         </section>
       </div>
 

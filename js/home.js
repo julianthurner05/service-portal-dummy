@@ -2,7 +2,8 @@
    HOME – Dashboard aus den Live-Daten von SpotTool & Calendar (plan.js)
    ================================================================ */
 
-const homeStats  = document.getElementById('home-stats');
+const homeQuotaSlot = document.getElementById('home-quota-slot');
+const homeMusicSlot = document.getElementById('home-music-slot');
 const homeNext   = document.getElementById('home-next');
 const homeChart  = document.getElementById('home-chart');
 const homeCourse = document.getElementById('home-course');
@@ -245,9 +246,9 @@ function renderHome() {
   const pct = n => Math.round(Math.min(n, cap) / cap * 100);
   const quotaState = q.played > cap ? ' is-over' : q.played + q.ahead > cap ? ' is-tight' : '';
 
-  /* links das Kontingent (oben das Label, unten „15 of 20“ mit der Leiste),
-     rechts Music */
-  homeStats.innerHTML = `
+  /* Text-to-Store: das Kontingent (oben das Label, unten „15 of 20“ mit der
+     Leiste); Music Service: Now playing */
+  homeQuotaSlot.innerHTML = `
     <div class="home-stat home-stat--quota${quotaState}">
       <p class="home-stat__label">Spots played in ${now.toLocaleDateString('en-GB', { month: 'long' })}</p>
       <div>
@@ -257,7 +258,8 @@ function renderHome() {
           <span class="home-quota__ahead" style="width:${pct(q.played + q.ahead) - pct(q.played)}%"></span>
         </div>
       </div>
-    </div>${musicTileHtml(musicNow(now))}`;
+    </div>`;
+  homeMusicSlot.innerHTML = musicTileHtml(musicNow(now));
 
   /* ---- Up next: höchstens fünf, unten in der Karte – ist sie am Desktop
           zu niedrig, weniger (home.css) ---- */
@@ -291,7 +293,7 @@ setInterval(() => { if (!homeView.hidden) renderHome(); }, 30000);
 /* Music: jede Sekunde die Leiste weiter, beim nächsten Track die Kachel neu */
 setInterval(() => {
   if (homeView.hidden) return;
-  const tile = homeStats.querySelector('.home-stat--music');
+  const tile = homeMusicSlot.querySelector('.home-stat--music');
   if (!tile) return;
   const m = musicNow(new Date());
   if (tile.dataset.key !== musicKey(m)) { tile.outerHTML = musicTileHtml(m); return; }
