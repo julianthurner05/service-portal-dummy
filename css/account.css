@@ -31,12 +31,6 @@
   object-fit: cover;
 }
 
-.account-banner__shade {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(to top, var(--ink) 0%, var(--ink-25) 55%, var(--ink-6) 100%);
-}
-
 .account-banner__content {
   position: absolute;
   left: 30px;
@@ -55,10 +49,6 @@
   letter-spacing: var(--ls-heading);
   font-weight: 400;
 }
-
-/* Lightmode: Foto ohne Verlauf, Titel weiß wie im Darkmode */
-:root[data-theme="light"] .account-banner__shade { display: none; }
-:root[data-theme="light"] .account-banner__title { color: #ffffff; }
 
 /* ---- Karten-Raster ---- */
 .account-grid {

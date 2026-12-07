@@ -4,8 +4,6 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>SpotTool – sounddna</title>
-  <!-- Theme vor dem ersten Zeichnen setzen (in Account umstellbar), damit nichts aufblitzt -->
-  <script>try { if (localStorage.getItem('sounddna-theme') === 'light') document.documentElement.dataset.theme = 'light'; } catch (e) {}</script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400&display=swap" rel="stylesheet">
@@ -553,7 +551,6 @@ Lebe Smart!</textarea>
            --banner-image in tokens.css ist der Fallback, falls es fehlschlägt -->
       <div class="account-banner">
         <img class="account-banner__img" src="https://commons.wikimedia.org/wiki/Special:FilePath/IKEA_%288020223012%29.jpg?width=1600" alt="" loading="eager" decoding="async" onerror="this.remove()">
-        <div class="account-banner__shade"></div>
         <div class="account-banner__content">
           <h1 class="account-banner__title">IKEA Vösendorf</h1>
         </div>
@@ -567,7 +564,6 @@ Lebe Smart!</textarea>
           <div class="acc-row"><span class="acc-row__label">E-Mail</span><span class="acc-row__value">julian.thurner@sound-dna.com</span></div>
           <div class="acc-row"><span class="acc-row__label">Last logged in</span><span class="acc-row__value" id="acc-last-login"></span></div>
           <div class="acc-row"><span class="acc-row__label">Role</span><div class="dropdown acc-role" id="acc-role"></div></div>
-          <div class="acc-row"><span class="acc-row__label">Appearance</span><div class="dropdown acc-role" id="acc-theme"></div></div>
           <div class="acc-card__actions">
             <button class="ghost-btn ghost-btn--danger" id="acc-logout">
               <svg class="icon"><use href="#i-logout"/></svg>

@@ -4,8 +4,8 @@
    Radien, Schatten und Easing spielen – gilt überall.
    ================================================================ */
 :root {
-  /* ---- Grundfarben der Abstufungen (als r, g, b) – die Lightmode dreht sie um:
-          --fg  Schrift, Linien und Flächen-Abstufungen (Dark: Weiß, Light: Dunkelblau)
+  /* ---- Grundfarben der Abstufungen (als r, g, b):
+          --fg  Schrift, Linien und Flächen-Abstufungen (Weiß)
           --inv Gegenfarbe für invertierte Elemente – aktive Fläche, Dialog, neue Karte ---- */
   --fg:             255, 255, 255;
   --inv:            12, 14, 41;
@@ -22,8 +22,7 @@
   --nav-active:     rgba(var(--fg), 0.9);
   --hover:          var(--white-6);
 
-  /* ---- Weiß-Rampe: feste Stufen für Flächen und Linien auf Dunkel
-          (Lightmode: dieselben Stufen in Dunkelblau auf Hell) ---- */
+  /* ---- Weiß-Rampe: feste Stufen für Flächen und Linien auf Dunkel ---- */
   --white-3:        rgba(var(--fg), 0.03);
   --white-6:        rgba(var(--fg), 0.06);
   --white-10:       rgba(var(--fg), 0.10);
@@ -34,7 +33,7 @@
   --slot-empty-hover: var(--white-6);
 
   /* ---- Tinte-Rampe: Schrift und Flächen auf invertierten Elementen
-          (Dark: Dunkelblau auf Hell, Lightmode: Weiß auf Dunkel) ---- */
+          (Dunkelblau auf Hell) ---- */
   --ink:            rgb(var(--inv));
   --ink-6:          rgba(var(--inv), 0.06);
   --ink-25:         rgba(var(--inv), 0.25);
@@ -77,7 +76,7 @@
           per Wikimedia-Link, besser lokal ablegen: url("assets/store.jpg") ---- */
   --banner-image:   url("https://commons.wikimedia.org/wiki/Special:FilePath/IKEA_%288020223012%29.jpg?width=1600");
 
-  /* ---- Schriftfarben (Weiß per Deckkraft; Lightmode: Dunkelblau) ---- */
+  /* ---- Schriftfarben (Weiß per Deckkraft) ---- */
   --text-100:       rgb(var(--fg));
   --text-80:        rgba(var(--fg), 0.8);
   --text-66:        rgba(var(--fg), 0.66);
@@ -110,7 +109,7 @@
 
   --hairline:        var(--hair-w) solid rgba(var(--fg), var(--hair-a));
   --hairline-side:   var(--hair-w) solid rgba(var(--fg), var(--hair-a-side));
-  --sidebar-line:    var(--hair-w) solid rgba(var(--fg), var(--hair-a-sidebar, var(--hair-a-side)));   /* Linie rechts der Sidebar (Lightmode: eigener, blasserer Wert) */
+  --sidebar-line:    var(--hair-w) solid rgba(var(--fg), var(--hair-a-side));   /* Linie rechts der Sidebar */
 
   /* ---- Innenabstände: eine Stufe je Wrapper-Größe, rundum gleich ---- */
   --pad-panel:      24px;   /* große Panels: Formular, Home-/Account-Karten, Dialog, Lightbox */
@@ -154,90 +153,10 @@
   --font:           'Inter Tight', sans-serif;
 }
 
-/* ================================================================
-   LIGHTMODE – in Account umstellbar (html[data-theme="light"], gemerkt im
-   Browser). Farben von der Home-Seite der Website (sound-dna-website,
-   css/tokens.css): Seite weiß, Felder „hellblau-grau“, Schrift und Linien
-   in deren Dunkelblau #090d31, Linien 12 %, Hover 4 %. Was im Darkmode hell
-   auf dunkel invertiert ist (aktive Fläche, Dialog, neue Karte), ist hier
-   Dunkelblau mit weißer Schrift – wie die dunklen Pillen der Website
-   ================================================================ */
-:root[data-theme="light"] {
-  color-scheme: light;
-  --fg:             9, 13, 49;               /* Website: Dunkelblau #090d31 */
-  --inv:            255, 255, 255;
-
-  --dunkelblau:     #ffffff;                 /* Seite – weiß wie die Website */
-  --mittelblau:     #f1f1f4;                 /* Eingabefelder – eine Spur dunkler als die Karten */
-  --card-bg:        #f8f8f9;                 /* Karten – Website „hellblau-grau“ */
-  --menu-blau:      #ffffff;                 /* Menüs, Toasts, Dropdowns */
-  --sidebar-bg:     #fbfbfc;                 /* knapp vom Weiß der Seite abgesetzt */
-  --tray-bg:        #f6f6f8;                 /* Feld um „Scheduling Spots“: eine Spur dunkler als die Sidebar */
-  --off-white:      #090d31;                 /* invertiert: Dialog, neue Karte */
-  --hover:          rgba(var(--fg), 0.04);   /* Website: --hover-tint */
-  --backdrop:       rgba(9, 13, 49, 0.32);
-
-  --hair-a:         0.12;                    /* Website: --hair-a */
-  --hair-a-menu:    0.08;
-  --hair-a-side:    0.12;
-  --hair-a-sidebar: 0.05;                    /* Linie rechts der Sidebar, viel blasser */
-
-  --fehler-text:    #a3384f;
-  --gruen-soft:     #2f8a50;
-  --text-40:        rgba(var(--fg), 0.6);    /* Dunkel auf Weiß braucht mehr Deckkraft für 4,5:1 */
-  --text-label:     rgba(var(--fg), 0.6);
-  --gelb-soft:      #8f7426;                 /* „Recommended“, „läuft bald ab“: dunkler für hellen Grund */
-
-  --shadow:         0 6px 24px rgba(9, 13, 49, 0.10);
-
-  /* Farbflächen: gedeckt und dunkel genug für weiße Schrift – Kategorie in ein
-     mittleres Blaugrau gemischt; Fehler und Grün eigene Füllungen (Fehler mit
-     wenig Blau) */
-  --cat-base:       #5a5c6b;
-  --cat-tint:       48%;
-  --cat-tint-strong: 64%;
-  --cat-tint-commercial:   42%;
-  --cat-tint-commercial-strong: 56%;
-  --cat-tint-marketing:   42%;
-  --cat-tint-marketing-strong: 58%;
-  --fehler-fill:    color-mix(in srgb, var(--fehler) 70%, #5c5a5a);
-  --gruen-fill:     color-mix(in srgb, var(--gruen) 48%, #5a5c6b);
-  --slot-empty:     rgba(var(--fg), 0.045);  /* leere Slots: auf Weiß sonst zu blass */
-  --slot-empty-hover: rgba(var(--fg), 0.08);
-}
-
-/* Lightmode: Schrift auf Farbe – und auf allem, was dunkler ist als Weiß oder
-   Blassweiß – ist immer weiß. Diese Flächen rechnen alle Abstufungen neu wie im
-   Darkmode (sonst erben sie die dunkle Schrift von :root): Schrift und Linien
-   weiß, Aktives weiß mit dunkler Schrift */
-:root[data-theme="light"] :is(.cal-slot--spot, .cal-cell.is-preview, .cal-tray__item:not(.is-new), .cal-ghost, .cal-tray.is-editing,
-                              .toast--success, .toast--error) {
-  --fg: 255, 255, 255;
-  --inv: 12, 14, 41;
-  --nav-active: rgba(var(--fg), 0.9);  --hover: var(--white-6);
-  --white-3:  rgba(var(--fg), 0.03); --white-6: rgba(var(--fg), 0.06); --white-10: rgba(var(--fg), 0.10);
-  --white-14: rgba(var(--fg), 0.14); --white-25: rgba(var(--fg), 0.25);
-  --ink: rgb(var(--inv));            --ink-6: rgba(var(--inv), 0.06);   --ink-25: rgba(var(--inv), 0.25);
-  --ink-50: rgba(var(--inv), 0.50);  --ink-70: rgba(var(--inv), 0.70);
-  --text-100: rgb(var(--fg));        --text-80: rgb(var(--fg));         --text-66: rgba(var(--fg), 0.8);
-  --text-60:  rgba(var(--fg), 0.75); --text-55: rgba(var(--fg), 0.7);   --text-40: rgba(var(--fg), 0.6);
-  --text-25:  rgba(var(--fg), 0.45);
-  --text-label: var(--text-25);      --text-placeholder: var(--text-40); --text-inverse: var(--ink);
-  --hairline: var(--hair-w) solid rgba(var(--fg), var(--hair-a));
-  --hairline-side: var(--hair-w) solid rgba(var(--fg), var(--hair-a-side));
-  --track-played: var(--text-100);   --track-rest: var(--white-25);     --thumb: var(--text-80);
-  --fehler-text: #f6d3d9;            --gelb-soft: #f3e2a6;              --gruen-soft: #c4ebd0;
-  color: var(--text-100);            /* geerbte Schrift (ohne eigene Farbe) auch weiß */
-}
-
 @media (min-resolution: 2dppx) {
   :root {
     --hair-w: 0.5px;
     --hair-a: 0.14; --hair-a-menu: 0.08; --hair-a-side: 0.1;
   }
-}
-
-@media (min-resolution: 2dppx) {
-  :root[data-theme="light"] { --hair-a: 0.22; --hair-a-menu: 0.14; --hair-a-side: 0.2; --hair-a-sidebar: 0.09; }
 }
 

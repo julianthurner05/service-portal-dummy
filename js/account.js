@@ -13,19 +13,6 @@ buildDropdown(document.getElementById('acc-role'), {
   onChange: setRole,
 });
 
-/* ---- Appearance: Dark / Light – gemerkt im Browser ---- */
-const THEME_KEY = 'sounddna-theme';
-function applyTheme(theme) {
-  const light = theme === 'light';
-  if (light) document.documentElement.dataset.theme = 'light'; else delete document.documentElement.dataset.theme;
-  try { if (light) localStorage.setItem(THEME_KEY, 'light'); else localStorage.removeItem(THEME_KEY); } catch { /* gesperrt */ }
-}
-buildDropdown(document.getElementById('acc-theme'), {
-  options: [{ value: 'dark', label: 'Dark' }, { value: 'light', label: 'Light' }],
-  value: document.documentElement.dataset.theme === 'light' ? 'light' : 'dark',
-  onChange: applyTheme,
-});
-
 /* ---- Log out ---- */
 document.getElementById('acc-logout').addEventListener('click', async () => {
   const ok = await confirmDialog({ title: 'Log out?', text: 'You will need to log in again.', confirmLabel: 'Log out' });
