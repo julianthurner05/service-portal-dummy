@@ -8,6 +8,7 @@ const homeNext   = document.getElementById('home-next');
 const homeChart  = document.getElementById('home-chart');
 const homeCourse = document.getElementById('home-course');
 const homeCourseTitle = document.getElementById('home-course-title');
+const homeNews   = document.getElementById('home-news');
 const homeDate   = document.getElementById('home-date');
 const homeWeekTotal  = document.getElementById('home-week-total');
 
@@ -179,8 +180,53 @@ function courseParts(day) {
   return parts.sort((x, y) => x.a - y.a);
 }
 
-/* Spalten: je Stunde eine, zwischen den Abschnitten etwas mehr Luft;
-   Zeilen: Abschnitte, Balken, Stunden */
+/* What's new: angekündigte Wartungspausen und Updates. Beispielhaft, von
+   heute aus datiert: die Wartung am nächsten Sonntag früh, die Updates vor
+   ein paar Tagen. Die Wartung steht oben */
+function newsItems(now) {
+  const day = n => new Date(now.getFullYear(), now.getMonth(), now.getDate() + n);
+  return [
+    { kind: 'Maintenance', date: day((7 - now.getDay()) % 7 || 7), time: '02:00–04:00',
+      text: 'Portal offline, music keeps playing' },
+    { kind: 'Update', date: day(-3), text: 'SpotTool 2: Creation History and a second language' },
+    { kind: 'Update', date: day(-11), text: 'New: AKM-Ersparnisrechner' },
+  ];
+}
+
+function renderNews(now) {
+  const fmt = (d, wd) => d.toLocaleDateString('en-GB', { ...(wd && { weekday: 'short' }), day: 'numeric', month: 'short' });
+  homeNews.innerHTML = newsItems(now).map(n => `
+    <li class="home-news__item">
+      <div class="home-news__top">
+        <span class="home-news__tag${n.kind === 'Maintenance' ? ' home-news__tag--maintenance' : ''}">${n.kind}</span>
+        <span class="home-news__date">${fmt(n.date, n.time)}${n.time ? ` · ${n.time}` : ''}</span>
+      </div>
+      <p class="home-news__text">${n.text}</p>
+    </li>`).join('');
+}
+
+/* Energiekurve: je Abschnitt eine Spalte, so breit wie er lang ist; oben
+   der Name, unten die Uhrzeit, an der er beginnt (und am Ende der Schluss).
+   Dazwischen die Kurve über die ganze Breite: je Abschnitt so hoch wie seine
+   Energie, an den Grenzen weich übergeblendet, die Stille Stunde unten.
+   Gespielt ist die Linie hell, der Punkt steht bei jetzt */
+const courseY = p => (p.quiet ? 96 : 100 - (p.level + 1) * 18);
+const courseTime = m => (m % 60 ? `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}` : `${m / 60}`);
+
+function coursePath(parts, open) {
+  let d = `M0 ${courseY(parts[0])}`;
+  parts.forEach((p, i) => {
+    const q = parts[i + 1];
+    const [a, b, y] = [p.a - open, p.b - open, courseY(p)];
+    if (!q) { d += ` L${b} ${y}`; return; }
+    const y2 = courseY(q);
+    if (y2 === y) return;                                       /* gleiche Höhe: geht einfach weiter */
+    const t = Math.min(20, (b - a) / 2, (q.b - q.a) / 2);         /* Überblendung: 20 min je Seite */
+    d += ` L${b - t} ${y} C${b} ${y} ${b} ${y2} ${b + t} ${y2}`;
+  });
+  return d;
+}
+
 function renderCourse(now) {
   const day = courseDay(now);
   if (!day) {
@@ -192,31 +238,47 @@ function renderCourse(now) {
   homeCourseTitle.textContent = `Playlist ${ahead === 0 ? 'today' : ahead === 1 ? 'tomorrow' : DAY_NAMES[dayIdx(day)]}`;
 
   const parts = courseParts(day);
+  const open = parts[0].a;
+  const span = parts[parts.length - 1].b - open;
   const nowMin = sameDay(day, now) ? now.getHours() * 60 + now.getMinutes() + now.getSeconds() / 60 : -1;
-  const isNow = (a, b) => (nowMin >= a && nowMin < b ? ' is-now' : '');
+  const played = nowMin > open ? Math.min(nowMin, open + span) - open : 0;
+  const live = nowMin >= open && nowMin < open + span;
+  const d = coursePath(parts, open);
 
-  const cols = [];
-  const cells = [];
-  parts.forEach((p, k) => {
-    if (k) cols.push('2px');
-    const first = cols.length + 1;
-    for (let a = p.a; a < p.b;) {
-      const b = Math.min(p.b, Math.floor(a / 60) * 60 + 60);      /* bis zur nächsten vollen Stunde */
-      const col = cols.push(`${b - a}fr`);
-      cells.push(p.quiet
-        ? `<span class="home-course__pause${isNow(a, b)}" style="grid-column:${col}"></span>`
-        : `<span class="home-course__bar${isNow(a, b)}" style="grid-column:${col};height:${(p.level + 1) * 20}%"></span>`);
-      cells.push(`<span class="home-course__hour${isNow(a, b)}" style="grid-column:${col}">${a % 60 ? '' : a / 60}</span>`);
-      a = b;
-    }
-    cells.push(`<span class="home-course__name${isNow(p.a, p.b)}" style="grid-column:${first} / ${cols.length + 1}">${p.name}</span>`);
-  });
-  homeCourse.style.gridTemplateColumns = cols.join(' ');
+  const cells = parts.flatMap((p, i) => [
+    `<span class="home-course__name${live && nowMin >= p.a && nowMin < p.b ? ' is-now' : ''}" style="grid-column:${i + 1}">${p.name}</span>`,
+    `<span class="home-course__time" style="grid-column:${i + 1}">${courseTime(p.a)}</span>`,
+  ]);
+  cells.push(`<span class="home-course__time home-course__time--end" style="grid-column:${parts.length}">${courseTime(open + span)}</span>`);
+  cells.push(`
+    <div class="home-course__plot">
+      <svg viewBox="0 0 ${span} 100" preserveAspectRatio="none" aria-hidden="true">
+        <clipPath id="home-course-played"><rect x="0" y="-10" width="${played}" height="120"/></clipPath>
+        <path class="home-course__area" d="${d} L${span} 100 L0 100 Z"/>
+        <path class="home-course__line" d="${d}"/>
+        <path class="home-course__line home-course__line--played" d="${d}" clip-path="url(#home-course-played)"/>
+      </svg>
+      ${live ? `<span class="home-course__now" style="left:${played / span * 100}%"></span>` : ''}
+    </div>`);
+
+  homeCourse.style.gridTemplateColumns = parts.map(p => `${p.b - p.a}fr`).join(' ');
   homeCourse.setAttribute('aria-label', parts
     .filter(p => p.name)
     .map(p => (p.quiet ? p.name : `${p.name} ${energyLabel(p.level)}`.trim()))
     .join(', '));
   homeCourse.innerHTML = cells.join('');
+
+  /* der Punkt sitzt auf der Kurve: die Höhe bei jetzt aus dem Pfad */
+  const dot = homeCourse.querySelector('.home-course__now');
+  if (dot) {
+    const path = homeCourse.querySelector('.home-course__line');
+    let lo = 0, hi = path.getTotalLength();
+    for (let k = 0; k < 24; k++) {
+      const mid = (lo + hi) / 2;
+      if (path.getPointAtLength(mid).x < played) lo = mid; else hi = mid;
+    }
+    dot.style.top = `${path.getPointAtLength(lo).y}%`;
+  }
 }
 
 function renderHome() {
@@ -248,18 +310,19 @@ function renderHome() {
   const pct = n => Math.round(Math.min(n, cap) / cap * 100);
   const quotaState = q.played > cap ? ' is-over' : q.played + q.ahead > cap ? ' is-tight' : '';
 
-  /* Text-to-Store: das Kontingent (oben das Label, unten „15 of 20“ mit der
-     Leiste); Music Service: Now playing */
+  /* Text-to-Store: das Kontingent – die Kachel ist selbst die Leiste. Die
+     Zeile steht zweimal: unten hell auf der Fläche, darüber dunkel auf Weiß,
+     abgeschnitten bei „gespielt“; Music Service: Now playing */
+  const month = now.toLocaleDateString('en-GB', { month: 'long' });
+  const filled = pct(q.played);
+  const quotaRow = `
+        <p class="home-stat__label">Spots played in ${month}</p>
+        <p class="home-stat__value">${q.played} <span class="home-stat__of">of ${cap}</span></p>`;
   homeQuotaSlot.innerHTML = `
-    <div class="home-stat home-stat--quota${quotaState}">
-      <p class="home-stat__label">Spots played in ${now.toLocaleDateString('en-GB', { month: 'long' })}</p>
-      <div>
-        <p class="home-stat__value">${q.played} <span class="home-stat__of">of ${cap}</span></p>
-        <div class="home-quota" role="img" aria-label="${q.played} of ${cap}">
-          <span class="home-quota__played" style="width:${pct(q.played)}%"></span>
-          <span class="home-quota__ahead" style="width:${pct(q.played + q.ahead) - pct(q.played)}%"></span>
-        </div>
-      </div>
+    <div class="home-stat home-stat--quota${quotaState}" role="img" aria-label="${q.played} of ${cap} spots played in ${month}">
+      <span class="home-quota__ahead" style="left:${filled}%;width:${pct(q.played + q.ahead) - filled}%"></span>
+      <div class="home-quota__row">${quotaRow}</div>
+      <div class="home-quota__row home-quota__played" style="clip-path:inset(0 ${100 - filled}% 0 0)">${quotaRow}</div>
     </div>`;
   homeMusicSlot.innerHTML = musicTileHtml(musicNow(now));
 
@@ -287,6 +350,9 @@ function renderHome() {
 
   /* ---- Playlist-Tagesverlauf ---- */
   renderCourse(now);
+
+  /* ---- What's new ---- */
+  renderNews(now);
 }
 
 /* Live: alle 30 Sekunden auffrischen, solange Home sichtbar ist */

@@ -61,12 +61,49 @@
 
 .home-stat__of { color: var(--text-40); }
 
-/* Kontingent: dieselbe Fläche wie die Karten darunter; die Leiste zeigt
-   gespielt (voll) und bis Monatsende noch eingeplant (heller) */
 .home-stat--quota,
 .home-stat--music { background: var(--white-3); }
 
-.home-quota,
+/* Kontingent: flach, Label und Zahl in einer Zeile – und die Kachel ist
+   selbst die Leiste: gespielt füllt sie weiß von links (die Schrift darauf
+   dunkel), bis Monatsende noch eingeplant leicht heller dahinter */
+.home-stat--quota {
+  min-height: 0;
+  padding: 0;
+  position: relative;
+  overflow: hidden;
+  display: block;
+}
+
+.home-quota__row {
+  height: 64px;
+  padding: 0 var(--pad-panel);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  white-space: nowrap;
+}
+
+.home-quota__played {
+  position: absolute;
+  inset: 0;
+  background: var(--nav-active);
+  color: var(--text-inverse);
+}
+
+.home-quota__played .home-stat__label,
+.home-quota__played .home-stat__of { color: inherit; opacity: 0.55; }
+
+.home-quota__ahead {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: var(--white-6);
+}
+
+.home-stat--music { min-height: 176px; }
+
 .home-music__progress {
   margin-top: 10px;
   height: 4px;
@@ -75,9 +112,6 @@
   background: var(--white-10);
   overflow: hidden;
 }
-
-.home-quota__played { background: var(--nav-active); }
-.home-quota__ahead  { background: var(--white-25); }
 
 /* Music: Player-Status oben rechts, unten Titel und Genre, darunter die
    verstrichene Zeit des Tracks */
@@ -110,18 +144,19 @@
 }
 
 /* wird es knapp, zeigt sich das am noch Eingeplanten; drüber: rot */
-.home-stat--quota.is-tight .home-quota__ahead { background: var(--gelb-soft); }
+.home-stat--quota.is-tight .home-quota__ahead { background: color-mix(in srgb, var(--gelb-soft) 22%, transparent); }
 .home-stat--quota.is-over .home-quota__played { background: var(--fehler-text); }
 
 /* Drei Spalten, je ein leichtes Feld statt einer Überschrift: Text-to-Store
    (Kontingent, Up next, This week), Music Service (Now playing, Playlist)
    und Allgemeines (Store). Die Karten liegen auf dem Feld, so heben sie
-   sich etwas heller ab; das Feld ist um seinen Innenabstand runder. Music
-   ist etwas breiter, damit über zwei Stunden „Quiet hour“ passt, Store so
-   breit, dass die Öffnungszeiten in eine Zeile passen (bei 1440 px) */
+   sich etwas heller ab; das Feld ist um seinen Innenabstand runder.
+   Text-to-Store und Music gleich breit, die allgemeine Spalte schmaler. Die
+   Zeilen der Spalten sind unabhängig: Now playing ist höher als die
+   Kontingent-Kachel */
 .home-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr) minmax(0, 1.1fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 0.7fr);
   gap: 14px;
 }
 
@@ -263,20 +298,20 @@
   color: var(--text-55);
 }
 
-/* Playlist-Tagesverlauf: oben die Abschnitte, darunter ein Balken je
-   Stunde – so hoch wie die Energie, die Stille Stunde als flache Pause –,
-   darunter die Stunden. Hell ist das Jetzt, wie heute bei This week. Sitzt
-   unten in der Karte, die Balken höchstens so hoch wie bei This week */
+/* Playlist-Tagesverlauf als Energiekurve (js/home.js renderCourse): oben
+   die Abschnitte, darunter die Kurve – je Abschnitt so hoch wie seine
+   Energie, an den Grenzen weich übergeblendet, die Stille Stunde unten –,
+   darunter die Uhrzeiten an den Grenzen. Gespielt ist die Linie hell, der
+   Punkt steht bei jetzt; die Fläche darunter ist leicht gefüllt */
 .home-course {
   flex: 1;
   display: grid;
   grid-template-rows: auto minmax(64px, 150px) auto;
   align-content: end;
-  column-gap: 4px;
 }
 
 .home-course__name,
-.home-course__hour {
+.home-course__time {
   min-width: 0;
   overflow: hidden;
   white-space: nowrap;
@@ -285,49 +320,133 @@
   color: var(--text-40);
 }
 
-.home-course__name { grid-row: 1; margin-bottom: 10px; text-overflow: ellipsis; }
-.home-course__hour { grid-row: 3; margin-top: 8px; text-align: center; }
+.home-course__name { grid-row: 1; margin-bottom: 12px; padding-right: 6px; text-overflow: ellipsis; }
+.home-course__name.is-now { color: var(--text-100); }
 
-.home-course__name.is-now,
-.home-course__hour.is-now { color: var(--text-100); }
+.home-course__time { grid-row: 3; margin-top: 10px; overflow: visible; }
+.home-course__time--end { justify-self: end; }
 
-.home-course__bar {
+.home-course__plot {
   grid-row: 2;
-  align-self: end;
-  border-radius: 6px 6px 3px 3px;
-  background: var(--white-14);
+  grid-column: 1 / -1;
+  position: relative;
+  min-height: 0;
 }
 
-.home-course__pause {
-  grid-row: 2;
-  align-self: end;
-  height: 3px;
-  border-radius: 2px;
-  background: var(--white-6);
+.home-course__plot svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
 }
 
-.home-course__bar.is-now,
-.home-course__pause.is-now { background: var(--nav-active); }
+.home-course__area { fill: var(--white-6); }
 
-/* Desktop: das Dashboard füllt den Bereich ganz, die Felder reichen bis
-   unten; in jedem Feld teilen sich die Karten unter der Kachel die übrige
-   Höhe (passt nicht alles, scrollt die Seite wie bisher). Up next sitzt wie
-   Store unten in der Karte; ist sie zu niedrig für fünf Zeilen, zeigt es
-   weniger, nur ganze (was nicht passt, bricht in eine unsichtbare zweite
-   Spalte um). Die Playlist-Balken wachsen mit der Karte, mindestens 64px */
-/* Store: wird die Spalte zu schmal, brechen die Werte um statt abgeschnitten
-   zu werden */
+.home-course__line {
+  fill: none;
+  stroke: var(--white-25);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.home-course__line--played { stroke: var(--nav-active); }
+
+.home-course__now {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  margin: -5px 0 0 -5px;
+  border-radius: 50%;
+  background: var(--nav-active);
+}
+
+/* Store: wird die Spalte schmaler, brechen die Werte um statt abgeschnitten
+   zu werden (zur Not auch mitten im Wort); ist sie zu schmal für Label und
+   Wert nebeneinander, steht der Wert unter dem Label */
+.home-store { container-type: inline-size; }
+
 .home-store .acc-row__value {
   padding: 10px 0;
   white-space: normal;
   text-wrap: balance;
+  overflow-wrap: anywhere;
 }
 
+@container (max-width: 210px) {
+  .home-store .acc-row { flex-direction: column; align-items: flex-start; justify-content: center; gap: 3px; padding: 10px 0; }
+  .home-store .acc-row__value { padding: 0; text-align: left; }
+}
+
+/* What's new: je Meldung oben die Art als gefüllter Tag (Wartung gelb) und
+   das Datum, darunter der Text; Zeilen wie bei Up next */
+.home-news { display: flex; flex-direction: column; list-style: none; margin: 0; padding: 0; }
+
+.home-news__item {
+  padding: 14px 0;
+  flex-shrink: 0;
+  border-top: var(--hair-w) solid rgba(var(--fg), var(--hair-a-menu));
+}
+
+.home-news__item:first-child { border-top: none; padding-top: 0; }
+.home-news__item:last-child { padding-bottom: 0; }
+
+/* passt das Datum nicht neben den Tag, steht es darunter */
+.home-news__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  margin-bottom: 8px;
+}
+
+.home-news__tag {
+  height: 22px;
+  display: inline-flex;
+  align-items: center;
+  padding: 0 9px;
+  border-radius: var(--radius-md);
+  font-size: var(--fs-badge);
+  letter-spacing: var(--ls-badge);
+  color: var(--text-55);
+  background: var(--white-6);
+}
+
+.home-news__tag--maintenance {
+  color: var(--gelb-soft);
+  background: color-mix(in srgb, var(--gelb-soft) 14%, transparent);
+}
+
+.home-news__date {
+  font-size: var(--fs-small);
+  letter-spacing: var(--ls-small);
+  color: var(--text-40);
+  white-space: nowrap;
+}
+
+.home-news__text {
+  font-size: var(--fs-menu);
+  letter-spacing: var(--ls-menu);
+  color: var(--text-80);
+  text-wrap: pretty;
+}
+
+/* Desktop: das Dashboard füllt den Bereich ganz, die Felder reichen bis
+   unten; in jedem Feld teilen sich die Karten unter der Kachel die übrige
+   Höhe (passt nicht alles, scrollt die Seite wie bisher). Up next und What's
+   new sitzen wie Store unten in der Karte; ist sie zu niedrig für alle
+   Zeilen, zeigen sie weniger, nur ganze (was nicht passt, bricht in eine
+   unsichtbare zweite Spalte um). Die Playlist-Kurve wächst mit der Karte,
+   mindestens 64px */
 @media (min-width: 981px) {
   .home-grid { flex: 1; }
   .home-col > .home-card { flex: 1 1 0; }
   .home-next { flex: 1 1 0; min-height: 120px; flex-wrap: wrap; justify-content: flex-end; overflow: hidden; }
   .home-next__row { width: 100%; }
+  .home-news { flex: 1 1 0; min-height: 116px; flex-wrap: wrap; justify-content: flex-end; overflow: hidden; }
+  .home-news__item { width: 100%; }
   .home-course { flex: 1 1 0; min-height: 120px; grid-template-rows: auto minmax(64px, 1fr) auto; }
 }
 
