@@ -6,7 +6,7 @@
      Viewport und scrollt; Kopf, Tageszeile und Liste bleiben stehen */
   --slot-gap: 5px;
   --slot-h: 28px;
-  --slot-radius: 6px;
+  --slot-radius: calc(6px * var(--radius-scale));
   --head-h: 70px;                /* Höhe der Kopfzeile (aus calendar.js gemessen) */
   --main-pad: 34px;              /* oberer Innenabstand des Scrollbereichs (aus calendar.js) */
   --top-gap: var(--main-pad);    /* Abstand des Kalenders zur Oberkante – rundum gleich */
@@ -78,7 +78,7 @@
   padding: 0 6px;
   background: var(--weekbar-bg);
   border: var(--weekbar-line);
-  border-radius: 12px;
+  border-radius: calc(12px * var(--radius-scale));
 }
 
 .cal-weekbar .cal-week__label { color: var(--text-100); }
@@ -91,7 +91,7 @@
 .cal-weekbar .cal-today {
   height: 30px;
   padding: 0 10px;
-  border-radius: 8px;
+  border-radius: calc(8px * var(--radius-scale));
   font-size: var(--fs-menu);
   transition: background var(--transition), color var(--transition);
 }
@@ -116,7 +116,7 @@
   width: 184px;
   height: 30px;
   padding: 0 10px;
-  border-radius: 8px;
+  border-radius: calc(8px * var(--radius-scale));
   background: none;
   font-size: var(--fs-menu);
   color: var(--text-100);
@@ -162,7 +162,7 @@
   white-space: nowrap;
   background: var(--weekbar-bg);
   border: var(--weekbar-line);
-  border-radius: 12px;
+  border-radius: calc(12px * var(--radius-scale));
   opacity: 0;
   transition: opacity var(--dur-fast) var(--ease);
 }
@@ -183,7 +183,7 @@
 .cal-week__label {
   height: 30px;
   padding: 0 8px;
-  border-radius: 8px;
+  border-radius: calc(8px * var(--radius-scale));
   text-align: center;
   font-size: var(--fs-menu);       /* eine Schriftgröße in der ganzen Leiste */
   color: var(--text-80);
@@ -211,7 +211,7 @@
   justify-content: center;
   width: 28px;
   height: 28px;
-  border-radius: 8px;
+  border-radius: calc(8px * var(--radius-scale));
   color: var(--text-55);
   transition: background var(--transition), color var(--transition);
 }
@@ -273,7 +273,7 @@
 .cal-col--today .cal-col__head { color: var(--text-100); }
 .cal-col--today .cal-col__date {
   padding: 2px 7px;
-  border-radius: 6px;
+  border-radius: calc(6px * var(--radius-scale));
   background: var(--nav-active);
   color: var(--text-inverse);
 }
@@ -453,7 +453,7 @@
   justify-content: center;
   width: 16px;
   height: 16px;
-  border-radius: 5px;
+  border-radius: calc(5px * var(--radius-scale));
   color: var(--text-55);
   opacity: 0;
   pointer-events: none;            /* unsichtbar ⇒ nicht klickbar, sonst löschen Streuklicks */
@@ -487,7 +487,7 @@
   left: 0;
   height: 28px;
   padding: 0 9px;
-  border-radius: 6px;
+  border-radius: calc(6px * var(--radius-scale));
   background: color-mix(in srgb, var(--cat) var(--cat-tint-strong), var(--cat-base));
   color: var(--text-100);
   font-size: var(--fs-small);
@@ -507,7 +507,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 6px;
+  border-radius: calc(6px * var(--radius-scale));
   font-size: var(--fs-small);
   letter-spacing: var(--ls-small);
   color: var(--text-40);
@@ -629,7 +629,7 @@
 .cal-lib__card {
   flex: none;
   padding: 10px 10px 12px 14px;
-  border-radius: 10px;
+  border-radius: calc(10px * var(--radius-scale));
   background: var(--white-6);
   cursor: grab;
   transition: background var(--transition), opacity var(--transition);
@@ -726,7 +726,7 @@
   place-items: center;
   width: 28px;
   height: 28px;
-  border-radius: 8px;
+  border-radius: calc(8px * var(--radius-scale));
   color: var(--text-55);
   transition: background var(--transition), color var(--transition);
 }
@@ -755,7 +755,7 @@
   gap: var(--slot-gap);   /* wie zwischen den Slots */
   margin: 0 -6px;
   padding: 6px;
-  border-radius: 10px;
+  border-radius: calc(10px * var(--radius-scale));
   transition: background var(--transition), box-shadow var(--transition);
 }
 
@@ -770,7 +770,7 @@
   align-items: center;
   justify-content: center;
   border: 1px dashed var(--white-14);
-  border-radius: 6px;
+  border-radius: calc(6px * var(--radius-scale));
   font-size: var(--fs-small);
   letter-spacing: var(--ls-small);
   color: var(--text-40);
@@ -809,7 +809,7 @@
   position: relative;
   flex: none;
   height: 28px;
-  border-radius: 6px;
+  border-radius: calc(6px * var(--radius-scale));
   background: color-mix(in srgb, var(--cat) var(--cat-tint), var(--cat-base));
   cursor: grab;
   transition: background var(--dur) var(--ease);
@@ -864,7 +864,7 @@
   justify-content: center;
   width: 18px;
   height: 18px;
-  border-radius: 5px;
+  border-radius: calc(5px * var(--radius-scale));
   color: var(--text-55);
   opacity: 0;
   pointer-events: none;            /* unsichtbar ⇒ nicht klickbar */
@@ -901,7 +901,7 @@
   justify-content: center;
   width: 24px;
   height: 24px;
-  border-radius: 7px;
+  border-radius: calc(7px * var(--radius-scale));
   color: var(--text-55);
   transition: background var(--transition), color var(--transition);
 }
@@ -988,7 +988,7 @@
   justify-content: center;
   width: 18px;
   height: 18px;
-  border-radius: 5px;
+  border-radius: calc(5px * var(--radius-scale));
   background: var(--edit-field);
   color: var(--edit-on-ink);
   transition: background var(--transition);
@@ -1005,7 +1005,7 @@
 .cal-chip {
   height: 28px;
   padding: 0 10px;
-  border-radius: 7px;
+  border-radius: calc(7px * var(--radius-scale));
   background: var(--mittelblau);
   font-size: var(--fs-small);
   letter-spacing: var(--ls-small);
@@ -1027,7 +1027,7 @@
   display: flex;
   align-items: center;
   background: var(--mittelblau);
-  border-radius: 9px;
+  border-radius: calc(9px * var(--radius-scale));
 }
 
 .field__btn {
@@ -1036,7 +1036,7 @@
   display: flex;
   align-items: center;
   padding: 0 12px;
-  border-radius: 9px;
+  border-radius: calc(9px * var(--radius-scale));
   text-align: left;
   font-size: var(--fs-small);
   letter-spacing: var(--ls-small);
@@ -1053,7 +1053,7 @@
   width: 28px;
   height: 28px;
   margin-right: 4px;
-  border-radius: 7px;
+  border-radius: calc(7px * var(--radius-scale));
   color: var(--text-55);
   transition: background var(--transition), color var(--transition);
 }
@@ -1089,7 +1089,7 @@
   justify-content: center;
   width: 26px;
   height: 26px;
-  border-radius: 7px;
+  border-radius: calc(7px * var(--radius-scale));
   color: var(--text-55);
   transition: background var(--transition), color var(--transition);
 }
@@ -1116,7 +1116,7 @@
 .datepicker__day {
   position: relative;
   height: 26px;
-  border-radius: 7px;
+  border-radius: calc(7px * var(--radius-scale));
   font-size: var(--fs-small);
   color: var(--text-66);
   transition: background var(--transition), color var(--transition);
@@ -1157,7 +1157,7 @@
   align-items: center;
   gap: 8px;
   padding: 6px 10px;
-  border-radius: 8px;
+  border-radius: calc(8px * var(--radius-scale));
   font-size: var(--fs-small);
   color: var(--text-55);
   transition: background var(--transition), color var(--transition);
@@ -1188,13 +1188,13 @@
 /* der Spot in der Schedule: kleine Karte wie im SpotTool – oben Datum,
    darunter Titel (bis zwei Zeilen) und Player, „Change audio“ und „Remove
    audio“ unter der Karte; leer gestrichelt */
-.cal-spot { margin-top: 28px; padding: 12px 14px 14px; border-radius: 10px; background: var(--edit-field); }
+.cal-spot { margin-top: 28px; padding: 12px 14px 14px; border-radius: calc(10px * var(--radius-scale)); background: var(--edit-field); }
 .cal-spot__top { display: flex; align-items: center; justify-content: space-between; gap: 8px; height: 22px; }
 .cal-spot__date { min-width: 0; font-size: var(--fs-small); letter-spacing: var(--ls-small); color: var(--text-55); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .cal-spot__change {
   height: 22px;
   padding: 0 7px;
-  border-radius: 6px;
+  border-radius: calc(6px * var(--radius-scale));
   font-size: var(--fs-small);
   letter-spacing: var(--ls-small);
   color: var(--text-55);
@@ -1236,7 +1236,7 @@
 /* ---- Kästen im Bearbeitungsfeld: Days, Runs until und Times in einem,
    die Ausnahmen in einem zweiten – Zeilen durch eine feine Linie getrennt,
    Werte als schlichter Text (nur beim Zeigen hinterlegt) ---- */
-.cal-box { border-radius: 10px; background: var(--edit-field); }
+.cal-box { border-radius: calc(10px * var(--radius-scale)); background: var(--edit-field); }
 .cal-box__row { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding: 12px 12px 14px; }
 .cal-box__row + .cal-box__row { border-top: 1px solid var(--edit-bg); }
 .cal-box__label { margin: 0; font-size: var(--fs-small); letter-spacing: var(--ls-small); color: var(--text-40); }
@@ -1251,7 +1251,7 @@
 
 /* Runs until: Text über die ganze Zeile, ∞ bzw. ✕ rechts */
 .cal-tray.is-editing .cal-box .field { align-self: stretch; height: 28px; margin: -4px -8px; background: none; }
-.cal-box .field__btn { padding: 0 8px; border-radius: 7px; }
+.cal-box .field__btn { padding: 0 8px; border-radius: calc(7px * var(--radius-scale)); }
 .cal-box .field__aux { margin-right: 0; }
 
 /* schlichte Auswahl (Uhrzeiten, Ausnahmen): Text, hinterlegt nur beim Zeigen und offen */
@@ -1260,7 +1260,7 @@
   height: 26px;
   gap: 5px;
   padding: 0 6px;
-  border-radius: 6px;
+  border-radius: calc(6px * var(--radius-scale));
   background: none;
   font-size: var(--fs-small);
   letter-spacing: var(--ls-small);
@@ -1332,7 +1332,7 @@
   justify-self: end;
   width: 24px;
   height: 24px;
-  border-radius: 7px;
+  border-radius: calc(7px * var(--radius-scale));
   color: var(--text-55);
   transition: background var(--transition), color var(--transition), opacity var(--transition);
 }
@@ -1392,7 +1392,7 @@
   z-index: 1000;
   translate: -50% calc(-100% + 2px);
   padding: 4px 9px 5px;
-  border-radius: 7px;
+  border-radius: calc(7px * var(--radius-scale));
   background: var(--nav-active);
   box-shadow: var(--shadow);
   font-size: 11px;

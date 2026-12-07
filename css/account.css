@@ -178,7 +178,7 @@
   width: 112px;
   height: 112px;
   padding: 8px;
-  border-radius: 10px;
+  border-radius: calc(10px * var(--radius-scale));
   background: var(--off-white);
   display: grid;
   grid-template-columns: repeat(12, 1fr);
@@ -201,7 +201,7 @@
   display: inline-block;
   margin-top: 2px;
   padding: 8px 12px;
-  border-radius: 8px;
+  border-radius: calc(8px * var(--radius-scale));
   font-family: ui-monospace, "SF Mono", Menlo, monospace;
   font-size: 13px;
   letter-spacing: 0.08em;

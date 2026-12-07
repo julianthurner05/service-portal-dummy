@@ -84,7 +84,7 @@
   margin-right: -8px;
   display: grid;
   place-items: center;
-  border-radius: 8px;
+  border-radius: calc(8px * var(--radius-scale));
   color: var(--text-40);
   transition: color var(--transition), background var(--transition);
 }

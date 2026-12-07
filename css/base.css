@@ -168,7 +168,7 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
   gap: 8px;
   height: 36px;
   padding: 0 12px;
-  border-radius: 9px;
+  border-radius: calc(9px * var(--radius-scale));
   font-size: 14px;
   letter-spacing: 0.015em;         /* einen Hauch weiter als --ls-nav */
   color: var(--text-55);
@@ -356,7 +356,7 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
   width: 32px;
   height: 32px;
   margin: -6px;
-  border-radius: 8px;
+  border-radius: calc(8px * var(--radius-scale));
   transition: background var(--transition);
 }
 
@@ -771,7 +771,7 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
   height: 30px;
   gap: 8px;
   padding: 0 12px;
-  border-radius: 8px;
+  border-radius: calc(8px * var(--radius-scale));
   font-size: var(--fs-small);
   letter-spacing: var(--ls-small);
   color: var(--text-80);
@@ -904,7 +904,7 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
   justify-content: center;
   width: 30px;
   height: 30px;
-  border-radius: 8px;
+  border-radius: calc(8px * var(--radius-scale));
   color: var(--text-55);
   transition: background var(--transition), color var(--transition);
 }
@@ -979,7 +979,7 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
   flex: none;
   height: 26px;
   padding: 0 10px;
-  border-radius: 7px;
+  border-radius: calc(7px * var(--radius-scale));
   background: var(--white-10);
   font-size: var(--fs-menu);
   letter-spacing: var(--ls-menu);
@@ -996,7 +996,7 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
   width: 24px;
   height: 24px;
   margin-right: -6px;
-  border-radius: 7px;
+  border-radius: calc(7px * var(--radius-scale));
   color: var(--text-60);
   opacity: 0;
   transition: opacity var(--transition), background var(--transition), color var(--transition);
@@ -1042,7 +1042,7 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
   left: 50%;
   translate: -50% 2px;
   padding: 4px 9px 5px;
-  border-radius: 7px;
+  border-radius: calc(7px * var(--radius-scale));
   background: var(--nav-active);           /* gediegenes Weiß wie der aktive Menüpunkt */
   box-shadow: var(--shadow);
   font-size: 11px;

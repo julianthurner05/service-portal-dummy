@@ -118,8 +118,9 @@
   --pad-toast:      14px;   /* Meldungen */
 
   /* ---- Border-Radius ---- */
-  --radius-lg:      15px;
-  --radius-md:      10px;
+  --radius-scale:   1;        /* Apple-Rundung: siehe RUNDUNG unten */
+  --radius-lg:      calc(15px * var(--radius-scale));
+  --radius-md:      calc(10px * var(--radius-scale));
 
   /* ---- Schatten: dunkelblau statt schwarz ---- */
   --shadow:         0 8px 22px rgba(12, 14, 41, 0.45);
@@ -160,3 +161,20 @@
   }
 }
 
+/* ================================================================
+   RUNDUNG WIE BEI APPLE – die Kurve setzt sanft an, wird stärker und läuft
+   wieder sanft aus (corner-shape: squircle, „continuous corners“). Damit die
+   Ecken dabei nicht kleiner wirken, sind die Radien größer (--radius-scale).
+   Browser ohne corner-shape behalten die normale Rundung.
+   Kreise, Punkte und Pillen bleiben rund.
+   ================================================================ */
+@supports (corner-shape: squircle) {
+  :root { --radius-scale: 1.5; }
+
+  *,
+  [data-tip]::after { corner-shape: squircle; }
+
+  .switch, .switch__knob, .nav-item__dot, .slider__thumb, .dropdown__dot, .cal-tray__dot,
+  .cb-step__num, .cb-rast, .cb-dot, .cb-pill__thumb, .home-music__dot, .home-next__dot,
+  .home-quota, .home-music__progress { corner-shape: round; }
+}
