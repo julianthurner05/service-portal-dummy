@@ -14,6 +14,8 @@
    - Gespieltes bleibt, wie es gespielt hat (Name, Spot, Farbe, Uhrzeit)
    - ✕ an einem Slot: Menü – nur dieser Slot, alle an dem Tag, alle in der
      Woche oder alle ab jetzt
+   - ✕ an einer Schedule der Liste: nachfragen, dann raus aus der Liste –
+     mit allem, was von ihr noch kommt
    - im Bearbeitungsfeld: Name der Schedule zum Umbenennen, darunter der Spot
      als kleine Karte – „Change audio“ tauscht ihn, ✕ nimmt ihn heraus (die
      Schedule bleibt leer stehen, gestrichelt)
@@ -201,6 +203,7 @@ function trayItem(s, expired) {
   <div class="cal-tray__item${expired ? ' is-expired' : ''}${empty ? ' is-empty' : ''}${tag ? ' has-end' : ''}" draggable="${canPlaceSpot(s) ? 'true' : 'false'}" data-spot="${s.id}" style="${catStyle(s.category)}">
     <span class="cal-item__label">${escapeHtml(entryName(s))}</span>
     ${tag}
+    ${canEdit() ? `<button class="cal-tray__x" aria-label="Remove" type="button">${icon('x')}</button>` : ''}
   </div>`;
 }
 
@@ -242,11 +245,31 @@ calTrayList.addEventListener('click', e => {
   const item = e.target.closest('.cal-tray__item');
   const spot = item && spotById(+item.dataset.spot);
   if (!spot) return;
+  if (e.target.closest('.cal-tray__x')) { e.stopPropagation(); askRemoveSchedule(spot); return; }
   const series = spotSeries(spot.id)[0] || null;
   if (!series && !canPlaceSpot(spot)) return;
   setLit(null);
   openSeries(spot, series);
 });
+
+/* ✕ an einer Schedule: erst fragen – läuft sie noch, gehen ihre kommenden
+   Slots mit (removeSchedule, plan.js); ⌘Z holt sie zurück, gilt mit Save */
+async function askRemoveSchedule(spot) {
+  if (!canEdit()) return;
+  setLit(null);
+  const name = entryName(spot);
+  const ok = await confirmDialog({
+    title: `Remove “${name}”?`,
+    text: entryLive(spot) ? 'Its upcoming slots will be removed from the calendar.' : '',
+    confirmLabel: 'Remove',
+  });
+  if (!ok || !spotById(spot.id)) return;
+  closeRepeat();
+  recordUndo();
+  removeSchedule(spot.id);
+  renderCalendar();
+  showToast('success', `“${name}” removed.`);
+}
 
 /* ---- Hover: alle Slots desselben Spots leuchten auf – auch beim Zeigen
    auf einen Eintrag der Liste ---- */
@@ -910,7 +933,7 @@ const repeatStart = r => (r.kind === 'series' ? r.start : mondayOf(r.date));
 
 /* gibt es noch, worum es geht? (sonst endet die Bearbeitung) */
 const repeatAlive = () => (repeat.kind === 'series'
-  ? (repeat.series ? userSeries.includes(repeat.series) : spots.includes(repeat.spot) && !repeat.spot.retired)
+  ? (repeat.series ? userSeries.includes(repeat.series) : spots.includes(repeat.spot) && !repeat.spot.retired && repeat.spot.ready)
   : weekItems(repeat.week).some(i => i.id === repeat.item.id));
 
 /* Einstellung vollständig? (Tage gewählt, Enddatum gesetzt, Uhrzeiten da) */

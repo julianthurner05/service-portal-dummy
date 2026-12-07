@@ -70,18 +70,23 @@ function confirmDialog({ title, text, confirmLabel = 'Confirm', cancelLabel = 'C
       modalConfirm.removeEventListener('click', onConfirm);
       modalCancel.removeEventListener('click', onCancel);
       modalEl.removeEventListener('click', onBackdrop);
-      document.removeEventListener('keydown', onKey);
+      document.removeEventListener('keydown', onKey, true);
       resolve(result);
     };
     const onConfirm = () => finish(true);
     const onCancel = () => finish(false);
     const onBackdrop = e => { if (e.target === modalEl) finish(false); };
-    const onKey = e => { if (e.key === 'Escape') finish(false); };
+    /* solange er offen ist, gehören ihm die Tasten – dahinter reagiert nichts
+       (Esc, ⌘Z, Pfeile im Calendar); Tab, Enter und Leertaste wirken normal */
+    const onKey = e => {
+      e.stopImmediatePropagation();
+      if (e.key === 'Escape') finish(false);
+    };
 
     modalConfirm.addEventListener('click', onConfirm);
     modalCancel.addEventListener('click', onCancel);
     modalEl.addEventListener('click', onBackdrop);
-    document.addEventListener('keydown', onKey);
+    document.addEventListener('keydown', onKey, true);
     modalConfirm.focus();
   });
 }

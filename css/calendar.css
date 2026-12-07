@@ -825,7 +825,7 @@
   letter-spacing: var(--ls-small);
   color: var(--text-40);
   white-space: nowrap;
-  transition: opacity var(--transition);
+  transition: opacity var(--transition), right var(--transition);
 }
 
 .cal-tray__end.is-soon { color: var(--gelb-soft); }
@@ -841,6 +841,33 @@
 
 .cal-tray__item.is-expired { opacity: 0.5; transition: background var(--dur) var(--ease), opacity var(--dur) var(--ease); }
 .cal-tray__item.is-expired:hover { opacity: 0.85; }
+
+/* ✕ (Schedule löschen) rechts im Eintrag – erst beim Zeigen, wie am Slot;
+   ein Enddatum rückt davor */
+.cal-tray__x {
+  position: absolute;
+  top: 50%;
+  right: 5px;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 5px;
+  color: var(--text-55);
+  opacity: 0;
+  pointer-events: none;            /* unsichtbar ⇒ nicht klickbar */
+  transition: opacity var(--transition), background var(--transition), color var(--transition);
+}
+
+.cal-tray__item:hover .cal-tray__x { opacity: 1; pointer-events: auto; }
+.cal-tray__x:hover { background: var(--white-14); color: var(--text-100); }
+.cal-tray__x .icon { width: 9px; height: 9px; stroke-width: 2; }
+.cal-tray__item:hover .cal-item__label { right: 26px; }
+.cal-tray__item.has-end:hover .cal-item__label { right: 86px; }
+.cal-tray__item.has-end.is-empty:hover .cal-item__label { right: 72px; }
+.cal-tray__item:hover .cal-tray__end { right: 28px; }
 
 /* ---- Einstellungen im Ready-Feld ---- */
 .cal-repeat__head { display: flex; align-items: center; gap: 12px; }

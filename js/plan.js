@@ -190,14 +190,16 @@ const emitPlanChange = kind => {
    der Creation History im SpotTool), die Schedule nur das, worauf
    er in die Stores fährt – Name, Kategorie, Serien und Slots im Calendar.
    In einer Schedule steckt immer höchstens ein Spot; „Change audio“ tauscht
-   ihn aus, das ✕ nimmt ihn heraus – die Schedule bleibt dann leer stehen.
+   ihn aus, „Remove audio“ nimmt ihn heraus – die Schedule bleibt dann leer
+   stehen. Das ✕ an einer Schedule der Liste löscht sie selbst (removeSchedule).
    Ein Spot, der so herausfällt, bleibt im SpotTool und lässt sich aus der
    Creation History im Calendar wieder in die Liste ziehen.
    Gespielte Slots zeigen immer den Stand von damals (hist, entryAt).
    --------------------------------------------------------------- */
 let spotUid = 0;
 const spots = [];                     /* { id, title (der Spot, mit dem sie angelegt wurde), name (umbenannt, sonst title),
-                                          category, duration, source: 'plan' | 'spottool', ready, retired,
+                                          category, duration, source: 'plan' | 'spottool',
+                                          ready (steht in der Liste), retired (Spot im SpotTool gelöscht),
                                           audio (null = der Spot title, { title } = ein anderer Spot, { title: null } = leer),
                                           hist: [{ until, name, audio, category }] – frühere Stände, jeweils gültig bis until (ms) } */
 
@@ -337,6 +339,20 @@ function renameEntry(spotId, name) {
   const v = name.trim();
   noteHist(s);
   if (!v || v === s.title) delete s.name; else s.name = v;
+  emitPlanChange('spots');
+}
+
+/* Schedule aus der Liste löschen (✕ in der Liste): was von ihr noch kommt,
+   fällt weg – überall ab dem nächsten Slot, wie „All from here on“;
+   Gespieltes bleibt, wie es gespielt hat. Ihr Spot bleibt in der Creation
+   History und lässt sich wieder in die Liste ziehen (als neue Schedule).
+   Ein Entwurf wie jede Änderung im Calendar. */
+function removeSchedule(spotId) {
+  const s = spotById(spotId);
+  if (!s) return;
+  const now = new Date();
+  removeSpotSlots(spotId, 'from', mondayOf(now), dayIdx(now), playedSlots(now, now));
+  s.ready = false;
   emitPlanChange('spots');
 }
 
@@ -1231,7 +1247,8 @@ function planDiffers() {
   for (const sp of spots) {
     if (sp.retired) continue;
     const o = savedSpots.get(sp.id);
-    if (!o || o.retired) return true;
+    if (!o) { if (sp.ready) return true; continue; }   /* dazugekommen und wieder gelöscht */
+    if (o.retired) return true;
     if (o.category !== sp.category || entrySpot(o) !== entrySpot(sp) || entryName(o) !== entryName(sp) || o.ready !== sp.ready) return true;
   }
   const sig = list => list.filter(r => !gone.has(r.spotId)).map(seriesSig).sort().join('\n');
