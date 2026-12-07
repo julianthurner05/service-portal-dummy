@@ -265,7 +265,8 @@ function renderCourse(now) {
 
   const hours = [];
   for (let h = Math.ceil(open / 60); h * 60 <= open + span; h++) hours.push(h * 60);
-  const grid = hours.filter(m => m > open && m < open + span).map(m => `M${m - open} 0V100`).join('');
+  /* Rasterlinien von unten bis gut zwei Drittel der Höhe */
+  const grid = hours.filter(m => m > open && m < open + span).map(m => `M${m - open} 30V100`).join('');
   const edge = m => (m === open ? ' is-first' : m === open + span ? ' is-last' : '');
 
   homeCourse.style.gridTemplateColumns = '';
