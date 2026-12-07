@@ -968,10 +968,6 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
 .toast--success { background: color-mix(in srgb, var(--gruen-soft) 26%, var(--menu-blau)); }
 .toast--error   { background: color-mix(in srgb, var(--fehler) 26%, var(--menu-blau)); }
 
-.toast > .icon { width: 15px; height: 15px; }
-.toast--success > .icon { color: var(--gruen-soft); }
-.toast--error > .icon { color: var(--fehler-text); }
-
 .toast__text { flex: 1; }
 
 /* Knopf in der Meldung (Undo) */

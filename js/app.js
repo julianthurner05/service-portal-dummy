@@ -32,7 +32,6 @@ function showToast(type, message, action = null) {
   const toast = document.createElement('div');
   toast.className = `toast toast--${type}`;
   toast.innerHTML = `
-    ${icon(type === 'success' ? 'check' : 'alert')}
     <span class="toast__text"></span>
     ${action ? '<button class="toast__action" type="button"></button>' : ''}
     <button class="toast__close" aria-label="Dismiss">${icon('x')}</button>`;
