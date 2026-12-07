@@ -98,16 +98,16 @@
 .cb-group + .cb-group { margin-top: 36px; }   /* zwischen den Gruppen deutlich mehr Luft als in ihnen */
 .cb-spektren { display: flex; flex-direction: column; gap: 8px; }
 
-/* ---- Pill-Regler im Stil der Website: die ganze Zeile ist das Feld, der
-        Griff ein kurzer Strich, die Beschriftungen stehen leise im Feld.
-        Darüber liegt ein unsichtbarer Range-Input für Maus, Touch und
-        Tastatur. --p (0 … 1) setzt channel.js. --rand ist der Weg vom
-        Feldrand bis zur Bahn: bei Energie 0 (Griff und Füllung laufen bis an
-        den Rand), bei Gegensatzpaaren endet die Bahn vor der Schrift ---- */
+/* ---- Pill-Regler im Stil der Website: die ganze Zeile ist das Feld, die
+        Füllung zeigt den Wert (ohne Griff), die Beschriftungen stehen leise
+        im Feld. Darüber liegt ein unsichtbarer Range-Input für Maus, Touch
+        und Tastatur. --p (0 … 1) setzt channel.js. --rand ist der Weg vom
+        Feldrand bis zur Bahn: bei Energie 0 (die Füllung läuft bis an den
+        Rand), bei Gegensatzpaaren endet die Bahn vor der Schrift ---- */
 .cb-pill {
   --p: 0.5;
   --rand: 0px;
-  --inset: 1px;                              /* halber Griff */
+  --inset: 1px;                              /* halber Griff des unsichtbaren Inputs */
   --bahn: calc(100% - 2 * var(--rand) - 2 * var(--inset));
   position: relative;
   height: 48px;
@@ -119,7 +119,7 @@
 
 .cb-pill:hover { background: var(--white-6); }
 
-/* gespielter Teil: von links bis zum Griff */
+/* gespielter Teil: von links bis zum Wert */
 .cb-pill__fill {
   position: absolute;
   top: 0;
@@ -129,23 +129,6 @@
   background: var(--white-6);
   pointer-events: none;
 }
-
-/* Griff: ein kurzer Strich, beim Anfassen wird er länger */
-.cb-pill__thumb {
-  position: absolute;
-  top: 50%;
-  left: calc(var(--rand) + var(--inset) + var(--bahn) * var(--p));
-  width: 2px;
-  height: 20px;
-  margin: -10px 0 0 -1px;
-  border-radius: 99px;
-  background: var(--text-100);
-  pointer-events: none;
-  transition: height var(--dur-fast) var(--ease), margin var(--dur-fast) var(--ease);
-}
-
-.cb-pill:hover .cb-pill__thumb,
-.cb-pill:has(.cb-pill__input:active) .cb-pill__thumb { height: 30px; margin-top: -15px; }
 
 /* Beschriftungen im Feld; ein Pol, der gerade einen Charakter-Mood liefert,
    leuchtet auf */
@@ -165,8 +148,8 @@
 .cb-pill__pol--rechts { left: auto; right: 16px; }
 .cb-pill__pol.is-on { color: var(--text-100); }
 
-/* unsichtbarer Input über der Bahn; sein Griff ist so breit wie der Strich
-   (2 × --inset), damit Zeiger und Strich exakt übereinstimmen */
+/* unsichtbarer Input über der Bahn; sein Griff ist nur 2 × --inset breit,
+   damit die Füllung genau bis zum Zeiger reicht */
 .cb-pill__input {
   position: absolute;
   top: 0;
@@ -195,7 +178,7 @@
 /* Gegensatzpaare: die Bahn beginnt 16 px hinter der Beschriftung und endet
    16 px vor der Beschriftung gegenüber. --pol-w ist die breiteste Beschriftung
    der Karte (channel.js), so liegen Mitte und Striche in allen Reglern einer
-   Karte übereinander. Füllung von der Mitte zum Griff */
+   Karte übereinander. Füllung von der Mitte zum Wert */
 .cb-pill--bipolar { --rand: calc(16px + var(--pol-w, 110px) + 16px); }
 
 .cb-pill--bipolar .cb-pill__fill {
@@ -203,15 +186,17 @@
   width: calc(var(--bahn) * max(var(--p) - 0.5, 0.5 - var(--p)));
 }
 
-/* leichte Linealstriche alle 5 %, nur über der Bahn */
+/* leichte Linealstriche alle 5 % von Anfang bis Ende der Bahn, kurz und
+   mittig, nur über der Bahn */
 .cb-pill--bipolar::before {
   content: '';
   position: absolute;
-  top: 0;
-  bottom: 0;
+  top: 50%;
   left: calc(var(--rand) + var(--inset));
   width: calc(var(--bahn) + 1px);
-  background: repeating-linear-gradient(to right, var(--white-6) 0 1px, transparent 1px 5%);
+  height: 12px;
+  margin-top: -6px;
+  background: repeating-linear-gradient(to right, var(--white-6) 0 1px, transparent 1px calc((100% - 1px) / 20));
   pointer-events: none;
 }
 
