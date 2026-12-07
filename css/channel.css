@@ -1,8 +1,16 @@
 /* ================================================================
    CHANNEL BUILDER – Music Service
-   links bearbeiten (Ort, Klangraum), rechts der Channel als Ergebnis
+   links bearbeiten (Ort, Energie, Klangraum, Charakter), rechts der
+   Channel als Ergebnis. Wie im Dashboard: jede Spalte ein leichtes Feld,
+   darauf die Karten
    ================================================================ */
 .cb-view {
+  /* Regler-Griff: ein Quadrat, knapp so hoch wie das 48 px hohe Feld, mit
+     kleinem Rand rundum (wie Feld in Feld im Dashboard). --inset ist der Weg
+     vom Ende der Bahn bis zur Mitte des Griffs */
+  --griff: 40px;
+  --polster: 4px;
+  --inset: calc(var(--polster) + var(--griff) / 2);
   width: 100%;
   max-width: 1120px;
   align-self: flex-start;
@@ -12,13 +20,25 @@
 .cb-layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 380px;
-  gap: 24px;
+  gap: 14px;
   align-items: start;
 }
 
-/* ---- links: Karten zum Bearbeiten – dasselbe Blau wie die Karten im Dashboard ---- */
+/* Spalten-Feld wie .home-col im Dashboard: leichte Fläche mit 8 px Rand, die
+   Karten darauf heben sich etwas heller ab; das Feld ist um seinen
+   Innenabstand runder */
+.cb-feld {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px;
+  border-radius: calc(var(--radius-lg) + 8px);
+  background: var(--white-3);
+}
+
+/* Karten wie im Dashboard: Fläche statt Linie, rundum gleicher Innenabstand */
 .cb-card {
-  padding: 26px 28px 30px;
+  padding: var(--pad-panel);
   border-radius: var(--radius-lg);
   background: var(--white-3);
 }
@@ -26,46 +46,31 @@
 /* Energie, Klangraum und Charakter sitzen untereinander in einer Klappe –
    Abstand innen, damit er mitklappt */
 #cb-more .cb-card--energie,
-#cb-more .cb-pair { margin-top: 16px; }
+#cb-more .cb-pair { margin-top: 8px; }
 
 .cb-pair {
   display: grid;
-  gap: 16px;
+  gap: 8px;
 }
 
-/* Charakter: ohne Schrittnummer, Innenabstand wie die Karten im Dashboard.
-   So hoch wie Klangraum (beide Zeilen 1fr), der Titel oben, die Regler unten
-   (space-between wie im Dashboard) */
+/* Charakter so hoch wie Klangraum (beide Zeilen 1fr), der Titel oben, die
+   Regler unten (space-between wie im Dashboard) */
 .cb-card--charakter {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: var(--pad-panel);
 }
 
 @media (min-width: 601px) {
   .cb-pair { grid-auto-rows: 1fr; }
 }
 
+/* Titel wie in den Dashboard-Karten: schlicht, ohne Nummer */
 .cb-card__title {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 24px;
+  margin-bottom: 14px;
   font-size: var(--fs-base);
   letter-spacing: var(--ls-base);
-  font-weight: 400;              /* weiß wie die Titel der Dashboard-Karten */
-}
-
-.cb-step__num {
-  width: 22px;
-  height: 22px;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  background: var(--white-10);
-  font-size: var(--fs-badge);
-  color: var(--text-80);
+  font-weight: 400;
 }
 
 .cb-label {
@@ -78,38 +83,55 @@
 .cb-card .cb-label { margin-bottom: 12px; }
 .cb-sub { margin-top: 26px; }
 
-/* ---- Chips (Teilbereich, Fläche) ---- */
-.cb-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+/* ---- Teilbereich und Fläche: kleine Kacheln mit Icon, gewählt weiß wie die
+        Branche. Fünf Teilbereiche: oben drei, unten zwei breitere; die beiden
+        Flächen so breit wie die unteren ---- */
+.cb-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
 
-.cb-chip {
-  height: 34px;
-  padding: 0 14px;
+.cb-options--5 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.cb-options--5 > :nth-child(-n+3) { grid-column: span 2; }
+.cb-options--5 > :nth-child(n+4) { grid-column: span 3; }
+
+.cb-option {
+  height: 52px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 16px;
   border-radius: var(--radius-md);
   background: var(--white-6);
   font-size: var(--fs-menu);
   letter-spacing: var(--ls-menu);
-  color: var(--text-66);
+  color: var(--text-80);
+  text-align: left;
   transition: background var(--transition), color var(--transition);
 }
 
-.cb-chip:hover { background: var(--white-10); color: var(--text-100); }
-.cb-chip.is-active { background: var(--nav-active); color: var(--text-inverse); }
+.cb-option .icon { width: 18px; height: 18px; stroke-width: 1.6; color: var(--text-55); transition: color var(--transition); }
+.cb-option span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cb-option:hover { background: var(--white-10); color: var(--text-100); }
+.cb-option.is-active { background: var(--nav-active); color: var(--text-inverse); }
+.cb-option.is-active .icon { color: var(--text-inverse); }
 
 /* ---- Klangraum: Regler-Gruppen ---- */
 .cb-group + .cb-group { margin-top: 36px; }   /* zwischen den Gruppen deutlich mehr Luft als in ihnen */
 .cb-spektren { display: flex; flex-direction: column; gap: 8px; }
 
 /* ---- Pill-Regler im Stil der Website: die ganze Zeile ist das Feld, der
-        Griff ein weißer Strich, die Beschriftungen stehen leise im Feld.
-        Beim Hover ändert sich die Farbe nicht, nur der Griff wird länger.
-        Darüber liegt ein unsichtbarer Range-Input für Maus, Touch und
-        Tastatur. --p (0 … 1) setzt channel.js. --rand ist der Weg vom
-        Feldrand bis zur Bahn: bei Energie 0 (Griff und Füllung laufen bis an
-        den Rand), bei Gegensatzpaaren endet die Bahn vor der Schrift ---- */
+        Griff ein weißes Quadrat mit kleinem Rand (--griff, --polster in
+        .cb-view), die Beschriftungen stehen leise im Feld. Beim Hover ändert
+        sich nichts. Darüber liegt ein unsichtbarer Range-Input für Maus,
+        Touch und Tastatur. --p (0 … 1) setzt channel.js. --rand ist der Weg
+        vom Feldrand bis zur Bahn: bei Energie 0 (der Griff läuft bis an den
+        Rand, nur sein Polster dazwischen), bei Gegensatzpaaren endet die
+        Bahn vor der Schrift ---- */
 .cb-pill {
   --p: 0.5;
   --rand: 0px;
-  --inset: 1px;                              /* halber Griff */
   --bahn: calc(100% - 2 * var(--rand) - 2 * var(--inset));
   position: relative;
   height: 48px;
@@ -129,22 +151,19 @@
   pointer-events: none;
 }
 
-/* Griff: ein kurzer weißer Strich, beim Anfassen wird er länger */
+/* Griff: ein weißes Quadrat, um sein Polster kleiner und weniger rund als
+   das Feld */
 .cb-pill__thumb {
   position: absolute;
   top: 50%;
   left: calc(var(--rand) + var(--inset) + var(--bahn) * var(--p));
-  width: 2px;
-  height: 20px;
-  margin: -10px 0 0 -1px;
-  border-radius: 99px;
+  width: var(--griff);
+  height: var(--griff);
+  margin: calc(var(--griff) / -2) 0 0 calc(var(--griff) / -2);
+  border-radius: calc(var(--radius-md) - var(--polster));
   background: var(--text-100);
   pointer-events: none;
-  transition: height var(--dur-fast) var(--ease), margin var(--dur-fast) var(--ease);
 }
-
-.cb-pill:hover .cb-pill__thumb,
-.cb-pill:has(.cb-pill__input:active) .cb-pill__thumb { height: 30px; margin-top: -15px; }
 
 /* Beschriftungen im Feld; ein Pol, der gerade einen Charakter-Mood liefert,
    leuchtet auf */
@@ -164,8 +183,8 @@
 .cb-pill__pol--rechts { left: auto; right: 16px; }
 .cb-pill__pol.is-on { color: var(--text-100); }
 
-/* unsichtbarer Input über der Bahn; sein Griff ist so breit wie der Strich
-   (2 × --inset), damit Zeiger und Strich exakt übereinstimmen */
+/* unsichtbarer Input über der Bahn; sein Griff ist so breit wie Quadrat und
+   Polster (2 × --inset), damit Zeiger und Quadrat exakt übereinstimmen */
 .cb-pill__input {
   position: absolute;
   top: 0;
@@ -191,11 +210,11 @@
 .cb-pill__input::-moz-range-track { height: 100%; background: transparent; }
 .cb-pill__input::-moz-range-thumb { width: calc(2 * var(--inset)); height: 48px; border: 0; background: transparent; }
 
-/* Gegensatzpaare: die Bahn beginnt 16 px hinter der Beschriftung und endet
-   16 px vor der Beschriftung gegenüber. --pol-w ist die breiteste Beschriftung
-   der Karte (channel.js), so liegen Mitte und Striche in allen Reglern einer
-   Karte übereinander. Füllung von der Mitte zum Griff */
-.cb-pill--bipolar { --rand: calc(16px + var(--pol-w, 110px) + 16px); }
+/* Gegensatzpaare: ganz außen steht das Quadrat 16 px neben der Beschriftung
+   (12 px plus sein Polster). --pol-w ist die breiteste Beschriftung der Karte
+   (channel.js), so liegen Mitte und Striche in allen Reglern einer Karte
+   übereinander. Füllung von der Mitte zum Griff */
+.cb-pill--bipolar { --rand: calc(16px + var(--pol-w, 110px) + 12px); }
 
 .cb-pill--bipolar .cb-pill__fill {
   left: calc(var(--rand) + var(--inset) + var(--bahn) * min(var(--p), 0.5));
@@ -223,8 +242,9 @@
     color-mix(in srgb, var(--stufe, var(--level-mid)) 24%, transparent));
 }
 
-/* Stufen-Namen unter der Bahn, anklickbar; die aktive leuchtet. Der erste
-   und der letzte stehen bündig am Rand */
+/* Stufen-Namen unter der Bahn, anklickbar; die aktive leuchtet. Die mittleren
+   stehen mittig unter ihrer Griff-Position, der erste und der letzte bündig
+   mit dem Quadrat ganz außen */
 .cb-stufen {
   position: relative;
   height: 20px;
@@ -234,7 +254,7 @@
 .cb-stufe {
   position: absolute;
   top: 0;
-  left: calc(100% * var(--x));
+  left: calc(var(--inset) + (100% - 2 * var(--inset)) * var(--x));
   translate: -50% 0;
   font-size: var(--fs-small);
   letter-spacing: var(--ls-small);
@@ -243,20 +263,16 @@
   transition: color var(--transition);
 }
 
-.cb-stufe:first-child { translate: none; }
-.cb-stufe:last-child { left: auto; right: 0; translate: none; }
+.cb-stufe:first-child { left: var(--polster); translate: none; }
+.cb-stufe:last-child { left: auto; right: var(--polster); translate: none; }
 .cb-stufe:hover { color: var(--text-80); }
 .cb-stufe.is-active { color: var(--text-100); }
 
-/* ---- rechts: der Channel, läuft beim Scrollen mit ---- */
+/* ---- rechts: der Channel auf seinem Feld – oben Kopf, Player und Details,
+        darunter die Tracks; läuft beim Scrollen mit ---- */
 .cb-result { position: sticky; top: 0; }
 
-.cb-channel {
-  padding: 24px;
-  border-radius: var(--radius-lg);
-  background: var(--white-3);
-  transition: opacity var(--transition);
-}
+.cb-channel { transition: opacity var(--transition); }
 
 /* noch keine Branche gewählt */
 .cb-channel.is-empty { opacity: 0.4; pointer-events: none; }
@@ -293,12 +309,42 @@
   cursor: default;
 }
 
+/* Name: sieht aus wie ein Titel und lässt sich überschreiben; beim Hover und
+   beim Tippen liegt eine Fläche dahinter, der Stift zeigt, dass es geht */
 .cb-channel__name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: -4px -8px;
+  padding: 4px 8px;
+  border-radius: calc(8px * var(--radius-scale));
+  cursor: text;
+  transition: background var(--transition);
+}
+
+.cb-channel__name:hover,
+.cb-channel__name:focus-within { background: var(--white-6); }
+
+.cb-channel__name .cb-channel__name-input {
+  flex: 1;
+  min-width: 0;
+  height: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
   font-size: 20px;
   line-height: 1.25;
   letter-spacing: var(--ls-heading);
   color: var(--text-100);
+  text-overflow: ellipsis;
 }
+
+.cb-channel__name .cb-channel__name-input::placeholder { color: var(--text-40); }
+
+.cb-channel__name .icon { width: 14px; height: 14px; color: var(--text-40); transition: color var(--transition); }
+.cb-channel__name:hover .icon,
+.cb-channel__name:focus-within .icon { color: var(--text-80); }
 
 .cb-channel__meta {
   margin-top: 5px;
@@ -350,8 +396,10 @@
 
 .cb-dot { width: 7px; height: 7px; border-radius: 50%; flex: none; }
 
-/* Dummy-Tracks: Titel, darunter das Genre */
-.cb-tracks { list-style: none; margin-top: 18px; }
+/* Dummy-Tracks in eigener Karte: Titel, darunter das Genre. Oben und unten
+   weniger Innenabstand, die Zeilen bringen ihren eigenen mit */
+.cb-channel__list { padding-block: 18px; }
+.cb-tracks { list-style: none; }
 
 .cb-track {
   display: grid;
@@ -491,12 +539,14 @@
 @media (max-width: 600px) {
   /* Gegensatzpaare: für die Bahn ist neben der Schrift kein Platz, die
      Beschriftungen stehen unter dem Feld an den Enden der Bahn */
-  .cb-pill--bipolar { --rand: 12px; overflow: visible; margin-bottom: 28px; }   /* Platz wie unter Energie */
+  .cb-pill--bipolar { --rand: 0px; overflow: visible; margin-bottom: 28px; }   /* Platz wie unter Energie */
   .cb-group { display: flow-root; }   /* der Abstand fällt nicht mit dem der nächsten Gruppe zusammen */
-  .cb-pill--bipolar .cb-pill__pol { top: calc(100% + 8px); left: var(--rand); translate: none; }
-  .cb-pill--bipolar .cb-pill__pol--rechts { left: auto; right: var(--rand); }
-  .cb-card { padding: 22px 18px 24px; }
-  .cb-channel { padding: 20px 18px; }
+  .cb-pill--bipolar .cb-pill__pol { top: calc(100% + 8px); left: var(--polster); translate: none; }
+  .cb-pill--bipolar .cb-pill__pol--rechts { left: auto; right: var(--polster); }
+  /* Teilbereich und Fläche untereinander wie die Branchen */
+  .cb-options,
+  .cb-options--5 { grid-template-columns: minmax(0, 1fr); }
+  .cb-options--5 > :nth-child(n) { grid-column: auto; }
   .cb-channel__cover { width: 76px; height: 76px; }
-  .cb-channel__name { font-size: 18px; }
+  .cb-channel__name .cb-channel__name-input { font-size: 18px; }
 }
