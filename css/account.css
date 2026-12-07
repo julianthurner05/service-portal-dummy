@@ -154,7 +154,15 @@
   gap: 18px;
 }
 
-/* Ghost-Button (Log out, Disable) */
+/* Log out: immer so rot gefüllt wie die Gefahr-Buttons beim Hover, beim Hover
+   kräftiger. Disable (Zwei-Faktor) wird wie gehabt erst beim Hover rot */
+#acc-logout {
+  background: color-mix(in srgb, var(--fehler) 18%, transparent);
+  border-color: transparent;
+  color: var(--fehler-text);
+}
+
+#acc-logout:hover { background: color-mix(in srgb, var(--fehler) 26%, transparent); }
 
 /* Felder innerhalb der Karten: eine Stufe heller als die Karte, ohne Linie
    (beim Tippen zeigt sich die Linie als Fokus) */

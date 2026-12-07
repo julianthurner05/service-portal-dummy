@@ -786,15 +786,9 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
 .ghost-btn--invert { border-color: transparent; background: var(--nav-active); color: var(--text-inverse); }
 .ghost-btn--invert:hover { background: var(--text-100); color: var(--text-inverse); }
 
-/* Gefahr (Log out, 2FA ausschalten): immer rot gefüllt, beim Hover kräftiger */
-.ghost-btn--danger {
+.ghost-btn--danger:hover {
   background: color-mix(in srgb, var(--fehler) 18%, transparent);
   border-color: transparent;
-  color: var(--fehler-text);
-}
-
-.ghost-btn--danger:hover {
-  background: color-mix(in srgb, var(--fehler) 26%, transparent);
   color: var(--fehler-text);
 }
 
