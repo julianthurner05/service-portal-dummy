@@ -443,52 +443,54 @@ Lebe Smart!</textarea>
             </div>
           </section>
 
-          <!-- Klangraum klappt mit der ersten Branche auf. Regler im Stil der
-               Website: die ganze Zeile ist die Bahn, der Griff ein Strich -->
+          <!-- Klangraum und Charakter klappen mit der ersten Branche auf. Regler
+               im Stil der Website: die ganze Zeile ist die Bahn, der Griff ein Strich -->
           <div class="collapse" id="cb-more">
             <div class="collapse__inner">
-              <section class="cb-card">
-                <h2 class="cb-card__title"><span class="cb-step__num">2</span>Klangraum</h2>
+              <div class="cb-pair">
+                <section class="cb-card">
+                  <h2 class="cb-card__title"><span class="cb-step__num">2</span>Klangraum</h2>
 
-                <div class="cb-group">
-                  <label class="cb-label" for="cb-energie">Energie</label>
-                  <div class="cb-pill cb-pill--stufen" id="cb-energie-pill">
-                    <span class="cb-pill__fill"></span>
-                    <span class="cb-pill__thumb"></span>
-                    <input class="cb-pill__input" id="cb-energie" type="range" min="0" max="100" step="any" value="50">
+                  <div class="cb-group">
+                    <label class="cb-label" for="cb-energie">Energie</label>
+                    <div class="cb-pill cb-pill--stufen" id="cb-energie-pill">
+                      <span class="cb-pill__fill"></span>
+                      <span class="cb-pill__thumb"></span>
+                      <input class="cb-pill__input" id="cb-energie" type="range" min="0" max="100" step="any" value="50">
+                    </div>
+                    <div class="cb-stufen" id="cb-stufen" aria-hidden="true"></div>
                   </div>
-                  <div class="cb-stufen" id="cb-stufen" aria-hidden="true"></div>
-                </div>
 
-                <div class="cb-group">
-                  <label class="cb-label" for="cb-stimmung">Stimmung</label>
-                  <div class="cb-pill cb-pill--bipolar">
-                    <span class="cb-pill__fill"></span>
-                    <span class="cb-pill__pol" data-tag="warm">dezent und warm</span>
-                    <span class="cb-pill__pol cb-pill__pol--rechts">hell und strahlend</span>
-                    <span class="cb-pill__thumb"></span>
-                    <input class="cb-pill__input" id="cb-stimmung" type="range" min="0" max="100" step="1" value="50">
+                  <div class="cb-group">
+                    <label class="cb-label" for="cb-stimmung">Stimmung</label>
+                    <div class="cb-pill cb-pill--bipolar">
+                      <span class="cb-pill__fill"></span>
+                      <span class="cb-pill__pol" data-tag="warm">dezent und warm</span>
+                      <span class="cb-pill__pol cb-pill__pol--rechts">hell und strahlend</span>
+                      <span class="cb-pill__thumb"></span>
+                      <input class="cb-pill__input" id="cb-stimmung" type="range" min="0" max="100" step="1" value="50">
+                    </div>
                   </div>
-                </div>
 
-                <div class="cb-group">
-                  <label class="cb-label" for="cb-modern">Modernität</label>
-                  <div class="cb-pill cb-pill--bipolar">
-                    <span class="cb-pill__fill"></span>
-                    <span class="cb-pill__pol" data-tag="vintage">zeitlos und klassisch</span>
-                    <span class="cb-pill__pol cb-pill__pol--rechts" data-tag="futuristic">jung und aktuell</span>
-                    <span class="cb-pill__thumb"></span>
-                    <input class="cb-pill__input" id="cb-modern" type="range" min="0" max="100" step="1" value="50">
+                  <div class="cb-group">
+                    <label class="cb-label" for="cb-modern">Modernität</label>
+                    <div class="cb-pill cb-pill--bipolar">
+                      <span class="cb-pill__fill"></span>
+                      <span class="cb-pill__pol" data-tag="vintage">zeitlos und klassisch</span>
+                      <span class="cb-pill__pol cb-pill__pol--rechts" data-tag="futuristic">jung und aktuell</span>
+                      <span class="cb-pill__thumb"></span>
+                      <input class="cb-pill__input" id="cb-modern" type="range" min="0" max="100" step="1" value="50">
+                    </div>
                   </div>
-                </div>
+                </section>
 
                 <!-- Charakter als Spektren; warm, vintage und futuristic kommen
                      aus Stimmung und Modernität (kein eigener Regler) -->
-                <div class="cb-group">
-                  <p class="cb-label">Charakter</p>
+                <section class="cb-card">
+                  <h2 class="cb-card__title"><span class="cb-step__num">3</span>Charakter</h2>
                   <div class="cb-spektren" id="cb-charakter"></div>
-                </div>
-              </section>
+                </section>
+              </div>
             </div>
           </div>
         </div>
@@ -534,7 +536,7 @@ Lebe Smart!</textarea>
           <!-- Steckbrief vorerst ausgeblendet – „hidden“ entfernen, dann steht er
                unter dem Channel -->
           <div class="cb-sheet" hidden>
-            <h2 class="cb-card__title"><span class="cb-step__num">3</span>Steckbrief</h2>
+            <h2 class="cb-card__title"><span class="cb-step__num">4</span>Steckbrief</h2>
             <p class="cb-sheet__name" id="cb-name">–</p>
             <p class="cb-sheet__where" id="cb-where"></p>
 

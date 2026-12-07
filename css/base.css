@@ -395,16 +395,15 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
   transform: translateX(-50%);
 }
 
-/* ---- Regler (input type="range"): AKM-Rechner; der Channel Builder baut
-        dasselbe Design nach (.cb-pill in channel.css) – runde Spur, gefüllt
-        bis zum Knopf, weißer Knopf. --fill (0–100 %) färbt die Spur links
-        vom Knopf, ohne bleibt sie neutral ---- */
+/* ---- Regler (input type="range"): AKM-Rechner – eine feine Linie, gefüllt
+        bis zum Knopf (der Channel Builder hat seine Pill-Regler, channel.css).
+        --fill (0–100%) färbt die Spur links vom Knopf, ohne bleibt sie neutral ---- */
 .range {
   -webkit-appearance: none;
   appearance: none;
   display: block;
   width: 100%;
-  height: 28px;
+  height: 22px;
   margin: 0;
   background: transparent;
   cursor: pointer;
@@ -414,44 +413,40 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
 .range:focus { outline: none; }
 
 .range::-webkit-slider-runnable-track {
-  height: 6px;
-  border-radius: 3px;
-  background: linear-gradient(to right, var(--nav-active) var(--fill, 0%), var(--white-10) var(--fill, 0%));
+  height: 2px;
+  border-radius: 1px;
+  background: linear-gradient(to right, var(--track-played) var(--fill, 0%), var(--white-14) var(--fill, 0%));
 }
 
 .range::-moz-range-track {
-  height: 6px;
-  border-radius: 3px;
-  background: linear-gradient(to right, var(--nav-active) var(--fill, 0%), var(--white-10) var(--fill, 0%));
+  height: 2px;
+  border-radius: 1px;
+  background: linear-gradient(to right, var(--track-played) var(--fill, 0%), var(--white-14) var(--fill, 0%));
 }
 
 .range::-webkit-slider-thumb {
   -webkit-appearance: none;
-  width: 20px;
-  height: 20px;
+  width: 16px;
+  height: 16px;
   margin-top: -7px;
   border: none;
   border-radius: 50%;
   background: var(--text-100);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
-  transition: transform var(--dur-fast) var(--ease), box-shadow var(--transition);
+  transition: box-shadow var(--transition);
 }
 
 .range::-moz-range-thumb {
-  width: 20px;
-  height: 20px;
+  width: 16px;
+  height: 16px;
   border: none;
   border-radius: 50%;
   background: var(--text-100);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
-  transition: transform var(--dur-fast) var(--ease), box-shadow var(--transition);
+  transition: box-shadow var(--transition);
 }
 
-/* beim Ziehen eine Spur größer; Ring nur bei Tastatur-Fokus, nicht beim Hovern */
-.range:active::-webkit-slider-thumb { transform: scale(1.1); }
-.range:active::-moz-range-thumb { transform: scale(1.1); }
-.range:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 6px var(--white-14), 0 1px 3px rgba(0, 0, 0, 0.35); }
-.range:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 6px var(--white-14), 0 1px 3px rgba(0, 0, 0, 0.35); }
+/* Ring nur bei Tastatur-Fokus, nicht beim Hovern */
+.range:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 6px var(--white-14); }
+.range:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 6px var(--white-14); }
 
 /* ---- Kacheln: große Auswahl mit Icon (Branche im AKM-Rechner und
         im Channel Builder) ---- */
