@@ -1,14 +1,15 @@
 /* ================================================================
    CHANNEL BUILDER – Music Service
-   links bearbeiten (Ort, dann sechs Regler), rechts der
-   Channel als Ergebnis. Wie im Dashboard: jede Spalte ein leichtes Feld,
-   darauf die Karten
+   links bearbeiten (Ort, dann sechs Regler untereinander, die Karten
+   direkt auf der Seite), rechts der Channel als Ergebnis auf einem
+   leichten Feld wie im Dashboard
    ================================================================ */
 .cb-view {
-  /* Regler-Griff: ein Quadrat, knapp so hoch wie das 48 px hohe Feld, mit
-     kleinem Rand rundum (wie Feld in Feld im Dashboard). --inset ist der Weg
-     vom Ende der Bahn bis zur Mitte des Griffs */
-  --griff: 40px;
+  /* Regler: ein flaches Feld (--hoehe), der Griff ein Quadrat mit kleinem
+     Rand rundum (wie Feld in Feld im Dashboard). --inset ist der Weg vom
+     Ende der Bahn bis zur Mitte des Griffs */
+  --hoehe: 32px;
+  --griff: 24px;
   --polster: 4px;
   --inset: calc(var(--polster) + var(--griff) / 2);
   width: 100%;
@@ -24,9 +25,16 @@
   align-items: start;
 }
 
-/* Spalten-Feld wie .home-col im Dashboard: leichte Fläche mit 8 px Rand, die
-   Karten darauf heben sich etwas heller ab; das Feld ist um seinen
-   Innenabstand runder */
+/* links: die Karten untereinander, ohne Feld drumherum */
+.cb-edit {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* rechts: Spalten-Feld wie .home-col im Dashboard – leichte Fläche mit 8 px
+   Rand, die Karten darauf heben sich etwas heller ab; das Feld ist um
+   seinen Innenabstand runder */
 .cb-feld {
   display: flex;
   flex-direction: column;
@@ -43,18 +51,21 @@
   background: var(--white-3);
 }
 
-/* Die sechs Regler: jeder in seiner Karte, zwei nebeneinander. Abstand
-   innen in der Klappe, damit er mitklappt */
+/* links etwas mehr Luft in den Karten */
+.cb-edit .cb-card { padding: 28px; }
+
+/* Die sechs Regler: jeder in seiner Karte, untereinander in voller Breite.
+   Abstand innen in der Klappe, damit er mitklappt */
 .cb-regler {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-  margin-top: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 12px;
 }
 
 /* Titel wie in den Dashboard-Karten: schlicht, ohne Nummer */
 .cb-card__title {
-  margin-bottom: 14px;
+  margin-bottom: 18px;
   font-size: var(--fs-base);
   letter-spacing: var(--ls-base);
   font-weight: 400;
@@ -113,7 +124,7 @@
   --p: 0.5;
   --bahn: calc(100% - 2 * var(--inset));
   position: relative;
-  height: 48px;
+  height: var(--hoehe);
   border-radius: var(--radius-md);
   background: var(--white-3);
   overflow: hidden;
@@ -151,8 +162,8 @@
   top: 50%;
   left: calc(var(--inset) + var(--bahn) * var(--x));
   width: 1px;
-  height: 12px;
-  margin-top: -6px;
+  height: 8px;
+  margin-top: -4px;
   background: var(--white-14);
   pointer-events: none;
 }
@@ -180,9 +191,9 @@
 /* Tastatur: der Fokus des unsichtbaren Reglers zeigt sich an der ganzen Zeile */
 .cb-pill:has(.cb-pill__input:focus-visible) { outline: 1.5px solid var(--text-60); outline-offset: 2px; }
 .cb-pill__input::-webkit-slider-runnable-track { height: 100%; }
-.cb-pill__input::-webkit-slider-thumb { -webkit-appearance: none; width: calc(2 * var(--inset)); height: 48px; }
+.cb-pill__input::-webkit-slider-thumb { -webkit-appearance: none; width: calc(2 * var(--inset)); height: var(--hoehe); }
 .cb-pill__input::-moz-range-track { height: 100%; background: transparent; }
-.cb-pill__input::-moz-range-thumb { width: calc(2 * var(--inset)); height: 48px; border: 0; background: transparent; }
+.cb-pill__input::-moz-range-thumb { width: calc(2 * var(--inset)); height: var(--hoehe); border: 0; background: transparent; }
 
 /* Gegensatzpaare (alle außer Energie): Füllung von der Mitte zum Griff */
 .cb-pill--bipolar .cb-pill__fill {
@@ -196,7 +207,7 @@
   display: flex;
   justify-content: space-between;
   gap: 12px;
-  margin-top: 10px;
+  margin-top: 12px;
   padding: 0 var(--polster);
   font-size: var(--fs-small);
   letter-spacing: var(--ls-small);
@@ -476,7 +487,7 @@
 
 /* Handy (Kacheln: base.css) */
 @media (max-width: 600px) {
-  .cb-regler { grid-template-columns: minmax(0, 1fr); }
+  .cb-edit .cb-card { padding: 22px 20px; }
   /* Teilbereich und Fläche untereinander wie die Branchen */
   .cb-options,
   .cb-options--5 { grid-template-columns: minmax(0, 1fr); }
