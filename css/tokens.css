@@ -175,6 +175,6 @@
   [data-tip]::after { corner-shape: squircle; }
 
   .switch, .switch__knob, .nav-item__dot, .slider__thumb, .dropdown__dot, .cal-tray__dot,
-  .cb-step__num, .cb-dot, .home-music__dot, .home-next__dot,
+  .cb-step__num, .cb-dot, .cb-pill__thumb, .home-music__dot, .home-next__dot,
   .home-music__progress, .home-course__now { corner-shape: round; }
 }

@@ -256,7 +256,7 @@ const cbCharakterEl  = $cb('cb-charakter');
 const cbView         = document.querySelector('.cb-view');
 const cbChannel      = $cb('cb-channel');
 
-/* Pill-Regler: --p (0 … 1) steuert die Füllung */
+/* Pill-Regler: --p (0 … 1) steuert Füllung und Griff */
 const cbSetzePill = (input, wert) => input.closest('.cb-pill').style.setProperty('--p', wert / 100);
 
 function cbButton(cls, html, onClick) {
@@ -370,6 +370,7 @@ CB_SPEKTREN.forEach(([links, rechts], i) => {
     <span class="cb-pill__fill"></span>
     <span class="cb-pill__pol" data-tag="${links}">${links}</span>
     <span class="cb-pill__pol cb-pill__pol--rechts" data-tag="${rechts}">${rechts}</span>
+    <span class="cb-pill__thumb"></span>
     <input class="cb-pill__input" type="range" min="0" max="100" step="1" value="50" aria-label="${links} bis ${rechts}">`;
   row.querySelector('input').addEventListener('input', e => { cb.spektren[i] = +e.target.value; cbUpdate(); });
   cbCharakterEl.appendChild(row);
@@ -424,7 +425,7 @@ function cbUpdate() {
   const charakter = cbCharakter();
   const bpm = cbBpm(stufe);
 
-  /* Regler: Füllung aus dem Zustand, Energie in der Farbe der Stufe */
+  /* Regler: Füllung und Griff aus dem Zustand, Energie in der Farbe der Stufe */
   cbSetzePill(cbEnergie, cb.energie);
   cbSetzePill(cbStimmung, cb.stimmung);
   cbSetzePill(cbModern, cb.modern);
