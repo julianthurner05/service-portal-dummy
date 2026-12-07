@@ -301,8 +301,8 @@
 }
 
 /* Playlist: die Loudness-Kurve des Tages (js/home.js renderCourse) über
-   einem ganz leichten Raster, je Stunde eine Linie von unten bis gut zwei
-   Drittel der Höhe; darunter die Stunden,
+   einem ganz leichten Raster, je Stunde eine Linie von unten bis etwa 85 %
+   der Höhe; darunter die Stunden,
    darunter die Abschnitte, der laufende hell. Gespielt ist die Linie hell,
    der Punkt steht bei jetzt; die Fläche darunter ist leicht gefüllt */
 .home-course {

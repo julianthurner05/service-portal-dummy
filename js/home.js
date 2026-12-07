@@ -204,30 +204,27 @@ function renderNews(now) {
     </li>`).join('');
 }
 
-/* Loudness-Kurve des Tages: alle 5 Minuten ein Wert – die Energie der
-   Abschnitte, über ±45 min gemittelt (so gehen sie weich ineinander über),
-   dazu ein ruhiges, langes Auf und Ab, das je Tag gleich bleibt. In die
-   Stille Stunde fällt sie in ±25 min und liegt dort flach unten.
-   y: 0 oben, 100 unten */
+/* Loudness-Kurve des Tages: alle 10 Minuten ein Wert – die Energie des
+   Abschnitts, über ±30 min gemittelt (so gehen die Abschnitte weich
+   ineinander über), dazu ein leichtes Auf und Ab, das je Tag gleich bleibt;
+   in der Stillen Stunde unten und ruhig. y: 0 oben, 100 unten */
 function courseLoudness(parts, day) {
   const open = parts[0].a;
   const close = parts[parts.length - 1].b;
   const at = m => parts.find(p => m >= p.a && m < p.b) || parts[parts.length - 1];
-  const clamp = m => Math.min(close - 1, Math.max(open, m));
   const seed = day.getDate() * 7 + day.getMonth() * 31;
   const pts = [];
-  for (let m = open; m < close + 5; m += 5) {
+  for (let m = open; m < close + 10; m += 10) {
     const x = Math.min(m, close);
-    let sum = 0, n = 0, quiet = 0, qn = 0;
-    for (let k = -45; k <= 45; k += 5) {
-      const p = at(clamp(x + k));
-      if (!p.quiet) { sum += p.level; n++; }
+    let sum = 0, calm = 0, n = 0;
+    for (let k = -30; k <= 30; k += 5) {
+      const p = at(Math.min(close - 1, Math.max(open, x + k)));
+      sum += p.quiet ? -1.3 : p.level;
+      calm += p.quiet ? 0 : 1;
+      n++;
     }
-    for (let k = -25; k <= 25; k += 1) { quiet += at(clamp(x + k)).quiet ? 1 : 0; qn++; }
-    const q = quiet / qn;
-    const energy = (n ? sum / n : 0) + 0.2 * Math.sin(x / 32 + seed);
-    const v = (1 - q) * energy + q * -1.3;
-    pts.push([x - open, Math.min(97, Math.max(4, 100 - (v + 1.4) * 17))]);
+    const wave = (0.28 * Math.sin(x / 23 + seed) + 0.14 * Math.sin(x / 9 + seed * 1.7)) * calm / n;
+    pts.push([x - open, Math.min(97, Math.max(4, 100 - (sum / n + wave + 1.4) * 17))]);
   }
   return pts;
 }
@@ -268,8 +265,8 @@ function renderCourse(now) {
 
   const hours = [];
   for (let h = Math.ceil(open / 60); h * 60 <= open + span; h++) hours.push(h * 60);
-  /* Rasterlinien von unten bis gut zwei Drittel der Höhe */
-  const grid = hours.filter(m => m > open && m < open + span).map(m => `M${m - open} 30V100`).join('');
+  /* Rasterlinien von unten bis etwa 85 % der Höhe */
+  const grid = hours.filter(m => m > open && m < open + span).map(m => `M${m - open} 15V100`).join('');
   const edge = m => (m === open ? ' is-first' : m === open + span ? ' is-last' : '');
 
   homeCourse.style.gridTemplateColumns = '';
