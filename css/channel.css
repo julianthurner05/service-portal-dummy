@@ -23,27 +23,17 @@
   background: var(--white-3);
 }
 
-/* Klangraum und Charakter sitzen in einer Klappe – Abstand innen, damit er
-   mitklappt. Breit genug: nebeneinander und gleich hoch, der Titel oben, die
-   Regler unten (space-between wie im Dashboard); sonst untereinander */
+/* Klangraum und Charakter sitzen untereinander in einer Klappe – Abstand
+   innen, damit er mitklappt */
 #cb-more .cb-pair { margin-top: 16px; }
-
-.cb-edit { container-type: inline-size; }
 
 .cb-pair {
   display: grid;
   gap: 16px;
 }
 
-.cb-pair > .cb-card {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-}
-
-@container (min-width: 640px) {
-  .cb-pair { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
+/* Charakter: ohne Schrittnummer, Innenabstand wie die Karten im Dashboard */
+.cb-card--charakter { padding: var(--pad-panel); }
 
 .cb-card__title {
   display: flex;
@@ -103,7 +93,7 @@
         Touch und Tastatur. --p (0 … 1) setzt channel.js. ---- */
 .cb-pill {
   --p: 0.5;
-  --inset: 18px;                             /* Rand bis zum ersten/letzten Wert */
+  --inset: 1px;                              /* halber Griff: der erste/letzte Wert liegt am Rand */
   --bahn: calc(100% - 2 * var(--inset));
   position: relative;
   height: 48px;
@@ -162,7 +152,7 @@
 .cb-pill__pol.is-on { color: var(--text-100); }
 
 /* unsichtbarer Input über der ganzen Zeile; sein Griff ist so breit wie
-   2 × --inset, damit Zeiger und Strich exakt übereinstimmen */
+   der Strich (2 × --inset), damit Zeiger und Strich exakt übereinstimmen */
 .cb-pill__input {
   position: absolute;
   inset: 0;
@@ -185,45 +175,21 @@
 .cb-pill__input::-moz-range-track { height: 100%; background: transparent; }
 .cb-pill__input::-moz-range-thumb { width: calc(2 * var(--inset)); height: 48px; border: 0; background: transparent; }
 
-/* Gegensatzpaare: Füllung von der Mitte zum Griff, Mittelpunkt markiert */
+/* Gegensatzpaare: Füllung von der Mitte zum Griff */
 .cb-pill--bipolar .cb-pill__fill {
   left: calc(var(--inset) + var(--bahn) * min(var(--p), 0.5));
   width: calc(var(--bahn) * max(var(--p) - 0.5, 0.5 - var(--p)));
 }
 
-.cb-pill--bipolar::after {
-  content: '';
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 4px;
-  height: 4px;
-  margin: -2px 0 0 -2px;
-  border-radius: 50%;
-  background: var(--white-25);
-  pointer-events: none;
-}
-
-/* Energie: fünf Rastpunkte in den Level-Farben, die Füllung nimmt die Farbe
-   der Stufe an */
+/* Energie: die Füllung nimmt die Farbe der Stufe an */
 .cb-pill--stufen .cb-pill__fill {
   background: linear-gradient(to right,
     color-mix(in srgb, var(--stufe, var(--level-mid)) 3%, transparent),
     color-mix(in srgb, var(--stufe, var(--level-mid)) 24%, transparent));
 }
 
-.cb-rast {
-  position: absolute;
-  top: 50%;
-  left: calc(var(--inset) + var(--bahn) * var(--x));
-  width: 6px;
-  height: 6px;
-  margin: -3px 0 0 -3px;
-  border-radius: 50%;
-  pointer-events: none;
-}
-
-/* Stufen-Namen unter den Rastpunkten, anklickbar; die aktive leuchtet */
+/* Stufen-Namen unter der Bahn, anklickbar; die aktive leuchtet. Der erste
+   und der letzte stehen bündig am Rand */
 .cb-stufen {
   position: relative;
   height: 20px;
@@ -233,7 +199,7 @@
 .cb-stufe {
   position: absolute;
   top: 0;
-  left: calc(18px + (100% - 36px) * var(--x));
+  left: calc(100% * var(--x));
   translate: -50% 0;
   font-size: var(--fs-small);
   letter-spacing: var(--ls-small);
@@ -242,6 +208,8 @@
   transition: color var(--transition);
 }
 
+.cb-stufe:first-child { translate: none; }
+.cb-stufe:last-child { left: auto; right: 0; translate: none; }
 .cb-stufe:hover { color: var(--text-80); }
 .cb-stufe.is-active { color: var(--text-100); }
 
@@ -486,10 +454,8 @@
 
 /* Handy (Kacheln: base.css) */
 @media (max-width: 600px) {
-  .cb-pill { --inset: 14px; }
   .cb-pill__pol { left: 12px; }
   .cb-pill__pol--rechts { left: auto; right: 12px; }
-  .cb-stufe { left: calc(14px + (100% - 28px) * var(--x)); }
   .cb-card { padding: 22px 18px 24px; }
   .cb-channel { padding: 20px 18px; }
   .cb-channel__cover { width: 76px; height: 76px; }

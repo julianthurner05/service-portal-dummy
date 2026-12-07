@@ -318,16 +318,10 @@ function cbWaehleBranche(b) {
   cbUpdate();
 }
 
-/* 2 Klangraum: Energie rastet beim Loslassen auf eine der fünf Stufen ein.
-   Rastpunkte in der Bahn, darunter die Stufen-Namen zum Anklicken */
+/* 2 Klangraum: Energie rastet beim Loslassen auf eine der fünf Stufen ein;
+   unter der Bahn die Stufen-Namen zum Anklicken */
 CB_STUFEN.forEach((s, i) => {
   const x = i / (CB_STUFEN.length - 1);
-  const rast = document.createElement('span');
-  rast.className = 'cb-rast';
-  rast.style.setProperty('--x', x);
-  rast.style.background = s.farbe;
-  cbEnergiePill.insertBefore(rast, cbEnergiePill.firstChild);
-
   const name = cbButton('cb-stufe', s.label, () => cbFahreEnergie(i * CB_STUFE_ABSTAND));
   name.tabIndex = -1;   /* per Tastatur geht es über den Regler selbst */
   name.style.setProperty('--x', x);
