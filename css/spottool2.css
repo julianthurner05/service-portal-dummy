@@ -1,9 +1,10 @@
 /* ================================================================
-   SPOTTOOL 2 – dieselbe Ansicht wie SpotTool, reduziert gestaltet:
-   der Titel darüber, die Texte in einer Fläche (das Blau der
-   Dashboard-Felder), weniger Meta, eine ruhigere History.
-   Gilt nur unter body.spottool-2 – app.js setzt die Klasse für
-   #spot-creation2, SpotTool selbst bleibt unverändert
+   SPOTTOOL – die Gestaltung des SpotTools (früher „SpotTool 2“), über
+   der alten in creation.css: der Titel darüber, die Texte in einer
+   Fläche (das Blau der Dashboard-Felder), weniger Meta, eine ruhigere
+   History. Gilt unter body.spottool-2 – app.js setzt die Klasse, solange
+   das SpotTool (#spot-creation) offen ist. Das alte SpotTool (alt) liegt
+   im Tag archive/spottool-alt
    ================================================================ */
 
 /* Das Blau der Dashboard-Felder – deckend gemischt, auf der Seite genau

@@ -38,8 +38,9 @@ function setSecondLang(open) {
 langToggle.addEventListener('click', () => setSecondLang(!secondLangOpen));
 
 /* ---- Wortzahl & geschätzte Sprechdauer (~2,3 Wörter pro Sekunde) ----
-   SpotTool 2 zeigt die Dauer kurz (0:31) und daneben die Höchstlänge eines
-   Spots; SpotTool bleibt bei 00:31 (umgeschaltet in css/spottool2.css) */
+   Das SpotTool zeigt die Dauer kurz (0:31) und daneben die Höchstlänge
+   eines Spots; die lange Form (00:31) gehört zum archivierten SpotTool (alt)
+   und ist in css/spottool2.css ausgeblendet */
 const countWords = t => (t.trim().match(/\S+/g) || []).length;
 const SPOT_MAX_SEC = 50;
 const shortTime = sec => `${Math.floor(sec / 60)}:${pad2(sec % 60)}`;

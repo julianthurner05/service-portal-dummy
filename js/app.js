@@ -299,10 +299,11 @@ function createPlayer({ playBtn, slider, timeEl = null, duration = 9, resetOnSto
    SpotTool (Spots erstellen) und Calendar (Spots einplanen) – die
    Creation History rechts gehört nur zum SpotTool. Die aktuelle Unterseite
    steht im Hash (#akm …), so bleibt man beim Neuladen, wo man war */
-const VIEWS = ['home', 'spot-creation', 'spot-creation2', 'calendar', 'akm', 'channel', 'account'];
+const VIEWS = ['home', 'spot-creation', 'calendar', 'akm', 'channel', 'account'];
 
 function viewFromUrl() {
   const view = location.hash.slice(1);
+  if (view === 'spot-creation2') return 'spot-creation';   /* alte Links auf „SpotTool 2“ */
   return VIEWS.includes(view) ? view : 'home';
 }
 
@@ -313,12 +314,12 @@ function showView(view) {
 
   navItems.forEach(n => n.classList.toggle('is-active', n.dataset.view === view));
 
-  const isCreation = view === 'spot-creation' || view === 'spot-creation2';   /* SpotTool 2: dieselbe Ansicht, nur anders gestaltet */
+  const isCreation = view === 'spot-creation';
   const isCalendar = view === 'calendar';
   const isHome     = view === 'home';
 
   creationView.hidden = !isCreation;
-  document.body.classList.toggle('spottool-2', view === 'spot-creation2');
+  document.body.classList.toggle('spottool-2', isCreation);   /* die Gestaltung des SpotTools (css/spottool2.css) */
   calendarView.hidden = !isCalendar;
   accountView.hidden = view !== 'account';
   akmView.hidden = view !== 'akm';
@@ -420,9 +421,8 @@ function setCollapse(el, open) {
 
 /* ---- Entwurfspunkt am Menüpunkt ---- */
 function setDraftDot(view, on) {
-  /* SpotTool 2 ist dieselbe Ansicht – derselbe Entwurf, derselbe Punkt */
   navItems.forEach(n => {
-    if (n.dataset.view === view || (view === 'spot-creation' && n.dataset.view === 'spot-creation2')) n.classList.toggle('has-draft', on);
+    if (n.dataset.view === view) n.classList.toggle('has-draft', on);
   });
 }
 
