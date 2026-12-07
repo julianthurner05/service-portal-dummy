@@ -460,6 +460,7 @@ function cbUpdate() {
   CB_REGLER.forEach(r => {
     const input = cbInputs[r.key], pill = input.parentElement, st = cbStufeVon(cb[r.key]);
     pill.style.setProperty('--p', cb[r.key] / 100);
+    pill.dataset.seite = cb[r.key] < 50 ? 'links' : 'rechts';
     input.setAttribute('aria-valuetext', cbStufenText(r, st));
     const [links, rechts] = pill.nextElementSibling.children;
     links.classList.toggle('is-on', st < CB_LETZTE / 2);

@@ -130,15 +130,22 @@
   overflow: hidden;
 }
 
-/* gespielter Teil: von links bis zum Griff */
+/* gewählter Teil: von links (bei Gegensatzpaaren von der Mitte) bis zum
+   Griff, als Verlauf, der zum Griff hin fast weiß wird – der Regler zeigt
+   eine Tendenz */
 .cb-pill__fill {
   position: absolute;
   top: 0;
   bottom: 0;
   left: 0;
   width: calc(var(--inset) + var(--bahn) * var(--p));
-  background: var(--white-6);
+  background: linear-gradient(to right, rgba(var(--fg), 0), rgba(var(--fg), 0.4));
   pointer-events: none;
+}
+
+/* links von der Mitte läuft der Verlauf andersherum (data-seite: channel.js) */
+.cb-pill[data-seite="links"] .cb-pill__fill {
+  background: linear-gradient(to left, rgba(var(--fg), 0), rgba(var(--fg), 0.4));
 }
 
 /* Griff: ein weißes Quadrat, um sein Polster kleiner und weniger rund als
