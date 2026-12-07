@@ -243,7 +243,7 @@ body.spottool-2 {
 }
 
 body.spottool-2 .card:not(.card--pending, .card--error, .card--deleted) {
-  min-height: 192px;
+  min-height: 172px;
   padding: var(--st2-card-pad);
   padding-left: var(--st2-card-pad-left);
   gap: 14px;
