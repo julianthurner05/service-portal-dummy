@@ -1,8 +1,8 @@
 /* ================================================================
    CHANNEL BUILDER – Music Service
-   links bearbeiten (Ort, dann sechs Regler untereinander, die Karten
-   direkt auf der Seite), rechts der Channel als Ergebnis auf einem
-   leichten Feld wie im Dashboard
+   links bearbeiten (Ort, darunter die sechs Regler untereinander auf
+   einem leichten Feld wie im Dashboard), rechts der Channel als Ergebnis
+   ebenfalls auf so einem Feld
    ================================================================ */
 .cb-view {
   /* Regler: ein flaches Feld (--hoehe), der Griff ein Quadrat mit kleinem
@@ -25,16 +25,16 @@
   align-items: start;
 }
 
-/* links: die Karten untereinander, ohne Feld drumherum */
+/* links: Ort und das Feld mit den Reglern untereinander */
 .cb-edit {
   display: flex;
   flex-direction: column;
   gap: 12px;
 }
 
-/* rechts: Spalten-Feld wie .home-col im Dashboard – leichte Fläche mit 8 px
-   Rand, die Karten darauf heben sich etwas heller ab; das Feld ist um
-   seinen Innenabstand runder */
+/* Feld wie .home-col im Dashboard (um die Regler und um den Channel) –
+   leichte Fläche mit 8 px Rand, die Karten darauf heben sich etwas heller
+   ab; das Feld ist um seinen Innenabstand runder */
 .cb-feld {
   display: flex;
   flex-direction: column;
@@ -54,14 +54,10 @@
 /* links etwas mehr Luft in den Karten */
 .cb-edit .cb-card { padding: 28px; }
 
-/* Die sechs Regler: jeder in seiner Karte, untereinander in voller Breite.
-   Abstand innen in der Klappe, damit er mitklappt */
-.cb-regler {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  margin-top: 12px;
-}
+/* Die sechs Regler: jeder in seiner Karte, untereinander in voller Breite
+   auf einem gemeinsamen Feld (.cb-feld). Abstand innen in der Klappe,
+   damit er mitklappt */
+.cb-regler { margin-top: 12px; }
 
 /* Titel wie in den Dashboard-Karten: schlicht, ohne Nummer */
 .cb-card__title {
@@ -115,14 +111,19 @@
 .cb-option.is-active { background: var(--nav-active); color: var(--text-inverse); }
 .cb-option.is-active .icon { color: var(--text-inverse); }
 
-/* ---- Pill-Regler im Stil der Website: die ganze Zeile ist das Feld, der
-        Griff ein weißes Quadrat mit kleinem Rand (--griff, --polster in
-        .cb-view), fünf Rastmarken für die fünf Stufen. Beim Hover ändert
-        sich nichts. Darüber liegt ein unsichtbarer Range-Input für Maus,
-        Touch und Tastatur. --p (0 … 1) setzt channel.js ---- */
+/* ---- Pill-Regler im Stil der Website: die ganze Zeile ist das Feld, die
+        beiden Pole stehen links und rechts darin, dazwischen die Bahn mit
+        fünf Rastmarken. Der Griff ist ein weißes Quadrat mit kleinem Rand
+        (--griff, --polster in .cb-view). Beim Hover ändert sich nichts.
+        Darüber liegt ein unsichtbarer Range-Input für Maus, Touch und
+        Tastatur. --p (0 … 1) setzt channel.js. --rand ist der Weg vom
+        Feldrand bis zur Bahn: die Bahn endet 12 px vor der Schrift, --pol-w
+        ist der breiteste Pol aller Regler (channel.js), so liegen Bahnen und
+        Rastmarken übereinander ---- */
 .cb-pill {
   --p: 0.5;
-  --bahn: calc(100% - 2 * var(--inset));
+  --rand: calc(14px + var(--pol-w, 90px) + 12px);
+  --bahn: calc(100% - 2 * var(--rand) - 2 * var(--inset));
   position: relative;
   height: var(--hoehe);
   border-radius: var(--radius-md);
@@ -130,30 +131,42 @@
   overflow: hidden;
 }
 
-/* gewählter Teil: von links (bei Gegensatzpaaren von der Mitte) bis zum
-   Griff, als Verlauf, der zum Griff hin fast weiß wird – der Regler zeigt
-   eine Tendenz */
+/* gewählter Teil: ein Verlauf vom Anfang der Bahn (bei Gegensatzpaaren von
+   der Mitte) bis über den Griff hinaus, fast weiß am Griff und um ihn herum
+   mit dem Polster als Rand – der Regler zeigt eine Tendenz */
 .cb-pill__fill {
   position: absolute;
   top: 0;
   bottom: 0;
-  left: 0;
-  width: calc(var(--inset) + var(--bahn) * var(--p));
+  left: var(--rand);
+  width: calc(var(--bahn) * var(--p) + 2 * var(--inset));
+  border-radius: var(--radius-md);
   background: linear-gradient(to right, rgba(var(--fg), 0), rgba(var(--fg), 0.4));
   pointer-events: none;
 }
 
-/* links von der Mitte läuft der Verlauf andersherum (data-seite: channel.js) */
-.cb-pill[data-seite="links"] .cb-pill__fill {
+/* Gegensatzpaare: von der Mitte bis zur äußeren Kante um den Griff; links
+   der Mitte läuft der Verlauf andersherum, in der Mitte gibt es keinen
+   (data-seite: channel.js) */
+.cb-pill--bipolar .cb-pill__fill {
+  left: calc(var(--rand) + var(--inset) + var(--bahn) * 0.5);
+  width: calc(var(--bahn) * (var(--p) - 0.5) + var(--inset));
+}
+
+.cb-pill--bipolar[data-seite="links"] .cb-pill__fill {
+  left: calc(var(--rand) + var(--bahn) * var(--p));
+  width: calc(var(--bahn) * (0.5 - var(--p)) + var(--inset));
   background: linear-gradient(to left, rgba(var(--fg), 0), rgba(var(--fg), 0.4));
 }
+
+.cb-pill--bipolar[data-seite="mitte"] .cb-pill__fill { display: none; }
 
 /* Griff: ein weißes Quadrat, um sein Polster kleiner und weniger rund als
    das Feld */
 .cb-pill__thumb {
   position: absolute;
   top: 50%;
-  left: calc(var(--inset) + var(--bahn) * var(--p));
+  left: calc(var(--rand) + var(--inset) + var(--bahn) * var(--p));
   width: var(--griff);
   height: var(--griff);
   margin: calc(var(--griff) / -2) 0 0 calc(var(--griff) / -2);
@@ -167,7 +180,7 @@
 .cb-pill__rast {
   position: absolute;
   top: 50%;
-  left: calc(var(--inset) + var(--bahn) * var(--x));
+  left: calc(var(--rand) + var(--inset) + var(--bahn) * var(--x));
   width: 1px;
   height: 8px;
   margin-top: -4px;
@@ -175,14 +188,32 @@
   pointer-events: none;
 }
 
+/* die beiden Pole im Feld, links und rechts; der Pol, zu dem der Regler
+   neigt, leuchtet */
+.cb-pill__pol {
+  position: absolute;
+  top: 50%;
+  left: 14px;
+  translate: 0 -50%;
+  font-size: var(--fs-label);
+  letter-spacing: var(--ls-label);
+  white-space: nowrap;
+  color: var(--text-40);
+  pointer-events: none;
+  transition: color var(--transition);
+}
+
+.cb-pill__pol--rechts { left: auto; right: 14px; }
+.cb-pill__pol.is-on { color: var(--text-100); }
+
 /* unsichtbarer Input über der Bahn; sein Griff ist so breit wie Quadrat und
    Polster (2 × --inset), damit Zeiger und Quadrat exakt übereinstimmen */
 .cb-pill__input {
   position: absolute;
   top: 0;
   bottom: 0;
-  left: 0;
-  right: 0;
+  left: var(--rand);
+  right: var(--rand);
   width: auto;
   height: 100%;
   margin: 0;
@@ -201,29 +232,6 @@
 .cb-pill__input::-webkit-slider-thumb { -webkit-appearance: none; width: calc(2 * var(--inset)); height: var(--hoehe); }
 .cb-pill__input::-moz-range-track { height: 100%; background: transparent; }
 .cb-pill__input::-moz-range-thumb { width: calc(2 * var(--inset)); height: var(--hoehe); border: 0; background: transparent; }
-
-/* Gegensatzpaare (alle außer Energie): Füllung von der Mitte zum Griff */
-.cb-pill--bipolar .cb-pill__fill {
-  left: calc(var(--inset) + var(--bahn) * min(var(--p), 0.5));
-  width: calc(var(--bahn) * max(var(--p) - 0.5, 0.5 - var(--p)));
-}
-
-/* die beiden Pole unter dem Feld, bündig mit dem Quadrat ganz außen; der
-   Pol, zu dem der Regler neigt, leuchtet */
-.cb-pole {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  margin-top: 12px;
-  padding: 0 var(--polster);
-  font-size: var(--fs-small);
-  letter-spacing: var(--ls-small);
-  white-space: nowrap;
-  color: var(--text-40);
-}
-
-.cb-pol { transition: color var(--transition); }
-.cb-pol.is-on { color: var(--text-100); }
 
 /* ---- rechts: der Channel auf seinem Feld – oben Kopf, Player und Details,
         darunter die Tracks; läuft beim Scrollen mit ---- */
@@ -495,6 +503,11 @@
 /* Handy (Kacheln: base.css) */
 @media (max-width: 600px) {
   .cb-edit .cb-card { padding: 22px 20px; }
+  /* neben der Schrift ist für die Bahn kein Platz: die Pole stehen unter
+     dem Feld an den Enden der Bahn */
+  .cb-pill { --rand: 0px; overflow: visible; margin-bottom: 30px; }
+  .cb-pill__pol { top: calc(100% + 12px); left: var(--polster); translate: none; }
+  .cb-pill__pol--rechts { left: auto; right: var(--polster); }
   /* Teilbereich und Fläche untereinander wie die Branchen */
   .cb-options,
   .cb-options--5 { grid-template-columns: minmax(0, 1fr); }

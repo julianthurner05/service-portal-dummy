@@ -337,8 +337,8 @@ function cbWaehleBranche(b) {
   cbUpdate();
 }
 
-/* Die sechs Regler: je eine Karte mit Feld, fünf Rastmarken und den Polen
-   darunter. Beim Ziehen sind die Stufen etwas magnetisch, beim Loslassen
+/* Die sechs Regler: je eine Karte mit Feld, den Polen links und rechts darin
+   und fünf Rastmarken dazwischen. Beim Ziehen sind die Stufen etwas magnetisch, beim Loslassen
    setzt sich der Griff auf die nächste; die Tastatur springt von Stufe zu
    Stufe */
 const cbInputs = {};
@@ -383,10 +383,11 @@ CB_REGLER.forEach(r => {
     <div class="cb-pill${r.bipolar ? ' cb-pill--bipolar' : ''}">
       <span class="cb-pill__fill"></span>
       ${raster}
+      <span class="cb-pill__pol" aria-hidden="true">${r.pole[0]}</span>
+      <span class="cb-pill__pol cb-pill__pol--rechts" aria-hidden="true">${r.pole[1]}</span>
       <span class="cb-pill__thumb"></span>
       <input class="cb-pill__input" id="cb-${r.key}" type="range" min="0" max="100" step="any" value="50">
-    </div>
-    <div class="cb-pole" aria-hidden="true"><span class="cb-pol">${r.pole[0]}</span><span class="cb-pol">${r.pole[1]}</span></div>`;
+    </div>`;
 
   const input = card.querySelector('input');
   cbInputs[r.key] = input;
@@ -404,6 +405,16 @@ CB_REGLER.forEach(r => {
   });
   cbReglerEl.appendChild(card);
 });
+
+/* Die Bahn endet vor der Schrift: der breiteste Pol aller Regler gibt als
+   --pol-w den Abstand vor, links und rechts gleich. Gemessen wird, sobald
+   die Pole sichtbar sind oder die Schrift lädt */
+const cbPolBreite = new ResizeObserver(() => {
+  const breite = Math.max(0, ...[...cbReglerEl.querySelectorAll('.cb-pill__pol')]
+    .map(p => Math.ceil(p.getBoundingClientRect().width)));
+  if (breite) cbReglerEl.style.setProperty('--pol-w', `${breite}px`);
+});
+cbReglerEl.querySelectorAll('.cb-pill__pol').forEach(p => cbPolBreite.observe(p));
 
 /* Name des Channels: frei überschreibbar; wird das Feld geleert, gilt wieder
    der automatische Name (Ort · Mood). Enter übernimmt, Escape verwirft */
@@ -460,9 +471,9 @@ function cbUpdate() {
   CB_REGLER.forEach(r => {
     const input = cbInputs[r.key], pill = input.parentElement, st = cbStufeVon(cb[r.key]);
     pill.style.setProperty('--p', cb[r.key] / 100);
-    pill.dataset.seite = cb[r.key] < 50 ? 'links' : 'rechts';
+    pill.dataset.seite = Math.abs(cb[r.key] - 50) < 0.5 ? 'mitte' : cb[r.key] < 50 ? 'links' : 'rechts';
     input.setAttribute('aria-valuetext', cbStufenText(r, st));
-    const [links, rechts] = pill.nextElementSibling.children;
+    const [links, rechts] = pill.querySelectorAll('.cb-pill__pol');
     links.classList.toggle('is-on', st < CB_LETZTE / 2);
     rechts.classList.toggle('is-on', st > CB_LETZTE / 2);
   });
