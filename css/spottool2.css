@@ -117,17 +117,19 @@ body.spottool-2 .title-field .field-error {
 body.spottool-2 .title-field.has-error .title-field__input::placeholder { color: var(--fehler-text); }
 
 /* ---- Second Language: der Schalter mit den Linien wie in SpotTool, mittig
-        zwischen den beiden Texten (gleicher Abstand darüber und darunter);
-        er ist zugleich das Label des zweiten Felds ---- */
+        zwischen den beiden Texten. Von der Linie bis zu den Texten darüber
+        und darunter genau das Außenpolster der Fläche, gemessen wie dort
+        (bis zur Zeile des Texts); die Linie steht mittig im 15 px hohen
+        Schalter. Er ist zugleich das Label des zweiten Felds ---- */
 body.spottool-2 .lang-toggle {
-  margin-top: 32px;
+  margin-top: calc(var(--pad-panel) - 7.5px);
   color: var(--text-label);
 }
 
 body.spottool-2 .lang-toggle:hover { color: var(--text-80); }
 body.spottool-2 .lang-toggle__icon { width: 12px; height: 12px; }
 body.spottool-2 #second-lang-label { display: none; }
-body.spottool-2 .lang-collapse .lang-block { margin-top: 32px; }
+body.spottool-2 .lang-collapse .lang-block { margin-top: calc(var(--pad-panel) - 7.5px); }
 
 /* ---- Fußzeile: links die Sprechdauer (eingerückt wie der Text in der
         Fläche), die Wortzahl fällt weg. Rechts hängt Create Spot unten an
