@@ -155,11 +155,14 @@ body.spottool-2 .composer__max { display: inline; }
 body.spottool-2 #composer-duration strong { color: var(--text-100); }
 
 /* Create Spot steht für sich unter der Fläche, im Blau der Fläche mit
-   weißer Schrift; beim Darüberfahren eine Stufe heller, ohne Schein */
+   weißer Schrift und ohne Icon; beim Darüberfahren eine Stufe heller,
+   ohne Schein */
 body.spottool-2 #create-btn {
   background: var(--st2-surface);
   color: var(--text-100);
 }
+
+body.spottool-2 #create-btn .icon { display: none; }
 
 body.spottool-2 #create-btn:hover {
   background: color-mix(in srgb, rgb(var(--fg)) 7%, var(--dunkelblau));
