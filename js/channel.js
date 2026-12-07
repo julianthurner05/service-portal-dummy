@@ -337,8 +337,8 @@ function cbWaehleBranche(b) {
   cbUpdate();
 }
 
-/* Die sechs Regler untereinander in einer Karte: je ein Label und das Feld
-   mit den Polen links und rechts darin und fünf Rastmarken dazwischen. Beim Ziehen sind die Stufen etwas magnetisch, beim Loslassen
+/* Die sechs Regler untereinander in einer Karte: links der Name, rechts das
+   Feld mit den Polen links und rechts darin und fünf Rastmarken dazwischen. Beim Ziehen sind die Stufen etwas magnetisch, beim Loslassen
    setzt sich der Griff auf die nächste; die Tastatur springt von Stufe zu
    Stufe */
 const cbInputs = {};
@@ -379,7 +379,7 @@ CB_REGLER.forEach(r => {
   regel.className = 'cb-regel';
   const raster = Array.from({ length: CB_LETZTE + 1 }, (_, i) => `<span class="cb-pill__rast" style="--x:${i / CB_LETZTE}"></span>`).join('');
   regel.innerHTML = `
-    <label class="cb-label" for="cb-${r.key}">${r.label}</label>
+    <label class="cb-regel__name" for="cb-${r.key}">${r.label}</label>
     <div class="cb-pill${r.bipolar ? ' cb-pill--bipolar' : ''}">
       <span class="cb-pill__fill"></span>
       ${raster}
