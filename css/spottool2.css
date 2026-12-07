@@ -75,25 +75,37 @@ body.spottool-2 .composer__fields {
   background: var(--st2-surface);
 }
 
-/* In der Fläche: keine eigenen Flächen, keine Linien. Beide Texte gleich
-   groß (17 px), luftig; die Labels klein darüber, mit etwas Abstand */
+/* In der Fläche: keine eigenen Flächen. Beide Texte gleich groß (17 px),
+   luftig; der erste ohne sichtbares Label (es bleibt für Screenreader) */
 body.spottool-2 .lang-block { margin-top: 40px; padding: 0; }
 body.spottool-2 .composer__fields > .lang-block:first-child { margin-top: 0; }
 body.spottool-2 .lang-block__label { margin-bottom: 12px; }
+
+body.spottool-2 #first-lang-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
 
 body.spottool-2 .lang-block__textarea {
   font-size: 17px;
   line-height: 1.75;
 }
 
-/* Fehler: Label und Meldung rot; die Meldung steht rechts in der
-   Label-Zeile statt darunter (sonst klebt sie am nächsten Label). Beim
-   Titel wird der Platzhalter rot, die Meldung steht rechts in seiner Zeile */
+/* Fehler: Beim Titel und beim ersten Text (beide ohne sichtbares Label)
+   wird der Platzhalter rot, die Meldung steht rechts in seiner ersten Zeile */
 body.spottool-2 .composer__fields > .lang-block .field-error {
-  top: 1px;
+  top: 0;
   left: auto;
   right: 0;
+  line-height: calc(17px * 1.75);
 }
+
+body.spottool-2 .lang-block.has-error .lang-block__textarea::placeholder { color: var(--fehler-text); }
 
 body.spottool-2 .title-field .field-error {
   top: 0;
@@ -104,20 +116,18 @@ body.spottool-2 .title-field .field-error {
 
 body.spottool-2 .title-field.has-error .title-field__input::placeholder { color: var(--fehler-text); }
 
-/* ---- Second Language: der Schalter ist zugleich das Label des zweiten
-        Felds – ohne Linien, das doppelte Label im Feld fällt weg ---- */
+/* ---- Second Language: der Schalter mit den Linien wie in SpotTool, mittig
+        zwischen den beiden Texten (gleicher Abstand darüber und darunter);
+        er ist zugleich das Label des zweiten Felds ---- */
 body.spottool-2 .lang-toggle {
-  align-self: flex-start;
-  margin-top: 40px;
-  gap: 8px;
+  margin-top: 32px;
   color: var(--text-label);
 }
 
 body.spottool-2 .lang-toggle:hover { color: var(--text-80); }
-body.spottool-2 .lang-toggle__line { display: none; }
 body.spottool-2 .lang-toggle__icon { width: 12px; height: 12px; }
 body.spottool-2 #second-lang-label { display: none; }
-body.spottool-2 .lang-collapse .lang-block { margin-top: 12px; }
+body.spottool-2 .lang-collapse .lang-block { margin-top: 32px; }
 
 /* ---- Fußzeile: links die Sprechdauer (eingerückt wie der Text in der
         Fläche), die Wortzahl fällt weg. Rechts hängt Create Spot unten an
@@ -150,14 +160,14 @@ body.spottool-2 #create-btn:hover {          /* ohne den Schein beim Darüberfah
   box-shadow: 0 0 0 8px var(--st2-surface), 0 -24px 0 8px var(--st2-surface);
 }
 
-/* Create Spot nicht weiß: das hellste der Flächen-Blaus, weiße Schrift;
-   beim Darüberfahren eine Stufe heller */
+/* Create Spot im Blau der Fläche, weiße Schrift – Knopf und Fuß sind eins;
+   beim Darüberfahren wird der Knopf eine Stufe heller */
 body.spottool-2 #create-btn {
-  background: var(--menu-blau);
+  background: var(--st2-surface);
   color: var(--text-100);
 }
 
-body.spottool-2 #create-btn:hover { background: color-mix(in srgb, rgb(var(--fg)) 6%, var(--menu-blau)); }
+body.spottool-2 #create-btn:hover { background: color-mix(in srgb, rgb(var(--fg)) 7%, var(--dunkelblau)); }
 
 body.spottool-2 #create-btn::before {
   content: "";
