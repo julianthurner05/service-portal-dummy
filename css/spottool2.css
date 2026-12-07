@@ -1,8 +1,9 @@
 /* ================================================================
    SPOTTOOL 2 – dieselbe Ansicht wie SpotTool, reduziert gestaltet:
-   Flächen statt Linien (das Blau der Dashboard-Felder), weniger Meta,
-   eine leisere History. Gilt nur unter body.spottool-2 – app.js setzt
-   die Klasse für #spot-creation2, SpotTool selbst bleibt unverändert
+   Titel und Texte in einer Fläche (das Blau der Dashboard-Felder),
+   weniger Meta, eine ruhigere History. Gilt nur unter body.spottool-2 –
+   app.js setzt die Klasse für #spot-creation2, SpotTool selbst bleibt
+   unverändert
    ================================================================ */
 
 /* ---- Oben nur noch Clear all – als leiser Textknopf ohne Rahmen ---- */
@@ -13,49 +14,44 @@ body.spottool-2 .creation-toolbar .ghost-btn {
 
 body.spottool-2 .creation-toolbar .ghost-btn:hover { color: var(--text-100); }
 
-/* ---- Felder: Label klein darüber, das Feld selbst eine Fläche ---- */
+/* ---- Eine Fläche für den ganzen Spot: Titel, erste und zweite Sprache
+        liegen zusammen darin. Die Hülle (.composer__fields in index.html)
+        ist in SpotTool keine eigene Box ---- */
+.composer__fields { display: contents; }
+
+body.spottool-2 .composer__fields {
+  display: flex;
+  flex-direction: column;
+  margin-top: 10px;
+  padding: var(--pad-panel);
+  border-radius: var(--radius-lg);
+  background: var(--white-3);
+}
+
+/* In der Fläche: keine eigenen Flächen, keine Linien – das Label klein
+   darüber, der Text darunter */
 body.spottool-2 .title-field {
   height: auto;
+  margin-top: 0;
   flex-direction: column;
   align-items: stretch;
-  gap: 10px;
+  gap: 8px;
   padding: 0;
   border-bottom: none;
 }
 
 body.spottool-2 .title-field__input {
   flex: none;                      /* in der Spalte sonst Höhe 0 + Inhalt */
-  height: 52px;
-  padding: 0 20px;
-  border-radius: var(--radius-lg);
-  background: var(--white-3);
-  transition: background var(--transition);
+  height: 28px;
 }
 
-body.spottool-2 .lang-block { margin-top: 28px; padding: 0; }
-body.spottool-2 .lang-block__label { margin-bottom: 10px; }
+body.spottool-2 .lang-block { margin-top: 30px; padding: 0; }
+body.spottool-2 .lang-block__label { margin-bottom: 8px; }
 
-body.spottool-2 .lang-block__textarea {
-  padding: 16px 20px;
-  border-radius: var(--radius-lg);
-  background: var(--white-3);
-  transition: background var(--transition);
-}
-
-/* beim Schreiben eine Stufe heller – statt einer Linie */
-body.spottool-2 .title-field__input:focus,
-body.spottool-2 .lang-block__textarea:focus { background: var(--white-6); }
-
-/* Fehler: das Feld rot getönt, das Label rot. Die Meldung steht rechts in
-   der Label-Zeile statt darunter (sonst klebt sie am nächsten Label); beim
-   zweiten Feld gibt es keine Label-Zeile, dort bleibt sie darunter */
-body.spottool-2 .title-field.has-error .title-field__input,
-body.spottool-2 .lang-block.has-error .lang-block__textarea {
-  background: color-mix(in srgb, var(--fehler) 14%, transparent);
-}
-
+/* Fehler: Label und Meldung rot; die Meldung steht rechts in der
+   Label-Zeile statt darunter (sonst klebt sie am nächsten Label) */
 body.spottool-2 .title-field .field-error,
-body.spottool-2 .creation-block > .lang-block .field-error {
+body.spottool-2 .composer__fields > .lang-block .field-error {
   top: 1px;
   left: auto;
   right: 0;
@@ -65,7 +61,7 @@ body.spottool-2 .creation-block > .lang-block .field-error {
         Felds – ohne Linien, das doppelte Label im Feld fällt weg ---- */
 body.spottool-2 .lang-toggle {
   align-self: flex-start;
-  margin-top: 28px;
+  margin-top: 30px;
   gap: 8px;
   color: var(--text-label);
 }
@@ -74,10 +70,12 @@ body.spottool-2 .lang-toggle:hover { color: var(--text-80); }
 body.spottool-2 .lang-toggle__line { display: none; }
 body.spottool-2 .lang-toggle__icon { width: 12px; height: 12px; }
 body.spottool-2 #second-lang-label { display: none; }
-body.spottool-2 .lang-collapse .lang-block { margin-top: 10px; }
+body.spottool-2 .lang-collapse .lang-block { margin-top: 8px; }
 
-/* ---- Fußzeile: nur die Sprechdauer, die Wortzahl fällt weg ---- */
-body.spottool-2 .composer__footer { margin-top: 40px; }
+/* ---- Fußzeile: nur die Sprechdauer, die Wortzahl fällt weg; eingerückt
+        wie der Text in der Fläche darüber ---- */
+body.spottool-2 .composer__footer { margin-top: 22px; }
+body.spottool-2 .composer__stats { padding-left: var(--pad-panel); }
 body.spottool-2 #composer-words { display: none; }
 
 /* ---- Empfänger und KI-Hinweis: leise ganz unten, ohne Box ---- */
@@ -103,32 +101,87 @@ body.spottool-2 .ai-note {
 }
 
 /* ================================================================
-   HISTORY – ohne Linie und Überschrift, die Suche als Fläche,
-   Karten im Dashboard-Blau, Status als schlichter Text
+   HISTORY – ohne Linie; unter der Überschrift die Suche als Fläche,
+   die beim Scrollen oben stehen bleibt; Karten im Dashboard-Blau
    ================================================================ */
 body.spottool-2 .history { border-left: none; }
-body.spottool-2 .history__heading { display: none; }
-body.spottool-2 .history__toolbar { margin: 0; }
+
+/* Überschrift und Suchsymbol eingerückt wie der Text in den Karten
+   (wie die Begrüßung im Dashboard) */
+body.spottool-2 .history__heading { margin-left: var(--pad-panel); }
+
+/* Die Suche bleibt oben stehen: ihr Hintergrund (die Seitenfarbe) deckt
+   die Karten ab, die darunter durchlaufen, und läuft unten weich aus.
+   top: -34px = das obere Polster der History (base.css) – sonst bliebe
+   über der Suche ein Streifen, in dem die Karten sichtbar durchlaufen */
+body.spottool-2 .history__toolbar {
+  position: sticky;
+  top: -34px;
+  z-index: 6;
+  margin: 10px 0 0;
+  padding: 20px 0 16px;
+  background: linear-gradient(var(--dunkelblau) calc(100% - 16px), transparent);
+}
 
 body.spottool-2 .history__search {
   height: 40px;
-  padding: 0 14px;
+  padding: 0 var(--pad-panel);
   gap: 12px;
   border-bottom: none;
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-md);
   background: var(--white-3);
 }
 
 body.spottool-2 .history__search .icon { color: var(--text-40); width: 15px; height: 15px; }
-body.spottool-2 .history__list { margin-top: 14px; gap: 10px; }
+body.spottool-2 .history__list { margin-top: 0; gap: 10px; }
+
+/* Schmal scrollt die Seite selbst – die Suche bleibt unter der Kopfleiste */
+@media (max-width: 980px) {
+  body.spottool-2 .history__toolbar { top: 56px; }
+}
 
 /* Karten: dieselbe Fläche wie die Dashboard-Felder; Neu, Fehler,
    Gelöscht und Generieren behalten ihre eigene Darstellung */
 body.spottool-2 .card:not(.card--new, .card--error, .card--deleted, .card--pending) { background: var(--white-3); }
 
-/* Fehler und Gelöscht: ohne Fläche, nur die gedämpfte Zeile */
+/* Wie „Last generated spot“ im Dashboard: oben der Titel, darunter Datum
+   und Status, unten der Player – etwas mehr Höhe, der Platz dazwischen */
+body.spottool-2 .card:not(.card--pending, .card--error, .card--deleted) {
+  min-height: 192px;
+  padding: var(--pad-panel);
+}
+
+body.spottool-2 .card__title-row { order: -1; }
+
+body.spottool-2 .card:not(.card--pending, .card--error, .card--deleted) .card__title-row {
+  min-height: 0;
+  margin: 0;
+  padding-right: 28px;             /* Platz für das ⋮ daneben */
+}
+
+body.spottool-2 .card__top {
+  margin-top: 6px;
+  padding-right: 0;
+  min-height: 0;
+  gap: 8px 12px;
+}
+
+body.spottool-2 .card__player { margin-top: auto; padding-top: 22px; }
+
+/* ⋮ immer sichtbar, auf Höhe der ersten Titelzeile */
+body.spottool-2 .card__menu-wrap { top: 22px; right: 10px; }
+
+/* Fehler und Gelöscht: ohne Fläche, nur die gedämpfte Zeile. Diese Zeilen
+   und Generieren beginnen auf derselben Linie wie die Kartentitel */
 body.spottool-2 .card--error,
 body.spottool-2 .card--deleted { background: none; }
+
+body.spottool-2 .card--pending,
+body.spottool-2 .card--error,
+body.spottool-2 .card--deleted {
+  padding-left: var(--pad-panel);
+  padding-right: var(--pad-panel);
+}
 
 /* Status als Text mit Symbol statt umrandeter Pills – „New“ bleibt gefüllt */
 body.spottool-2 .card .badge:not(.badge--new) {
@@ -141,16 +194,6 @@ body.spottool-2 .card .badge:not(.badge--new) {
 
 body.spottool-2 .card--new .badge:not(.badge--new) { color: var(--ink-50); }
 body.spottool-2 .card--error .badge--failed { color: var(--fehler-text); }
-body.spottool-2 .card__top { gap: 8px 12px; }
 
 /* Zeit leiser (auf der hellen neuen Karte bleibt sie dunkel) */
 body.spottool-2 .card:not(.card--new) .card__time { color: var(--text-40); }
-
-/* ⋮ erst beim Darüberfahren – auf Touch-Geräten bleibt es sichtbar */
-@media (hover: hover) {
-  body.spottool-2 .card__menu-wrap { opacity: 0; transition: opacity var(--transition); }
-
-  body.spottool-2 .card:hover .card__menu-wrap,
-  body.spottool-2 .card:focus-within .card__menu-wrap,
-  body.spottool-2 .card__menu-wrap:has(.kebab.is-open) { opacity: 1; }
-}
