@@ -110,7 +110,6 @@ let playedMark = '';                   /* Stand beim letzten Aufbau – ändert 
 
 function renderCalendar() {
   litSpot = null;
-  hideNameTip();
   rememberWeek(calWeekStart);
   calendarView.classList.toggle('is-viewer', !canEdit());
   if (!canEdit()) closeLibrary();
@@ -228,7 +227,6 @@ function trayItem(s, expired) {
 }
 
 function renderTray() {
-  if (nameTipFor && calTray.contains(nameTipFor)) hideNameTip();
   const all = paletteSpots();
   const expired = all.filter(isSpotExpired);
   const list = all.filter(s => !expired.includes(s));
@@ -317,48 +315,6 @@ calTrayList.addEventListener('mouseover', e => {
   setLit(item ? item.dataset.spot : null);
 });
 calTrayList.addEventListener('mouseleave', () => setLit(null));
-
-/* ---- Abgeschnittene Namen (Slot, Liste): beim Zeigen und bei
-   Tastaturfokus ein Tooltip mit dem vollen Namen (wie [data-tip]) ---- */
-const nameTip = document.createElement('div');
-nameTip.className = 'name-tip';
-nameTip.setAttribute('aria-hidden', 'true');
-document.body.appendChild(nameTip);
-let nameTipFor = null;
-
-function showNameTip(el) {
-  if (el === nameTipFor) return;
-  hideNameTip();
-  const label = el.querySelector('.cal-item__label');
-  if (!label || label.scrollWidth <= label.clientWidth + 1) return;   /* passt – kein Tooltip */
-  nameTipFor = el;
-  nameTip.textContent = label.textContent;
-  const r = el.getBoundingClientRect();
-  const half = nameTip.offsetWidth / 2;
-  nameTip.style.left = `${Math.round(Math.min(Math.max(r.left + r.width / 2, half + 8), window.innerWidth - half - 8))}px`;
-  nameTip.style.top = `${Math.round(r.top - 8)}px`;
-  nameTip.classList.add('is-on');
-}
-
-function hideNameTip() {
-  nameTipFor = null;
-  nameTip.classList.remove('is-on');
-}
-
-calendarView.addEventListener('mouseover', e => {
-  const el = !calDrag && e.target.closest('.cal-item, .cal-tray__item');
-  if (el) showNameTip(el); else hideNameTip();
-});
-calendarView.addEventListener('mouseleave', hideNameTip);
-calendarView.addEventListener('focusin', e => {
-  const el = e.target.closest('.cal-item, .cal-tray__item');
-  if (el && e.target.matches(':focus-visible')) showNameTip(el); else hideNameTip();
-});
-calendarView.addEventListener('focusout', hideNameTip);
-calendarView.addEventListener('dragstart', hideNameTip);
-calendarView.addEventListener('scroll', hideNameTip, { capture: true, passive: true });
-mainEl.addEventListener('scroll', hideNameTip, { passive: true });
-window.addEventListener('scroll', hideNameTip, { passive: true });
 
 /* ---- Jetzt-Linie in der heutigen Spalte ---- */
 function renderNowLine() {
