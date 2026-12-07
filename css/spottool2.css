@@ -218,7 +218,7 @@ body.spottool-2 .history__search {
 }
 
 body.spottool-2 .history__search .icon { color: var(--text-40); width: 15px; height: 15px; }
-body.spottool-2 .history__list { margin-top: 0; gap: 10px; }
+body.spottool-2 .history__list { margin-top: 0; gap: 12px; }
 
 /* Schmal scrollt die Seite selbst – die Suche bleibt unter der Kopfleiste */
 @media (max-width: 980px) {
