@@ -224,11 +224,10 @@
 }
 
 .home-bar__track {
-  width: 100%;
-  max-width: 40px;                 /* auf großen Screens nicht breiter … */
-  flex: 1;                         /* wächst mit der Karte */
+  width: 100%;                     /* so breit wie die Spalte */
+  flex: 1;                         /* wächst mit der Karte … */
   min-height: 100px;
-  max-height: 150px;               /* … und nicht höher – das Diagramm sitzt dann unten */
+  max-height: 150px;               /* … aber nicht höher – das Diagramm sitzt dann unten */
   display: flex;
   align-items: flex-end;
 }
