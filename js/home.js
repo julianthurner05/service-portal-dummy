@@ -85,7 +85,7 @@ function renderHome() {
     homeTodayCount.textContent = `${todayAll.length} today`;
   }
   homeNext.innerHTML = upcoming.length
-    ? upcoming.slice(0, 5).map(x => `
+    ? upcoming.slice(0, 7).map(x => `
         <div class="home-next__row">
           <span class="home-next__time">${x.time}</span>
           <span class="home-next__dot" style="background:${catColor(x.at.category)}"></span>

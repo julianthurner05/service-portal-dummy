@@ -39,7 +39,7 @@
   flex-shrink: 0;
 }
 
-/* Kennzahl: das Kontingent als gefüllte Fläche über die ganze Breite */
+/* Kennzahl: das Kontingent, links oben im Raster */
 .home-stats { display: grid; }
 
 .home-stat {
@@ -92,10 +92,18 @@
 
 /* Karten */
 .home-grid {
-  margin-top: 14px;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 14px;
+}
+
+/* Up next: rechts über die Höhe von Kontingent und Woche. Die Kachel richtet
+   sich nach der linken Spalte (zählt selbst nicht mit), die Zeilen teilen
+   sich ihre Höhe – höchstens 40 px wie sonst */
+@media (min-width: 981px) {
+  .home-card--tall { grid-row: span 2; contain: size; overflow: hidden; }
+  .home-card--tall .home-next { flex: 1; min-height: 0; }
+  .home-card--tall .home-next__row { flex: 1 1 0; height: auto; min-height: 32px; max-height: 40px; }
 }
 
 .home-card {
