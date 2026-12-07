@@ -4,36 +4,47 @@
    ================================================================ */
 .cb-view {
   width: 100%;
+  max-width: 1120px;
   align-self: flex-start;
   animation: view-in var(--dur-fast) var(--ease);
 }
 
-/* Raster wie im Ersparnisrechner: links über zwei Spalten bearbeiten,
-   rechts in der dritten der Channel; Abstände wie im Dashboard */
 .cb-layout {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 14px;
+  grid-template-columns: minmax(0, 1fr) 380px;
+  gap: 24px;
   align-items: start;
 }
 
-.cb-edit { grid-column: span 2; }
-
-/* ---- links: Karten zum Bearbeiten, wie die Karten im Dashboard ---- */
+/* ---- links: Karten zum Bearbeiten – dasselbe Blau wie die Karten im Dashboard ---- */
 .cb-card {
-  padding: var(--pad-panel);
+  padding: 26px 28px 30px;
   border-radius: var(--radius-lg);
   background: var(--white-3);
 }
 
 /* der Klangraum sitzt in einer Klappe – Abstand innen, damit er mitklappt */
-#cb-more .cb-card { margin-top: 14px; }
+#cb-more .cb-card { margin-top: 16px; }
 
-/* Titel wie .home-card__title */
 .cb-card__title {
-  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 24px;
   font-size: var(--fs-base);
-  font-weight: 400;
+  letter-spacing: var(--ls-base);
+  font-weight: 400;              /* weiß wie die Titel der Dashboard-Karten */
+}
+
+.cb-step__num {
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--white-10);
+  font-size: var(--fs-badge);
+  color: var(--text-80);
 }
 
 .cb-label {
@@ -64,89 +75,94 @@
 .cb-chip.is-active { background: var(--nav-active); color: var(--text-inverse); }
 
 /* ---- Klangraum: Regler-Gruppen ---- */
-.cb-group + .cb-group { margin-top: 28px; }
-.cb-spektren { display: flex; flex-direction: column; gap: 8px; }
+.cb-group + .cb-group { margin-top: 36px; }   /* zwischen den Gruppen deutlich mehr Luft als in ihnen */
+.cb-spektren { display: flex; flex-direction: column; gap: 4px; }
 
-/* ---- Pill-Regler im Stil der Website: die ganze Zeile ist die Bahn, der
-        Griff ein kurzer Strich, Beschriftungen stehen im Feld. Darüber liegt
-        ein unsichtbarer Range-Input für Maus, Touch und Tastatur.
+/* ---- Regler (Energie, Stimmung, Modernität, Charakter): eine runde Spur,
+        gefüllt bis zum Knopf, ein weißer Knopf – dasselbe Design wie der
+        Regler im Ersparnisrechner (.range in base.css). Darüber liegt ein
+        unsichtbarer Range-Input für Maus, Touch und Tastatur.
         --p (0 … 1) setzt channel.js. ---- */
 .cb-pill {
   --p: 0.5;
-  --inset: 18px;                             /* Rand bis zum ersten/letzten Wert */
+  --inset: 10px;                             /* halber Knopf: so weit liegen erster und letzter Wert vom Rand */
   --bahn: calc(100% - 2 * var(--inset));
   position: relative;
-  height: 48px;
-  border-radius: var(--radius-md);
-  background: var(--white-3);
-  overflow: hidden;
-  transition: background var(--transition), box-shadow var(--transition);
+  height: 28px;
 }
 
-.cb-pill:hover { background: var(--white-6); }
-.cb-pill:has(.cb-pill__input:focus-visible) { box-shadow: 0 0 0 2px var(--white-25); }
-
-/* feines Linienraster wie auf der Website, unter den Beschriftungen fadet es aus */
+/* Spur */
 .cb-pill::before {
   content: '';
   position: absolute;
-  inset: 0 var(--inset);
+  top: 50%;
+  left: 0;
+  right: 0;
+  height: 6px;
+  margin-top: -3px;
+  border-radius: 3px;
+  background: var(--white-10);
   pointer-events: none;
-  background-image: repeating-linear-gradient(to right, var(--white-6) 0 1px, transparent 1px 5%);
-  -webkit-mask-image: linear-gradient(to right, transparent 4%, #000 34%, #000 66%, transparent 96%);
-  mask-image: linear-gradient(to right, transparent 4%, #000 34%, #000 66%, transparent 96%);
 }
 
-/* gespielter Teil: von links bis zum Griff */
+/* Füllung: vom Anfang bis zum Knopf */
 .cb-pill__fill {
   position: absolute;
-  top: 0;
-  bottom: 0;
+  top: 50%;
   left: 0;
   width: calc(var(--inset) + var(--bahn) * var(--p));
-  background: var(--white-6);
+  height: 6px;
+  margin-top: -3px;
+  border-radius: 3px;
+  background: var(--nav-active);
   pointer-events: none;
 }
 
-/* Griff: ein kurzer Strich, beim Anfassen wird er länger */
+/* Knopf; beim Ziehen eine Spur größer */
 .cb-pill__thumb {
   position: absolute;
+  z-index: 1;
   top: 50%;
   left: calc(var(--inset) + var(--bahn) * var(--p));
-  width: 2px;
+  width: 20px;
   height: 20px;
-  margin: -10px 0 0 -1px;
-  border-radius: 99px;
+  margin: -10px 0 0 -10px;
+  border-radius: 50%;
   background: var(--text-100);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
   pointer-events: none;
-  transition: height var(--dur-fast) var(--ease), margin var(--dur-fast) var(--ease);
+  transition: transform var(--dur-fast) var(--ease), box-shadow var(--transition);
 }
 
-.cb-pill:hover .cb-pill__thumb,
-.cb-pill:has(.cb-pill__input:active) .cb-pill__thumb { height: 30px; margin-top: -15px; }
+.cb-pill:has(.cb-pill__input:active) .cb-pill__thumb { transform: scale(1.1); }
 
-/* Beschriftungen im Feld; ein Pol, der gerade einen Charakter-Mood liefert,
-   leuchtet auf */
+/* Tastatur: Ring um den Knopf, wie beim Regler im Ersparnisrechner */
+.cb-pill:has(.cb-pill__input:focus-visible) .cb-pill__thumb {
+  box-shadow: 0 0 0 6px var(--white-14), 0 1px 3px rgba(0, 0, 0, 0.35);
+}
+
+/* Pole unter der Spur, links und rechts bündig; einer, der gerade einen
+   Charakter-Mood liefert, leuchtet auf */
 .cb-pill__pol {
   position: absolute;
-  top: 50%;
-  left: 16px;
-  translate: 0 -50%;
-  font-size: var(--fs-menu);
-  letter-spacing: var(--ls-menu);
+  top: 100%;
+  left: 0;
+  font-size: var(--fs-small);
+  letter-spacing: var(--ls-small);
   white-space: nowrap;
-  color: var(--text-55);
+  color: var(--text-40);
   pointer-events: none;
   transition: color var(--transition);
 }
 
-.cb-pill__pol--rechts { left: auto; right: 16px; }
+.cb-pill__pol--rechts { left: auto; right: 0; }
 .cb-pill__pol.is-on { color: var(--text-100); }
 
 /* unsichtbarer Input über der ganzen Zeile; sein Griff ist so breit wie
-   2 × --inset, damit Zeiger und Strich exakt übereinstimmen */
+   der Knopf, damit Zeiger und Knopf exakt übereinstimmen */
 .cb-pill__input {
   position: absolute;
+  z-index: 2;
   inset: 0;
   width: 100%;
   height: 100%;
@@ -160,14 +176,15 @@
 }
 
 .cb-pill__input:focus { outline: none; }
-/* Tastatur: der Fokus des unsichtbaren Reglers zeigt sich an der ganzen Zeile */
-.cb-pill:has(.cb-pill__input:focus-visible) { outline: 1.5px solid var(--text-60); outline-offset: 2px; }
 .cb-pill__input::-webkit-slider-runnable-track { height: 100%; }
-.cb-pill__input::-webkit-slider-thumb { -webkit-appearance: none; width: calc(2 * var(--inset)); height: 48px; }
+.cb-pill__input::-webkit-slider-thumb { -webkit-appearance: none; width: calc(2 * var(--inset)); height: 28px; }
 .cb-pill__input::-moz-range-track { height: 100%; background: transparent; }
-.cb-pill__input::-moz-range-thumb { width: calc(2 * var(--inset)); height: 48px; border: 0; background: transparent; }
+.cb-pill__input::-moz-range-thumb { width: calc(2 * var(--inset)); height: 28px; border: 0; background: transparent; }
 
-/* Gegensatzpaare: Füllung von der Mitte zum Griff, Mittelpunkt markiert */
+/* Gegensatzpaare: Füllung von der Mitte zum Knopf, die Mitte als Punkt
+   markiert; darunter Platz für die Pole */
+.cb-pill--bipolar { margin-bottom: 18px; }
+
 .cb-pill--bipolar .cb-pill__fill {
   left: calc(var(--inset) + var(--bahn) * min(var(--p), 0.5));
   width: calc(var(--bahn) * max(var(--p) - 0.5, 0.5 - var(--p)));
@@ -186,14 +203,9 @@
   pointer-events: none;
 }
 
-/* Energie: fünf Rastpunkte in den Level-Farben, die Füllung nimmt die Farbe
-   der Stufe an; kein Raster */
-.cb-pill--stufen::before { display: none; }
-.cb-pill--stufen .cb-pill__fill {
-  background: linear-gradient(to right,
-    color-mix(in srgb, var(--stufe, var(--level-mid)) 3%, transparent),
-    color-mix(in srgb, var(--stufe, var(--level-mid)) 24%, transparent));
-}
+/* Energie: fünf Rastpunkte in den Level-Farben auf der Spur; die Füllung
+   nimmt die Farbe der Stufe an und deckt die schon erreichten Punkte */
+.cb-pill--stufen .cb-pill__fill { background: var(--stufe, var(--level-mid)); }
 
 .cb-rast {
   position: absolute;
@@ -206,17 +218,18 @@
   pointer-events: none;
 }
 
-/* Stufen-Namen unter den Rastpunkten, anklickbar; die aktive leuchtet */
+/* Stufen-Namen unter den Rastpunkten, anklickbar; die aktive leuchtet.
+   Der erste und der letzte stehen bündig am Rand */
 .cb-stufen {
   position: relative;
   height: 20px;
-  margin-top: 8px;
+  margin-top: 4px;
 }
 
 .cb-stufe {
   position: absolute;
   top: 0;
-  left: calc(18px + (100% - 36px) * var(--x));
+  left: calc(10px + (100% - 20px) * var(--x));
   translate: -50% 0;
   font-size: var(--fs-small);
   letter-spacing: var(--ls-small);
@@ -225,6 +238,8 @@
   transition: color var(--transition);
 }
 
+.cb-stufe:first-child { left: 0; translate: none; }
+.cb-stufe:last-child { left: auto; right: 0; translate: none; }
 .cb-stufe:hover { color: var(--text-80); }
 .cb-stufe.is-active { color: var(--text-100); }
 
@@ -232,7 +247,7 @@
 .cb-result { position: sticky; top: 0; }
 
 .cb-channel {
-  padding: var(--pad-panel);
+  padding: 24px;
   border-radius: var(--radius-lg);
   background: var(--white-3);
   transition: opacity var(--transition);
@@ -386,8 +401,8 @@
 
 /* ---- Steckbrief (vorerst ausgeblendet), unter dem Channel ---- */
 .cb-sheet {
-  margin-top: 14px;
-  padding: var(--pad-panel);
+  margin-top: 16px;
+  padding: 24px 24px 22px;
   border-radius: var(--radius-lg);
   background: var(--white-3);
 }
@@ -463,17 +478,14 @@
 
 /* ---- schmaler: Channel unter die Bearbeitung ---- */
 @media (max-width: 980px) {
-  .cb-layout { grid-template-columns: minmax(0, 1fr); }
-  .cb-edit { grid-column: auto; }
+  .cb-layout { grid-template-columns: minmax(0, 1fr); gap: 16px; }
   .cb-result { position: static; }
 }
 
 /* Handy (Kacheln: base.css) */
 @media (max-width: 600px) {
-  .cb-pill { --inset: 14px; }
-  .cb-pill__pol { left: 12px; font-size: var(--fs-label); }
-  .cb-pill__pol--rechts { left: auto; right: 12px; }
-  .cb-stufe { left: calc(14px + (100% - 28px) * var(--x)); }
+  .cb-card { padding: 22px 18px 24px; }
+  .cb-channel { padding: 20px 18px; }
   .cb-channel__cover { width: 76px; height: 76px; }
   .cb-channel__name { font-size: 18px; }
 }

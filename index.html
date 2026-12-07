@@ -325,31 +325,39 @@ Lebe Smart!</textarea>
          mit sounddna (Texte deutsch, die Hinweise bei den Ergebnissen sind
          Pflichttexte und bleiben wörtlich) -->
     <section class="akm-view" data-screen="akm" lang="de" hidden>
-      <!-- Karten wie im Dashboard, rechts die Ergebnisse: oben Branche und
-           Fläche → AKM-Kosten, unten Musikdienst, bisher und mit sounddna →
-           Ersparnis (Raster: css/akm.css) -->
-      <div class="akm-grid">
-        <section class="akm-card akm-card--branche">
-          <h2 class="akm-card__title">Branche</h2>
-          <div class="tiles tiles--5 tiles--on-card" id="akm-branche"></div>
-        </section>
-
-        <!-- Regler auf logarithmischer Skala, die Zahl daneben bleibt tippbar
-             (auch über das Regler-Ende hinaus) -->
-        <section class="akm-card akm-card--flaeche">
-          <div class="akm-card__head">
-            <span class="akm-card__title">
-              <label for="akm-input" id="akm-input-label"></label>
-              <!-- Hinweis der Branche: erscheint beim Hovern -->
-              <button class="akm-info" id="akm-info" type="button" data-tip-wide hidden><svg class="icon"><use href="#i-info"/></svg></button>
-            </span>
-            <input class="akm-input" id="akm-input" type="text" inputmode="numeric" autocomplete="off">
+      <!-- Schritt 1 in einem Feld: Eingaben links, AKM-Kosten rechts daneben -->
+      <div class="akm-top">
+        <div class="akm-inputs">
+          <div class="akm-field">
+            <h2 class="akm-title">Branche</h2>
+            <div class="tiles tiles--5 tiles--on-card" id="akm-branche"></div>
           </div>
-          <input class="range" id="akm-regler" type="range" min="0" max="1000" step="1" aria-labelledby="akm-input-label">
-        </section>
 
-        <section class="akm-card akm-card--kosten is-empty" id="akm-result">
-          <h2 class="akm-card__title">AKM-Kosten</h2>
+          <!-- Regler auf logarithmischer Skala, die Zahl daneben bleibt tippbar
+               (auch über das Regler-Ende hinaus) -->
+          <div class="akm-field akm-field--box">
+            <div class="akm-field__head">
+              <span class="akm-title">
+                <label for="akm-input" id="akm-input-label"></label>
+                <!-- Hinweis der Branche: erscheint beim Hovern -->
+                <button class="akm-info" id="akm-info" type="button" data-tip-wide hidden><svg class="icon"><use href="#i-info"/></svg></button>
+              </span>
+              <input class="akm-input" id="akm-input" type="text" inputmode="numeric" autocomplete="off">
+            </div>
+            <input class="range" id="akm-regler" type="range" min="0" max="1000" step="1" aria-labelledby="akm-input-label">
+          </div>
+
+          <!-- für Schritt 2 (bisher gegen sounddna) -->
+          <div class="akm-field">
+            <div class="akm-field__head">
+              <label class="akm-title" for="akm-dienst">Bisheriger Musikdienst in € pro Monat</label>
+              <input class="akm-input" id="akm-dienst" type="text" inputmode="numeric" autocomplete="off" placeholder="0">
+            </div>
+          </div>
+        </div>
+
+        <div class="akm-result is-empty" id="akm-result">
+          <h2 class="akm-title">AKM-Kosten</h2>
           <p class="akm-note">Richtwert auf Basis des Gesamtvertrags AKM/VVAT, Stand <span id="akm-stand"></span>, netto pro Jahr. Die tatsächliche Einstufung legt die AKM fest.</p>
 
           <button class="more-toggle akm-more" id="akm-more" type="button" aria-expanded="false" aria-controls="akm-annahmen">
@@ -373,43 +381,35 @@ Lebe Smart!</textarea>
             <span class="akm-result__amount" id="akm-amount">– €</span>
             <span>pro Jahr</span>
           </p>
-        </section>
+        </div>
+      </div>
 
-        <!-- für Schritt 2 (bisher gegen sounddna) -->
-        <section class="akm-card akm-card--dienst">
-          <div class="akm-card__head">
-            <label class="akm-card__title" for="akm-dienst">Bisheriger Musikdienst in € pro Monat</label>
-            <input class="akm-input" id="akm-dienst" type="text" inputmode="numeric" autocomplete="off" placeholder="0">
+      <!-- Schritt 2 in einem eigenen Feld, von links nach rechts: bisher → mit
+           sounddna → Ersparnis. Unser Preis ist noch provisorisch (SDNA_PREIS
+           in js/akm.js) -->
+      <div class="akm-compare is-empty" id="akm-compare">
+        <!-- die Aufschlüsselung rechts neben dem Titel (wie die Meta im
+             Dashboard), so stehen die Summen auf einer Linie -->
+        <div class="akm-compare__cell akm-compare__cell--bisher">
+          <div class="akm-compare__head">
+            <h2 class="akm-title">Bisher</h2>
+            <p class="akm-compare__parts" id="akm-bisher-parts"></p>
           </div>
-        </section>
-
-        <!-- Schritt 2, von links nach rechts: bisher → mit sounddna → Ersparnis.
-             Unser Preis ist noch provisorisch (SDNA_PREIS in js/akm.js). Die
-             Hülle trägt nur is-empty, ihre Karten liegen direkt im Raster -->
-        <div class="akm-compare is-empty" id="akm-compare">
-          <!-- die Aufschlüsselung rechts neben dem Titel (wie die Meta im
-               Dashboard), so stehen die Summen auf einer Linie -->
-          <section class="akm-card akm-card--bisher">
-            <div class="akm-card__head">
-              <h2 class="akm-card__title">Bisher</h2>
-              <p class="akm-compare__parts" id="akm-bisher-parts"></p>
-            </div>
-            <p class="akm-compare__sum" id="akm-bisher">– €</p>
-          </section>
-          <section class="akm-card akm-card--sdna">
-            <h2 class="akm-card__title">
-              Mit sounddna
-              <button class="akm-info" type="button" aria-label="Das von sounddna gelieferte Repertoire ist AKM-frei." data-tip="Das von sounddna gelieferte Repertoire ist AKM-frei." data-tip-wide><svg class="icon"><use href="#i-info"/></svg></button>
-            </h2>
-            <p class="akm-compare__sum" id="akm-sdna">– €</p>
-          </section>
-          <section class="akm-card akm-card--diff">
-            <h2 class="akm-card__title" id="akm-diff-label">Ersparnis</h2>
-            <p class="akm-result__value" aria-live="polite">
-              <span class="akm-result__amount" id="akm-diff">– €</span>
-              <span>pro Jahr</span>
-            </p>
-          </section>
+          <p class="akm-compare__sum" id="akm-bisher">– €</p>
+        </div>
+        <div class="akm-compare__cell akm-compare__cell--sdna">
+          <h2 class="akm-title">
+            Mit sounddna
+            <button class="akm-info" type="button" aria-label="Das von sounddna gelieferte Repertoire ist AKM-frei." data-tip="Das von sounddna gelieferte Repertoire ist AKM-frei." data-tip-wide><svg class="icon"><use href="#i-info"/></svg></button>
+          </h2>
+          <p class="akm-compare__sum" id="akm-sdna">– €</p>
+        </div>
+        <div class="akm-compare__cell akm-compare__cell--diff">
+          <h2 class="akm-title" id="akm-diff-label">Ersparnis</h2>
+          <p class="akm-result__value" aria-live="polite">
+            <span class="akm-result__amount" id="akm-diff">– €</span>
+            <span>pro Jahr</span>
+          </p>
         </div>
       </div>
 
@@ -424,7 +424,7 @@ Lebe Smart!</textarea>
         <div class="cb-edit">
 
           <section class="cb-card">
-            <h2 class="cb-card__title">Ort</h2>
+            <h2 class="cb-card__title"><span class="cb-step__num">1</span>Ort</h2>
             <p class="cb-label">Branche</p>
             <div class="tiles tiles--on-card" id="cb-branchen"></div>
 
@@ -448,7 +448,7 @@ Lebe Smart!</textarea>
           <div class="collapse" id="cb-more">
             <div class="collapse__inner">
               <section class="cb-card">
-                <h2 class="cb-card__title">Klangraum</h2>
+                <h2 class="cb-card__title"><span class="cb-step__num">2</span>Klangraum</h2>
 
                 <div class="cb-group">
                   <label class="cb-label" for="cb-energie">Energie</label>
@@ -534,7 +534,7 @@ Lebe Smart!</textarea>
           <!-- Steckbrief vorerst ausgeblendet – „hidden“ entfernen, dann steht er
                unter dem Channel -->
           <div class="cb-sheet" hidden>
-            <h2 class="cb-card__title">Steckbrief</h2>
+            <h2 class="cb-card__title"><span class="cb-step__num">3</span>Steckbrief</h2>
             <p class="cb-sheet__name" id="cb-name">–</p>
             <p class="cb-sheet__where" id="cb-where"></p>
 
