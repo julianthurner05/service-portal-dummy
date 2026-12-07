@@ -217,7 +217,8 @@ body.spottool-2 .card__date { line-height: 1cap; }
 body.spottool-2 .card__top .badge { margin-block: calc((1cap - 24px) / 2); }
 
 body.spottool-2 .card__menu-wrap {
-  top: calc(50% - 14px);           /* Knopf 28 px, mittig auf der Datumszeile */
+  font-size: var(--fs-small);      /* 1cap = die Höhe der Datumszeile */
+  top: calc(0.5cap - 14px);        /* Knopf 28 px, mittig auf der ersten Zeile – auch wenn Tags umbrechen */
   right: -13px;                    /* die Punkte bündig mit dem rechten Rand */
 }
 
