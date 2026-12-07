@@ -242,8 +242,7 @@ function smoothPath(pts) {
 }
 
 /* Playlist: oben die Kurve über einem ganz leichten Stundenraster, darunter
-   die Stunden, darunter die Abschnitte (der laufende hell). Gespielt ist die
-   Linie hell, der Punkt steht bei jetzt */
+   die Stunden. Gespielt ist die Linie hell, der Punkt steht bei jetzt */
 function renderCourse(now) {
   const day = courseDay(now);
   if (!day) {
@@ -285,8 +284,7 @@ function renderCourse(now) {
       </svg>
       ${live ? `<span class="home-course__now" style="left:${played / span * 100}%"></span>` : ''}
     </div>
-    <div class="home-course__hours">${hours.map(m => `<span class="home-course__hour${edge(m)}" style="left:${pct(m)}">${m / 60}</span>`).join('')}</div>
-    <div class="home-course__names">${parts.filter(p => p.name).map(p => `<span class="home-course__name${live && nowMin >= p.a && nowMin < p.b ? ' is-now' : ''}" style="left:${pct(p.a)};width:${(p.b - p.a) / span * 100}%">${p.name}</span>`).join('')}</div>`;
+    <div class="home-course__hours">${hours.map(m => `<span class="home-course__hour${edge(m)}" style="left:${pct(m)}">${m / 60}</span>`).join('')}</div>`;
 
   /* der Punkt sitzt auf der Kurve: die Höhe bei jetzt aus dem Pfad */
   const dot = homeCourse.querySelector('.home-course__now');

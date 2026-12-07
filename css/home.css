@@ -302,8 +302,7 @@
 
 /* Playlist: die Loudness-Kurve des Tages (js/home.js renderCourse) über
    einem ganz leichten Raster, je Stunde eine Linie von unten bis etwa 85 %
-   der Höhe; darunter die Stunden,
-   darunter die Abschnitte, der laufende hell. Gespielt ist die Linie hell,
+   der Höhe; darunter die Stunden. Gespielt ist die Linie hell,
    der Punkt steht bei jetzt; die Fläche darunter ist leicht gefüllt */
 .home-course {
   flex: 1;
@@ -353,35 +352,20 @@
   background: var(--nav-active);
 }
 
-/* Stunden mittig unter ihrer Rasterlinie, die äußeren bündig am Rand;
-   Abschnitte ab ihrem Beginn, höchstens so breit wie sie lang sind */
-.home-course__hours,
-.home-course__names {
+/* Stunden mittig unter ihrer Rasterlinie, die äußeren bündig am Rand */
+.home-course__hours {
   position: relative;
   height: 1.4em;
+  margin-top: 10px;
   font-size: var(--fs-small);
   letter-spacing: var(--ls-small);
   color: var(--text-40);
   white-space: nowrap;
 }
 
-.home-course__hours { margin-top: 10px; }
-.home-course__names { margin-top: 8px; }
-
-.home-course__hour,
-.home-course__name { position: absolute; top: 0; }
-
-.home-course__hour { transform: translateX(-50%); }
+.home-course__hour { position: absolute; top: 0; transform: translateX(-50%); }
 .home-course__hour.is-first { transform: none; }
 .home-course__hour.is-last { transform: translateX(-100%); }
-
-.home-course__name {
-  padding-right: 6px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.home-course__name.is-now { color: var(--text-100); }
 
 /* Store: wird die Spalte schmaler, brechen die Werte um statt abgeschnitten
    zu werden (zur Not auch mitten im Wort); ist sie zu schmal für Label und
