@@ -16,11 +16,11 @@
   align-items: start;
 }
 
-/* ---- links: Karten zum Bearbeiten ---- */
+/* ---- links: Karten zum Bearbeiten – dasselbe Blau wie die Karten im Dashboard ---- */
 .cb-card {
   padding: 26px 28px 30px;
   border-radius: var(--radius-lg);
-  background: var(--card-bg);
+  background: var(--white-3);
 }
 
 /* der Klangraum sitzt in einer Klappe – Abstand innen, damit er mitklappt */
@@ -246,7 +246,7 @@
 .cb-channel {
   padding: 24px;
   border-radius: var(--radius-lg);
-  background: var(--card-bg);
+  background: var(--white-3);
   transition: opacity var(--transition);
 }
 
@@ -401,7 +401,7 @@
   margin-top: 16px;
   padding: 24px 24px 22px;
   border-radius: var(--radius-lg);
-  background: var(--card-bg);
+  background: var(--white-3);
 }
 
 .cb-sheet .cb-card__title { margin-bottom: 18px; }

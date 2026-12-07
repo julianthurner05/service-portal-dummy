@@ -20,7 +20,8 @@
   animation: view-in var(--dur-fast) var(--ease);
 }
 
-/* oben: ein gefülltes Feld – Eingaben links, AKM-Kosten rechts daneben */
+/* oben: ein gefülltes Feld – Eingaben links, AKM-Kosten rechts daneben;
+   dasselbe Blau wie die Karten im Dashboard */
 .akm-top {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 340px;
@@ -28,7 +29,7 @@
   align-items: stretch;
   padding: 30px;
   border-radius: var(--radius-lg);
-  background: var(--card-bg);
+  background: var(--white-3);
 }
 
 /* Eingabe auf dem Feld: eine Spur heller als das Feld (Kacheln: .tiles--on-card) */
