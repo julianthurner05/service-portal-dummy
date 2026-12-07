@@ -67,14 +67,14 @@ function renderHome() {
   const pct = n => Math.round(Math.min(n, cap) / cap * 100);
   const quotaState = q.played > cap ? ' is-over' : q.played + q.ahead > cap ? ' is-tight' : '';
 
+  /* die Kachel selbst ist die Leiste: gespielt füllt sie von links, das
+     noch Eingeplante (bis Monatsende) heller dahinter */
   homeStats.innerHTML = `
     <div class="home-stat home-stat--quota${quotaState}">
+      <span class="home-quota__ahead" style="width:${pct(q.played + q.ahead)}%" aria-hidden="true"></span>
+      <span class="home-quota__played" style="width:${pct(q.played)}%" aria-hidden="true"></span>
       <p class="home-stat__label">Spots played in ${now.toLocaleDateString('en-GB', { month: 'long' })}</p>
       <p class="home-stat__value">${q.played}<span class="home-stat__of">of ${cap}</span></p>
-      <div class="home-quota" role="img" aria-label="${q.played} of ${cap}">
-        <span class="home-quota__played" style="width:${pct(q.played)}%"></span>
-        <span class="home-quota__ahead" style="width:${pct(q.played + q.ahead) - pct(q.played)}%"></span>
-      </div>
     </div>`;
 
   /* ---- Up next ---- */
@@ -85,7 +85,7 @@ function renderHome() {
     homeTodayCount.textContent = `${todayAll.length} today`;
   }
   homeNext.innerHTML = upcoming.length
-    ? upcoming.slice(0, 7).map(x => `
+    ? upcoming.slice(0, 5).map(x => `
         <div class="home-next__row">
           <span class="home-next__time">${x.time}</span>
           <span class="home-next__dot" style="background:${catColor(x.at.category)}"></span>

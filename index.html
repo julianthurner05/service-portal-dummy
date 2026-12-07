@@ -132,24 +132,15 @@
     <section class="home-view" data-screen="home" hidden>
 
       <div class="home-hero">
-        <div>
-          <p class="home-hero__date" id="home-date"></p>
-          <h1 class="home-hero__title">Welcome back, Julian.</h1>
-        </div>
-        <div class="home-hero__actions">
-          <button class="ghost-btn" data-go="calendar">Plan schedule</button>
-          <button class="primary-btn primary-btn--small" data-go="spot-creation">
-            <svg class="icon"><use href="#i-wave"/></svg>
-            Create spot
-          </button>
-        </div>
+        <p class="home-hero__date" id="home-date"></p>
+        <h1 class="home-hero__title">Welcome back, Julian</h1>
       </div>
 
-      <!-- links das Kontingent, darunter die Woche; rechts daneben hoch Up next -->
+      <!-- oben über die ganze Breite das Kontingent, darunter die Karten -->
       <div class="home-grid">
         <div class="home-stats" id="home-stats"></div>
 
-        <section class="home-card home-card--tall">
+        <section class="home-card">
           <div class="home-card__head">
             <h2 class="home-card__title">Up next today</h2>
             <span class="home-card__meta" id="home-today-count"></span>
@@ -165,17 +156,15 @@
           <div class="home-chart" id="home-chart"></div>
         </section>
 
-        <section class="home-block">
-          <div class="home-block__head">
+        <section class="home-card">
+          <div class="home-card__head">
             <h2 class="home-card__title home-card__title--soft">Last generated spot</h2>
             <button class="ghost-btn ghost-btn--sm" data-go="spot-creation">
               All spots
               <svg class="icon"><use href="#i-arrow-right"/></svg>
             </button>
           </div>
-          <div class="home-card">
-            <div class="home-last" id="home-last"></div>
-          </div>
+          <div class="home-last" id="home-last"></div>
         </section>
 
         <section class="home-card">
