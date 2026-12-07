@@ -583,17 +583,21 @@ Lebe Smart!</textarea>
 
       <div class="account-grid">
 
+        <!-- Profil: Log out oben rechts im Kopf, die Angaben unten wie im
+             Store-Feld des Dashboards -->
         <section class="acc-card">
-          <h2 class="acc-card__title">Profile</h2>
-          <div class="acc-row"><span class="acc-row__label">Name</span><span class="acc-row__value">Julian Thurner</span></div>
-          <div class="acc-row"><span class="acc-row__label">E-Mail</span><span class="acc-row__value">julian.thurner@sound-dna.com</span></div>
-          <div class="acc-row"><span class="acc-row__label">Last logged in</span><span class="acc-row__value" id="acc-last-login"></span></div>
-          <div class="acc-row"><span class="acc-row__label">Role</span><div class="dropdown acc-role" id="acc-role"></div></div>
-          <div class="acc-card__actions">
-            <button class="ghost-btn ghost-btn--danger" id="acc-logout">
+          <div class="acc-card__head">
+            <h2 class="acc-card__title">Profile</h2>
+            <button class="ghost-btn ghost-btn--sm ghost-btn--danger" id="acc-logout">
               <svg class="icon"><use href="#i-logout"/></svg>
               Log out
             </button>
+          </div>
+          <div class="acc-rows">
+            <div class="acc-row"><span class="acc-row__label">Name</span><span class="acc-row__value">Julian Thurner</span></div>
+            <div class="acc-row"><span class="acc-row__label">E-Mail</span><span class="acc-row__value">julian.thurner@sound-dna.com</span></div>
+            <div class="acc-row"><span class="acc-row__label">Last logged in</span><span class="acc-row__value" id="acc-last-login"></span></div>
+            <div class="acc-row"><span class="acc-row__label">Role</span><div class="dropdown acc-role" id="acc-role"></div></div>
           </div>
         </section>
 

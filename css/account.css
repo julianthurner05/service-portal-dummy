@@ -89,6 +89,9 @@
 
 .acc-card__head .acc-card__title { margin-bottom: 0; }
 
+/* Angaben (Profil) unten in der Karte, wie im Store-Feld des Dashboards */
+.acc-rows { margin-top: auto; }
+
 .acc-text {
   font-size: var(--fs-menu);
   letter-spacing: var(--ls-menu);
@@ -163,6 +166,10 @@
 }
 
 #acc-logout:hover { background: color-mix(in srgb, var(--fehler) 26%, transparent); }
+
+/* Log out sitzt oben rechts im Kopf; er macht den Kopf nicht höher, so
+   stehen die Titel nebeneinanderliegender Karten auf einer Linie */
+.acc-card__head #acc-logout { margin: -6px 0; }
 
 /* Felder innerhalb der Karten: eine Stufe heller als die Karte, ohne Linie
    (beim Tippen zeigt sich die Linie als Fokus) */
