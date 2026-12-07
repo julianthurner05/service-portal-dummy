@@ -226,17 +226,19 @@ body.spottool-2 .history__list { margin-top: 0; gap: 10px; }
 }
 
 /* ---- Karten im Blau der Dashboard-Felder und etwas höher als in
-        SpotTool. Rundum derselbe Abstand, das Polster des Eingabefelds
-        (var(--pad-panel)): oben links
+        SpotTool. Rundum derselbe Abstand (--st2-card-pad, etwas mehr als
+        das Polster des Eingabefelds): oben links
         sitzt das Datum genau in der Ecke (die Zeile ist so hoch wie seine
         Großbuchstaben, die Tags sind höher und ragen über sie hinaus), ⋮
         oben rechts mittig auf dieser Zeile, die Punkte bündig mit dem
         Rand; unten links schließt das Play-Dreieck mit dem Polster ab.
         Datum und Titel stehen oben, der Player unten, der Platz liegt
         dazwischen (space-between) ---- */
+body.spottool-2 { --st2-card-pad: 28px; }
+
 body.spottool-2 .card:not(.card--pending, .card--error, .card--deleted) {
   min-height: 192px;
-  padding: var(--pad-panel);
+  padding: var(--st2-card-pad);
   gap: 14px;
 }
 
@@ -277,7 +279,7 @@ body.spottool-2 .card--deleted { background: none; }
 
 body.spottool-2 .card--pending,
 body.spottool-2 .card--error,
-body.spottool-2 .card--deleted { padding-inline: var(--pad-panel); }
+body.spottool-2 .card--deleted { padding-inline: var(--st2-card-pad); }
 
 /* Tags mit einer Fläche ohne Linie („New“ bleibt, wie es ist) … */
 body.spottool-2 .card .badge:not(.badge--new, .badge--failed) {
