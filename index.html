@@ -471,68 +471,12 @@ Lebe Smart!</textarea>
             </div>
           </section>
 
-          <!-- Energie, Klangraum und Charakter klappen mit der ersten Branche auf.
-               Regler im Stil der Website: die ganze Zeile ist die Bahn, der Griff
-               ein Quadrat mit kleinem Rand -->
+          <!-- Die sechs Regler klappen mit der ersten Branche auf, jeder in
+               seiner eigenen Karte (channel.js baut sie aus CB_REGLER): das
+               Feld mit fünf Rastmarken, darunter die beiden Pole -->
           <div class="collapse" id="cb-more">
             <div class="collapse__inner">
-              <!-- Energie für sich: fünf Stufen, die Füllung in der Farbe der Stufe -->
-              <section class="cb-card cb-card--energie">
-                <h2 class="cb-card__title"><label for="cb-energie">Energie</label></h2>
-                <div class="cb-pill cb-pill--stufen" id="cb-energie-pill">
-                  <span class="cb-pill__fill"></span>
-                  <span class="cb-pill__thumb"></span>
-                  <input class="cb-pill__input" id="cb-energie" type="range" min="0" max="100" step="any" value="50">
-                </div>
-                <div class="cb-stufen" id="cb-stufen" aria-hidden="true"></div>
-              </section>
-
-              <div class="cb-pair">
-                <!-- Klangraum: Danceability, Valenz und Arousal als Gegensatzpaare -->
-                <section class="cb-card">
-                  <h2 class="cb-card__title">Klangraum</h2>
-
-                  <div class="cb-group">
-                    <label class="cb-label" for="cb-dance">Danceability</label>
-                    <div class="cb-pill cb-pill--bipolar">
-                      <span class="cb-pill__fill"></span>
-                      <span class="cb-pill__pol">schwebend</span>
-                      <span class="cb-pill__pol cb-pill__pol--rechts">tanzbar</span>
-                      <span class="cb-pill__thumb"></span>
-                      <input class="cb-pill__input" id="cb-dance" type="range" min="0" max="100" step="any" value="50">
-                    </div>
-                  </div>
-
-                  <div class="cb-group">
-                    <label class="cb-label" for="cb-valenz">Valenz</label>
-                    <div class="cb-pill cb-pill--bipolar">
-                      <span class="cb-pill__fill"></span>
-                      <span class="cb-pill__pol">melancholisch</span>
-                      <span class="cb-pill__pol cb-pill__pol--rechts">fröhlich</span>
-                      <span class="cb-pill__thumb"></span>
-                      <input class="cb-pill__input" id="cb-valenz" type="range" min="0" max="100" step="any" value="50">
-                    </div>
-                  </div>
-
-                  <div class="cb-group">
-                    <label class="cb-label" for="cb-arousal">Arousal</label>
-                    <div class="cb-pill cb-pill--bipolar">
-                      <span class="cb-pill__fill"></span>
-                      <span class="cb-pill__pol">entspannend</span>
-                      <span class="cb-pill__pol cb-pill__pol--rechts">anregend</span>
-                      <span class="cb-pill__thumb"></span>
-                      <input class="cb-pill__input" id="cb-arousal" type="range" min="0" max="100" step="any" value="50">
-                    </div>
-                  </div>
-                </section>
-
-                <!-- Charakter als Spektren; vintage ↔ futuristic ist zugleich die
-                     Modernitätsachse für den Genre-Mix -->
-                <section class="cb-card cb-card--charakter">
-                  <h2 class="cb-card__title">Charakter</h2>
-                  <div class="cb-spektren" id="cb-charakter"></div>
-                </section>
-              </div>
+              <div class="cb-regler" id="cb-regler"></div>
             </div>
           </div>
         </div>

@@ -1,6 +1,6 @@
 /* ================================================================
    CHANNEL BUILDER – Music Service
-   links bearbeiten (Ort, Energie, Klangraum, Charakter), rechts der
+   links bearbeiten (Ort, dann sechs Regler), rechts der
    Channel als Ergebnis. Wie im Dashboard: jede Spalte ein leichtes Feld,
    darauf die Karten
    ================================================================ */
@@ -43,26 +43,13 @@
   background: var(--white-3);
 }
 
-/* Energie, Klangraum und Charakter sitzen untereinander in einer Klappe –
-   Abstand innen, damit er mitklappt */
-#cb-more .cb-card--energie,
-#cb-more .cb-pair { margin-top: 8px; }
-
-.cb-pair {
+/* Die sechs Regler: jeder in seiner Karte, zwei nebeneinander. Abstand
+   innen in der Klappe, damit er mitklappt */
+.cb-regler {
   display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
-}
-
-/* Charakter so hoch wie Klangraum (beide Zeilen 1fr), der Titel oben, die
-   Regler unten (space-between wie im Dashboard) */
-.cb-card--charakter {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-}
-
-@media (min-width: 601px) {
-  .cb-pair { grid-auto-rows: 1fr; }
+  margin-top: 8px;
 }
 
 /* Titel wie in den Dashboard-Karten: schlicht, ohne Nummer */
@@ -117,22 +104,14 @@
 .cb-option.is-active { background: var(--nav-active); color: var(--text-inverse); }
 .cb-option.is-active .icon { color: var(--text-inverse); }
 
-/* ---- Klangraum: Regler-Gruppen ---- */
-.cb-group + .cb-group { margin-top: 36px; }   /* zwischen den Gruppen deutlich mehr Luft als in ihnen */
-.cb-spektren { display: flex; flex-direction: column; gap: 8px; }
-
 /* ---- Pill-Regler im Stil der Website: die ganze Zeile ist das Feld, der
         Griff ein weißes Quadrat mit kleinem Rand (--griff, --polster in
-        .cb-view), die Beschriftungen stehen leise im Feld. Beim Hover ändert
+        .cb-view), fünf Rastmarken für die fünf Stufen. Beim Hover ändert
         sich nichts. Darüber liegt ein unsichtbarer Range-Input für Maus,
-        Touch und Tastatur. --p (0 … 1) setzt channel.js. --rand ist der Weg
-        vom Feldrand bis zur Bahn: bei Energie 0 (der Griff läuft bis an den
-        Rand, nur sein Polster dazwischen), bei Gegensatzpaaren endet die
-        Bahn vor der Schrift ---- */
+        Touch und Tastatur. --p (0 … 1) setzt channel.js ---- */
 .cb-pill {
   --p: 0.5;
-  --rand: 0px;
-  --bahn: calc(100% - 2 * var(--rand) - 2 * var(--inset));
+  --bahn: calc(100% - 2 * var(--inset));
   position: relative;
   height: 48px;
   border-radius: var(--radius-md);
@@ -146,7 +125,7 @@
   top: 0;
   bottom: 0;
   left: 0;
-  width: calc(var(--rand) + var(--inset) + var(--bahn) * var(--p));
+  width: calc(var(--inset) + var(--bahn) * var(--p));
   background: var(--white-6);
   pointer-events: none;
 }
@@ -156,7 +135,7 @@
 .cb-pill__thumb {
   position: absolute;
   top: 50%;
-  left: calc(var(--rand) + var(--inset) + var(--bahn) * var(--p));
+  left: calc(var(--inset) + var(--bahn) * var(--p));
   width: var(--griff);
   height: var(--griff);
   margin: calc(var(--griff) / -2) 0 0 calc(var(--griff) / -2);
@@ -165,23 +144,18 @@
   pointer-events: none;
 }
 
-/* Beschriftungen im Feld; ein Pol, der gerade einen Charakter-Mood liefert,
-   leuchtet auf */
-.cb-pill__pol {
+/* Rastmarken: kurze Striche an den fünf Stufen; liegt der Griff darauf,
+   deckt er sie zu */
+.cb-pill__rast {
   position: absolute;
   top: 50%;
-  left: 16px;
-  translate: 0 -50%;
-  font-size: var(--fs-label);
-  letter-spacing: var(--ls-label);
-  white-space: nowrap;
-  color: var(--text-40);
+  left: calc(var(--inset) + var(--bahn) * var(--x));
+  width: 1px;
+  height: 12px;
+  margin-top: -6px;
+  background: var(--white-14);
   pointer-events: none;
-  transition: color var(--transition);
 }
-
-.cb-pill__pol--rechts { left: auto; right: 16px; }
-.cb-pill__pol.is-on { color: var(--text-100); }
 
 /* unsichtbarer Input über der Bahn; sein Griff ist so breit wie Quadrat und
    Polster (2 × --inset), damit Zeiger und Quadrat exakt übereinstimmen */
@@ -189,8 +163,8 @@
   position: absolute;
   top: 0;
   bottom: 0;
-  left: var(--rand);
-  right: var(--rand);
+  left: 0;
+  right: 0;
   width: auto;
   height: 100%;
   margin: 0;
@@ -210,63 +184,28 @@
 .cb-pill__input::-moz-range-track { height: 100%; background: transparent; }
 .cb-pill__input::-moz-range-thumb { width: calc(2 * var(--inset)); height: 48px; border: 0; background: transparent; }
 
-/* Gegensatzpaare: ganz außen steht das Quadrat 16 px neben der Beschriftung
-   (12 px plus sein Polster). --pol-w ist die breiteste Beschriftung der Karte
-   (channel.js), so liegen Mitte und Striche in allen Reglern einer Karte
-   übereinander. Füllung von der Mitte zum Griff */
-.cb-pill--bipolar { --rand: calc(16px + var(--pol-w, 110px) + 12px); }
-
+/* Gegensatzpaare (alle außer Energie): Füllung von der Mitte zum Griff */
 .cb-pill--bipolar .cb-pill__fill {
-  left: calc(var(--rand) + var(--inset) + var(--bahn) * min(var(--p), 0.5));
+  left: calc(var(--inset) + var(--bahn) * min(var(--p), 0.5));
   width: calc(var(--bahn) * max(var(--p) - 0.5, 0.5 - var(--p)));
 }
 
-/* leichte Linealstriche alle 5 % von Anfang bis Ende der Bahn, kurz und
-   mittig, nur über der Bahn */
-.cb-pill--bipolar::before {
-  content: '';
-  position: absolute;
-  top: 50%;
-  left: calc(var(--rand) + var(--inset));
-  width: calc(var(--bahn) + 1px);
-  height: 12px;
-  margin-top: -6px;
-  background: repeating-linear-gradient(to right, var(--white-6) 0 1px, transparent 1px calc((100% - 1px) / 20));
-  pointer-events: none;
-}
-
-/* Energie: die Füllung nimmt die Farbe der Stufe an */
-.cb-pill--stufen .cb-pill__fill {
-  background: linear-gradient(to right,
-    color-mix(in srgb, var(--stufe, var(--level-mid)) 3%, transparent),
-    color-mix(in srgb, var(--stufe, var(--level-mid)) 24%, transparent));
-}
-
-/* Stufen-Namen unter der Bahn, anklickbar; die aktive leuchtet. Die mittleren
-   stehen mittig unter ihrer Griff-Position, der erste und der letzte bündig
-   mit dem Quadrat ganz außen */
-.cb-stufen {
-  position: relative;
-  height: 20px;
-  margin-top: 8px;
-}
-
-.cb-stufe {
-  position: absolute;
-  top: 0;
-  left: calc(var(--inset) + (100% - 2 * var(--inset)) * var(--x));
-  translate: -50% 0;
+/* die beiden Pole unter dem Feld, bündig mit dem Quadrat ganz außen; der
+   Pol, zu dem der Regler neigt, leuchtet */
+.cb-pole {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 10px;
+  padding: 0 var(--polster);
   font-size: var(--fs-small);
   letter-spacing: var(--ls-small);
   white-space: nowrap;
   color: var(--text-40);
-  transition: color var(--transition);
 }
 
-.cb-stufe:first-child { left: var(--polster); translate: none; }
-.cb-stufe:last-child { left: auto; right: var(--polster); translate: none; }
-.cb-stufe:hover { color: var(--text-80); }
-.cb-stufe.is-active { color: var(--text-100); }
+.cb-pol { transition: color var(--transition); }
+.cb-pol.is-on { color: var(--text-100); }
 
 /* ---- rechts: der Channel auf seinem Feld – oben Kopf, Player und Details,
         darunter die Tracks; läuft beim Scrollen mit ---- */
@@ -537,12 +476,7 @@
 
 /* Handy (Kacheln: base.css) */
 @media (max-width: 600px) {
-  /* Gegensatzpaare: für die Bahn ist neben der Schrift kein Platz, die
-     Beschriftungen stehen unter dem Feld an den Enden der Bahn */
-  .cb-pill--bipolar { --rand: 0px; overflow: visible; margin-bottom: 28px; }   /* Platz wie unter Energie */
-  .cb-group { display: flow-root; }   /* der Abstand fällt nicht mit dem der nächsten Gruppe zusammen */
-  .cb-pill--bipolar .cb-pill__pol { top: calc(100% + 8px); left: var(--polster); translate: none; }
-  .cb-pill--bipolar .cb-pill__pol--rechts { left: auto; right: var(--polster); }
+  .cb-regler { grid-template-columns: minmax(0, 1fr); }
   /* Teilbereich und Fläche untereinander wie die Branchen */
   .cb-options,
   .cb-options--5 { grid-template-columns: minmax(0, 1fr); }

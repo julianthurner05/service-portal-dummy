@@ -1,7 +1,6 @@
 /* ================================================================
-   CHANNEL BUILDER – Branche, Teilbereich, Energie, Klangraum und
-   Charakter ergeben live einen Channel (und den Steckbrief, vorerst
-   ausgeblendet)
+   CHANNEL BUILDER – Branche, Teilbereich und sechs Regler ergeben live
+   einen Channel (und den Steckbrief, vorerst ausgeblendet)
    ================================================================ */
 
 /* ---- Modell: erste Setzungen aus dem Prototyp, alles noch zu kuratieren.
@@ -62,7 +61,6 @@ const CB_STUFEN = [
   { label: 'Mid–High', farbe: 'color-mix(in srgb, var(--level-mid), var(--level-high))' },
   { label: 'High',     farbe: 'var(--level-high)' },
 ];
-const CB_STUFE_ABSTAND = 100 / (CB_STUFEN.length - 1);   // Rastpunkte 0, 25, 50, 75, 100
 
 /* Mood-Raster: Zeile = Level (Danceability niedrig / mittel / hoch),
    Spalte = Valence niedrig / mittel / hoch */
@@ -73,48 +71,53 @@ const CB_RASTER = [
 ];
 const CB_SPALTEN = ['links', 'mitte', 'rechts'];
 
-/* Klangraum (das Briefing nennt keine Formeln – alles Annahmen):
-   Danceability verschiebt die Danceability-Ranges um bis zu ± 0,1 und lenkt
-   den Genre-Mix zu tanzbareren oder freieren Genres; Valenz verschiebt die
-   Valence-Ranges um bis zu ± 0,1 und wählt die Raster-Spalte; Arousal rückt
-   die Raster-Zeile um bis zu eine nach unten oder oben und den BPM-Korridor
-   um bis zu ± 6 BPM */
-const CB_DANCE   = { verschiebung: 0.1, min: 0.2, max: 0.95, gewicht: 0.5 };
-const CB_VALENZ  = { verschiebung: 0.1, min: 0.3, max: 0.9 };
-const CB_AROUSAL = { zeilen: 1, bpm: 6 };
-
-/* Charakter als Spektren (links ↔ rechts). vintage ↔ futuristic ist zugleich
-   die Modernitätsachse, auf der der Genre-Mix liegt */
-const CB_SPEKTREN = [
-  ['organic', 'polished'],
-  ['natural', 'urban'],
-  ['playful', 'elegant'],
-  ['vintage', 'futuristic'],
+/* Die sechs Regler, je fünf Stufen (0, 25, 50, 75, 100 auf der Skala).
+   Energie füllt sich von links, die anderen sind Gegensatzpaare mit der
+   Mitte als neutral. Was sie bewirken (das Briefing nennt keine Formeln –
+   alles Annahmen): Energie wählt Raster-Zeile, Ranges und BPM-Korridor;
+   Beat verschiebt die Danceability-Ranges um bis zu ± 0,1 und lenkt den
+   Genre-Mix zu tanzbareren oder freieren Genres; Stimmung verschiebt die
+   Valence-Ranges um bis zu ± 0,1 und wählt die Raster-Spalte; Klangbild
+   lenkt den Mix zu akustischen oder elektronischen Genres; Zielgruppe ist
+   die Achse, auf der die Genres liegen; Klangbild und Anmutung liefern die
+   Charakter-Moods */
+const CB_REGLER = [
+  { key: 'energie',    label: 'Energie',    pole: ['Low', 'High'] },
+  { key: 'beat',       label: 'Beat',       pole: ['atmosphärisch', 'rhythmisch'], bipolar: true },
+  { key: 'stimmung',   label: 'Stimmung',   pole: ['ernst', 'heiter'],             bipolar: true },
+  { key: 'klangbild',  label: 'Klangbild',  pole: ['akustisch', 'elektronisch'],   bipolar: true, charakter: true },
+  { key: 'zielgruppe', label: 'Zielgruppe', pole: ['erwachsen', 'jugendlich'],     bipolar: true },
+  { key: 'anmutung',   label: 'Anmutung',   pole: ['elegant', 'lässig'],           bipolar: true, charakter: true },
 ];
-const CB_MODERN = 3;   // Index von vintage ↔ futuristic
-const CB_CHARAKTER_SCHWELLE = 0.3;   // ab 30 % Ausschlag zur Seite zählt ein Pol
-const CB_CHARAKTER_MAX = 3;          // die stärksten drei werden Charakter-Moods
+const CB_RAST = 25;                 // Abstand der Stufen
+const CB_LETZTE = 100 / CB_RAST;    // Stufen 0 … 4
+const CB_MAGNET = 0.35;             // so viel vom halben Abstand hält eine Stufe den Griff fest
 
-/* Genres: Position auf der Modernitätsachse (0 klassisch bis 1 jung), grobe
-   Danceability (Annahme) und Freigabe je Branche */
+const CB_DANCE  = { verschiebung: 0.1, min: 0.2, max: 0.95, gewicht: 0.5 };
+const CB_VALENZ = { verschiebung: 0.1, min: 0.3, max: 0.9 };
+const CB_KLANG  = { gewicht: 0.5 };
+const CB_CHARAKTER_SCHWELLE = 0.3;   // ab 30 % Ausschlag zur Seite zählt ein Pol
+
+/* Genres: Position auf der Zielgruppen-Achse (0 erwachsen bis 1 jugendlich),
+   grobe Danceability und Elektronik-Anteil (Annahmen) und Freigabe je Branche */
 const CB_GENRES = [
-  { name: 'Riviera Jazz',               pos: 0.05, dance: 0.35, in: ['gastro', 'hotel'] },
-  { name: 'Jahrzehnte / Oldies',        pos: 0.10, dance: 0.6,  in: ['retail', 'gastro'] },
-  { name: 'Retro Soul',                 pos: 0.20, dance: 0.6,  in: ['retail', 'gastro', 'hotel'] },
-  { name: 'Pop-Schlager',               pos: 0.28, dance: 0.65, in: ['retail', 'gastro'] },
-  { name: 'Acoustic Singer-Songwriter', pos: 0.32, dance: 0.3,  in: ['retail', 'gastro', 'hotel'] },
-  { name: 'Sunny Soft Rock',            pos: 0.38, dance: 0.45, in: ['retail', 'gastro'] },
-  { name: 'Ambient Lounge',             pos: 0.42, dance: 0.25, in: ['gastro', 'hotel'] },
-  { name: 'Uplift Folk Pop',            pos: 0.46, dance: 0.5,  in: ['retail', 'gastro', 'hotel'] },
-  { name: 'Breakfast R&B',              pos: 0.50, dance: 0.55, in: ['gastro', 'hotel'] },
-  { name: 'Balearic House Chillout',    pos: 0.56, dance: 0.6,  in: ['gastro', 'hotel'] },
-  { name: 'Ibiza Electronic Lounge',    pos: 0.62, dance: 0.65, in: ['gastro', 'hotel'] },
-  { name: 'Nu-Disco',                   pos: 0.64, dance: 0.75, in: ['retail', 'gastro'] },
-  { name: 'Indie Funk',                 pos: 0.66, dance: 0.8,  in: ['retail', 'gastro'] },
-  { name: 'Evening House',              pos: 0.72, dance: 0.8,  in: ['retail', 'gastro', 'hotel'] },
-  { name: 'Upbeat Mainstream Pop',      pos: 0.78, dance: 0.75, in: ['retail', 'gastro'] },
-  { name: 'Upbeat Afrobeats',           pos: 0.86, dance: 0.85, in: ['retail', 'gastro'] },
-  { name: 'Reggaeton',                  pos: 0.95, dance: 0.9,  in: ['retail'] },
+  { name: 'Riviera Jazz',               pos: 0.05, dance: 0.35, elektro: 0.05, in: ['gastro', 'hotel'] },
+  { name: 'Jahrzehnte / Oldies',        pos: 0.10, dance: 0.6,  elektro: 0.15, in: ['retail', 'gastro'] },
+  { name: 'Retro Soul',                 pos: 0.20, dance: 0.6,  elektro: 0.2,  in: ['retail', 'gastro', 'hotel'] },
+  { name: 'Pop-Schlager',               pos: 0.28, dance: 0.65, elektro: 0.55, in: ['retail', 'gastro'] },
+  { name: 'Acoustic Singer-Songwriter', pos: 0.32, dance: 0.3,  elektro: 0.0,  in: ['retail', 'gastro', 'hotel'] },
+  { name: 'Sunny Soft Rock',            pos: 0.38, dance: 0.45, elektro: 0.15, in: ['retail', 'gastro'] },
+  { name: 'Ambient Lounge',             pos: 0.42, dance: 0.25, elektro: 0.7,  in: ['gastro', 'hotel'] },
+  { name: 'Uplift Folk Pop',            pos: 0.46, dance: 0.5,  elektro: 0.25, in: ['retail', 'gastro', 'hotel'] },
+  { name: 'Breakfast R&B',              pos: 0.50, dance: 0.55, elektro: 0.45, in: ['gastro', 'hotel'] },
+  { name: 'Balearic House Chillout',    pos: 0.56, dance: 0.6,  elektro: 0.85, in: ['gastro', 'hotel'] },
+  { name: 'Ibiza Electronic Lounge',    pos: 0.62, dance: 0.65, elektro: 0.9,  in: ['gastro', 'hotel'] },
+  { name: 'Nu-Disco',                   pos: 0.64, dance: 0.75, elektro: 0.8,  in: ['retail', 'gastro'] },
+  { name: 'Indie Funk',                 pos: 0.66, dance: 0.8,  elektro: 0.35, in: ['retail', 'gastro'] },
+  { name: 'Evening House',              pos: 0.72, dance: 0.8,  elektro: 0.95, in: ['retail', 'gastro', 'hotel'] },
+  { name: 'Upbeat Mainstream Pop',      pos: 0.78, dance: 0.75, elektro: 0.7,  in: ['retail', 'gastro'] },
+  { name: 'Upbeat Afrobeats',           pos: 0.86, dance: 0.85, elektro: 0.6,  in: ['retail', 'gastro'] },
+  { name: 'Reggaeton',                  pos: 0.95, dance: 0.9,  elektro: 0.75, in: ['retail'] },
 ];
 
 /* sichtbar bis 0,22 Abstand zum Reglerwert – daraus wird der Mix gebildet */
@@ -134,8 +137,7 @@ const CB_TITEL = [
 /* ---- Zustand ---- */
 const cb = {
   branche: null, teil: null, flaeche: null,
-  energie: 50, dance: 50, valenz: 50, arousal: 50,
-  spektren: CB_SPEKTREN.map(() => 50),   // 50 = neutral
+  energie: 50, beat: 50, stimmung: 50, klangbild: 50, zielgruppe: 50, anmutung: 50,   // 0 … 100, 50 = Mitte
   name: '',                              // leer: der Name ergibt sich von selbst
 };
 
@@ -155,7 +157,11 @@ function cbHash(s) {
 }
 
 /* ---- Ableitungen ---- */
-const cbStufe = () => Math.round(cb.energie / CB_STUFE_ABSTAND);   // 0 … 4
+/* Stufe eines Reglers (0 … 4) und ihr Wert (0, 25 … 100); beim Ziehen gilt
+   die nächste Stufe */
+const cbStufeVon = v => Math.round(v / CB_RAST);
+const cbWert = key => cbStufeVon(cb[key]) * CB_RAST;
+const cbStufe = () => cbStufeVon(cb.energie);
 
 /* Lage einer Stufe zwischen den drei Grundlevels: 0, 0,5, 1, 1,5, 2 */
 const cbLage = i => i * (CB_LEVELS.length - 1) / (CB_STUFEN.length - 1);
@@ -174,12 +180,11 @@ function cbBand(p) {
   return [lo, lo + 1];
 }
 
-/* Raster-Zeilen einer Stufe: Arousal rückt sie um bis zu eine nach unten
-   oder oben; Zwischenstufen liegen wie bisher auf den beiden Nachbarn */
-const cbZeilen = i => cbBand(cbClamp(cbLage(i) + (cb.arousal / 50 - 1) * CB_AROUSAL.zeilen, 0, CB_LEVELS.length - 1));
+/* Raster-Zeilen einer Energiestufe; Zwischenstufen liegen auf den beiden Nachbarn */
+const cbZeilen = i => cbBand(cbLage(i));
 
-/* Valenz 0 … 100 → Spalte links / mitte / rechts, dazwischen „mitte bis rechts“ */
-const cbSpalten = () => cbBand(cb.valenz / 50);
+/* Stimmung → Spalte links / mitte / rechts, dazwischen „mitte bis rechts“ */
+const cbSpalten = () => cbBand(cbWert('stimmung') / 50);
 
 /* zwei Affekt-Moods: aus einer Zelle die ersten beiden, über zwei Zellen je
    der erste, über vier Zellen die Diagonale */
@@ -192,50 +197,48 @@ function cbMoods(i) {
 }
 
 function cbDance(i) {
-  const shift = (cb.dance / 50 - 1) * CB_DANCE.verschiebung;
+  const shift = (cbWert('beat') / 50 - 1) * CB_DANCE.verschiebung;
   return cbZwischen(CB_LEVELS.map(l => l.dance), i)
     .map(v => cbClamp(v + shift, CB_DANCE.min, CB_DANCE.max));
 }
 
 function cbValence(i) {
-  const shift = (cb.valenz / 50 - 1) * CB_VALENZ.verschiebung;
+  const shift = (cbWert('stimmung') / 50 - 1) * CB_VALENZ.verschiebung;
   return cbZwischen(CB_LEVELS.map(l => l.valence), i)
     .map(v => cbClamp(v + shift, CB_VALENZ.min, CB_VALENZ.max));
 }
 
-function cbBpm(i) {
-  const shift = Math.round((cb.arousal / 50 - 1) * CB_AROUSAL.bpm);
-  return cbZwischen(CB_BPM[cb.teil?.bpm || 'standard'], i).map(v => Math.round(v) + shift);
-}
+const cbBpm = i => cbZwischen(CB_BPM[cb.teil?.bpm || 'standard'], i).map(Math.round);
 
-/* Charakter-Moods: die stärksten Ausschläge aus den Spektren */
+/* Charakter-Moods: die Pole von Klangbild und Anmutung, wenn sie zur Seite
+   ausschlagen; der stärkere zuerst */
 function cbCharakter() {
-  const kandidaten = [];
-  cb.spektren.forEach((wert, i) => {
-    const [links, rechts] = CB_SPEKTREN[i];
-    const a = (wert - 50) / 50;
-    if (a < 0) kandidaten.push({ tag: links, staerke: -a });
-    if (a > 0) kandidaten.push({ tag: rechts, staerke: a });
-  });
-  return kandidaten
-    .filter(k => k.staerke >= CB_CHARAKTER_SCHWELLE - 1e-9)
+  return CB_REGLER
+    .filter(r => r.charakter)
+    .map(r => {
+      const a = (cbWert(r.key) - 50) / 50;
+      return { tag: r.pole[a < 0 ? 0 : 1], staerke: Math.abs(a) };
+    })
+    .filter(k => k.staerke >= CB_CHARAKTER_SCHWELLE)
     .sort((a, b) => b.staerke - a.staerke)
-    .slice(0, CB_CHARAKTER_MAX)
     .map(k => k.tag);
 }
 
-/* Genre-Mix: Freigabe durch die Branche, sichtbar im Fenster der Modernität
-   (vintage ↔ futuristic); davon die drei nächsten, wobei Danceability mit
-   halbem Gewicht zu tanzbareren oder freieren Genres lenkt */
+/* Genre-Mix: Freigabe durch die Branche, sichtbar im Fenster der Zielgruppe;
+   davon die drei nächsten, wobei Beat und Klangbild mit halbem Gewicht zu
+   tanzbareren oder freieren und zu akustischen oder elektronischen Genres
+   lenken */
 function cbMix() {
   if (!cb.branche) return [];
-  const m = cb.spektren[CB_MODERN] / 100;
-  const ziel = CB_DANCE.min + (CB_DANCE.max - CB_DANCE.min) * cb.dance / 100;
+  const m = cbWert('zielgruppe') / 100;
+  const tanz = CB_DANCE.min + (CB_DANCE.max - CB_DANCE.min) * cbWert('beat') / 100;
+  const elektro = cbWert('klangbild') / 100;
   const nah = CB_GENRES
     .filter(g => g.in.includes(cb.branche.value))
     .map(g => {
       const d = Math.abs(g.pos - m) - 1e-9;   // 0,64 − 0,42 zählt als genau 0,22
-      return { name: g.name, d, rang: d + CB_DANCE.gewicht * Math.abs(g.dance - ziel) };
+      const rang = d + CB_DANCE.gewicht * Math.abs(g.dance - tanz) + CB_KLANG.gewicht * Math.abs(g.elektro - elektro);
+      return { name: g.name, d, rang };
     })
     .filter(g => g.d <= CB_FENSTER)
     .sort((a, b) => a.rang - b.rang)
@@ -271,19 +274,9 @@ const cbMore         = $cb('cb-more');
 const cbTeileEl      = $cb('cb-teilbereiche');
 const cbFlaecheWrap  = $cb('cb-flaeche');
 const cbFlaechenEl   = $cb('cb-flaechen');
-const cbEnergie      = $cb('cb-energie');
-const cbEnergiePill  = $cb('cb-energie-pill');
-const cbStufenEl     = $cb('cb-stufen');
-const cbDanceEl      = $cb('cb-dance');
-const cbValenzEl     = $cb('cb-valenz');
-const cbArousalEl    = $cb('cb-arousal');
+const cbReglerEl     = $cb('cb-regler');
 const cbNameEl       = $cb('cb-channel-name');
-const cbCharakterEl  = $cb('cb-charakter');
-const cbView         = document.querySelector('.cb-view');
 const cbChannel      = $cb('cb-channel');
-
-/* Pill-Regler: --p (0 … 1) steuert Füllung und Griff */
-const cbSetzePill = (input, wert) => input.closest('.cb-pill').style.setProperty('--p', wert / 100);
 
 function cbButton(cls, html, onClick) {
   const el = document.createElement('button');
@@ -344,50 +337,73 @@ function cbWaehleBranche(b) {
   cbUpdate();
 }
 
-/* Energie rastet beim Loslassen auf eine der fünf Stufen ein; unter der
-   Bahn die Stufen-Namen zum Anklicken */
-CB_STUFEN.forEach((s, i) => {
-  const x = i / (CB_STUFEN.length - 1);
-  const name = cbButton('cb-stufe', s.label, () => cbFahreEnergie(i * CB_STUFE_ABSTAND));
-  name.tabIndex = -1;   /* per Tastatur geht es über den Regler selbst */
-  name.style.setProperty('--x', x);
-  cbStufenEl.appendChild(name);
-});
+/* Die sechs Regler: je eine Karte mit Feld, fünf Rastmarken und den Polen
+   darunter. Beim Ziehen sind die Stufen etwas magnetisch, beim Loslassen
+   setzt sich der Griff auf die nächste; die Tastatur springt von Stufe zu
+   Stufe */
+const cbInputs = {};
+const cbAnim = {};
 
-let cbEnergieAnim = null;
-
-function cbFahreEnergie(ziel) {
-  cancelAnimationFrame(cbEnergieAnim);
-  const von = +cbEnergie.value, t0 = performance.now(), dauer = 220;
-  const schritt = jetzt => {
-    const k = Math.min((jetzt - t0) / dauer, 1);
-    cbEnergie.value = von + (ziel - von) * (1 - (1 - k) ** 3);
-    cb.energie = +cbEnergie.value;
-    cbUpdate();
-    if (k < 1) cbEnergieAnim = requestAnimationFrame(schritt);
-  };
-  cbEnergieAnim = requestAnimationFrame(schritt);
+/* Magnet: nah an einer Stufe bleibt der Griff auf ihr stehen, dazwischen holt
+   er den Zeiger wieder ein – ohne Sprung und ohne Verzögerung */
+function cbMagnet(v) {
+  const stufe = Math.round(v / CB_RAST) * CB_RAST;
+  const d = v - stufe, halb = CB_RAST / 2, zone = halb * CB_MAGNET;
+  if (Math.abs(d) <= zone) return stufe;
+  return stufe + Math.sign(d) * (Math.abs(d) - zone) * halb / (halb - zone);
 }
 
-cbEnergie.addEventListener('input', () => {
-  cancelAnimationFrame(cbEnergieAnim);
-  cb.energie = +cbEnergie.value;
-  cbUpdate();
-});
-cbEnergie.addEventListener('change', () => cbFahreEnergie(cbStufe() * CB_STUFE_ABSTAND));
+/* auf eine Stufe setzen: das letzte Stück kurz nachgezogen */
+function cbFahre(key, ziel) {
+  cancelAnimationFrame(cbAnim[key]);
+  cbInputs[key].value = ziel;
+  const von = cb[key], t0 = performance.now(), dauer = 160;
+  const schritt = jetzt => {
+    const k = Math.min((jetzt - t0) / dauer, 1);
+    cb[key] = von + (ziel - von) * (1 - (1 - k) ** 3);
+    cbUpdate();
+    if (k < 1) cbAnim[key] = requestAnimationFrame(schritt);
+  };
+  cbAnim[key] = requestAnimationFrame(schritt);
+}
 
-/* Tastatur springt direkt von Stufe zu Stufe */
-cbEnergie.addEventListener('keydown', e => {
-  const letzte = CB_STUFEN.length - 1;
-  const schritt = { ArrowLeft: -1, ArrowDown: -1, PageDown: -1, ArrowRight: 1, ArrowUp: 1, PageUp: 1, Home: -letzte, End: letzte }[e.key];
-  if (schritt === undefined) return;
-  e.preventDefault();
-  cbFahreEnergie(cbClamp(cbStufe() + schritt, 0, letzte) * CB_STUFE_ABSTAND);
-});
+/* für Screenreader: die Stufe in Worten */
+const cbStufenText = (r, i) => r.bipolar
+  ? [`deutlich ${r.pole[0]}`, `eher ${r.pole[0]}`, 'ausgewogen', `eher ${r.pole[1]}`, `deutlich ${r.pole[1]}`][i]
+  : CB_STUFEN[i].label;
 
-cbDanceEl.addEventListener('input', () => { cb.dance = +cbDanceEl.value; cbUpdate(); });
-cbValenzEl.addEventListener('input', () => { cb.valenz = +cbValenzEl.value; cbUpdate(); });
-cbArousalEl.addEventListener('input', () => { cb.arousal = +cbArousalEl.value; cbUpdate(); });
+const CB_TASTEN = { ArrowLeft: -1, ArrowDown: -1, PageDown: -1, ArrowRight: 1, ArrowUp: 1, PageUp: 1, Home: -CB_LETZTE, End: CB_LETZTE };
+
+CB_REGLER.forEach(r => {
+  const card = document.createElement('section');
+  card.className = 'cb-card';
+  const raster = Array.from({ length: CB_LETZTE + 1 }, (_, i) => `<span class="cb-pill__rast" style="--x:${i / CB_LETZTE}"></span>`).join('');
+  card.innerHTML = `
+    <h2 class="cb-card__title"><label for="cb-${r.key}">${r.label}</label></h2>
+    <div class="cb-pill${r.bipolar ? ' cb-pill--bipolar' : ''}">
+      <span class="cb-pill__fill"></span>
+      ${raster}
+      <span class="cb-pill__thumb"></span>
+      <input class="cb-pill__input" id="cb-${r.key}" type="range" min="0" max="100" step="any" value="50">
+    </div>
+    <div class="cb-pole" aria-hidden="true"><span class="cb-pol">${r.pole[0]}</span><span class="cb-pol">${r.pole[1]}</span></div>`;
+
+  const input = card.querySelector('input');
+  cbInputs[r.key] = input;
+  input.addEventListener('input', () => {
+    cancelAnimationFrame(cbAnim[r.key]);
+    cb[r.key] = cbMagnet(+input.value);
+    cbUpdate();
+  });
+  input.addEventListener('change', () => cbFahre(r.key, cbWert(r.key)));
+  input.addEventListener('keydown', e => {
+    const schritt = CB_TASTEN[e.key];
+    if (schritt === undefined) return;
+    e.preventDefault();
+    cbFahre(r.key, cbClamp(cbStufeVon(cb[r.key]) + schritt, 0, CB_LETZTE) * CB_RAST);
+  });
+  cbReglerEl.appendChild(card);
+});
 
 /* Name des Channels: frei überschreibbar; wird das Feld geleert, gilt wieder
    der automatische Name (Ort · Mood). Enter übernimmt, Escape verwirft */
@@ -401,32 +417,6 @@ cbNameEl.addEventListener('keydown', e => {
   cbUpdate();
 });
 cbNameEl.addEventListener('blur', () => cbUpdate());
-
-/* Charakter-Spektren: Gegensatzpaare als Pill-Regler, die Pole stehen im Feld */
-CB_SPEKTREN.forEach(([links, rechts], i) => {
-  const row = document.createElement('div');
-  row.className = 'cb-pill cb-pill--bipolar';
-  row.innerHTML = `
-    <span class="cb-pill__fill"></span>
-    <span class="cb-pill__pol" data-tag="${links}">${links}</span>
-    <span class="cb-pill__pol cb-pill__pol--rechts" data-tag="${rechts}">${rechts}</span>
-    <span class="cb-pill__thumb"></span>
-    <input class="cb-pill__input" type="range" min="0" max="100" step="any" value="50" aria-label="${links} bis ${rechts}">`;
-  row.querySelector('input').addEventListener('input', e => { cb.spektren[i] = +e.target.value; cbUpdate(); });
-  cbCharakterEl.appendChild(row);
-});
-
-/* Gegensatzpaare: die Bahn endet vor der Schrift. Die breiteste Beschriftung
-   einer Karte gibt als --pol-w den Abstand vor, links und rechts gleich.
-   Gemessen wird, sobald die Beschriftungen sichtbar sind oder die Schrift lädt */
-const cbPolBreite = new ResizeObserver(() => {
-  document.querySelectorAll('.cb-card').forEach(card => {
-    const breite = Math.max(0, ...[...card.querySelectorAll('.cb-pill__pol')]
-      .map(p => Math.ceil(p.getBoundingClientRect().width)));
-    if (breite) card.style.setProperty('--pol-w', `${breite}px`);
-  });
-});
-document.querySelectorAll('.cb-pill__pol').forEach(p => cbPolBreite.observe(p));
 
 /* rechts: der Channel – Dummy-Vorhören, Details aufklappbar */
 const cbPlayer = createPlayer({ playBtn: $cb('cb-play'), slider: $cb('cb-slider'), timeEl: $cb('cb-time'), duration: 30 });
@@ -465,18 +455,16 @@ function cbUpdate() {
   const charakter = cbCharakter();
   const bpm = cbBpm(stufe);
 
-  /* Regler: Füllung und Griff aus dem Zustand, Energie in der Farbe der Stufe */
-  cbSetzePill(cbEnergie, cb.energie);
-  cbSetzePill(cbDanceEl, cb.dance);
-  cbSetzePill(cbValenzEl, cb.valenz);
-  cbSetzePill(cbArousalEl, cb.arousal);
-  cbCharakterEl.querySelectorAll('.cb-pill__input').forEach((el, i) => cbSetzePill(el, cb.spektren[i]));
-  cbEnergiePill.style.setProperty('--stufe', s.farbe);
-  cbStufenEl.querySelectorAll('.cb-stufe').forEach((el, i) => el.classList.toggle('is-active', i === stufe));
-  cbEnergie.setAttribute('aria-valuetext', s.label);
-
-  /* Pole leuchten, wenn sie einen Charakter-Mood liefern */
-  cbView.querySelectorAll('[data-tag]').forEach(p => p.classList.toggle('is-on', charakter.includes(p.dataset.tag)));
+  /* Regler: Füllung und Griff aus dem Zustand (--p 0 … 1); der Pol, zu dem
+     die Stufe neigt, leuchtet */
+  CB_REGLER.forEach(r => {
+    const input = cbInputs[r.key], pill = input.parentElement, st = cbStufeVon(cb[r.key]);
+    pill.style.setProperty('--p', cb[r.key] / 100);
+    input.setAttribute('aria-valuetext', cbStufenText(r, st));
+    const [links, rechts] = pill.nextElementSibling.children;
+    links.classList.toggle('is-on', st < CB_LETZTE / 2);
+    rechts.classList.toggle('is-on', st > CB_LETZTE / 2);
+  });
 
   /* Name und Herkunft (für Channel und Steckbrief); ohne eigenen Namen
      Ort · stärkster Mood */
@@ -532,8 +520,7 @@ const CB_KEY = 'sounddna-channel';
 const cbSaveBtn = $cb('cb-save');
 const cbStand = () => JSON.stringify({
   branche: cb.branche?.value ?? null, teil: cb.teil?.value ?? null, flaeche: cb.flaeche, name: cb.name,
-  energie: cbStufe(), dance: Math.round(cb.dance), valenz: Math.round(cb.valenz), arousal: Math.round(cb.arousal),
-  spektren: cb.spektren.map(Math.round),   /* die Regler laufen stufenlos, gespeichert wird ganzzahlig */
+  regler: Object.fromEntries(CB_REGLER.map(r => [r.key, cbStufeVon(cb[r.key])])),   /* je Regler die Stufe 0 … 4 */
 });
 let cbGespeichert = null;
 try { cbGespeichert = localStorage.getItem(CB_KEY); } catch { /* privat – dann ohne */ }
@@ -564,19 +551,21 @@ function cbLade() {
   const t = b.teile.find(x => x.value === s.teil);
   if (t) { cb.teil = t; cbMarkiere(cbTeileEl, t.value); }
   if ((b.flaechen || []).includes(s.flaeche)) { cb.flaeche = s.flaeche; cbMarkiere(cbFlaechenEl, s.flaeche); }
-  cb.energie = cbClamp(s.energie ?? 2, 0, CB_STUFEN.length - 1) * CB_STUFE_ABSTAND;
-  cb.dance = s.dance ?? 50;
-  cb.valenz = s.valenz ?? s.stimmung ?? 50;   /* ältere Stände: Stimmung */
-  cb.arousal = s.arousal ?? 50;
   cb.name = typeof s.name === 'string' ? s.name.slice(0, 40) : '';
-  cbEnergie.value = cb.energie;
-  cbDanceEl.value = cb.dance;
-  cbValenzEl.value = cb.valenz;
-  cbArousalEl.value = cb.arousal;
-  /* ältere Stände: Modernität war ein eigener Regler, jetzt vintage ↔ futuristic */
-  cbCharakterEl.querySelectorAll('.cb-pill__input').forEach((el, i) => {
-    cb.spektren[i] = s.spektren?.[i] ?? (i === CB_MODERN ? s.modern : undefined) ?? 50;
-    el.value = cb.spektren[i];
+  /* ältere Stände hatten andere Regler (0 … 100), so gut es geht übernommen */
+  const alt = v => (typeof v === 'number' ? v / CB_RAST : undefined);
+  const stufen = s.regler || {
+    energie:    s.energie,
+    beat:       alt(s.dance),
+    stimmung:   alt(s.valenz ?? s.stimmung),
+    klangbild:  alt(s.spektren?.[0]),                                          // organic ↔ polished
+    zielgruppe: alt(s.spektren?.[3] ?? s.modern),                              // vintage ↔ futuristic
+    anmutung:   alt(typeof s.spektren?.[2] === 'number' ? 100 - s.spektren[2] : undefined),   // playful ↔ elegant, umgedreht
+  };
+  CB_REGLER.forEach(r => {
+    const st = Number.isFinite(stufen[r.key]) ? Math.round(stufen[r.key]) : CB_LETZTE / 2;
+    cb[r.key] = cbClamp(st, 0, CB_LETZTE) * CB_RAST;
+    cbInputs[r.key].value = cb[r.key];
   });
   cbGespeichert = cbStand();   /* in der aktuellen Form, sonst gälte ein älterer Stand als ungespeichert */
 }
