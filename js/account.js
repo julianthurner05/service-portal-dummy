@@ -13,13 +13,11 @@ buildDropdown(document.getElementById('acc-role'), {
   onChange: setRole,
 });
 
-/* ---- Appearance: Dark / Light – gemerkt im Browser; die alt-Ansichten (iframes) ziehen mit ---- */
+/* ---- Appearance: Dark / Light – gemerkt im Browser ---- */
 const THEME_KEY = 'sounddna-theme';
 function applyTheme(theme) {
   const light = theme === 'light';
-  const set = doc => { if (!doc) return; if (light) doc.documentElement.dataset.theme = 'light'; else delete doc.documentElement.dataset.theme; };
-  set(document);
-  document.querySelectorAll('.alt-view__frame').forEach(f => { try { set(f.contentDocument); } catch { /* fremde Herkunft */ } });
+  if (light) document.documentElement.dataset.theme = 'light'; else delete document.documentElement.dataset.theme;
   try { if (light) localStorage.setItem(THEME_KEY, 'light'); else localStorage.removeItem(THEME_KEY); } catch { /* gesperrt */ }
 }
 buildDropdown(document.getElementById('acc-theme'), {

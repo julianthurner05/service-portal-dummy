@@ -48,31 +48,8 @@ const calStore     = document.getElementById('cal-store');
 const calStoreName = document.getElementById('cal-store-name');
 const calUnsaved   = document.getElementById('cal-unsaved');
 
-/* ---------------------------------------------------------------
-   Calendar 2 – derselbe Calendar (gleicher Plan, Entwurf, Undo) mit dem
-   Schalter Week | Recurring in der Leiste unten:
-   - Week (Standard, beim Öffnen immer): die Woche mit Datum – Verschieben,
-     ✕, Ablegen und das Bearbeitungsfeld gelten nur für diese Woche. Was
-     diese Woche anders läuft als sonst, trägt einen Punkt (verschoben,
-     einmalig); wo ein Slot einer Serie fehlt, bleibt ein blasser Platzhalter.
-   - Recurring: das Muster ab der gezeigten Woche (frühestens ab jetzt) –
-     nur die Serien, je Wochentag, ohne Feiertage, Ausnahmen und einzelne
-     Slots. Verschieben, Kopieren (Option), ✕, Ablegen und das
-     Bearbeitungsfeld gelten für jede Woche ab dort; die Wochen davor
-     bleiben, wie sie sind.
-   --------------------------------------------------------------- */
-const calModeEl = document.getElementById('cal-mode');
-let calMode = 'week';
-const isCal2 = () => calendarView.dataset.variant === '2';
-const inRecurring = () => isCal2() && calMode === 'recurring';
-const inWeek2 = () => isCal2() && calMode === 'week';
-
-/* aus dem Menü geöffnet (app.js): Calendar oder Calendar 2 – der startet in Week */
-function showCalendar(v2) {
-  const variant = v2 ? '2' : '';
-  if (calendarView.dataset.variant !== variant || calMode !== 'week') closeRepeat();
-  calendarView.dataset.variant = variant;
-  setCalMode('week', false);
+/* aus dem Menü geöffnet (app.js) */
+function showCalendar() {
   renderCalendar();
   scrollToNow();
 }
@@ -85,28 +62,6 @@ function scrollToNow() {
     if (line && !calendarView.hidden) line.scrollIntoView({ block: 'center', inline: 'center' });
   });
 }
-
-function setCalMode(mode, render = true) {
-  if (!isCal2()) mode = 'week';
-  const changed = mode !== calMode;
-  calMode = mode;
-  calModeEl.querySelectorAll('[data-mode]').forEach(b => {
-    b.classList.toggle('is-active', b.dataset.mode === mode);
-    b.setAttribute('aria-pressed', String(b.dataset.mode === mode));
-  });
-  if (!changed || !render) return;
-  closeRepeat();
-  closeSlotMenu();
-  /* das Muster gilt frühestens ab jetzt – aus einer vergangenen Woche in die aktuelle */
-  const now = calWeekOf(new Date());
-  if (mode === 'recurring' && calWeekStart < now) calWeekStart = now;
-  renderCalendar();
-}
-
-calModeEl.addEventListener('click', e => {
-  const b = e.target.closest('[data-mode]');
-  if (b) setCalMode(b.dataset.mode);
-});
 
 /* Woche zu einem Datum – am Sonntag (zu, nicht im Raster) schon die nächste */
 function calWeekOf(date) {
@@ -166,39 +121,16 @@ function renderCalendar() {
   hideNameTip();
   rememberWeek(calWeekStart);
   calendarView.classList.toggle('is-viewer', !canEdit());
-  calendarView.classList.toggle('is-recurring', inRecurring());
   if (!canEdit()) closeLibrary();
   const days = calWeekDays(calWeekStart);
-  if (inRecurring()) calRange.textContent = patternLabel();
-  else calRange.innerHTML = weekRangeLabel(days);
-  /* Recurring: nicht vor die aktuelle Woche */
-  calPrev.disabled = inRecurring() && calWeekStart <= calWeekOf(new Date());
+  calRange.innerHTML = weekRangeLabel(days);
 
-  const today = new Date();
-  playedMark = days.map(d => playedSlots(d, today)).join();
-  calGrid.innerHTML = inRecurring() ? patternGridHtml() : weekGridHtml(days, today);
-
-  /* Bearbeitungsmodus übersteht den Wochenwechsel; er endet erst, wenn der
-     Slot bzw. die Serie weg ist (Cancel, Undo …). Ziel und Vorschau gleich
-     mit aufbauen, bevor irgendetwas gemessen wird – sonst blenden sie ein. */
-  if (repeat) {
-    if (repeatAlive()) renderRepeat();
-    else closeRepeat();
-  }
-
-  renderTray();
-  renderNowLine();
-  syncHeadHeight();
-
-  closeSlotMenu();
-}
-
-/* die Woche mit Datum – Calendar 2 (Week): mit Punkt an Slots, die diese
-   Woche anders laufen als sonst, und Platzhaltern, wo ein Slot einer Serie fehlt */
-function weekGridHtml(days, today) {
   const items = weekItems(calWeekStart);
-  const ghosts = inWeek2() ? weekGhosts(calWeekStart) : null;
+  const today = new Date();
+
   let html = timeColumn();
+
+  playedMark = days.map(d => playedSlots(d, today)).join();
 
   days.forEach((date, di) => {
     /* Gespieltes ist nur noch zum Nachsehen – kein Ziehen, Löschen, Ablegen */
@@ -226,9 +158,8 @@ function weekGridHtml(days, today) {
            Gespieltes mit Name, Spot und Farbe von damals */
         const editable = !past && canEditItem(it);
         const st = past ? entryAt(spot, date, s) : { name: entryName(spot), spot: entrySpot(spot), category: spot.category };
-        const mark = ghosts && !past ? weekMark(it, date) : '';
         /* per Tastatur erreichbar wie per Klick (Enter öffnet das Feld) – Gespieltes nicht */
-        html += `<div class="cal-slot cal-slot--spot cal-item${pastCls}${st.spot ? '' : ' is-empty'}${mark ? ` is-${mark}` : ''}"${editable ? ' draggable="true"' : ''}${past ? '' : ' tabindex="0" role="button"'} data-id="${it.id}" data-spot="${spot.id}" style="${catStyle(st.category)}">
+        html += `<div class="cal-slot cal-slot--spot cal-item${pastCls}${st.spot ? '' : ' is-empty'}"${editable ? ' draggable="true"' : ''}${past ? '' : ' tabindex="0" role="button"'} data-id="${it.id}" data-spot="${spot.id}" style="${catStyle(st.category)}">
             <div class="cal-slot__inner"></div>
             <span class="cal-item__label">${escapeHtml(st.name)}</span>
             ${editable ? `<button class="cal-item__x" data-x="${it.id}" aria-label="Remove slot" type="button">${icon('x')}</button>` : ''}
@@ -245,222 +176,29 @@ function weekGridHtml(days, today) {
         continue;
       }
 
-      const ghost = ghosts && !past ? ghosts.get(`${di}:${s}`) : null;
       html += `<div class="cal-slot cal-cell${pastCls}" data-day="${di}" data-slot="${s}">
           <div class="cal-slot__inner"></div>
-          ${ghost ? `<div class="cal-cell__ghost" style="${catStyle(ghost.category)}"></div>` : ''}
         </div>`;
     }
 
     html += '</div></div>';
   });
 
-  return html;
-}
+  calGrid.innerHTML = html;
 
-/* ---- Calendar 2, Week: was diese Woche anders läuft als sonst ---- */
-
-/* Serie nur für eine Woche (einzelne Slots, zusammengeschlossen) – gehört zur Woche, nicht zum Muster */
-const weekOnly = r => !!r.end && sameDay(mondayOf(r.start), mondayOf(r.end));
-
-/* 'once': läuft nur diese Woche (einzeln bzw. Serie dieser Woche),
-   'moved': Slot einer Serie, diese Woche woanders hin verschoben */
-function weekMark(it, date) {
-  const r = it.seriesId && userSeries.find(x => x.id === it.seriesId);
-  if (!r || weekOnly(r)) return 'once';
-  return excTo(r, date, it.slot) ? 'moved' : '';
-}
-
-/* wo ein Slot einer Serie diese Woche fehlt (verschoben oder entfernt): Zelle → Spot */
-function weekGhosts(monday) {
-  const out = new Map();
-  const dates = calWeekDays(monday);
-  userSeries.forEach(r => {
-    const spot = spotById(r.spotId);
-    if (!spot || spot.retired || weekOnly(r)) return;
-    dates.forEach((date, di) => {
-      if (!seriesOn(r, date, di)) return;
-      daySlots(r, di).forEach(s => { if (excOf(r, date, s) && !cellBlocked(date, s)) out.set(`${di}:${s}`, spot); });
-    });
-  });
-  return out;
-}
-
-/* ---------------------------------------------------------------
-   Calendar 2, Recurring: das Muster ab der gezeigten Woche
-   --------------------------------------------------------------- */
-
-/* ab wann eine Änderung gilt: Montag der gezeigten Woche, in der aktuellen ab heute */
-function patternFrom() {
-  const today = dayStart(new Date());
-  return calWeekStart > today ? dayStart(calWeekStart) : today;
-}
-const fromText = () => (sameDay(patternFrom(), new Date()) ? 'today' : shortDate(patternFrom()));
-
-/* in der Leiste unten statt der Woche */
-function patternLabel() {
-  const d = patternFrom();
-  return sameDay(d, new Date()) ? 'From today' : `From ${MONTH_SHORT[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`;
-}
-
-/* gehört die Serie zum Muster der gezeigten Woche? Läuft (noch) in dieser
-   Woche ab jetzt – Serien nur einer Woche und abgeschlossene Teile nicht */
-function inPattern(r) {
-  if (r.past || weekOnly(r)) return false;
-  const spot = spotById(r.spotId);
-  if (!spot || spot.retired) return false;
-  const last = calWeekDays(calWeekStart)[CAL_DAYS - 1];
-  return r.start <= last && (!r.end || r.end >= patternFrom());
-}
-
-/* die Serie eines Spots im Muster der gezeigten Woche */
-const patternSeriesOf = spotId => userSeries.find(r => r.spotId === spotId && inPattern(r)) || null;
-
-/* das Bearbeitungsfeld als Serie (Entwurf) */
-function draftDef() {
-  const r = repeat;
-  return { id: r.series ? r.series.id : 0, spotId: r.spot.id, days: DAYS.filter(d => r.days.has(d)), slots: [...r.times],
-           weekly: draftWeekly(r), override: r.override, isDraft: true };
-}
-
-/* die Slots des Musters je Wochentag – zuerst Serien mit „Replace taken slots“,
-   dann in ihrer Reihenfolge; ein offenes Bearbeitungsfeld ersetzt seine Serie
-   bzw. kommt dazu (draft), wo es auf eine andere trifft: conflict an ihr */
-function patternItems() {
-  const draft = repeat && repeat.kind === 'series' ? draftDef() : null;
-  let list = userSeries.filter(inPattern);
-  if (draft) list = [...list.filter(r => r.id !== draft.id), draft];
-  const order = [...list.filter(r => r.override), ...list.filter(r => !r.override)];
-  const taken = new Map();
-  const items = [];
-  for (let di = 0; di < CAL_DAYS; di++) {
-    order.forEach(r => {
-      if (!r.days.includes(DAYS[di])) return;
-      daySlots(r, di).forEach(slot => {
-        if (weekdayBlocked(di, slot)) return;
-        const key = `${di}:${slot}`;
-        if (taken.has(key)) { if (r.isDraft) taken.get(key).conflict = true; return; }
-        const p = { seriesId: r.id, spotId: r.spotId, day: di, slot, draft: !!r.isDraft, conflict: false };
-        taken.set(key, p);
-        items.push(p);
-      });
-    });
+  /* Bearbeitungsmodus übersteht den Wochenwechsel; er endet erst, wenn der
+     Slot bzw. die Serie weg ist (Cancel, Undo …). Ziel und Vorschau gleich
+     mit aufbauen, bevor irgendetwas gemessen wird – sonst blenden sie ein. */
+  if (repeat) {
+    if (repeatAlive()) renderRepeat();
+    else closeRepeat();
   }
-  return items;
-}
 
-/* das Raster des Musters: Wochentage ohne Datum, keine Jetzt-Linie, nichts gespielt */
-function patternGridHtml() {
-  const at = new Map(patternItems().map(p => [`${p.day}:${p.slot}`, p]));
-  const drafting = draftEditing();
-  let html = timeColumn();
-  for (let di = 0; di < CAL_DAYS; di++) {
-    html += `<div class="cal-col" data-day="${di}">
-      <div class="cal-col__head">${DAY_NAMES[di].slice(0, 3)}</div>
-      <div class="cal-col__body">`;
-    if (!STORE_HOURS[di]) {
-      html += `<div class="cal-quiet" data-rows="${CAL_SLOTS}" style="height: calc(${CAL_SLOTS} * var(--slot-h) + ${CAL_SLOTS - 1} * var(--slot-gap))">Closed</div></div></div>`;
-      continue;
-    }
-    for (let s = 0; s < CAL_SLOTS; s++) {
-      const p = at.get(`${di}:${s}`);
-      if (p) {
-        const spot = spotById(p.spotId);
-        const r = !p.draft && userSeries.find(x => x.id === p.seriesId);
-        /* offenes Feld: nur seine Slots lassen sich ziehen und wegnehmen */
-        const editable = p.draft ? drafting : !repeat && canEditEntry(r);
-        html += `<div class="cal-slot cal-slot--spot cal-item${entrySpot(spot) ? '' : ' is-empty'}${p.draft ? ' is-target' : ''}${p.conflict ? ' is-conflict' : ''}"${editable ? ' draggable="true"' : ''} tabindex="0" role="button" data-pat="${di}:${s}" data-series="${p.seriesId}" data-spot="${spot.id}" style="${catStyle(spot.category)}">
-            <div class="cal-slot__inner"></div>
-            <span class="cal-item__label">${escapeHtml(entryName(spot))}</span>
-            ${editable ? `<button class="cal-item__x" aria-label="Remove slot" type="button">${icon('x')}</button>` : ''}
-          </div>`;
-        continue;
-      }
-      if (isQuiet(di, slotTime(s))) {
-        let n = 1;
-        while (s + n < CAL_SLOTS && isQuiet(di, slotTime(s + n))) n++;
-        html += `<div class="cal-quiet" data-rows="${n}" style="height: calc(${n} * var(--slot-h) + ${n - 1} * var(--slot-gap))">Quiet Hour</div>`;
-        s += n - 1;
-        continue;
-      }
-      html += `<div class="cal-slot cal-cell" data-day="${di}" data-slot="${s}"><div class="cal-slot__inner"></div></div>`;
-    }
-    html += '</div></div>';
-  }
-  return html;
-}
+  renderTray();
+  renderNowLine();
+  syncHeadHeight();
 
-/* Uhrzeiten einer Serie je Wochentag (Map Tag → Slots) */
-const patternSets = r => new Map(r.days.map(d => [d, daySlots(r, DAYS.indexOf(d))]));
-
-/* neues Muster für eine Serie ab der gezeigten Woche – bleibt nichts, endet sie dort */
-function setPattern(r, sets) {
-  const def = scheduleOf(sets);
-  if (!def.days.length) { endSeries(r.id, patternFrom()); return { skipped: 0 }; }
-  return updateSeries(r.id, { ...def, end: r.end, override: false }, patternFrom());
-}
-
-const withSlot = (list, s) => [...new Set([...(list || []), s])].sort((a, b) => a - b);
-const onDays = (day, slot) => `on ${DAY_NAMES[day]}s at ${slotTime(slot)}`;
-
-/* Slot im Muster verschieben bzw. mit Option kopieren – jede Woche ab hier */
-function patternMove({ seriesId, day, slot }, d2, q, copy) {
-  const r = userSeries.find(x => x.id === seriesId);
-  if (!r || (day === d2 && slot === q)) return;
-  const sets = patternSets(r);
-  if (!copy) sets.set(DAYS[day], (sets.get(DAYS[day]) || []).filter(s => s !== slot));
-  sets.set(DAYS[d2], withSlot(sets.get(DAYS[d2]), q));
-  recordUndo();
-  const { skipped } = setPattern(r, sets);
-  renderCalendar();
-  const name = entryName(spotById(r.spotId));
-  showToast('success', copy
-    ? `“${name}” now also runs ${onDays(d2, q)}, from ${fromText()}.${skippedNote(skipped)}`
-    : `“${name}” runs ${onDays(d2, q)} instead of ${onDays(day, slot).slice(3)}, from ${fromText()}.${skippedNote(skipped)}`);
-}
-
-/* Spot aus der Liste ins Muster: hat er dort schon eine Serie, kommt die
-   Uhrzeit dazu – sonst eine neue Serie ab hier im Bearbeitungsfeld (Done legt sie an) */
-function patternDrop(spotId, day, slot) {
-  const spot = spotById(spotId);
-  if (!spot) return;
-  const r = patternSeriesOf(spotId);
-  if (!r) {
-    openSeries(spot, null);
-    repeat.days = new Set([DAYS[day]]);
-    repeat.times = [slot];
-    renderRepeat();
-    return;
-  }
-  const sets = patternSets(r);
-  sets.set(DAYS[day], withSlot(sets.get(DAYS[day]), slot));
-  recordUndo();
-  const { skipped } = setPattern(r, sets);
-  renderCalendar();
-  showToast('success', `“${entryName(spot)}” now also runs ${onDays(day, slot)}, from ${fromText()}.${skippedNote(skipped)}`);
-}
-
-/* ✕ bzw. in die Liste gezogen: an dem Wochentag zu der Uhrzeit nicht mehr (every)
-   oder der Spot ganz raus ab hier (from) */
-function patternRemove({ seriesId, spotId, day, slot }, scope) {
-  const spot = spotById(spotId);
-  const r = userSeries.find(x => x.id === seriesId);
-  if (!spot || !r) return;
-  recordUndo();
-  const name = entryName(spot);
-  const when = fromText();
-  if (scope === 'every') {
-    const sets = patternSets(r);
-    sets.set(DAYS[day], (sets.get(DAYS[day]) || []).filter(s => s !== slot));
-    setPattern(r, sets);
-    renderCalendar();
-    toastWithUndo(`“${name}” no longer runs ${onDays(day, slot)}, from ${when}.`);
-    return;
-  }
-  const cut = patternFrom();
-  removeSpotSlots(spotId, 'from', mondayOf(cut), dayIdx(cut), sameDay(cut, new Date()) ? playedSlots(cut) : 0);
-  renderCalendar();
-  toastWithUndo(`“${name}” removed from ${when} on.`);
+  closeSlotMenu();
 }
 
 /* Tageszeile und Liste docken direkt unter der (sticky) Kopfzeile an. Sticky-
@@ -537,9 +275,7 @@ calTrayList.addEventListener('click', e => {
   const spot = item && spotById(+item.dataset.spot);
   if (!spot) return;
   if (e.target.closest('.cal-tray__x')) { e.stopPropagation(); askRemoveSchedule(spot); return; }
-  /* Calendar 2: eine Schedule ist ihr Muster – in Recurring bearbeiten */
-  if (inWeek2()) setCalMode('recurring');
-  const series = inRecurring() ? patternSeriesOf(spot.id) : spotSeries(spot.id)[0] || null;
+  const series = spotSeries(spot.id)[0] || null;
   if (!series && !canPlaceSpot(spot)) return;
   setLit(null);
   openSeries(spot, series);
@@ -674,7 +410,7 @@ let calDrag = null;                    /* { from: 'grid', id, spotId, el } | { f
 /* Slot aus dem Raster (auch im Bearbeitungsmodus einer Serie): mit Option
    (Alt) kopieren, sonst verschieben – Option darf auch erst während des
    Ziehens gedrückt werden */
-const isCopy = e => calDrag && (calDrag.from === 'grid' || calDrag.from === 'draft' || calDrag.from === 'pattern') && e.altKey;
+const isCopy = e => calDrag && (calDrag.from === 'grid' || calDrag.from === 'draft') && e.altKey;
 
 const dropCell = e => {
   const cell = e.target.closest('.cal-cell');
@@ -707,18 +443,6 @@ function setDragImage(e, el, spot) {
 }
 
 calendarView.addEventListener('dragstart', e => {
-  /* Calendar 2, Recurring: ein Slot des Musters (bei offenem Feld: einer seiner Slots) */
-  const pat = inRecurring() && e.target.closest('.cal-grid .cal-item[draggable="true"]');
-  if (pat) {
-    const [day, slot] = pat.dataset.pat.split(':').map(Number);
-    calDrag = { from: 'pattern', seriesId: +pat.dataset.series, spotId: +pat.dataset.spot, day, slot, el: pat, draft: pat.classList.contains('is-target') };
-    e.dataTransfer.effectAllowed = 'copyMove';
-    e.dataTransfer.setData('text/plain', '');
-    setDragImage(e, pat, spotById(calDrag.spotId));
-    setLit(null);
-    if (!e.altKey) requestAnimationFrame(() => pat.classList.add('is-dragging'));
-    return;
-  }
   /* Bearbeitungsmodus einer Serie: ihre Slots verschieben bzw. mit Option
      kopieren = wöchentliche Ausnahme im Entwurf */
   const pos = draftEditing() && draftPos(e.target);
@@ -755,7 +479,7 @@ calendarView.addEventListener('dragstart', e => {
 /* Rahmen um die Kategorie-Gruppen erst, wenn ein Spot aus der Liste über dem
    Ready-Feld gezogen wird – beim Ziehen in den Kalender bleiben sie weg */
 calendarView.addEventListener('dragover', e => {
-  if (!calDrag || calDrag.from === 'grid' || calDrag.from === 'draft' || calDrag.from === 'pattern') return;
+  if (!calDrag || calDrag.from === 'grid' || calDrag.from === 'draft') return;
   const inTray = !!e.target.closest('.cal-tray');
   calTray.classList.toggle('is-sorting', inTray);
   calTray.classList.toggle('is-sorting-new', inTray && dragIsNew());
@@ -771,18 +495,6 @@ calendarView.addEventListener('dragend', endDrag);
 
 /* freie Zellen nehmen Slots an */
 calGrid.addEventListener('dragover', e => {
-  /* Recurring: freie Zellen des Musters – bei offenem Feld nur für seine Slots */
-  if (inRecurring()) {
-    if (!calDrag || dragIsNew() || (repeat && calDrag.from !== 'pattern')) return;
-    if (calDrag.from === 'pattern') calDrag.el.classList.toggle('is-dragging', !e.altKey);
-    const cell = e.target.closest('.cal-cell');
-    clearDropMarks();
-    if (!cell) return;
-    e.preventDefault();
-    e.dataTransfer.dropEffect = calDrag.from === 'palette' || isCopy(e) ? 'copy' : 'move';
-    cell.classList.add('is-drop');
-    return;
-  }
   if (calDrag && calDrag.from === 'draft') {
     calDrag.el.classList.toggle('is-dragging', !e.altKey);
     const to = draftDrop(e);
@@ -803,24 +515,6 @@ calGrid.addEventListener('dragover', e => {
 });
 
 calGrid.addEventListener('drop', e => {
-  if (inRecurring()) {
-    const cell = e.target.closest('.cal-cell');
-    if (!calDrag || dragIsNew() || !cell) return;
-    e.preventDefault();
-    const drag = calDrag;
-    const copy = isCopy(e);
-    const day = +cell.dataset.day;
-    const slot = +cell.dataset.slot;
-    endDrag();
-    /* offenes Feld: Entwurf wie im Calendar – gilt mit Done */
-    if (drag.from === 'pattern' && drag.draft) {
-      if (copy) draftAdd(repeat, DAYS[day], slot);
-      else draftMove(repeat, DAYS[drag.day], drag.slot, DAYS[day], slot);
-      renderRepeat();
-    } else if (drag.from === 'pattern') patternMove(drag, day, slot, copy);
-    else if (drag.from === 'palette') patternDrop(drag.spotId, day, slot);
-    return;
-  }
   if (calDrag && calDrag.from === 'draft') {
     const to = draftDrop(e);
     if (to) {
@@ -856,9 +550,7 @@ calGrid.addEventListener('drop', e => {
   const merged = mergeSingles(calWeekStart, spotId);
   calDrag = null;
   renderCalendar();
-  /* Calendar 2, Week: das Feld für diese Woche (Tage, Uhrzeiten) */
-  if (placed && inWeek2()) openRepeat(placed);
-  else if (placed && merged) {
+  if (placed && merged) {
     /* gleich als Serie bearbeiten – Cancel nimmt das Ablegen zurück */
     openSeries(spotById(spotId), merged);
     repeat.dropped = true;
@@ -879,8 +571,8 @@ const targetGroup = e => {
 };
 
 calTray.addEventListener('dragover', e => {
-  if (!calDrag || calDrag.from === 'draft' || (calDrag.from === 'pattern' && calDrag.draft)) return;
-  if (calDrag.from === 'grid' || calDrag.from === 'pattern') {
+  if (!calDrag || calDrag.from === 'draft') return;
+  if (calDrag.from === 'grid') {
     e.preventDefault();
     e.dataTransfer.dropEffect = 'move';
     calTray.classList.add('is-drop');
@@ -899,15 +591,8 @@ calTray.addEventListener('dragleave', e => {
 });
 
 calTray.addEventListener('drop', e => {
-  if (!calDrag || (calDrag.from === 'pattern' && calDrag.draft)) return;
+  if (!calDrag) return;
   e.preventDefault();
-  /* Recurring: aus dem Muster in die Liste – an dem Wochentag zu der Uhrzeit nicht mehr */
-  if (calDrag.from === 'pattern') {
-    const drag = calDrag;
-    endDrag();
-    patternRemove(drag, 'every');
-    return;
-  }
   let removed = null;
   if (calDrag.from === 'grid') {
     removed = weekItems(calWeekStart).find(i => i.id === calDrag.id) || null;
@@ -972,28 +657,22 @@ function openSlotMenu(x, focus = false) {
   const date = calWeekDays(calWeekStart)[it.day];
   const sr = it.seriesId && userSeries.find(o => o.id === it.seriesId);
   const home = sr && !sr.past && canEditEntry(sr) && !excTo(sr, date, it.slot) && daySlots(sr, it.day).includes(it.slot);
-  /* Calendar 2, Week: nur diese Woche – für immer bzw. ab hier gibt es in Recurring */
-  const week = inWeek2();
-  showSlotMenu(x, [
+  slotMenu.innerHTML = [
     ['slot', 'This slot'],
-    !week && home && seriesWithout(sr, it.day, it.slot) && ['always', 'Always this slot'],
+    home && seriesWithout(sr, it.day, it.slot) && ['always', 'Always this slot'],
     ['day', `All on ${shortDate(date)}`],
     ['week', 'All this week'],
-    !week && ['from', 'All from here on'],
-  ], focus);
-}
-
-/* Menü unter dem ✕, rechtsbündig; unten zu wenig Platz → darüber.
-   Per Tastatur geöffnet: Fokus gleich auf den ersten Eintrag */
-function showSlotMenu(x, entries, focus = false) {
-  slotMenu.innerHTML = entries.filter(Boolean).map(([v, label]) => `<button class="context-menu__item" role="menuitem" data-remove="${v}" type="button">${label}</button>`).join('');
+    ['from', 'All from here on'],
+  ].filter(Boolean).map(([v, label]) => `<button class="context-menu__item" role="menuitem" data-remove="${v}" type="button">${label}</button>`).join('');
   slotMenu.hidden = false;
   x.closest('.cal-item').classList.add('is-menu');
+  /* unter dem ✕, rechtsbündig; unten zu wenig Platz → darüber */
   const r = x.getBoundingClientRect();
   const h = slotMenu.offsetHeight;
   const top = r.bottom + 4 + h > window.innerHeight - 8 ? r.top - 4 - h : r.bottom + 4;
   slotMenu.style.top = `${Math.round(top)}px`;
   slotMenu.style.left = `${Math.round(r.right - slotMenu.offsetWidth)}px`;
+  /* per Tastatur geöffnet: Fokus gleich auf den ersten Eintrag */
   if (focus) slotMenu.querySelector('button').focus();
 }
 
@@ -1008,40 +687,7 @@ slotMenu.addEventListener('keydown', e => {
   if (e.key === 'ArrowUp') items[(i - 1 + items.length) % items.length].focus();
 });
 
-/* Recurring: ✕ an einem Slot des Musters – an dem Wochentag zu der Uhrzeit
-   nicht mehr, oder der Spot ganz raus ab hier */
-function openPatternMenu(x, el, focus = false) {
-  const [day, slot] = el.dataset.pat.split(':').map(Number);
-  if (!slotMenu.hidden && slotMenuItem && slotMenuItem.pat === el.dataset.pat) { closeSlotMenu(); return; }
-  closeAllMenus();
-  closeSlotMenu();
-  slotMenuItem = { pat: el.dataset.pat, seriesId: +el.dataset.series, spotId: +el.dataset.spot, day, slot };
-  showSlotMenu(x, [
-    ['every', `Every ${DAY_NAMES[day]} at ${slotTime(slot)}`],
-    ['from', 'All from here on'],
-  ], focus);
-}
-
-/* Recurring: Klick ins Muster – ✕ (bei offenem Feld: Entwurf), sonst die Serie bearbeiten */
-function patternClick(e) {
-  const el = e.target.closest('.cal-item[data-pat]');
-  if (!el) return;
-  const x = e.target.closest('.cal-item__x');
-  if (x && draftEditing() && el.classList.contains('is-target')) {
-    e.stopPropagation();
-    const [day, slot] = el.dataset.pat.split(':').map(Number);
-    draftRemove(repeat, DAYS[day], slot);
-    renderRepeat();
-    return;
-  }
-  if (x) { e.stopPropagation(); openPatternMenu(x, el, e.detail === 0); return; }
-  if (calendarView.classList.contains('is-editing') && !(repeat && repeat.readonly)) return;
-  const r = userSeries.find(s => s.id === +el.dataset.series);
-  if (r) openSeries(spotById(r.spotId), r);
-}
-
 calGrid.addEventListener('click', e => {
-  if (inRecurring()) { patternClick(e); return; }
   const x = e.target.closest('.cal-item__x');
   /* Bearbeitungsmodus einer Serie: ✕ nimmt die Uhrzeit an diesem Wochentag raus – jede Woche (Entwurf);
      ein einmalig verschobener Slot fällt nur an seinem Tag aus */
@@ -1067,8 +713,7 @@ calGrid.addEventListener('click', e => {
   const it = weekItems(calWeekStart).find(i => i.id === +el.dataset.id);
   if (!it) return;
   const series = it.seriesId && userSeries.find(r => r.id === it.seriesId);
-  /* Calendar 2, Week: der Spot in dieser Woche – seine Serie gibt es in Recurring */
-  if (series && !inWeek2()) openSeries(spotById(it.spotId), series);
+  if (series) openSeries(spotById(it.spotId), series);
   else openRepeat(it, 'single');
 });
 
@@ -1076,12 +721,6 @@ slotMenu.addEventListener('click', e => {
   const btn = e.target.closest('[data-remove]');
   if (!btn || !slotMenuItem) return;
   e.stopPropagation();
-  if (slotMenuItem.pat) {
-    const item = slotMenuItem;
-    closeSlotMenu();
-    patternRemove(item, btn.dataset.remove);
-    return;
-  }
   const { id, spotId, day, slot, seriesId } = slotMenuItem;
   const spot = spotById(spotId);
   const scope = btn.dataset.remove;
@@ -1383,9 +1022,6 @@ function repeatSlots(r) {
 
 const isWeekly = r => r.kind === 'series' || r.mode === 'weekly';
 
-/* Tage eines einzelnen Slots im Feld: sein Tag – Calendar 2 (Week): die gewählten Tage dieser Woche */
-const panelDays = r => (inWeek2() ? [...Array(CAL_DAYS).keys()].filter(i => r.days.has(DAYS[i])) : [r.item.day]);
-
 /* wöchentliche Ausnahmen des Entwurfs, die gerade wirken (Tag und Uhrzeit der Serie gewählt) */
 const draftWeekly = r => (r.kind === 'series' ? cleanWeekly(r.weekly, DAYS.filter(d => r.days.has(d)), r.times) : []);
 
@@ -1422,8 +1058,6 @@ function closeRepeat() {
   calTray.classList.remove('is-editing');
   calTray.removeAttribute('style');
   calendarView.classList.remove('is-editing', 'is-draft');
-  /* Recurring: das Muster ohne den Entwurf */
-  if (inRecurring() && !calendarView.hidden) calGrid.innerHTML = patternGridHtml();
 }
 
 function enterEditing(spot) {
@@ -1464,8 +1098,7 @@ function openSeries(spot, series = null) {
   closeRepeat();
   repeat = {
     kind: 'series', item: null, week: new Date(calWeekStart), spot, series,
-    /* neu in Recurring: ab der gezeigten Woche */
-    start: series ? series.start : inRecurring() ? new Date(calWeekStart) : mondayOf(new Date()),
+    start: series ? series.start : mondayOf(new Date()),
     days: new Set(series ? series.days : []), end: series && series.end ? fmtDate(series.end) : null,
     times: series ? [...series.slots].sort((a, b) => a - b) : [], override: false,
     weekly: series ? (series.weekly || []).map(w => ({ ...w })) : [],
@@ -1557,11 +1190,6 @@ function byDay(days, slots, weekly) {
   return slotsByDay(days, slots, weekly).every(([, list]) => list.every(s => !seen.has(s) && seen.add(s)));
 }
 const perDayTimes = r => r.kind === 'series' && byDay(ruleDays(r), r.times, draftWeekly(r));
-
-/* wann eine Serie läuft, kurz: „Mo–Sa at 10:30, 12:30“ bzw. je Tag „Fr 13:30 · Sa 10:30“ */
-const whenLabel = (days, slots, weekly) => (byDay(days, slots, weekly)
-  ? slotsByDay(days, slots, weekly).map(([d, list]) => `${d} ${list.map(slotTime).join(', ')}`).join(' · ')
-  : `${daysLabel(days)} ${timesLabel(slots)}`);
 
 /* Entwurf neu ordnen, ohne dass sich etwas ändert: Uhrzeiten der meisten
    Tage, die übrigen als wöchentliche Ausnahmen (wie scheduleOf) */
@@ -1795,10 +1423,7 @@ function renderRepeat() {
   if (series && (perDay || r.wasPerDay)) settleDraft(r);
   r.wasPerDay = perDay;
   const audio = audioOf(r.spot);
-  const conflicts = inRecurring() ? patternItems().filter(p => p.conflict).length : previewCells().conflict.length;
-  /* Calendar 2, Week: der Spot in dieser Woche – Tage nur dieser Woche, kein Weekly */
-  const weekPanel = inWeek2() && !series;
-  const recurring = weekPanel && !r.readonly ? patternSeriesOf(r.spot.id) : null;
+  const conflicts = previewCells().conflict.length;
   stopPanelAudio();
 
   /* Days, Runs until und Times in einem Kasten – je eine Zeile */
@@ -1808,13 +1433,10 @@ function renderRepeat() {
         <button class="field__btn" data-act="end" type="button"><span class="${r.end === '' ? 'is-placeholder' : ''}">${r.end === null ? 'No end' : (r.end || 'Select end date')}</span></button>
         ${r.readonly ? '' : `<button class="field__aux" data-act="end-aux" type="button" aria-label="${r.end === null ? 'Choose an end date' : 'Set to no end'}">${icon(r.end === null ? 'x' : 'infinity')}</button>`}
       </div>`);
-  /* Week-Feld: der Tag des Slots bleibt gewählt, vergangene Tage gehen nicht */
-  const panelDates = weekPanel ? calWeekDays(r.week) : null;
-  const dayOff = i => weekPanel && i !== r.item.day && playedSlots(panelDates[i]) >= CAL_SLOTS;
   /* nur ansehen (Viewer): die Tage als Text, nicht als Knöpfe */
   const dayChips = r.readonly ? `<p class="cal-box__text">${daysLabel(ruleDays(r))}</p>` : `
       <div class="cal-chips cal-chips--days">
-        ${DAYS.slice(0, CAL_DAYS).map((d, i) => `<button class="cal-chip cal-chip--day${r.days.has(d) ? ' is-active' : ''}" data-day="${d}" type="button"${dayOff(i) ? ' disabled' : ''}>${d}</button>`).join('')}
+        ${DAYS.slice(0, CAL_DAYS).map(d => `<button class="cal-chip cal-chip--day${r.days.has(d) ? ' is-active' : ''}" data-day="${d}" type="button">${d}</button>`).join('')}
       </div>`;
   const tchip = (dd, s, x, canX) => `
             <div class="cal-tchip">
@@ -1851,7 +1473,7 @@ function renderRepeat() {
 
     <div class="cal-repeat__body"${r.readonly ? ' inert' : ''}>
     <div class="cal-box">
-      ${series ? `${row('Days', dayChips)}${endField}` : weekPanel ? row('Days', dayChips) : `
+      ${series ? `${row('Days', dayChips)}${endField}` : `
         ${row('Days', r.readonly && !weekly ? `<p class="cal-box__text">${shortDate(r.date)}</p>` : `${r.readonly ? '' : check('weekly', weekly, 'Weekly')}${weekly ? dayChips : ''}`)}
         ${weekly && !joinsSeries(r) ? endField : ''}`}
       ${series ? timesRow : row('Times per day', `
@@ -1861,13 +1483,8 @@ function renderRepeat() {
             <span class="cal-rule__text">Every</span><div class="dropdown cal-plain" data-dd="every"></div>
             <span class="cal-rule__text">until</span><div class="dropdown cal-plain" data-dd="until"></div>
           </div>` : ''}`)}
-      ${recurring ? row('Recurring', `
-        <div class="cal-recur">
-          <span class="cal-recur__when">${escapeHtml(whenLabel(recurring.days, recurring.slots, recurring.weekly || []))}</span>
-          <button class="cal-spot__change" data-act="recurring" type="button">Edit</button>
-        </div>`) : ''}
     </div>
-    ${series && !inRecurring() ? exceptionList(r, perDay) : ''}
+    ${series ? exceptionList(r, perDay) : ''}
 
     ${!r.readonly && (conflicts || r.override) ? `<div class="cal-repeat__replace">${check('override', r.override, 'Replace taken slots')}</div>` : ''}
 
@@ -2082,19 +1699,16 @@ function previewCells() {
   }
   const slots = repeatSlots(r);
   if (!isWeekly(r)) {
-    /* nur dieser Tag (Calendar 2, Week: die gewählten Tage dieser Woche):
-       weitere Uhrzeiten (Repeat) – in der Stillen Stunde spielt nichts */
+    /* nur dieser Tag: weitere Uhrzeiten (Repeat) – in der Stillen Stunde spielt nichts */
     if (!own) return out;
     out.keep.push(r.item.id);
-    panelDays(r).forEach(di => {
-      const date = dates[di];
-      slots.forEach(slot => {
-        if ((di === r.item.day && slot === r.item.slot) || slot < playedSlots(date) || cellBlocked(date, slot)) return;
-        const at = items.find(i => i.day === di && i.slot === slot);
-        if (!at) out.place.push({ day: di, slot });
-        else if (at.spotId === r.spot.id) out.keep.push(at.id);
-        else out.conflict.push(at.id);
-      });
+    const date = dates[r.item.day];
+    slots.forEach(slot => {
+      if (slot === r.item.slot || slot < playedSlots(date) || cellBlocked(date, slot)) return;
+      const at = items.find(i => i.day === r.item.day && i.slot === slot);
+      if (!at) out.place.push({ day: r.item.day, slot });
+      else if (at.spotId === r.spot.id) out.keep.push(at.id);
+      else out.conflict.push(at.id);
     });
     return out;
   }
@@ -2129,12 +1743,6 @@ function clearPreview() {
 }
 
 function paintPreview() {
-  /* Recurring: das Muster mit dem Entwurf neu zeichnen */
-  if (inRecurring()) {
-    calendarView.classList.toggle('is-draft', draftEditing());
-    calGrid.innerHTML = patternGridHtml();
-    return;
-  }
   clearPreview();
   const r = repeat;
   calendarView.classList.toggle('is-draft', draftEditing());
@@ -2194,16 +1802,11 @@ calTraySettings.addEventListener('click', e => {
   else if (check && check.dataset.check === 'repeat') r.perDay = r.perDay === 'repeat' ? 'once' : 'repeat';
   else if (check && check.dataset.check === 'override') r.override = !r.override;
   else if (check && check.dataset.check === 'allstores') r.allStores = !r.allStores;
-  else if (day) {
-    /* Calendar 2, Week: der Tag des Slots bleibt */
-    if (r.kind !== 'series' && inWeek2() && day.dataset.day === DAYS[r.item.day]) return;
-    r.days.has(day.dataset.day) ? r.days.delete(day.dataset.day) : r.days.add(day.dataset.day);
-  }
+  else if (day) r.days.has(day.dataset.day) ? r.days.delete(day.dataset.day) : r.days.add(day.dataset.day);
   else if (time) r.times = r.times.filter(s => s !== +time.dataset.timeX);
   else if (act && act.dataset.act === 'end') {
     e.stopPropagation();
-    /* Recurring: frühestens ab der gezeigten Woche */
-    const today = inRecurring() ? patternFrom() : dayStart(new Date());
+    const today = dayStart(new Date());
     openDatepicker(act.closest('.field--date'), {
       value: r.end || fmtDate(r.kind === 'series' ? today : r.date),
       min: r.kind === 'series' ? today : dayStart(r.date),
@@ -2216,13 +1819,6 @@ calTraySettings.addEventListener('click', e => {
   /* ✕ nimmt „infinite“ weg (Feld wird leer), ∞ setzt es wieder */
   else if (act && act.dataset.act === 'end-aux') r.end = r.end === null ? '' : null;
   else if (act && act.dataset.act === 'close') { closeRepeat(); return; }
-  else if (act && act.dataset.act === 'recurring') {
-    /* Calendar 2: vom Slot dieser Woche zu seiner Serie in Recurring */
-    const spot = r.spot;
-    setCalMode('recurring');
-    openSeries(spot, patternSeriesOf(spot.id));
-    return;
-  }
   else if (act && act.dataset.act === 'audio') { if (audioSpot) closeLibrary(); else openAudioPicker(r.spot); return; }
   else if (act && act.dataset.act === 'clear') {
     /* Spot raus – die Schedule bleibt mit allen Slots leer stehen */
@@ -2320,13 +1916,13 @@ function applyRepeat() {
       return;
     }
     const def = { days, slots: [...slots], start: r.start, end, override: r.override, weekly };
-    /* Recurring: ab der gezeigten Woche, eine neue Serie für sich */
-    const pattern = inRecurring();
-    let { skipped } = r.series ? updateSeries(r.series.id, def, pattern ? patternFrom() : null) : addSeries({ ...def, spotId: r.spot.id, join: !pattern });
+    let { skipped } = r.series ? updateSeries(r.series.id, def) : addSeries({ ...def, spotId: r.spot.id });
     if (once.length) skipped += applyOnce(s, once);
     const stores = !r.series && isMaster() && r.allStores ? addSeriesToAllStores(r.spot, def) : 0;
-    const when = whenLabel(days, slots, weekly);
-    showToast('success', `“${entryName(r.spot)}” ${r.series ? 'now runs' : 'runs'} every ${when}${pattern ? ` from ${fromText()}` : ''}${end ? ` until ${longDate(end)}` : ''}${stores ? ` in all ${stores + 1} stores` : ''}.${skippedNote(skipped)}`);
+    const when = byDay(days, slots, weekly)
+      ? slotsByDay(days, slots, weekly).map(([d, list]) => `${d} ${list.map(slotTime).join(', ')}`).join(' · ')
+      : `${daysLabel(days)} ${timesLabel(slots)}`;
+    showToast('success', `“${entryName(r.spot)}” ${r.series ? 'now runs' : 'runs'} every ${when}${end ? ` until ${longDate(end)}` : ''}${stores ? ` in all ${stores + 1} stores` : ''}.${skippedNote(skipped)}`);
     closeRepeat();
     renderCalendar();
     return;
@@ -2334,21 +1930,15 @@ function applyRepeat() {
   const time = slotTime(r.item.slot);
   const perDay = slots.length > 1 ? `every ${r.every} min from ${time} to ${slotTime(slots[slots.length - 1])}` : `at ${time}`;
   if (r.mode === 'day') {
-    /* dieser Tag – Calendar 2 (Week): die gewählten Tage dieser Woche */
-    const dayList = panelDays(r);
-    if (slots.length === 1 && dayList.length === 1) { closeRepeat(); return; }
+    if (slots.length === 1) { closeRepeat(); return; }
     recordUndo();
     let skipped = 0;
-    const dates = calWeekDays(r.week);
-    dayList.forEach(di => slots.forEach(slot => {
-      if (di === r.item.day && slot === r.item.slot) return;
-      /* Stille Stunde: dort spielt nichts, die Wiederholung läuft durch; Gespieltes bleibt */
-      if (cellBlocked(dates[di], slot) || slot < playedSlots(dates[di])) return;
-      if (!placeSpot(r.week, r.spot.id, di, slot, r.override) && !spotAt(r.week, di, slot, r.spot.id)) skipped++;
-    }));
+    slots.slice(1).forEach(slot => {
+      if (cellBlocked(r.date, slot)) return;      /* Stille Stunde: dort spielt nichts, die Wiederholung läuft durch */
+      if (!placeSpot(r.week, r.spot.id, r.item.day, slot, r.override) && !spotAt(r.week, r.item.day, slot, r.spot.id)) skipped++;
+    });
     mergeSingles(r.week, r.spot.id);
-    const on = dayList.length > 1 ? `on ${daysLabel(dayList.map(i => DAYS[i]))} this week` : `on ${longDate(r.date)}`;
-    showToast('success', `“${entryName(r.spot)}” runs ${perDay} ${on}.${skippedNote(skipped)}`);
+    showToast('success', `“${entryName(r.spot)}” runs ${perDay} on ${longDate(r.date)}.${skippedNote(skipped)}`);
   } else {
     recordUndo();
     /* der Slot geht in der Serie auf – hat der Spot schon eine, in dieser */
@@ -2427,7 +2017,6 @@ function syncSaveState() {
   calUnsaved.setAttribute('aria-hidden', String(!dirty));
   calUnsaved.querySelectorAll('button').forEach(b => { b.tabIndex = dirty ? 0 : -1; });
   setDraftDot('calendar', anyUnsaved());
-  setDraftDot('calendar2', anyUnsaved());
   calStore.querySelectorAll('.dropdown__option').forEach(o => o.classList.toggle('is-unsaved', storeUnsaved(o.dataset.value)));
 }
 
@@ -2495,11 +2084,7 @@ syncSaveState();
 /* ---- Wochennavigation ---- */
 const calPrev = document.getElementById('cal-prev');
 const calNext = document.getElementById('cal-next');
-calPrev.addEventListener('click', () => {
-  if (calPrev.disabled) return;                  /* Recurring: nicht vor die aktuelle Woche */
-  calWeekStart.setDate(calWeekStart.getDate() - 7);
-  renderCalendar();
-});
+calPrev.addEventListener('click', () => { calWeekStart.setDate(calWeekStart.getDate() - 7); renderCalendar(); });
 calNext.addEventListener('click', () => { calWeekStart.setDate(calWeekStart.getDate() + 7); renderCalendar(); });
 document.getElementById('cal-today').addEventListener('click', () => { calWeekStart = calWeekOf(new Date()); renderCalendar(); scrollToNow(); });
 
@@ -2510,7 +2095,6 @@ calRange.addEventListener('click', e => {
   if (wrap.querySelector('.datepicker')) { closeAllMenus(); return; }
   openDatepicker(wrap, {
     value: fmtDate(calWeekStart),
-    min: inRecurring() ? calWeekOf(new Date()) : null,
     onSelect: d => { calWeekStart = calWeekOf(parseDate(d)); renderCalendar(); },
   });
 });

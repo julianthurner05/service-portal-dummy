@@ -9,8 +9,6 @@ const homeView       = document.querySelector('[data-screen="home"]');
 const accountView    = document.querySelector('[data-screen="account"]');
 const akmView        = document.querySelector('[data-screen="akm"]');
 const channelView    = document.querySelector('[data-screen="channel"]');
-const altView        = document.querySelector('[data-screen="scheduler-alt"]');
-const calAltView     = document.querySelector('[data-screen="calendar-alt"]');
 const historyList    = document.getElementById('history-list');
 const historyEmpty   = document.getElementById('history-empty');
 const toastsEl       = document.getElementById('toasts');
@@ -302,7 +300,7 @@ function createPlayer({ playBtn, slider, timeEl = null, duration = 9, resetOnSto
    SpotTool (Spots erstellen) und Calendar (Spots einplanen) – die
    Creation History rechts gehört nur zum SpotTool. Die aktuelle Unterseite
    steht im Hash (#akm …), so bleibt man beim Neuladen, wo man war */
-const VIEWS = ['home', 'spot-creation', 'calendar', 'calendar2', 'scheduler-alt', 'calendar-alt', 'akm', 'channel', 'account'];
+const VIEWS = ['home', 'spot-creation', 'calendar', 'akm', 'channel', 'account'];
 
 function viewFromUrl() {
   const view = location.hash.slice(1);
@@ -317,7 +315,7 @@ function showView(view) {
   navItems.forEach(n => n.classList.toggle('is-active', n.dataset.view === view));
 
   const isCreation = view === 'spot-creation';
-  const isCalendar = view === 'calendar' || view === 'calendar2';   /* Calendar 2: derselbe Calendar mit Week | Recurring */
+  const isCalendar = view === 'calendar';
   const isHome     = view === 'home';
 
   creationView.hidden = !isCreation;
@@ -325,17 +323,9 @@ function showView(view) {
   accountView.hidden = view !== 'account';
   akmView.hidden = view !== 'akm';
   channelView.hidden = view !== 'channel';
-  altView.hidden = view !== 'scheduler-alt';
-  calAltView.hidden = view !== 'calendar-alt';
   homeView.hidden = !isHome;
-  document.body.classList.toggle('view-alt', view === 'scheduler-alt' || view === 'calendar-alt');
-  /* Scheduler (alt) / Calendar (alt): erst beim ersten Öffnen laden, danach bleiben sie, wie sie sind */
-  [altView, calAltView].forEach(v => {
-    const frame = v.querySelector('iframe');
-    if (!v.hidden && !frame.src) frame.src = frame.dataset.src;
-  });
   document.body.classList.toggle('view-calendar', isCalendar);   /* vor dem Rendern – der Calendar misst den Innenabstand */
-  if (isCalendar) showCalendar(view === 'calendar2');
+  if (isCalendar) showCalendar();
   else if (typeof closeLibrary === 'function') closeLibrary();
   if (isHome) renderHome();
   document.body.classList.toggle('no-history', !isCreation);
