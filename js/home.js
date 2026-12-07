@@ -136,7 +136,7 @@ function renderHome() {
   const now = new Date();
   const cards = [...historyList.querySelectorAll('.card')];
 
-  homeDate.textContent = now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  homeDate.textContent = currentStore.name;      /* über der Begrüßung: der Store */
 
   /* ---- gewählter Store ---- */
   document.getElementById('home-location').textContent = currentStore.name;
@@ -174,9 +174,10 @@ function renderHome() {
       </div>
     </div>${musicTileHtml(musicNow(now))}`;
 
-  /* ---- Up next: am Desktop so viele, wie in die Karte passen (home.css) ---- */
+  /* ---- Up next: höchstens fünf, unten in der Karte – ist sie am Desktop
+          zu niedrig, weniger (home.css) ---- */
   homeNext.innerHTML = upcoming.length
-    ? upcoming.slice(0, 12).map(x => `
+    ? upcoming.slice(0, 5).map(x => `
         <div class="home-next__row">
           <span class="home-next__time">${x.time}</span>
           <span class="home-next__dot" style="background:${catColor(x.at.category)}"></span>

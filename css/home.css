@@ -164,9 +164,6 @@
 
 .home-card__link:hover { color: var(--text-100); }
 
-
-.home-card__title--soft { color: var(--text-40); }
-
 /* Up next */
 .home-next { display: flex; flex-direction: column; }
 
@@ -228,8 +225,10 @@
 
 .home-bar__track {
   width: 100%;
+  max-width: 40px;                 /* auf großen Screens nicht breiter … */
   flex: 1;                         /* wächst mit der Karte */
   min-height: 100px;
+  max-height: 150px;               /* … und nicht höher – das Diagramm sitzt dann unten */
   display: flex;
   align-items: flex-end;
 }
@@ -280,17 +279,17 @@
 
 /* Desktop: das Dashboard füllt den Bereich ganz – unter dem Kontingent
    teilen sich die zwei Kartenreihen die übrige Höhe (auto-Reihen werden
-   gestreckt; passt nicht alles, scrollt die Seite wie bisher). Up next zeigt
-   so viele ganze Zeilen, wie in seine Karte passen (was nicht passt, bricht
-   in eine unsichtbare zweite Spalte um) */
+   gestreckt; passt nicht alles, scrollt die Seite wie bisher). Up next sitzt
+   wie Store unten in der Karte; ist sie zu niedrig für fünf Zeilen, zeigt
+   es weniger, nur ganze (was nicht passt, bricht in eine unsichtbare zweite
+   Spalte um) */
 @media (min-width: 981px) {
   .home-grid { flex: 1; grid-template-rows: min-content auto auto; }
-  .home-next { flex: 1 1 0; min-height: 120px; flex-wrap: wrap; overflow: hidden; }
+  .home-next { flex: 1 1 0; min-height: 120px; flex-wrap: wrap; justify-content: flex-end; overflow: hidden; }
   .home-next__row { width: 100%; }
 }
 
 @media (max-width: 980px) {
   .home-grid,
   .home-stats { grid-template-columns: 1fr; }
-  .home-next__row:nth-child(n+6) { display: none; }
 }
