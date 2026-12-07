@@ -337,8 +337,8 @@ function cbWaehleBranche(b) {
   cbUpdate();
 }
 
-/* Die sechs Regler: je eine Karte mit Feld, den Polen links und rechts darin
-   und fünf Rastmarken dazwischen. Beim Ziehen sind die Stufen etwas magnetisch, beim Loslassen
+/* Die sechs Regler untereinander in einer Karte: je ein Label und das Feld
+   mit den Polen links und rechts darin und fünf Rastmarken dazwischen. Beim Ziehen sind die Stufen etwas magnetisch, beim Loslassen
    setzt sich der Griff auf die nächste; die Tastatur springt von Stufe zu
    Stufe */
 const cbInputs = {};
@@ -375,11 +375,11 @@ const cbStufenText = (r, i) => r.bipolar
 const CB_TASTEN = { ArrowLeft: -1, ArrowDown: -1, PageDown: -1, ArrowRight: 1, ArrowUp: 1, PageUp: 1, Home: -CB_LETZTE, End: CB_LETZTE };
 
 CB_REGLER.forEach(r => {
-  const card = document.createElement('section');
-  card.className = 'cb-card';
+  const regel = document.createElement('div');
+  regel.className = 'cb-regel';
   const raster = Array.from({ length: CB_LETZTE + 1 }, (_, i) => `<span class="cb-pill__rast" style="--x:${i / CB_LETZTE}"></span>`).join('');
-  card.innerHTML = `
-    <h2 class="cb-card__title"><label for="cb-${r.key}">${r.label}</label></h2>
+  regel.innerHTML = `
+    <label class="cb-label" for="cb-${r.key}">${r.label}</label>
     <div class="cb-pill${r.bipolar ? ' cb-pill--bipolar' : ''}">
       <span class="cb-pill__fill"></span>
       ${raster}
@@ -389,7 +389,7 @@ CB_REGLER.forEach(r => {
       <input class="cb-pill__input" id="cb-${r.key}" type="range" min="0" max="100" step="any" value="50">
     </div>`;
 
-  const input = card.querySelector('input');
+  const input = regel.querySelector('input');
   cbInputs[r.key] = input;
   input.addEventListener('input', () => {
     cancelAnimationFrame(cbAnim[r.key]);
@@ -403,7 +403,7 @@ CB_REGLER.forEach(r => {
     e.preventDefault();
     cbFahre(r.key, cbClamp(cbStufeVon(cb[r.key]) + schritt, 0, CB_LETZTE) * CB_RAST);
   });
-  cbReglerEl.appendChild(card);
+  cbReglerEl.appendChild(regel);
 });
 
 /* Die Bahn endet vor der Schrift: der breiteste Pol aller Regler gibt als
@@ -466,16 +466,12 @@ function cbUpdate() {
   const charakter = cbCharakter();
   const bpm = cbBpm(stufe);
 
-  /* Regler: Füllung und Griff aus dem Zustand (--p 0 … 1); der Pol, zu dem
-     die Stufe neigt, leuchtet */
+  /* Regler: Füllung und Griff aus dem Zustand (--p 0 … 1) */
   CB_REGLER.forEach(r => {
     const input = cbInputs[r.key], pill = input.parentElement, st = cbStufeVon(cb[r.key]);
     pill.style.setProperty('--p', cb[r.key] / 100);
     pill.dataset.seite = Math.abs(cb[r.key] - 50) < 0.5 ? 'mitte' : cb[r.key] < 50 ? 'links' : 'rechts';
     input.setAttribute('aria-valuetext', cbStufenText(r, st));
-    const [links, rechts] = pill.querySelectorAll('.cb-pill__pol');
-    links.classList.toggle('is-on', st < CB_LETZTE / 2);
-    rechts.classList.toggle('is-on', st > CB_LETZTE / 2);
   });
 
   /* Name und Herkunft (für Channel und Steckbrief); ohne eigenen Namen

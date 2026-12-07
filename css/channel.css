@@ -1,8 +1,8 @@
 /* ================================================================
    CHANNEL BUILDER – Music Service
-   links bearbeiten (Ort, darunter die sechs Regler untereinander auf
-   einem leichten Feld wie im Dashboard), rechts der Channel als Ergebnis
-   ebenfalls auf so einem Feld
+   links bearbeiten (Ort, darunter eine Karte mit den sechs Reglern
+   untereinander), rechts der Channel als Ergebnis auf einem leichten
+   Feld wie im Dashboard
    ================================================================ */
 .cb-view {
   /* Regler: ein flaches Feld (--hoehe), der Griff ein Quadrat mit kleinem
@@ -25,14 +25,14 @@
   align-items: start;
 }
 
-/* links: Ort und das Feld mit den Reglern untereinander */
+/* links: Ort und die Regler-Karte untereinander, ohne Feld drumherum */
 .cb-edit {
   display: flex;
   flex-direction: column;
   gap: 12px;
 }
 
-/* Feld wie .home-col im Dashboard (um die Regler und um den Channel) –
+/* rechts: Feld wie .home-col im Dashboard –
    leichte Fläche mit 8 px Rand, die Karten darauf heben sich etwas heller
    ab; das Feld ist um seinen Innenabstand runder */
 .cb-feld {
@@ -54,10 +54,14 @@
 /* links etwas mehr Luft in den Karten */
 .cb-edit .cb-card { padding: 28px; }
 
-/* Die sechs Regler: jeder in seiner Karte, untereinander in voller Breite
-   auf einem gemeinsamen Feld (.cb-feld). Abstand innen in der Klappe,
-   damit er mitklappt */
-.cb-regler { margin-top: 12px; }
+/* Die sechs Regler untereinander in voller Breite in einer Karte, je ein
+   Label über dem Feld. Abstand innen in der Klappe, damit er mitklappt */
+.cb-regler {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  margin-top: 12px;
+}
 
 /* Titel wie in den Dashboard-Karten: schlicht, ohne Nummer */
 .cb-card__title {
@@ -188,8 +192,7 @@
   pointer-events: none;
 }
 
-/* die beiden Pole im Feld, links und rechts; der Pol, zu dem der Regler
-   neigt, leuchtet */
+/* die beiden Pole im Feld, links und rechts, immer leise */
 .cb-pill__pol {
   position: absolute;
   top: 50%;
@@ -200,11 +203,9 @@
   white-space: nowrap;
   color: var(--text-40);
   pointer-events: none;
-  transition: color var(--transition);
 }
 
 .cb-pill__pol--rechts { left: auto; right: 14px; }
-.cb-pill__pol.is-on { color: var(--text-100); }
 
 /* unsichtbarer Input über der Bahn; sein Griff ist so breit wie Quadrat und
    Polster (2 × --inset), damit Zeiger und Quadrat exakt übereinstimmen */
