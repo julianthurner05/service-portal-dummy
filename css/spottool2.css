@@ -155,9 +155,12 @@ body.spottool-2 .composer__max { display: inline; }
 body.spottool-2 #composer-duration strong { color: var(--text-100); }
 
 /* Create Spot steht für sich unter der Fläche, im Blau der Fläche mit
-   weißer Schrift und ohne Icon; beim Darüberfahren eine Stufe heller,
-   ohne Schein */
+   weißer Schrift und ohne Icon; rundum gleich viel Platz um die Schrift:
+   seitlich so viel wie über und unter den Großbuchstaben (das C und das
+   t stehen gut ½ px in ihrer Breite). Beim Darüberfahren eine Stufe
+   heller, ohne Schein */
 body.spottool-2 #create-btn {
+  padding-inline: calc((46px - 1cap) / 2 - 0.5px);
   background: var(--st2-surface);
   color: var(--text-100);
 }
