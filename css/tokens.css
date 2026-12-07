@@ -176,5 +176,6 @@
 
   .switch, .switch__knob, .nav-item__dot, .slider__thumb, .dropdown__dot, .cal-tray__dot,
   .cb-dot, .home-music__dot, .home-next__dot,
-  .home-music__progress, .home-course__now { corner-shape: round; }
+  .home-music__progress, .home-course__now,
+  .cb-pill__thumb, .cb-pill__fill { corner-shape: round; }
 }

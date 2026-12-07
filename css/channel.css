@@ -5,8 +5,8 @@
    Feld wie im Dashboard
    ================================================================ */
 .cb-view {
-  /* Regler: ein flaches Feld (--hoehe), der Griff ein Quadrat mit kleinem
-     Rand rundum (wie Feld in Feld im Dashboard). --inset ist der Weg vom
+  /* Regler: ein flaches Feld (--hoehe), der Griff ein Kreis; die Füllung
+     umschließt ihn mit kleinem Rand (--polster). --inset ist der Weg vom
      Ende der Bahn bis zur Mitte des Griffs */
   --hoehe: 40px;
   --griff: 32px;
@@ -128,8 +128,8 @@
 
 /* ---- Pill-Regler im Stil der Website: die ganze Zeile ist das Feld, die
         beiden Pole stehen links und rechts darin, dazwischen die Bahn mit
-        fünf Rastmarken. Der Griff ist ein weißes Quadrat mit kleinem Rand
-        (--griff, --polster in .cb-view). Beim Hover ändert sich nichts.
+        fünf Rastmarken. Der Griff ist ein weißer Kreis (--griff, --polster
+        in .cb-view). Beim Hover ändert sich nichts.
         Darüber liegt ein unsichtbarer Range-Input für Maus, Touch und
         Tastatur. --p (0 … 1) setzt channel.js. --rand ist der Weg vom
         Feldrand bis zur Bahn: die Bahn endet 12 px vor der Schrift, --pol-w
@@ -146,26 +146,28 @@
   overflow: hidden;
 }
 
-/* gewählter Teil: ein Verlauf vom Anfang der Bahn (bei Gegensatzpaaren von
-   der Mitte) bis über den Griff hinaus, fast weiß am Griff und um ihn herum
-   mit dem Polster als Rand – der Regler zeigt eine Tendenz */
+/* gewählter Teil: vom Anfang der Bahn bis über den Griff hinaus, um ihn
+   herum mit dem Polster als Rand, die Enden rund wie der Griff. Energie
+   füllt sich gleichmäßig wie ein Balken */
 .cb-pill__fill {
   position: absolute;
   top: 0;
   bottom: 0;
   left: var(--rand);
   width: calc(var(--bahn) * var(--p) + 2 * var(--inset));
-  border-radius: var(--radius-md);
-  background: linear-gradient(to right, rgba(var(--fg), 0), rgba(var(--fg), 0.4));
+  border-radius: calc(var(--hoehe) / 2);
+  background: var(--white-25);
   pointer-events: none;
 }
 
-/* Gegensatzpaare: von der Mitte bis zur äußeren Kante um den Griff; links
-   der Mitte läuft der Verlauf andersherum, in der Mitte gibt es keinen
-   (data-seite: channel.js) */
+/* Gegensatzpaare: von der Mitte bis zur äußeren Kante um den Griff, als
+   Verlauf, der zum Griff hin fast weiß wird – der Regler zeigt eine
+   Tendenz. Links der Mitte läuft der Verlauf andersherum, in der Mitte
+   gibt es keinen (data-seite: channel.js) */
 .cb-pill--bipolar .cb-pill__fill {
   left: calc(var(--rand) + var(--inset) + var(--bahn) * 0.5);
   width: calc(var(--bahn) * (var(--p) - 0.5) + var(--inset));
+  background: linear-gradient(to right, rgba(var(--fg), 0), rgba(var(--fg), 0.4));
 }
 
 .cb-pill--bipolar[data-seite="links"] .cb-pill__fill {
@@ -176,8 +178,7 @@
 
 .cb-pill--bipolar[data-seite="mitte"] .cb-pill__fill { display: none; }
 
-/* Griff: ein weißes Quadrat, um sein Polster kleiner und weniger rund als
-   das Feld */
+/* Griff: ein weißer Kreis */
 .cb-pill__thumb {
   position: absolute;
   top: 50%;
@@ -185,7 +186,7 @@
   width: var(--griff);
   height: var(--griff);
   margin: calc(var(--griff) / -2) 0 0 calc(var(--griff) / -2);
-  border-radius: calc(var(--radius-md) - var(--polster));
+  border-radius: 50%;
   background: var(--text-100);
   pointer-events: none;
 }
@@ -218,8 +219,8 @@
 
 .cb-pill__pol--rechts { left: auto; right: 14px; }
 
-/* unsichtbarer Input über der Bahn; sein Griff ist so breit wie Quadrat und
-   Polster (2 × --inset), damit Zeiger und Quadrat exakt übereinstimmen */
+/* unsichtbarer Input über der Bahn; sein Griff ist so breit wie Kreis und
+   Polster (2 × --inset), damit Zeiger und Kreis exakt übereinstimmen */
 .cb-pill__input {
   position: absolute;
   top: 0;
