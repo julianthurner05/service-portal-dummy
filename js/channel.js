@@ -541,6 +541,24 @@ cbSaveBtn.addEventListener('click', () => {
   showToast('success', 'Channel gespeichert.');
 });
 
+/* je Regler die Stufe 0 … 4 aus einem gespeicherten Stand (auch fürs Dashboard);
+   ältere Stände hatten andere Regler (0 … 100), so gut es geht übernommen */
+function cbStufenAus(s) {
+  const alt = v => (typeof v === 'number' ? v / CB_RAST : undefined);
+  const stufen = s.regler || {
+    energie:    s.energie,
+    beat:       alt(s.dance),
+    stimmung:   alt(s.valenz ?? s.stimmung),
+    klangbild:  alt(s.spektren?.[0]),                                          // organic ↔ polished
+    zielgruppe: alt(s.spektren?.[3] ?? s.modern),                              // vintage ↔ futuristic
+    anmutung:   alt(typeof s.spektren?.[2] === 'number' ? 100 - s.spektren[2] : undefined),   // playful ↔ elegant, umgedreht
+  };
+  return Object.fromEntries(CB_REGLER.map(r => {
+    const st = Number.isFinite(stufen[r.key]) ? Math.round(stufen[r.key]) : CB_LETZTE / 2;
+    return [r.key, cbClamp(st, 0, CB_LETZTE)];
+  }));
+}
+
 /* gespeicherten Channel beim Laden wieder einstellen */
 function cbLade() {
   let s = null;
@@ -552,19 +570,9 @@ function cbLade() {
   if (t) { cb.teil = t; cbMarkiere(cbTeileEl, t.value); }
   if ((b.flaechen || []).includes(s.flaeche)) { cb.flaeche = s.flaeche; cbMarkiere(cbFlaechenEl, s.flaeche); }
   cb.name = typeof s.name === 'string' ? s.name.slice(0, 40) : '';
-  /* ältere Stände hatten andere Regler (0 … 100), so gut es geht übernommen */
-  const alt = v => (typeof v === 'number' ? v / CB_RAST : undefined);
-  const stufen = s.regler || {
-    energie:    s.energie,
-    beat:       alt(s.dance),
-    stimmung:   alt(s.valenz ?? s.stimmung),
-    klangbild:  alt(s.spektren?.[0]),                                          // organic ↔ polished
-    zielgruppe: alt(s.spektren?.[3] ?? s.modern),                              // vintage ↔ futuristic
-    anmutung:   alt(typeof s.spektren?.[2] === 'number' ? 100 - s.spektren[2] : undefined),   // playful ↔ elegant, umgedreht
-  };
+  const stufen = cbStufenAus(s);
   CB_REGLER.forEach(r => {
-    const st = Number.isFinite(stufen[r.key]) ? Math.round(stufen[r.key]) : CB_LETZTE / 2;
-    cb[r.key] = cbClamp(st, 0, CB_LETZTE) * CB_RAST;
+    cb[r.key] = stufen[r.key] * CB_RAST;
     cbInputs[r.key].value = cb[r.key];
   });
   cbGespeichert = cbStand();   /* in der aktuellen Form, sonst gälte ein älterer Stand als ungespeichert */

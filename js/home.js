@@ -41,7 +41,7 @@ function quotaOfMonth(now) {
 /* ---- Music: der im Channel Builder gespeicherte Channel – ohne einen ein
         Standard für den Demo-Store. Die Tracks laufen ab Öffnung im Kreis;
         in der Stillen Stunde und außerhalb der Öffnungszeit ist Ruhe ---- */
-const MUSIC_DEFAULT = { branche: 'retail', teil: 'living', flaeche: 'Große Fläche', energie: 2, stimmung: 50, modern: 50, spektren: [50, 50, 50] };
+const MUSIC_DEFAULT = { branche: 'retail', teil: 'living', flaeche: 'Große Fläche', regler: { energie: 2 } };   /* die übrigen Regler in der Mitte */
 let musicCache = { stand: undefined, stufe: 2, tracks: [] };
 
 /* der Channel: Energie-Stufe (0 … 4) und Tracks */
@@ -60,14 +60,12 @@ function musicChannel() {
   /* die Rechenwege des Builders lesen dessen Zustand: kurz auf den
      gespeicherten Channel stellen, danach wieder zurück */
   const keep = { ...cb };
+  const stufen = cbStufenAus(s);
   Object.assign(cb, {
     branche: b,
     teil: b.teile.find(t => t.value === s.teil) || null,
     flaeche: s.flaeche ?? null,
-    energie: cbClamp(s.energie ?? 2, 0, CB_STUFEN.length - 1) * CB_STUFE_ABSTAND,
-    stimmung: s.stimmung ?? 50,
-    modern: s.modern ?? 50,
-    spektren: s.spektren || CB_SPEKTREN.map(() => 50),
+    ...Object.fromEntries(CB_REGLER.map(r => [r.key, stufen[r.key] * CB_RAST])),
   });
   try {
     const stufe = cbStufe();
