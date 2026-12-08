@@ -13,7 +13,7 @@
   --polster: 4px;
   --inset: calc(var(--polster) + var(--griff) / 2);
   width: 100%;
-  max-width: 1120px;
+  max-width: 1320px;
   align-self: flex-start;
   animation: view-in var(--dur-fast) var(--ease);
 }
@@ -170,6 +170,7 @@
 }
 
 .cb-layout {
+  container: cb-layout / inline-size;   /* Ort | Regler je nach Breite des Builders */
   display: flex;
   flex-direction: column;
   gap: 14px;
@@ -178,12 +179,14 @@
 /* oben die Einstellungen auf einem Feld wie .home-col im Dashboard – leichte
    Fläche mit 8 px Rand, die Karten darauf heben sich etwas heller ab; das
    Feld ist um seinen Innenabstand runder. Ort und die Regler-Karte
-   nebeneinander, gleich hoch; die Regler etwas breiter, damit ihre Bahn
-   lang genug bleibt. Der Channel darunter steht ohne Feld */
+   nebeneinander, gleich breit und gleich hoch (so passen die fünf
+   Teilbereiche nebeneinander). Ort liegt ohne eigene Karte direkt auf dem Feld, zur
+   Regler-Karte so viel Abstand wie zwischen den Ort-Abschnitten. Der
+   Channel darunter steht ohne Feld */
 .cb-edit {
   display: grid;
-  grid-template-columns: minmax(0, 4fr) minmax(0, 5fr);
-  gap: 8px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 24px;
   padding: 8px;
   border-radius: calc(var(--radius-lg) + 8px);
   background: var(--white-3);
@@ -229,7 +232,7 @@
 }
 
 /* schmale Karte: der Name steht über dem Regler, so bleibt die Bahn lang */
-@container (max-width: 500px) {
+@container (max-width: 420px) {
   .cb-regler { grid-template-columns: minmax(0, 1fr); row-gap: 14px; }
   .cb-regel { display: block; }
   .cb-regel__name { display: block; margin-bottom: 10px; }
@@ -243,39 +246,68 @@
   font-weight: 400;
 }
 
-/* ---- Ort ohne Überschriften, nebeneinander: links die drei Branchen
-        untereinander, rechts die Teilbereiche, bei Retail darunter die
-        beiden Flächen. Die Kacheln liegen so nah am Kartenrand wie die
-        Karten am Feldrand (8 px); die Abschnitte sind durch mehr Abstand
-        getrennt. Jede Spalte füllt zusammen die Höhe der Karte (so hoch wie
-        die Regler), die Kacheln teilen sie sich ---- */
-.cb-edit .cb-ort {
-  display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+/* ---- Ort ohne Überschriften und ohne eigene Karte, direkt auf dem Feld:
+        die Abschnitte als Zeilen untereinander – oben die drei Branchen,
+        darunter die Teilbereiche, bei Retail darunter die beiden Flächen.
+        In jeder Zeile teilen sich die Kacheln die Breite, die Zeilen
+        zusammen die Höhe der Regler-Karte; zwischen den Abschnitten mehr
+        Abstand als zwischen den Kacheln ---- */
+.cb-ort {
+  display: flex;
+  flex-direction: column;
   gap: 24px;
-  padding: 8px;
 }
 
 .cb-branchen.tiles {
+  flex: 1 1 0;
   display: flex;
-  flex-direction: column;
   gap: 8px;
 }
 
-.cb-branchen .tile { flex: 1 1 0; min-height: 64px; }
+.cb-branchen .tile { flex: 1 1 0; min-width: 0; min-height: 96px; }
+
+/* die Teilbereiche (und bei Retail die Flächen) nehmen den Rest; so steht
+   die Branchenzeile beim Aufklappen schon an ihrem Platz */
+.cb-ort #cb-ort-more { flex: 1 1 0; }
+.cb-ort:has(#cb-flaeche:not([hidden])) #cb-ort-more { flex-grow: 2; }
 
 .cb-ort .collapse__inner {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 24px;
 }
 
 .cb-ort #cb-teilbereiche,
-.cb-ort .cb-sub,
-.cb-ort #cb-flaechen { display: contents; }
+.cb-ort #cb-flaechen {
+  flex: 1 1 0;
+  display: flex;
+  gap: 8px;
+}
 
-.cb-ort .cb-option { flex: 1 1 0; min-height: 40px; }
-.cb-ort #cb-flaechen > :first-child { margin-top: 16px; }   /* mit dem Abstand: 24 px wie zwischen den Spalten */
+.cb-ort .cb-sub { flex: 1 1 0; display: flex; }
+
+/* in der Zeile wie die Branchen: Icon oben, Name unten (darf umbrechen) */
+.cb-ort .cb-option {
+  flex: 1 1 0;
+  min-width: 0;
+  height: auto;
+  min-height: 84px;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 14px;
+  border-radius: var(--radius-lg);
+}
+
+.cb-ort .cb-option span {
+  max-width: 100%;
+  overflow: visible;
+  white-space: normal;
+  overflow-wrap: break-word;
+  hyphens: manual;   /* getrennt wird nur an den Stellen aus channel.js */
+  line-height: 1.3;
+}
 
 /* ---- Teilbereich und Fläche: kleine Kacheln mit Icon, gewählt weiß wie die
         Branche ---- */
@@ -490,8 +522,6 @@
 
 .cb-np__of { margin-left: 0.3em; color: var(--text-40); }   /* ein Leerzeichen mehr zum Titel */
 
-.cb-np__skip .icon { width: 16px; height: 16px; }
-
 /* der Fortschritt wie bei Now playing: 4 px, ohne Griff; klicken und
    ziehen springt weiterhin */
 .cb-np__progress { flex: none; margin-top: 8px; }
@@ -612,7 +642,9 @@
 .cb-lvl > .cb-lvl__moods { grid-column: 2 / -1; margin-top: 2px; white-space: normal; opacity: 0.75; }
 
 /* ---- schmaler: alles untereinander ---- */
-@media (max-width: 980px) {
+/* ist der Builder schmaler, als fünf Teilbereiche neben den Reglern
+   brauchen: Ort über den Reglern */
+@container cb-layout (max-width: 1100px) {
   .cb-edit { grid-template-columns: minmax(0, 1fr); }
 }
 
@@ -623,9 +655,22 @@
   .cb-np { min-height: 200px; }
   .cb-np__name { font-size: 22px; }
   /* Ort: Branchen und darunter Teilbereich, jeweils untereinander */
-  .cb-edit .cb-ort { grid-template-columns: minmax(0, 1fr); padding: 8px; }
-  .cb-branchen .tile { flex: none; }
-  .cb-ort .cb-option { flex: none; height: 52px; }
+  .cb-branchen.tiles,
+  .cb-ort #cb-teilbereiche,
+  .cb-ort #cb-flaechen { flex-direction: column; }
+  .cb-branchen .tile { flex: none; min-height: 56px; }
+  .cb-ort .cb-option {
+    flex: none;
+    height: 52px;
+    min-height: 0;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 12px;
+    padding: 0 16px;
+    border-radius: var(--radius-md);
+  }
+  .cb-ort .cb-option span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
   /* neben der Schrift ist für die Bahn kein Platz: die Pole stehen unter
      dem Feld an den Enden der Bahn */
   .cb-pill { --rand: 0px; overflow: visible; margin-bottom: 30px; }

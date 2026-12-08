@@ -82,7 +82,7 @@
     <!-- Player (gefüllt) -->
     <symbol id="i-play" viewBox="0 0 24 24"><polygon points="6 3 20 12 6 21 6 3"/></symbol>
     <symbol id="i-pause" viewBox="0 0 24 24"><rect x="5" y="4" width="4.5" height="16" rx="1.5"/><rect x="14.5" y="4" width="4.5" height="16" rx="1.5"/></symbol>
-    <symbol id="i-skip" viewBox="0 0 24 24"><path d="M5 4 16 12 5 20ZM17 5.5a1.5 1.5 0 0 1 3 0v13a1.5 1.5 0 0 1-3 0Z"/></symbol>
+    <symbol id="i-skip" viewBox="0 0 24 24"><path d="M3 3 17 12 3 21ZM18.5 4.5a1.5 1.5 0 0 1 3 0v15a1.5 1.5 0 0 1-3 0Z"/></symbol>
   </svg>
 
   <!-- Mobile: Kopfleiste mit Menü-Button -->
@@ -448,8 +448,9 @@ Lebe Smart!</textarea>
          Einstellungen (Ort und Regler nebeneinander), darunter ohne Feld der
          Channel, der sich bei jeder Änderung sofort aktualisiert -->
     <section class="cb-view" data-screen="channel" lang="de" hidden>
-      <!-- ganz oben, außerhalb des Builders: die gespeicherten Channels -->
-      <div class="cb-oben">
+      <!-- ganz oben, außerhalb des Builders: die gespeicherten Channels
+           (vorerst ausgeblendet) -->
+      <div class="cb-oben" hidden>
         <div class="cb-liste" id="cb-liste">
           <button class="ghost-btn ghost-btn--fill cb-liste__toggle" id="cb-liste-toggle" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="cb-liste-menu">
             <span>Gespeicherte Channels</span>
@@ -475,10 +476,11 @@ Lebe Smart!</textarea>
       <div class="cb-layout">
         <div class="cb-edit">
 
-          <!-- Ort, ohne Überschriften: links die Branchen untereinander, rechts
-               daneben klappen Teilbereich und darunter Fläche auf, sobald eine
-               Branche gewählt ist – kleine Kacheln mit Icon, gewählt weiß -->
-          <section class="cb-card cb-ort" aria-label="Ort">
+          <!-- Ort, ohne Überschriften und ohne eigene Karte: oben die Branchen
+               nebeneinander, darunter klappen die Teilbereiche und (Retail) die
+               Flächen als weitere Zeilen auf, sobald eine Branche gewählt ist –
+               Kacheln mit Icon, gewählt weiß -->
+          <section class="cb-ort" aria-label="Ort">
             <div class="tiles tiles--on-card cb-branchen" id="cb-branchen" role="group" aria-label="Branche"></div>
 
             <div class="collapse" id="cb-ort-more">
