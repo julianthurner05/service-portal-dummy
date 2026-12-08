@@ -18,15 +18,25 @@
   animation: view-in var(--dur-fast) var(--ease);
 }
 
-/* ---- oben: der Name als großer Titel zum Überschreiben, rechts die
-        gespeicherten Channels und Clear ---- */
+/* ---- oben in denselben Spalten wie darunter: über der Bearbeitung der
+        Name als Titel und rechts Clear all (wie im SpotTool über der
+        Fläche), über dem Channel die gespeicherten Channels ---- */
 .cb-kopf {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 380px;   /* = .cb-layout */
+  gap: 14px;
   align-items: center;
-  justify-content: space-between;
-  gap: 16px 24px;
   margin-bottom: 18px;
 }
+
+.cb-kopf__links {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.cb-kopf .cb-liste { justify-self: end; }
 
 /* wie der Titel im SpotTool: ein schlichtes Feld in Überschriftgröße, ohne
    Fläche, links eingerückt bis zum Inhalt der Karten darunter */
@@ -54,12 +64,10 @@
   text-overflow: ellipsis;
 }
 
-.cb-kopf__aktionen { flex: none; display: flex; align-items: center; gap: 8px; }
-
 .cb-kopf .ghost-btn:disabled { opacity: 0.4; pointer-events: none; }
 
 /* Clear all wie im SpotTool: ein leiser Textknopf ohne Rahmen */
-.cb-kopf .cb-clear { border-color: transparent; color: var(--text-40); }
+.cb-kopf .cb-clear { flex: none; border-color: transparent; color: var(--text-40); }
 .cb-kopf .cb-clear:hover { color: var(--text-100); }
 
 /* gespeicherte Channels: Menü unter dem Knopf, je Zeile Name und Ort, der
@@ -623,6 +631,10 @@
 /* ---- schmaler: Channel unter die Bearbeitung ---- */
 @media (max-width: 980px) {
   .cb-layout { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  /* die gespeicherten Channels stehen dann über Name und Clear all, damit
+     die direkt über Ort bleiben */
+  .cb-kopf { grid-template-columns: minmax(0, 1fr); }
+  .cb-kopf .cb-liste { grid-row: 1; }
   .cb-result { position: static; }
 }
 
@@ -642,8 +654,7 @@
   .cb-options,
   .cb-options--5 { grid-template-columns: minmax(0, 1fr); }
   .cb-options--5 > :nth-child(n) { grid-column: auto; }
-  .cb-kopf { flex-wrap: wrap; }
-  .cb-titel { flex-basis: 100%; padding-left: 20px; }
-  .cb-liste__menu { left: 0; right: auto; width: min(300px, calc(100vw - 40px)); }
+  .cb-titel { padding-left: 20px; }
+  .cb-liste__menu { width: min(300px, calc(100vw - 40px)); }
   .cb-channel__name { font-size: 18px; }
 }

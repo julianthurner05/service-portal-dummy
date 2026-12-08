@@ -447,24 +447,25 @@ Lebe Smart!</textarea>
          rechts der Channel, der sich bei jeder Änderung sofort aktualisiert.
          Wie im Dashboard ist jede Spalte ein leichtes Feld, darauf die Karten -->
     <section class="cb-view" data-screen="channel" lang="de" hidden>
-      <!-- oben: der Name des Channels zum Überschreiben (leer gilt wieder der
-           automatische, Ort · Mood); rechts die gespeicherten Channels und Clear -->
+      <!-- oben: über der linken Spalte der Name des Channels zum Überschreiben
+           (leer gilt wieder der automatische, Ort · Mood) und Clear all wie im
+           SpotTool; über dem Channel die gespeicherten Channels -->
       <div class="cb-kopf">
-        <label class="cb-titel">
-          <input class="cb-titel__input" id="cb-channel-name" type="text" maxlength="40" spellcheck="false" autocomplete="off" aria-label="Name des Channels">
-        </label>
-        <div class="cb-kopf__aktionen">
-          <div class="cb-liste" id="cb-liste">
-            <button class="ghost-btn ghost-btn--fill cb-liste__toggle" id="cb-liste-toggle" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="cb-liste-menu">
-              <span>Gespeicherte Channels</span>
-              <svg class="icon"><use href="#i-chevron-down"/></svg>
-            </button>
-            <div class="cb-liste__menu" id="cb-liste-menu" role="menu" hidden></div>
-          </div>
+        <div class="cb-kopf__links">
+          <label class="cb-titel">
+            <input class="cb-titel__input" id="cb-channel-name" type="text" maxlength="40" spellcheck="false" autocomplete="off" aria-label="Name des Channels">
+          </label>
           <button class="ghost-btn ghost-btn--sm cb-clear" id="cb-clear" type="button">
             <svg class="icon"><use href="#i-x"/></svg>
             Clear all
           </button>
+        </div>
+        <div class="cb-liste" id="cb-liste">
+          <button class="ghost-btn ghost-btn--fill cb-liste__toggle" id="cb-liste-toggle" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="cb-liste-menu">
+            <span>Gespeicherte Channels</span>
+            <svg class="icon"><use href="#i-chevron-down"/></svg>
+          </button>
+          <div class="cb-liste__menu" id="cb-liste-menu" role="menu" hidden></div>
         </div>
       </div>
 
