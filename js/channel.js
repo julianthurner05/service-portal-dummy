@@ -86,11 +86,11 @@ const CB_SPALTEN = ['links', 'mitte', 'rechts'];
    Charakter-Moods */
 const CB_REGLER = [
   { key: 'energie',    label: 'Energie',    pole: ['Low Tempo', 'High Tempo'] },
-  { key: 'beat',       label: 'Beat',       pole: ['atmosphärisch', 'rhythmisch'], bipolar: true },
-  { key: 'stimmung',   label: 'Stimmung',   pole: ['ernst', 'heiter'],             bipolar: true },
-  { key: 'klangbild',  label: 'Klangbild',  pole: ['akustisch', 'elektronisch'],   bipolar: true, charakter: true },
-  { key: 'zielgruppe', label: 'Zielgruppe', pole: ['erwachsen', 'jugendlich'],     bipolar: true },
-  { key: 'positionierung', label: 'Positionierung', pole: ['exklusiv', 'zugänglich'], bipolar: true, charakter: true },
+  { key: 'beat',       label: 'Beat',       pole: ['Atmosphärisch', 'Rhythmisch'], bipolar: true },
+  { key: 'stimmung',   label: 'Stimmung',   pole: ['Ernst', 'Heiter'],             bipolar: true },
+  { key: 'klangbild',  label: 'Klangbild',  pole: ['Akustisch', 'Elektronisch'],   bipolar: true, charakter: true },
+  { key: 'zielgruppe', label: 'Zielgruppe', pole: ['Erwachsen', 'Jugendlich'],     bipolar: true },
+  { key: 'positionierung', label: 'Positionierung', pole: ['Exklusiv', 'Zugänglich'], bipolar: true, charakter: true },
 ];
 const CB_RAST = 25;                 // Abstand der Stufen
 const CB_LETZTE = 100 / CB_RAST;    // Stufen 0 … 4
@@ -384,10 +384,12 @@ function cbFahre(key, ziel) {
   cbAnim[key] = requestAnimationFrame(schritt);
 }
 
-/* für Screenreader: die Stufe in Worten */
-const cbStufenText = (r, i) => r.bipolar
-  ? [`deutlich ${r.pole[0]}`, `eher ${r.pole[0]}`, 'ausgewogen', `eher ${r.pole[1]}`, `deutlich ${r.pole[1]}`][i]
-  : CB_STUFEN[i].label;
+/* für Screenreader: die Stufe in Worten (die Pole hier klein: „eher heiter“) */
+const cbStufenText = (r, i) => {
+  if (!r.bipolar) return CB_STUFEN[i].label;
+  const [links, rechts] = r.pole.map(p => p.toLowerCase());
+  return [`deutlich ${links}`, `eher ${links}`, 'ausgewogen', `eher ${rechts}`, `deutlich ${rechts}`][i];
+};
 
 const CB_TASTEN = { ArrowLeft: -1, ArrowDown: -1, PageDown: -1, ArrowRight: 1, ArrowUp: 1, PageUp: 1, Home: -CB_LETZTE, End: CB_LETZTE };
 
