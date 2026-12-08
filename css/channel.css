@@ -6,12 +6,12 @@
    ================================================================ */
 .cb-view {
   /* Regler: ohne eigenes Feld, nur Rastmarken, Pole, Füllung und Griff auf
-     dem Hintergrund (Höhe --hoehe), der Griff ein Kreis; die Füllung
-     umschließt ihn mit kleinem Rand (--polster). --inset ist der Weg vom
+     der Karte (Höhe --hoehe), der Griff ein kleiner hellgrauer Kreis; die
+     Füllung umschließt ihn mit Rand (--polster). --inset ist der Weg vom
      Ende der Bahn bis zur Mitte des Griffs */
   --hoehe: 40px;
   --griff: 20px;
-  --polster: 4px;
+  --polster: 6px;   /* Füllung 32 px hoch, der Griff bleibt 20 px */
   --inset: calc(var(--polster) + var(--griff) / 2);
   container: cb-view / inline-size;   /* Einstellungen | Channel je nach Breite */
   width: 100%;
@@ -204,15 +204,13 @@
 /* links etwas mehr Luft in den Karten */
 .cb-edit .cb-card { padding: 28px; }
 
-/* Die sechs Regler untereinander, ohne Karte direkt auf dem Seitenhinter-
-   grund, so breit wie die Ort-Karte darüber: links der Name, rechts das
-   Feld; die Namensspalte ist so breit wie der längste Name, so beginnen
-   alle Felder auf einer Linie. Ohne Branche gedämpft wie der Channel */
+/* Die sechs Regler untereinander in einer Karte: links der Name, rechts der
+   Regler; die Namensspalte ist so breit wie der längste Name, so beginnen
+   alle Regler auf einer Linie. Ohne Branche gedämpft wie der Channel */
 .cb-regler-karte {
   container-type: inline-size;
   display: flex;
   flex-direction: column;
-  padding-top: 20px;   /* mit dem Abstand im Layout 28 px unter dem Ort */
   transition: opacity var(--transition);
 }
 
@@ -323,10 +321,10 @@
 .cb-option.is-active { background: var(--nav-active); color: var(--text-inverse); }
 .cb-option.is-active .icon { color: var(--text-inverse); }
 
-/* ---- Pill-Regler im Stil der Website: die ganze Zeile ist das Feld, die
-        beiden Pole stehen links und rechts darin, dazwischen die Bahn mit
-        fünf Rastmarken. Der Griff ist ein weißer Kreis (--griff, --polster
-        in .cb-view). Beim Hover ändert sich nichts.
+/* ---- Pill-Regler im Stil der Website, ohne eigenes Feld: die beiden Pole
+        stehen links und rechts in der Zeile, dazwischen die Bahn mit fünf
+        Rastmarken. Der Griff ist ein kleiner hellgrauer Kreis (--griff,
+        --polster in .cb-view). Beim Hover ändert sich nichts.
         Darüber liegt ein unsichtbarer Range-Input für Maus, Touch und
         Tastatur. --p (0 … 1) setzt channel.js. --rand ist der Weg vom
         Feldrand bis zur Bahn: die Bahn endet 12 px vor der Schrift, --pol-w
@@ -381,7 +379,8 @@
 
 .cb-pill--bipolar[data-seite="mitte"] .cb-pill__fill { display: none; }
 
-/* Griff: ein weißer Kreis */
+/* Griff: ein kleiner Kreis, hellgrau statt voll weiß (deckend, damit er die
+   Rastmarken zudeckt) */
 .cb-pill__thumb {
   position: absolute;
   top: 50%;
@@ -390,7 +389,7 @@
   height: var(--griff);
   margin: calc(var(--griff) / -2) 0 0 calc(var(--griff) / -2);
   border-radius: 50%;
-  background: var(--text-100);
+  background: color-mix(in srgb, rgb(var(--fg)) 78%, var(--card-bg));
   pointer-events: none;
 }
 
