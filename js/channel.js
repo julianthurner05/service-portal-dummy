@@ -281,7 +281,6 @@ function cbTracks(mix, bpm) {
 const $cb = id => document.getElementById(id);
 const cbBranchenEl   = $cb('cb-branchen');
 const cbOrtMore      = $cb('cb-ort-more');
-const cbMore         = $cb('cb-more');
 const cbTeileEl      = $cb('cb-teilbereiche');
 const cbFlaecheWrap  = $cb('cb-flaeche');
 const cbFlaechenEl   = $cb('cb-flaechen');
@@ -344,7 +343,7 @@ function cbWaehleBranche(b) {
     cbFlaechenEl.appendChild(el);
   });
 
-  if (erste) { setCollapse(cbOrtMore, true); setCollapse(cbMore, true); }
+  if (erste) setCollapse(cbOrtMore, true);
   cbUpdate();
 }
 
@@ -444,15 +443,8 @@ cbNameEl.addEventListener('keydown', e => {
 });
 cbNameEl.addEventListener('blur', () => cbUpdate());
 
-/* rechts: der Channel – Dummy-Vorhören, Details aufklappbar */
+/* darunter: der Channel – Dummy-Vorhören des ersten Tracks */
 const cbPlayer = createPlayer({ playBtn: $cb('cb-play'), slider: $cb('cb-slider'), timeEl: $cb('cb-time'), duration: 30 });
-
-const cbDetailsToggle = $cb('cb-details-toggle');
-cbDetailsToggle.addEventListener('click', () => {
-  const open = cbDetailsToggle.getAttribute('aria-expanded') !== 'true';
-  cbDetailsToggle.setAttribute('aria-expanded', String(open));
-  setCollapse($cb('cb-details'), open);
-});
 
 /* Steckbrief (ausgeblendet): Level-Zeilen einmal aufbauen, danach nur Werte setzen */
 const CB_WERTE = [
@@ -507,6 +499,7 @@ function cbUpdate() {
 
   /* Channel */
   cbChannel.classList.toggle('is-empty', !cb.branche);
+  cbReglerEl.closest('.cb-card').classList.toggle('is-empty', !cb.branche);
   cbNameEl.placeholder = autoName || 'Neuer Channel';
   if (document.activeElement !== cbNameEl) cbNameEl.value = name;   /* beim Tippen nicht dazwischenfunken */
   $cb('cb-channel-titel').textContent = name || '–';
@@ -515,7 +508,12 @@ function cbUpdate() {
   $cb('cb-channel-moods').innerHTML = charakterHtml;
   $cb('cb-channel-energie').innerHTML = `<span class="cb-dot" style="background:${s.farbe}"></span>${s.label}`;
   $cb('cb-channel-bpm').textContent = bpm.join('–');
-  $cb('cb-tracks').innerHTML = cbTracks(mix, bpm).map((t, i) => `
+  const tracks = cbTracks(mix, bpm);
+  /* unten in der Karte wie bei Now playing: Titel, daneben gedämpft das Genre */
+  $cb('cb-np-track').innerHTML = tracks.length
+    ? `${escapeHtml(tracks[0].titel)} <span class="cb-np__of">${escapeHtml(tracks[0].genre)}</span>`
+    : '–';
+  $cb('cb-tracks').innerHTML = tracks.map((t, i) => `
     <li class="cb-track">
       <span class="cb-track__nr">${pad2(i + 1)}</span>
       <span class="cb-track__title">${escapeHtml(t.titel)}<span class="cb-track__genre">${escapeHtml(t.genre)}</span></span>
@@ -627,7 +625,6 @@ function cbLeere() {
   cbFlaechenEl.innerHTML = '';
   cbFlaecheWrap.hidden = true;
   setCollapse(cbOrtMore, false);
-  setCollapse(cbMore, false);
 }
 
 /* bei ungespeicherten Änderungen erst nachfragen */
