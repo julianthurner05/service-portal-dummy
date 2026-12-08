@@ -247,6 +247,14 @@
 .cb-ort .tile,
 .cb-ort .cb-option { border-radius: var(--radius-lg); }
 
+/* Fläche der Kacheln wie die der Karten im Channel-Feld: 3 % Weiß auf der
+   Karte, beim Hover eine Stufe heller; die Auswahl bleibt weiß */
+.cb-ort .tile:not(.is-active),
+.cb-ort .cb-option:not(.is-active) { background: var(--white-3); }
+
+.cb-ort .tile:not(.is-active):hover,
+.cb-ort .cb-option:not(.is-active):hover { background: var(--white-6); }
+
 .cb-branchen.tiles {
   display: flex;
   gap: 8px;
