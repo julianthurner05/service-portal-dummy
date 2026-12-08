@@ -153,12 +153,9 @@
   padding-top: 20px;
   display: flex;
   align-items: center;
-  justify-content: flex-end;
+  justify-content: flex-start;       /* links im Feld, bündig mit dem Text */
   gap: 18px;
 }
-
-/* Change password und Set up: links im Feld */
-.acc-card__actions--start { justify-content: flex-start; }
 
 /* Log out wie Disable (Zwei-Faktor): Ghost-Button, erst beim Hover rot
    (.ghost-btn--danger in base.css) */
