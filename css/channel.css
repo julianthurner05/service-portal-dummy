@@ -355,9 +355,9 @@
 }
 
 /* Lineal: feine Striche über die ganze Bahn, an den fünf Stufen etwas
-   länger. Den gewählten Teil zeigen nur sie: vom Ursprung (links, bei
-   Gegensatzpaaren die Mitte) zum Griff hin werden sie deutlich heller
-   (--a setzt channel.js). Liegt der Griff auf einem Strich, deckt er ihn zu */
+   länger. Über alle Striche läuft ein Verlauf: je näher am Griff, desto
+   heller (--a setzt channel.js). Liegt der Griff auf einem Strich, deckt
+   er ihn zu */
 .cb-pill__rast {
   --a: 0.1;
   position: absolute;
@@ -372,7 +372,8 @@
 
 .cb-pill__rast--stufe { --a: 0.18; height: 14px; margin-top: -7px; }
 
-/* die beiden Pole links und rechts in der Zeile, immer leise */
+/* die beiden Pole links und rechts in der Zeile, leise; sie werden Stufe für
+   Stufe heller, je näher ihnen der Griff kommt (--a setzt channel.js) */
 .cb-pill__pol {
   position: absolute;
   top: 50%;
@@ -381,8 +382,9 @@
   font-size: var(--fs-small);
   letter-spacing: var(--ls-small);
   white-space: nowrap;
-  color: rgba(var(--fg), 0.38);   /* etwas blasser als --text-40 (0,5) */
+  color: rgba(var(--fg), var(--a, 0.38));   /* --a: channel.js */
   pointer-events: none;
+  transition: color var(--transition);
 }
 
 .cb-pill__pol--rechts { left: auto; right: 14px; }

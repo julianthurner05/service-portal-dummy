@@ -96,7 +96,8 @@ const CB_RAST = 25;                 // Abstand der Stufen
 const CB_LETZTE = 100 / CB_RAST;    // Stufen 0 … 4
 const CB_MAGNET = 0.35;             // so viel vom halben Abstand hält eine Stufe den Griff fest
 const CB_LINEAL = 32;               // Striche-Abstände auf der Bahn, jeder achte ist eine Stufe
-const CB_STRICH = { von: 0.18, bis: 1 };   // Helligkeit der Striche im gewählten Teil: am Ursprung … am Griff
+const CB_STRICH = { von: 0.1, bis: 1, kurve: 3, stufe: 0.18 };   // Helligkeit der Striche: weit weg … am Griff; Kurve des Abfalls; Stufen-Striche nie blasser als
+const CB_POL    = { von: 0.3, bis: 0.9, kurve: 2 };                // Helligkeit der Pole: Griff am anderen Ende … am Pol
 
 const CB_DANCE  = { verschiebung: 0.1, min: 0.2, max: 0.95, gewicht: 0.5 };
 const CB_VALENZ = { verschiebung: 0.1, min: 0.3, max: 0.9 };
@@ -359,6 +360,7 @@ function cbWaehleBranche(b) {
    Stufe */
 const cbInputs = {};
 const cbStriche = {};   // je Regler die Striche mit ihrer Lage 0 … 1
+const cbPole = {};      // je Regler der linke und der rechte Pol
 const cbAnim = {};
 
 /* Magnet: nah an einer Stufe bleibt der Griff auf ihr stehen, dazwischen holt
@@ -409,7 +411,9 @@ CB_REGLER.forEach(r => {
 
   const input = regel.querySelector('input');
   cbInputs[r.key] = input;
-  cbStriche[r.key] = [...regel.querySelectorAll('.cb-pill__rast')].map((el, i) => ({ el, x: i / CB_LINEAL }));
+  cbStriche[r.key] = [...regel.querySelectorAll('.cb-pill__rast')]
+    .map((el, i) => ({ el, x: i / CB_LINEAL, stufe: el.classList.contains('cb-pill__rast--stufe') }));
+  cbPole[r.key] = [...regel.querySelectorAll('.cb-pill__pol')];
   input.addEventListener('input', () => {
     cancelAnimationFrame(cbAnim[r.key]);
     cb[r.key] = cbMagnet(+input.value);
@@ -490,16 +494,20 @@ function cbUpdate() {
   const charakter = cbCharakter();
   const bpm = cbBpm(stufe);
 
-  /* Regler: Griff und Striche aus dem Zustand (--p 0 … 1) */
+  /* Regler: Griff, Striche und Pole aus dem Zustand (--p 0 … 1) */
   CB_REGLER.forEach(r => {
     const input = cbInputs[r.key], pill = input.parentElement, st = cbStufeVon(cb[r.key]);
-    pill.style.setProperty('--p', cb[r.key] / 100);
-    /* Striche im gewählten Teil: vom Ursprung (links bzw. Mitte) zum Griff heller */
-    const von = r.bipolar ? 0.5 : 0, weg = cb[r.key] / 100 - von;
-    cbStriche[r.key].forEach(({ el, x }) => {
-      const t = Math.abs(weg) < 1e-3 ? -1 : (x - von) / weg;   // 0 am Ursprung, 1 am Griff
-      if (t >= 0 && t <= 1) el.style.setProperty('--a', (CB_STRICH.von + (CB_STRICH.bis - CB_STRICH.von) * t).toFixed(3));
-      else el.style.removeProperty('--a');
+    const p = cb[r.key] / 100;
+    pill.style.setProperty('--p', p);
+    /* alle Striche: je näher am Griff, desto heller */
+    cbStriche[r.key].forEach(({ el, x, stufe }) => {
+      const nah = (1 - Math.abs(x - p)) ** CB_STRICH.kurve;
+      const a = CB_STRICH.von + (CB_STRICH.bis - CB_STRICH.von) * nah;
+      el.style.setProperty('--a', (stufe ? Math.max(a, CB_STRICH.stufe) : a).toFixed(3));
+    });
+    /* Pole: Stufe für Stufe heller, je näher der Griff ihnen kommt */
+    [(CB_LETZTE - st) / CB_LETZTE, st / CB_LETZTE].forEach((nah, i) => {
+      cbPole[r.key][i].style.setProperty('--a', (CB_POL.von + (CB_POL.bis - CB_POL.von) * nah ** CB_POL.kurve).toFixed(3));
     });
     input.setAttribute('aria-valuetext', cbStufenText(r, st));
   });
