@@ -181,15 +181,20 @@
 /* links die Einstellungen auf einem Feld wie .home-col im Dashboard –
    leichte Fläche mit 8 px Rand, die Karten darauf heben sich etwas heller
    ab; das Feld ist um seinen Innenabstand runder. Oben die Ort-Karte,
-   darunter die Regler-Karte. Der Channel rechts daneben steht ohne Feld */
+   darunter die Regler-Karte. Der Channel rechts daneben auf einem eigenen
+   Feld */
+.cb-edit,
+.cb-feld {
+  padding: 8px;
+  border-radius: calc(var(--radius-lg) + 8px);
+  background: var(--white-3);
+}
+
 .cb-edit {
   grid-column: 1;
   display: grid;
   align-content: start;
   gap: 8px;
-  padding: 8px;
-  border-radius: calc(var(--radius-lg) + 8px);
-  background: var(--white-3);
 }
 
 /* Karten wie im Dashboard: Fläche statt Linie, rundum gleicher Innenabstand */
@@ -458,10 +463,11 @@
 .cb-pill__input::-moz-range-track { height: 100%; background: transparent; }
 .cb-pill__input::-moz-range-thumb { width: calc(2 * var(--inset)); height: var(--hoehe); border: 0; background: transparent; }
 
-/* ---- rechts daneben: der Channel als eine große, ruhige Fläche wie Now
-        playing im Dashboard, so hoch wie das Feld – oben der Name, unten
-        Play und der Track, der läuft, darunter sein Fortschritt als dünner
-        Balken ---- */
+/* ---- rechts daneben auf einem eigenen Feld, so hoch wie das der
+        Einstellungen: der Channel als eine große, ruhige Fläche wie Now
+        playing im Dashboard – oben der Name, unten Play und der Track, der
+        läuft, darunter sein Fortschritt als dünner Balken; darunter eine
+        Karte mit den Details ---- */
 .cb-result {
   grid-column: 2;
   grid-row: 2;
@@ -469,7 +475,40 @@
   flex-direction: column;
 }
 
+.cb-result .cb-feld {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  transition: opacity var(--transition);
+}
+
 .cb-result .cb-np { flex: 1; }
+
+/* Details: zwei Spalten, oben Genres und Charakter, darunter Energie und BPM */
+.cb-details {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px 20px;
+  padding: 28px;
+}
+
+.cb-label {
+  display: block;
+  margin-bottom: 10px;
+  font-size: var(--fs-label);
+  letter-spacing: var(--ls-label);
+  color: var(--text-40);
+}
+
+.cb-details__wert {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--fs-menu);
+  letter-spacing: var(--ls-menu);
+  color: var(--text-80);
+}
 
 .cb-np {
   min-height: 240px;
@@ -653,7 +692,8 @@
 /* Handy (Kacheln: base.css) */
 @media (max-width: 600px) {
   .cb-edit .cb-card,
-  .cb-np { padding: 22px 20px; }
+  .cb-np,
+  .cb-details { padding: 22px 20px; }
   .cb-np { min-height: 200px; }
   .cb-np__name { font-size: 22px; }
   /* Ort: Branchen und darunter Teilbereich, jeweils untereinander */

@@ -253,10 +253,14 @@ function cbMix() {
   return nah.map((g, i) => ({ name: g.name, anteil: gewichte[i] }));
 }
 
-/* automatischer Name: Ort · stärkster Mood, ohne Branche leer */
+/* der Channel entsteht erst, wenn beim Ort alles gewählt ist: Branche,
+   Teilbereich und bei Retail die Fläche */
+const cbOrtFertig = () => Boolean(cb.branche && cb.teil && (!cb.branche.flaechen || cb.flaeche));
+
+/* automatischer Name: Ort · stärkster Mood, leer bis der Ort vollständig ist */
 function cbAutoName() {
-  const ort = cb.teil?.label || cb.branche?.label;
-  if (!ort) return '';
+  if (!cbOrtFertig()) return '';
+  const ort = cb.teil.label;
   const tag = cbCharakter()[0] || cbMoods(cbStufe())[0];
   return `${ort} · ${cbGross(tag)}`;
 }
@@ -338,8 +342,8 @@ function cbWaehleBranche(b) {
   cbFlaechenEl.innerHTML = '';
   (b.flaechen || []).forEach(f => {
     const el = cbButton('cb-option', `${icon(CB_FLAECHEN_ICON[f])}<span>${escapeHtml(f)}</span>`, () => {
-      cb.flaeche = cb.flaeche === f ? null : f;   // optional: erneut klicken nimmt sie raus
-      cbMarkiere(cbFlaechenEl, cb.flaeche);
+      cb.flaeche = f;
+      cbMarkiere(cbFlaechenEl, f);
       cbUpdate();
     });
     el.dataset.value = f;
@@ -452,6 +456,7 @@ const cbPlayer = createPlayer({ playBtn: $cb('cb-play'), slider: $cb('cb-slider'
 /* Skip: der nächste Track der Liste (nach dem letzten wieder der erste),
    von vorn; lief es, läuft es weiter */
 let cbTrackNr = 0;
+let cbWarFertig = false;   // fällt der Channel wieder weg, hört das Vorhören auf
 $cb('cb-skip').addEventListener('click', () => {
   const lief = cbPlayer.playing;
   cbTrackNr++;
@@ -480,6 +485,7 @@ const cbTag = t => `<span class="cb-tag">${escapeHtml(t)}</span>`;
 const cbLeer = '<span class="cb-empty">–</span>';
 
 function cbUpdate() {
+  const fertig = cbOrtFertig();
   const stufe = cbStufe();
   const mix = cbMix();
   const charakter = cbCharakter();
@@ -508,18 +514,27 @@ function cbUpdate() {
   const herkunft = [cb.branche?.label, cb.teil?.label, cb.flaeche].filter(Boolean).join(' · ');
   const charakterHtml = charakter.length ? charakter.map(cbTag).join('') : cbLeer;
 
-  /* Channel */
-  cbChannel.classList.toggle('is-empty', !cb.branche);
+  /* Channel – erst mit vollständigem Ort */
+  if (cbWarFertig && !fertig) { cbTrackNr = 0; cbPlayer.load(30); }
+  cbWarFertig = fertig;
+  cbChannel.classList.toggle('is-empty', !fertig);
   cbReglerEl.closest('.cb-card').classList.toggle('is-empty', !cb.branche);
   cbNameEl.placeholder = autoName || 'Neuer Channel';
   if (document.activeElement !== cbNameEl) cbNameEl.value = name;   /* beim Tippen nicht dazwischenfunken */
   $cb('cb-channel-titel').textContent = name || '–';
   /* unten wie bei Now playing: der Track, der läuft, daneben gedämpft das Genre */
-  const tracks = cbTracks(mix, bpm);
+  const tracks = fertig ? cbTracks(mix, bpm) : [];
   const track = tracks.length ? tracks[cbTrackNr % tracks.length] : null;
   $cb('cb-np-track').innerHTML = track
     ? `${escapeHtml(track.titel)} <span class="cb-np__of">${escapeHtml(track.genre)}</span>`
     : '–';
+
+  /* Details */
+  const s = CB_STUFEN[stufe];
+  $cb('cb-channel-genres').innerHTML = fertig && mix.length ? mix.map(m => cbTag(`${m.anteil} % ${m.name}`)).join('') : cbLeer;
+  $cb('cb-channel-moods').innerHTML = fertig ? charakterHtml : cbLeer;
+  $cb('cb-channel-energie').innerHTML = fertig ? `<span class="cb-dot" style="background:${s.farbe}"></span>${s.label}` : cbLeer;
+  $cb('cb-channel-bpm').innerHTML = fertig ? bpm.join('–') : cbLeer;
 
   /* Steckbrief */
   $cb('cb-name').textContent = name || '–';
@@ -581,11 +596,11 @@ if (!cbListe.length) {
 
 /* ungespeichert – nur solange man speichern kann (der Knopf ist vorerst
    ausgeblendet, dann gibt es weder Punkt noch Rückfrage) */
-const cbOffen = () => !cbSaveBtn.hidden && Boolean(cb.branche) && cbStand() !== cbGespeichert;
+const cbOffen = () => !cbSaveBtn.hidden && cbOrtFertig() && cbStand() !== cbGespeichert;
 
 function cbSyncSave() {
   const offen = cbOffen();
-  const gespeichert = Boolean(cb.branche) && !offen;
+  const gespeichert = cbOrtFertig() && !offen;
   cbSaveBtn.classList.toggle('is-saved', gespeichert);
   cbSaveBtn.disabled = !offen;
   cbSaveBtn.querySelector('span').textContent = gespeichert ? 'Gespeichert' : 'Channel speichern';

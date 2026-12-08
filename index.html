@@ -502,29 +502,39 @@ Lebe Smart!</textarea>
           </section>
         </div>
 
-        <!-- darunter: der Channel als Ergebnis (provisorisch, mit Dummy-Tracks) –
-             eine große, ruhige Fläche wie Now playing im Dashboard, ohne Feld
-             drumherum, rechts neben dem Feld und so hoch wie es: oben der
+        <!-- rechts daneben: der Channel als Ergebnis (provisorisch, mit
+             Dummy-Tracks), auf einem eigenen Feld so hoch wie das der
+             Einstellungen. Er entsteht erst, wenn beim Ort alles gewählt ist.
+             Oben eine große, ruhige Fläche wie Now playing im Dashboard (der
              Name, unten Play, Skip und der Track, der läuft, mit dünnem
-             Fortschritt.
+             Fortschritt), darunter die Details.
              Speichern ist vorerst ausgeblendet („hidden“ entfernen) -->
         <aside class="cb-result">
-          <section class="cb-card cb-channel cb-np is-empty" id="cb-channel">
-            <div class="cb-np__top">
-              <!-- ohne Bild; der Name wird oben über dem Builder vergeben -->
-              <p class="cb-np__name" id="cb-channel-titel"></p>
-              <button class="primary-btn primary-btn--small cb-save" id="cb-save" type="button" hidden><svg class="icon"><use href="#i-check"/></svg><span>Channel speichern</span></button>
-            </div>
-
-            <div class="cb-np__unten">
-              <div class="cb-np__zeile">
-                <button class="play-btn" id="cb-play" type="button" aria-label="Play"><svg class="icon icon--filled"><use href="#i-play"/></svg></button>
-                <button class="play-btn cb-np__skip" id="cb-skip" type="button" aria-label="Nächster Song"><svg class="icon icon--filled"><use href="#i-skip"/></svg></button>
-                <p class="cb-np__track" id="cb-np-track"></p>
+          <div class="cb-feld cb-channel is-empty" id="cb-channel">
+            <section class="cb-card cb-np">
+              <div class="cb-np__top">
+                <!-- ohne Bild; der Name wird oben über dem Builder vergeben -->
+                <p class="cb-np__name" id="cb-channel-titel"></p>
+                <button class="primary-btn primary-btn--small cb-save" id="cb-save" type="button" hidden><svg class="icon"><use href="#i-check"/></svg><span>Channel speichern</span></button>
               </div>
-              <div class="slider cb-np__progress" id="cb-slider"><div class="slider__track"></div><div class="slider__progress"></div><div class="slider__thumb"></div></div>
-            </div>
-          </section>
+
+              <div class="cb-np__unten">
+                <div class="cb-np__zeile">
+                  <button class="play-btn" id="cb-play" type="button" aria-label="Play"><svg class="icon icon--filled"><use href="#i-play"/></svg></button>
+                  <button class="play-btn cb-np__skip" id="cb-skip" type="button" aria-label="Nächster Song"><svg class="icon icon--filled"><use href="#i-skip"/></svg></button>
+                  <p class="cb-np__track" id="cb-np-track"></p>
+                </div>
+                <div class="slider cb-np__progress" id="cb-slider"><div class="slider__track"></div><div class="slider__progress"></div><div class="slider__thumb"></div></div>
+              </div>
+            </section>
+
+            <section class="cb-card cb-details">
+              <div><p class="cb-label">Genres</p><div class="cb-tags" id="cb-channel-genres"></div></div>
+              <div><p class="cb-label">Charakter</p><div class="cb-tags" id="cb-channel-moods"></div></div>
+              <div><p class="cb-label">Energie</p><p class="cb-details__wert" id="cb-channel-energie"></p></div>
+              <div><p class="cb-label">BPM</p><p class="cb-details__wert" id="cb-channel-bpm"></p></div>
+            </section>
+          </div>
 
           <!-- Steckbrief vorerst ausgeblendet – „hidden“ entfernen, dann steht er
                unter dem Channel -->
