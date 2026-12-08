@@ -340,16 +340,22 @@ function cbWaehleBranche(b) {
 
   setCollapse(cbOrtMore, true);
   setCollapse(cbFlaecheWrap, Boolean(b.flaechen));
-  cbFlaechenEl.innerHTML = '';
-  (b.flaechen || []).forEach(f => {
-    const el = cbButton('cb-option', `${icon(CB_FLAECHEN_ICON[f])}<span>${escapeHtml(f)}</span>`, () => {
-      cb.flaeche = f;
-      cbMarkiere(cbFlaechenEl, f);
-      cbUpdate();
+  if (b.flaechen) {
+    cbFlaechenEl.innerHTML = '';
+    b.flaechen.forEach(f => {
+      const el = cbButton('cb-option', `${icon(CB_FLAECHEN_ICON[f])}<span>${escapeHtml(f)}</span>`, () => {
+        cb.flaeche = f;
+        cbMarkiere(cbFlaechenEl, f);
+        cbUpdate();
+      });
+      el.dataset.value = f;
+      cbFlaechenEl.appendChild(el);
     });
-    el.dataset.value = f;
-    cbFlaechenEl.appendChild(el);
-  });
+  } else {
+    /* die alten Kacheln bleiben stehen, bis die Zeile zugeklappt ist –
+       geleert fiele sie schlagartig zusammen */
+    cbMarkiere(cbFlaechenEl, null);
+  }
 
   cbUpdate();
 }
@@ -642,9 +648,10 @@ function cbLeere() {
     cb[r.key] = 50;
     cbInputs[r.key].value = 50;
   });
+  /* Teilbereiche und Flächen bleiben stehen, bis die Zeilen zugeklappt sind */
   cbMarkiere(cbBranchenEl, null);
-  cbTeileEl.innerHTML = '';
-  cbFlaechenEl.innerHTML = '';
+  cbMarkiere(cbTeileEl, null);
+  cbMarkiere(cbFlaechenEl, null);
   setCollapse(cbOrtMore, false);
   setCollapse(cbFlaecheWrap, false);
   cbTrackNr = 0;   /* ein anderer Channel beginnt wieder beim ersten Track */
