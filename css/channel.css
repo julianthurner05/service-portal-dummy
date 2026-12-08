@@ -6,8 +6,8 @@
    ================================================================ */
 .cb-view {
   /* Regler: ohne eigenes Feld und ohne Füllung, nur Rastmarken, Pole und
-     Griff auf der Karte (Höhe --hoehe), der Griff ein kleines graues
-     Quadrat mit runden Ecken; --polster ist die Luft zwischen Bahnende und Griff, --inset der
+     Griff auf der Karte (Höhe --hoehe), der Griff ein kleiner Kreis im
+     Weiß der Ort-Auswahl; --polster ist die Luft zwischen Bahnende und Griff, --inset der
      Weg vom Ende der Bahn bis zur Mitte des Griffs */
   --hoehe: 44px;
   --griff: 18px;
@@ -314,7 +314,7 @@
 
 /* ---- Pill-Regler im Stil der Website, ohne eigenes Feld: die beiden Pole
         stehen links und rechts in der Zeile, dazwischen die Bahn mit fünf
-        Rastmarken. Der Griff ist ein kleines graues Quadrat (--griff,
+        Rastmarken. Der Griff ist ein kleiner weißer Kreis (--griff,
         --polster in .cb-view). Beim Hover ändert sich nichts.
         Darüber liegt ein unsichtbarer Range-Input für Maus, Touch und
         Tastatur. --p (0 … 1) setzt channel.js. --rand ist der Weg vom
@@ -331,8 +331,9 @@
   overflow: hidden;
 }
 
-/* Griff: ein kleines Quadrat mit runden Ecken, grau statt weiß (deckend,
-   damit er die Rastmarken zudeckt) */
+/* Griff: ein kleiner Kreis im Weiß der gewählten Ort-Kachel (--nav-active,
+   90 % Weiß), hier deckend gemischt auf dem Kartengrund, damit er die
+   Rastmarken zudeckt */
 .cb-pill__thumb {
   position: absolute;
   top: 50%;
@@ -340,8 +341,8 @@
   width: var(--griff);
   height: var(--griff);
   margin: calc(var(--griff) / -2) 0 0 calc(var(--griff) / -2);
-  border-radius: calc(4px * var(--radius-scale));
-  background: color-mix(in srgb, rgb(var(--fg)) 62%, var(--card-bg));
+  border-radius: 50%;
+  background: color-mix(in srgb, rgb(var(--fg)) 90%, color-mix(in srgb, rgb(var(--fg)) 3%, var(--dunkelblau)));
   pointer-events: none;
 }
 
