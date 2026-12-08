@@ -326,12 +326,12 @@
         --polster in .cb-view). Beim Hover ändert sich nichts.
         Darüber liegt ein unsichtbarer Range-Input für Maus, Touch und
         Tastatur. --p (0 … 1) setzt channel.js. --rand ist der Weg vom
-        Feldrand bis zur Bahn: die Bahn endet 12 px vor der Schrift, --pol-w
+        Feldrand bis zur Bahn: die Bahn endet 24 px vor der Schrift, --pol-w
         ist der breiteste Pol aller Regler (channel.js), so liegen Bahnen und
         Rastmarken übereinander ---- */
 .cb-pill {
   --p: 0.5;
-  --rand: calc(14px + var(--pol-w, 90px) + 12px);
+  --rand: calc(14px + var(--pol-w, 90px) + 24px);
   --bahn: calc(100% - 2 * var(--rand) - 2 * var(--inset));
   position: relative;
   height: var(--hoehe);
