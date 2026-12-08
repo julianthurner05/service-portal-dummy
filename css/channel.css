@@ -28,51 +28,39 @@
   margin-bottom: 18px;
 }
 
-/* sieht aus wie ein Titel; beim Hover und beim Tippen liegt eine Fläche
-   dahinter, der Stift zeigt, dass es geht */
+/* wie der Titel im SpotTool: ein schlichtes Feld in Überschriftgröße, ohne
+   Fläche, links eingerückt bis zum Inhalt der Karten darunter */
 .cb-titel {
-  flex: 0 1 auto;
+  flex: 1 1 auto;
   min-width: 0;
   display: flex;
   align-items: center;
-  gap: 10px;
-  margin: -6px -10px;
-  padding: 6px 10px;
-  border-radius: var(--radius-md);
+  height: 30px;
+  padding-left: 28px;   /* = Innenabstand von .cb-edit .cb-card */
   cursor: text;
-  transition: background var(--transition);
 }
 
-.cb-titel:hover,
-.cb-titel:focus-within { background: var(--white-6); }
-
-/* das Feld ist so breit wie sein Text, der Stift steht gleich dahinter */
 .cb-titel .cb-titel__input {
-  field-sizing: content;
-  flex: 0 1 auto;
-  min-width: 3ch;
-  max-width: 100%;
-  height: auto;
+  flex: 1;
+  min-width: 0;
+  height: 30px;
   padding: 0;
   border: 0;
   border-radius: 0;
   background: none;
-  font-size: 26px;
-  line-height: 1.25;
+  font-size: var(--fs-heading);
   letter-spacing: var(--ls-heading);
   color: var(--text-100);
   text-overflow: ellipsis;
 }
 
-.cb-titel .cb-titel__input::placeholder { color: var(--text-40); }
-
-.cb-titel .icon { width: 16px; height: 16px; flex: none; color: var(--text-40); transition: color var(--transition); }
-.cb-titel:hover .icon,
-.cb-titel:focus-within .icon { color: var(--text-80); }
-
-.cb-kopf__aktionen { flex: none; display: flex; gap: 8px; }
+.cb-kopf__aktionen { flex: none; display: flex; align-items: center; gap: 8px; }
 
 .cb-kopf .ghost-btn:disabled { opacity: 0.4; pointer-events: none; }
+
+/* Clear all wie im SpotTool: ein leiser Textknopf ohne Rahmen */
+.cb-kopf .cb-clear { border-color: transparent; color: var(--text-40); }
+.cb-kopf .cb-clear:hover { color: var(--text-100); }
 
 /* gespeicherte Channels: Menü unter dem Knopf, je Zeile Name und Ort, der
    geöffnete Channel weiß */
@@ -100,19 +88,60 @@
 .cb-liste__menu::-webkit-scrollbar { width: 4px; }
 .cb-liste__menu::-webkit-scrollbar-thumb { background: var(--white-14); border-radius: 2px; }
 
+/* je Zeile: der Channel zum Öffnen, rechts darüber der Papierkorb – er
+   erscheint, solange die Zeile unter der Maus oder im Fokus ist */
+.cb-liste__zeile {
+  position: relative;
+  transition: background var(--transition);
+}
+
+.cb-liste__zeile:hover,
+.cb-liste__zeile:focus-within { background: var(--hover); }
+
 .cb-liste__item {
   width: 100%;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: 2px;
-  padding: 9px 16px;
+  padding: 9px 52px 9px 16px;
   text-align: left;
-  transition: background var(--transition);
 }
 
-.cb-liste__item:hover,
-.cb-liste__item:focus-visible { background: var(--hover); outline: none; }
+.cb-liste__item:focus-visible { outline: none; }
+
+.cb-liste__loeschen {
+  position: absolute;
+  top: 50%;
+  right: 10px;
+  translate: 0 -50%;
+  width: 30px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-md);
+  color: var(--text-40);
+  opacity: 0;
+  transition: opacity var(--transition), background var(--transition), color var(--transition);
+}
+
+.cb-liste__loeschen .icon { width: 15px; height: 15px; }
+
+.cb-liste__zeile:hover .cb-liste__loeschen,
+.cb-liste__zeile:focus-within .cb-liste__loeschen { opacity: 1; }
+
+.cb-liste__loeschen:hover,
+.cb-liste__loeschen:focus-visible {
+  outline: none;
+  background: color-mix(in srgb, var(--fehler) 18%, transparent);
+  color: var(--fehler-text);
+}
+
+/* ohne Maus immer sichtbar */
+@media (hover: none) {
+  .cb-liste__loeschen { opacity: 1; }
+}
 
 .cb-liste__name {
   max-width: 100%;
@@ -124,7 +153,8 @@
   color: var(--text-66);
 }
 
-.cb-liste__item:hover .cb-liste__name,
+.cb-liste__zeile:hover .cb-liste__name,
+.cb-liste__zeile:focus-within .cb-liste__name,
 .cb-liste__item.is-active .cb-liste__name { color: var(--text-100); }
 
 .cb-liste__meta {
@@ -613,8 +643,7 @@
   .cb-options--5 { grid-template-columns: minmax(0, 1fr); }
   .cb-options--5 > :nth-child(n) { grid-column: auto; }
   .cb-kopf { flex-wrap: wrap; }
-  .cb-titel { max-width: 100%; }
-  .cb-titel .cb-titel__input { font-size: 22px; }
+  .cb-titel { flex-basis: 100%; padding-left: 20px; }
   .cb-liste__menu { left: 0; right: auto; width: min(300px, calc(100vw - 40px)); }
   .cb-channel__name { font-size: 18px; }
 }

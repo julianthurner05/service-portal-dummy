@@ -563,6 +563,7 @@ let cbGespeichert = null;   // Stand des geöffneten Channels, wie er gespeicher
 
 const cbLies = key => { try { return localStorage.getItem(key); } catch { return null; } };
 const cbSchreib = (key, wert) => { try { localStorage.setItem(key, wert); } catch { /* privat – dann nur bis zum Neuladen */ } };
+const cbEntferne = key => { try { localStorage.removeItem(key); } catch { /* privat */ } };
 
 /* [{ id, zeit, titel, stand }] – stand ist der JSON-Text von cbStand() */
 let cbListe = [];
@@ -646,7 +647,15 @@ cbClearBtn.addEventListener('click', async () => {
   cbRenderListe();
 });
 
-/* Liste der gespeicherten Channels: Name und Ort, der geöffnete weiß */
+/* Name eines Eintrags in der Liste */
+function cbListenName(e) {
+  let s = null;
+  try { s = JSON.parse(e.stand); } catch { /* kaputt – dann ohne */ }
+  return e.titel || s?.name || CB_BRANCHEN.find(x => x.value === s?.branche)?.label || 'Channel';
+}
+
+/* Liste der gespeicherten Channels: Name und Ort, der geöffnete weiß; rechts
+   in der Zeile der Papierkorb */
 function cbRenderListe() {
   cbListeToggle.disabled = !cbListe.length;
   cbListeMenu.innerHTML = cbListe.map(e => {
@@ -655,12 +664,44 @@ function cbRenderListe() {
     const b = CB_BRANCHEN.find(x => x.value === s?.branche);
     const t = b?.teile.find(x => x.value === s?.teil);
     const ort = [b?.label, t?.label, s?.flaeche].filter(Boolean).join(' · ');
+    const name = cbListenName(e);
+    const id = escapeHtml(e.id);
     return `
-      <button class="cb-liste__item${e.id === cb.id ? ' is-active' : ''}" type="button" role="menuitem" data-id="${escapeHtml(e.id)}">
-        <span class="cb-liste__name">${escapeHtml(e.titel || s?.name || b?.label || 'Channel')}</span>
-        <span class="cb-liste__meta">${escapeHtml(ort)}</span>
-      </button>`;
+      <div class="cb-liste__zeile" role="none">
+        <button class="cb-liste__item${e.id === cb.id ? ' is-active' : ''}" type="button" role="menuitem" data-id="${id}">
+          <span class="cb-liste__name">${escapeHtml(name)}</span>
+          <span class="cb-liste__meta">${escapeHtml(ort)}</span>
+        </button>
+        <button class="cb-liste__loeschen" type="button" role="menuitem" data-loeschen="${id}" aria-label="${escapeHtml(`„${name}“ löschen`)}">${icon('trash')}</button>
+      </div>`;
   }).join('');
+}
+
+/* einen gespeicherten Channel löschen (nach Rückfrage). Ist er gerade offen,
+   wird der Builder leer; fürs Dashboard gilt dann der zuletzt gespeicherte,
+   der noch da ist. Die Liste bleibt offen, solange etwas drin ist */
+async function cbLoesche(id) {
+  const eintrag = cbListe.find(x => x.id === id);
+  if (!eintrag) return;
+  const name = cbListenName(eintrag);
+  const ok = await confirmDialog({ title: `„${name}“ löschen?`, confirmLabel: 'Löschen', cancelLabel: 'Abbrechen' });
+  if (ok) {
+    cbListe = cbListe.filter(x => x !== eintrag);
+    cbSchreib(CB_LISTE_KEY, JSON.stringify(cbListe));
+    if (cbListe.length) cbSchreib(CB_KEY, cbListe[0].stand);
+    else cbEntferne(CB_KEY);
+    if (id === cb.id) {
+      cbLeere();
+      cb.id = null;
+      cbGespeichert = null;
+      cbSchreib(CB_OFFEN_KEY, 'neu');
+      cbUpdate();
+    }
+    showToast('success', `„${name}“ gelöscht.`);
+  }
+  cbRenderListe();
+  cbListeOeffnen(cbListe.length > 0);
+  if (!cbListe.length || !ok) cbListeToggle.focus();
 }
 
 function cbListeOeffnen(auf) {
@@ -669,12 +710,15 @@ function cbListeOeffnen(auf) {
 }
 
 cbListeToggle.addEventListener('click', () => cbListeOeffnen(cbListeMenu.hidden));
-document.addEventListener('click', e => { if (!e.target.closest('#cb-liste')) cbListeOeffnen(false); });
+/* Klicks in der Rückfrage (Löschen) schließen die Liste nicht */
+document.addEventListener('click', e => { if (!e.target.closest('#cb-liste, #modal')) cbListeOeffnen(false); });
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape' && !cbListeMenu.hidden) { cbListeOeffnen(false); cbListeToggle.focus(); }
 });
 
 cbListeMenu.addEventListener('click', async e => {
+  const weg = e.target.closest('.cb-liste__loeschen');
+  if (weg) { cbLoesche(weg.dataset.loeschen); return; }
   const item = e.target.closest('.cb-liste__item');
   if (!item) return;
   cbListeOeffnen(false);
