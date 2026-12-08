@@ -446,6 +446,17 @@ cbNameEl.addEventListener('blur', () => cbUpdate());
 /* darunter: der Channel – Dummy-Vorhören des ersten Tracks */
 const cbPlayer = createPlayer({ playBtn: $cb('cb-play'), slider: $cb('cb-slider'), duration: 30 });
 
+/* Skip: der nächste Track der Liste (nach dem letzten wieder der erste),
+   von vorn; lief es, läuft es weiter */
+let cbTrackNr = 0;
+$cb('cb-skip').addEventListener('click', () => {
+  const lief = cbPlayer.playing;
+  cbTrackNr++;
+  cbPlayer.load(30);
+  cbUpdate();
+  if (lief) $cb('cb-play').click();
+});
+
 /* Steckbrief (ausgeblendet): Level-Zeilen einmal aufbauen, danach nur Werte setzen */
 const CB_WERTE = [
   { label: 'Danceability', wert: i => cbVonBis(cbDance(i)) },
@@ -501,7 +512,8 @@ function cbUpdate() {
   if (document.activeElement !== cbNameEl) cbNameEl.value = name;   /* beim Tippen nicht dazwischenfunken */
   $cb('cb-channel-titel').textContent = name || '–';
   /* unten wie bei Now playing: der Track, der läuft, daneben gedämpft das Genre */
-  const track = cbTracks(mix, bpm)[0];
+  const tracks = cbTracks(mix, bpm);
+  const track = tracks.length ? tracks[cbTrackNr % tracks.length] : null;
   $cb('cb-np-track').innerHTML = track
     ? `${escapeHtml(track.titel)} <span class="cb-np__of">${escapeHtml(track.genre)}</span>`
     : '–';
@@ -612,6 +624,8 @@ function cbLeere() {
   cbFlaechenEl.innerHTML = '';
   cbFlaecheWrap.hidden = true;
   setCollapse(cbOrtMore, false);
+  cbTrackNr = 0;   /* ein anderer Channel beginnt wieder beim ersten Track */
+  cbPlayer.load(30);
 }
 
 /* bei ungespeicherten Änderungen erst nachfragen */

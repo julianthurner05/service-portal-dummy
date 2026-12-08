@@ -18,26 +18,23 @@
   animation: view-in var(--dur-fast) var(--ease);
 }
 
-/* ---- oben in denselben Spalten wie darunter: über dem Ort der Name als
-        Titel und rechts Clear all (wie im SpotTool über der Fläche), über
-        den Reglern die gespeicherten Channels ---- */
-.cb-kopf {
-  display: grid;
-  grid-template-columns: minmax(0, 4fr) minmax(0, 5fr);   /* = .cb-edit */
-  gap: 14px 8px;
-  padding-inline: 8px;   /* = Rand des Felds, so stehen die Spalten über den Karten */
-  align-items: center;
-  margin-bottom: 18px;
+/* ---- ganz oben, außerhalb des Builders: die gespeicherten Channels,
+        rechts bündig mit dem Feld ---- */
+.cb-oben {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 16px;
 }
 
-.cb-kopf__links {
-  min-width: 0;
+/* ---- darüber: der Name als Titel und rechts Clear all (wie im SpotTool
+        über der Fläche); so weit eingerückt wie die Karten im Feld ---- */
+.cb-kopf {
   display: flex;
   align-items: center;
   gap: 16px;
+  padding-inline: 8px;   /* = Rand des Felds: Clear all endet über der Regler-Karte */
+  margin-bottom: 18px;
 }
-
-.cb-kopf .cb-liste { justify-self: end; }
 
 /* wie der Titel im SpotTool: ein schlichtes Feld in Überschriftgröße, ohne
    Fläche, links eingerückt bis zum Inhalt der Karten darunter */
@@ -47,7 +44,7 @@
   display: flex;
   align-items: center;
   height: 30px;
-  padding-left: 28px;   /* = Innenabstand von .cb-edit .cb-card */
+  padding-left: 28px;   /* = Innenabstand der Regler-Karte; im Ort: Kartenrand 8 + Kachel 20 */
   cursor: text;
 }
 
@@ -65,7 +62,7 @@
   text-overflow: ellipsis;
 }
 
-.cb-kopf .ghost-btn:disabled { opacity: 0.4; pointer-events: none; }
+.cb-view .ghost-btn:disabled { opacity: 0.4; pointer-events: none; }
 
 /* Clear all wie im SpotTool: ein leiser Textknopf ohne Rahmen */
 .cb-kopf .cb-clear { flex: none; border-color: transparent; color: var(--text-40); }
@@ -172,24 +169,24 @@
   color: var(--text-40);
 }
 
-/* ein Feld um alles wie .home-col im Dashboard – leichte Fläche mit 8 px
-   Rand, die Karten darauf heben sich etwas heller ab; das Feld ist um
-   seinen Innenabstand runder */
 .cb-layout {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: 8px;
-  border-radius: calc(var(--radius-lg) + 8px);
-  background: var(--white-3);
+  gap: 14px;
 }
 
-/* oben: Ort und die Regler-Karte nebeneinander, gleich hoch; die Regler
-   etwas breiter, damit ihre Bahn lang genug bleibt */
+/* oben die Einstellungen auf einem Feld wie .home-col im Dashboard – leichte
+   Fläche mit 8 px Rand, die Karten darauf heben sich etwas heller ab; das
+   Feld ist um seinen Innenabstand runder. Ort und die Regler-Karte
+   nebeneinander, gleich hoch; die Regler etwas breiter, damit ihre Bahn
+   lang genug bleibt. Der Channel darunter steht ohne Feld */
 .cb-edit {
   display: grid;
   grid-template-columns: minmax(0, 4fr) minmax(0, 5fr);
   gap: 8px;
+  padding: 8px;
+  border-radius: calc(var(--radius-lg) + 8px);
+  background: var(--white-3);
 }
 
 /* Karten wie im Dashboard: Fläche statt Linie, rundum gleicher Innenabstand */
@@ -247,13 +244,16 @@
 }
 
 /* ---- Ort ohne Überschriften, nebeneinander: links die drei Branchen
-        untereinander, rechts die Teilbereiche, bei Retail darunter etwas
-        abgesetzt die beiden Flächen. Jede Spalte füllt zusammen die Höhe
-        der Karte (so hoch wie die Regler), die Kacheln teilen sie sich ---- */
-.cb-ort {
+        untereinander, rechts die Teilbereiche, bei Retail darunter die
+        beiden Flächen. Die Kacheln liegen so nah am Kartenrand wie die
+        Karten am Feldrand (8 px); die Abschnitte sind durch mehr Abstand
+        getrennt. Jede Spalte füllt zusammen die Höhe der Karte (so hoch wie
+        die Regler), die Kacheln teilen sie sich ---- */
+.cb-edit .cb-ort {
   display: grid;
   grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
-  gap: 8px;
+  gap: 24px;
+  padding: 8px;
 }
 
 .cb-branchen.tiles {
@@ -275,7 +275,7 @@
 .cb-ort #cb-flaechen { display: contents; }
 
 .cb-ort .cb-option { flex: 1 1 0; min-height: 40px; }
-.cb-ort #cb-flaechen > :first-child { margin-top: 8px; }
+.cb-ort #cb-flaechen > :first-child { margin-top: 16px; }   /* mit dem Abstand: 24 px wie zwischen den Spalten */
 
 /* ---- Teilbereich und Fläche: kleine Kacheln mit Icon, gewählt weiß wie die
         Branche ---- */
@@ -488,7 +488,9 @@
   color: var(--text-100);
 }
 
-.cb-np__of { color: var(--text-40); }
+.cb-np__of { margin-left: 0.3em; color: var(--text-40); }   /* ein Leerzeichen mehr zum Titel */
+
+.cb-np__skip .icon { width: 16px; height: 16px; }
 
 /* der Fortschritt wie bei Now playing: 4 px, ohne Griff; klicken und
    ziehen springt weiterhin */
@@ -612,10 +614,6 @@
 /* ---- schmaler: alles untereinander ---- */
 @media (max-width: 980px) {
   .cb-edit { grid-template-columns: minmax(0, 1fr); }
-  /* die gespeicherten Channels stehen dann über Name und Clear all, damit
-     die direkt über Ort bleiben */
-  .cb-kopf { grid-template-columns: minmax(0, 1fr); }
-  .cb-kopf .cb-liste { grid-row: 1; }
 }
 
 /* Handy (Kacheln: base.css) */
@@ -625,7 +623,7 @@
   .cb-np { min-height: 200px; }
   .cb-np__name { font-size: 22px; }
   /* Ort: Branchen und darunter Teilbereich, jeweils untereinander */
-  .cb-ort { grid-template-columns: minmax(0, 1fr); row-gap: 16px; }
+  .cb-edit .cb-ort { grid-template-columns: minmax(0, 1fr); padding: 8px; }
   .cb-branchen .tile { flex: none; }
   .cb-ort .cb-option { flex: none; height: 52px; }
   /* neben der Schrift ist für die Bahn kein Platz: die Pole stehen unter

@@ -82,6 +82,7 @@
     <!-- Player (gefüllt) -->
     <symbol id="i-play" viewBox="0 0 24 24"><polygon points="6 3 20 12 6 21 6 3"/></symbol>
     <symbol id="i-pause" viewBox="0 0 24 24"><rect x="5" y="4" width="4.5" height="16" rx="1.5"/><rect x="14.5" y="4" width="4.5" height="16" rx="1.5"/></symbol>
+    <symbol id="i-skip" viewBox="0 0 24 24"><path d="M5 4 16 12 5 20ZM17 5.5a1.5 1.5 0 0 1 3 0v13a1.5 1.5 0 0 1-3 0Z"/></symbol>
   </svg>
 
   <!-- Mobile: Kopfleiste mit Menü-Button -->
@@ -443,23 +444,12 @@ Lebe Smart!</textarea>
       <p class="akm-disclaimer">Die Ersparnis gilt nur, wenn am Standort keine andere lizenzpflichtige Musikquelle läuft, zum Beispiel Radio, TV mit Ton oder Live-Musik.</p>
     </section>
 
-    <!-- Channel Builder: links bearbeiten (Ort, Energie, Klangraum, Charakter),
-         rechts der Channel, der sich bei jeder Änderung sofort aktualisiert.
-         Wie im Dashboard ist jede Spalte ein leichtes Feld, darauf die Karten -->
+    <!-- Channel Builder: oben auf einem leichten Feld wie im Dashboard die
+         Einstellungen (Ort und Regler nebeneinander), darunter ohne Feld der
+         Channel, der sich bei jeder Änderung sofort aktualisiert -->
     <section class="cb-view" data-screen="channel" lang="de" hidden>
-      <!-- oben: über der linken Spalte der Name des Channels zum Überschreiben
-           (leer gilt wieder der automatische, Ort · Mood) und Clear all wie im
-           SpotTool; über dem Channel die gespeicherten Channels -->
-      <div class="cb-kopf">
-        <div class="cb-kopf__links">
-          <label class="cb-titel">
-            <input class="cb-titel__input" id="cb-channel-name" type="text" maxlength="40" spellcheck="false" autocomplete="off" aria-label="Name des Channels">
-          </label>
-          <button class="ghost-btn ghost-btn--sm cb-clear" id="cb-clear" type="button">
-            <svg class="icon"><use href="#i-x"/></svg>
-            Clear all
-          </button>
-        </div>
+      <!-- ganz oben, außerhalb des Builders: die gespeicherten Channels -->
+      <div class="cb-oben">
         <div class="cb-liste" id="cb-liste">
           <button class="ghost-btn ghost-btn--fill cb-liste__toggle" id="cb-liste-toggle" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="cb-liste-menu">
             <span>Gespeicherte Channels</span>
@@ -467,6 +457,19 @@ Lebe Smart!</textarea>
           </button>
           <div class="cb-liste__menu" id="cb-liste-menu" role="menu" hidden></div>
         </div>
+      </div>
+
+      <!-- darunter über dem Feld: der Name des Channels zum Überschreiben (leer
+           gilt wieder der automatische, Ort · Mood), rechts Clear all wie im
+           SpotTool -->
+      <div class="cb-kopf">
+        <label class="cb-titel">
+          <input class="cb-titel__input" id="cb-channel-name" type="text" maxlength="40" spellcheck="false" autocomplete="off" aria-label="Name des Channels">
+        </label>
+        <button class="ghost-btn ghost-btn--sm cb-clear" id="cb-clear" type="button">
+          <svg class="icon"><use href="#i-x"/></svg>
+          Clear all
+        </button>
       </div>
 
       <div class="cb-layout">
@@ -498,8 +501,9 @@ Lebe Smart!</textarea>
         </div>
 
         <!-- darunter: der Channel als Ergebnis (provisorisch, mit Dummy-Tracks) –
-             eine große, ruhige Fläche wie Now playing im Dashboard: oben der
-             Name, unten Play und der Track, der läuft, mit dünnem Fortschritt.
+             eine große, ruhige Fläche wie Now playing im Dashboard, ohne Feld
+             drumherum: oben der Name, unten Play, Skip und der Track, der
+             läuft, mit dünnem Fortschritt.
              Speichern ist vorerst ausgeblendet („hidden“ entfernen) -->
         <aside class="cb-result">
           <section class="cb-card cb-channel cb-np is-empty" id="cb-channel">
@@ -512,6 +516,7 @@ Lebe Smart!</textarea>
             <div class="cb-np__unten">
               <div class="cb-np__zeile">
                 <button class="play-btn" id="cb-play" type="button" aria-label="Play"><svg class="icon icon--filled"><use href="#i-play"/></svg></button>
+                <button class="play-btn cb-np__skip" id="cb-skip" type="button" aria-label="Nächster Song"><svg class="icon icon--filled"><use href="#i-skip"/></svg></button>
                 <p class="cb-np__track" id="cb-np-track"></p>
               </div>
               <div class="slider cb-np__progress" id="cb-slider"><div class="slider__track"></div><div class="slider__progress"></div><div class="slider__thumb"></div></div>
