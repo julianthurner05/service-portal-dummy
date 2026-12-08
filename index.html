@@ -472,22 +472,17 @@ Lebe Smart!</textarea>
       <div class="cb-layout">
         <div class="cb-edit">
 
-          <section class="cb-card">
-            <h2 class="cb-card__title">Ort</h2>
-            <p class="cb-label">Branche</p>
-            <div class="tiles tiles--on-card" id="cb-branchen"></div>
+          <!-- Ort, ohne Überschriften: links die Branchen untereinander, rechts
+               daneben klappen Teilbereich und darunter Fläche auf, sobald eine
+               Branche gewählt ist – kleine Kacheln mit Icon, gewählt weiß -->
+          <section class="cb-card cb-ort" aria-label="Ort">
+            <div class="tiles tiles--on-card cb-branchen" id="cb-branchen" role="group" aria-label="Branche"></div>
 
-            <!-- Teilbereich und Fläche klappen auf, sobald eine Branche gewählt
-                 ist: kleine Kacheln mit Icon, gewählt weiß wie die Branche -->
             <div class="collapse" id="cb-ort-more">
               <div class="collapse__inner">
-                <div class="cb-sub">
-                  <p class="cb-label">Teilbereich</p>
-                  <div class="cb-options cb-options--5" id="cb-teilbereiche"></div>
-                </div>
+                <div class="cb-options cb-options--5" id="cb-teilbereiche" role="group" aria-label="Teilbereich"></div>
                 <div class="cb-sub" id="cb-flaeche" hidden>
-                  <p class="cb-label">Fläche</p>
-                  <div class="cb-options" id="cb-flaechen"></div>
+                  <div class="cb-options" id="cb-flaechen" role="group" aria-label="Fläche"></div>
                 </div>
               </div>
             </div>
@@ -502,40 +497,26 @@ Lebe Smart!</textarea>
           </section>
         </div>
 
-        <!-- darunter: der Channel als Ergebnis (provisorisch, mit Dummy-Tracks).
-             Wie im Dashboard zwei Karten auf einem Feld: links eine wie Now
-             playing (oben Name und Speichern, in der Mitte die Eckdaten, unten
-             der Track zum Vorhören mit dünnem Fortschritt), rechts die Tracks -->
+        <!-- darunter: der Channel als Ergebnis (provisorisch, mit Dummy-Tracks) –
+             eine große, ruhige Fläche wie Now playing im Dashboard: oben der
+             Name, unten Play und der Track, der läuft, mit dünnem Fortschritt.
+             Speichern ist vorerst ausgeblendet („hidden“ entfernen) -->
         <aside class="cb-result">
-          <div class="cb-feld cb-channel is-empty" id="cb-channel">
-            <section class="cb-card cb-np">
-              <div class="cb-np__top">
-                <!-- ohne Bild; der Name wird oben über dem Builder vergeben -->
-                <p class="cb-np__name"><span id="cb-channel-titel"></span> <span class="cb-np__of" id="cb-channel-meta"></span></p>
-                <button class="primary-btn primary-btn--small cb-save" id="cb-save" type="button"><svg class="icon"><use href="#i-check"/></svg><span>Channel speichern</span></button>
-              </div>
+          <section class="cb-card cb-channel cb-np is-empty" id="cb-channel">
+            <div class="cb-np__top">
+              <!-- ohne Bild; der Name wird oben über dem Builder vergeben -->
+              <p class="cb-np__name" id="cb-channel-titel"></p>
+              <button class="primary-btn primary-btn--small cb-save" id="cb-save" type="button" hidden><svg class="icon"><use href="#i-check"/></svg><span>Channel speichern</span></button>
+            </div>
 
-              <div class="cb-channel__facts">
-                <div><p class="cb-label">Genres</p><div class="cb-tags" id="cb-channel-genres"></div></div>
-                <div><p class="cb-label">Charakter</p><div class="cb-tags" id="cb-channel-moods"></div></div>
-                <div><p class="cb-label">Energie</p><p class="cb-channel__fact" id="cb-channel-energie"></p></div>
-                <div><p class="cb-label">BPM</p><p class="cb-channel__fact" id="cb-channel-bpm"></p></div>
+            <div class="cb-np__unten">
+              <div class="cb-np__zeile">
+                <button class="play-btn" id="cb-play" type="button" aria-label="Play"><svg class="icon icon--filled"><use href="#i-play"/></svg></button>
+                <p class="cb-np__track" id="cb-np-track"></p>
               </div>
-
-              <div class="cb-np__unten">
-                <div class="cb-np__zeile">
-                  <button class="play-btn" id="cb-play" type="button" aria-label="Play"><svg class="icon icon--filled"><use href="#i-play"/></svg></button>
-                  <p class="cb-np__track" id="cb-np-track"></p>
-                  <span class="cb-channel__time" id="cb-time"></span>
-                </div>
-                <div class="slider cb-np__progress" id="cb-slider"><div class="slider__track"></div><div class="slider__progress"></div><div class="slider__thumb"></div></div>
-              </div>
-            </section>
-
-            <section class="cb-card cb-channel__list">
-              <ol class="cb-tracks" id="cb-tracks"></ol>
-            </section>
-          </div>
+              <div class="slider cb-np__progress" id="cb-slider"><div class="slider__track"></div><div class="slider__progress"></div><div class="slider__thumb"></div></div>
+            </div>
+          </section>
 
           <!-- Steckbrief vorerst ausgeblendet – „hidden“ entfernen, dann steht er
                unter dem Channel -->

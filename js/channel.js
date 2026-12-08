@@ -444,7 +444,7 @@ cbNameEl.addEventListener('keydown', e => {
 cbNameEl.addEventListener('blur', () => cbUpdate());
 
 /* darunter: der Channel – Dummy-Vorhören des ersten Tracks */
-const cbPlayer = createPlayer({ playBtn: $cb('cb-play'), slider: $cb('cb-slider'), timeEl: $cb('cb-time'), duration: 30 });
+const cbPlayer = createPlayer({ playBtn: $cb('cb-play'), slider: $cb('cb-slider'), duration: 30 });
 
 /* Steckbrief (ausgeblendet): Level-Zeilen einmal aufbauen, danach nur Werte setzen */
 const CB_WERTE = [
@@ -464,11 +464,9 @@ $cb('cb-levels').innerHTML =
 
 const cbTag = t => `<span class="cb-tag">${escapeHtml(t)}</span>`;
 const cbLeer = '<span class="cb-empty">–</span>';
-const cbDauer = s => `${Math.floor(s / 60)}:${pad2(s % 60)}`;
 
 function cbUpdate() {
   const stufe = cbStufe();
-  const s = CB_STUFEN[stufe];
   const mix = cbMix();
   const charakter = cbCharakter();
   const bpm = cbBpm(stufe);
@@ -494,7 +492,6 @@ function cbUpdate() {
   const autoName = cbAutoName();
   const name = cb.name || autoName;
   const herkunft = [cb.branche?.label, cb.teil?.label, cb.flaeche].filter(Boolean).join(' · ');
-  const genresHtml = mix.length ? mix.map(m => cbTag(`${m.anteil} % ${m.name}`)).join('') : cbLeer;
   const charakterHtml = charakter.length ? charakter.map(cbTag).join('') : cbLeer;
 
   /* Channel */
@@ -503,23 +500,11 @@ function cbUpdate() {
   cbNameEl.placeholder = autoName || 'Neuer Channel';
   if (document.activeElement !== cbNameEl) cbNameEl.value = name;   /* beim Tippen nicht dazwischenfunken */
   $cb('cb-channel-titel').textContent = name || '–';
-  $cb('cb-channel-meta').textContent = herkunft;
-  $cb('cb-channel-genres').innerHTML = genresHtml;
-  $cb('cb-channel-moods').innerHTML = charakterHtml;
-  $cb('cb-channel-energie').innerHTML = `<span class="cb-dot" style="background:${s.farbe}"></span>${s.label}`;
-  $cb('cb-channel-bpm').textContent = bpm.join('–');
-  const tracks = cbTracks(mix, bpm);
-  /* unten in der Karte wie bei Now playing: Titel, daneben gedämpft das Genre */
-  $cb('cb-np-track').innerHTML = tracks.length
-    ? `${escapeHtml(tracks[0].titel)} <span class="cb-np__of">${escapeHtml(tracks[0].genre)}</span>`
+  /* unten wie bei Now playing: der Track, der läuft, daneben gedämpft das Genre */
+  const track = cbTracks(mix, bpm)[0];
+  $cb('cb-np-track').innerHTML = track
+    ? `${escapeHtml(track.titel)} <span class="cb-np__of">${escapeHtml(track.genre)}</span>`
     : '–';
-  $cb('cb-tracks').innerHTML = tracks.map((t, i) => `
-    <li class="cb-track">
-      <span class="cb-track__nr">${pad2(i + 1)}</span>
-      <span class="cb-track__title">${escapeHtml(t.titel)}<span class="cb-track__genre">${escapeHtml(t.genre)}</span></span>
-      <span class="cb-track__bpm">${t.bpm} BPM</span>
-      <span class="cb-track__dauer">${cbDauer(t.dauer)}</span>
-    </li>`).join('');
 
   /* Steckbrief */
   $cb('cb-name').textContent = name || '–';
@@ -579,7 +564,9 @@ if (!cbListe.length) {
   }
 }
 
-const cbOffen = () => Boolean(cb.branche) && cbStand() !== cbGespeichert;
+/* ungespeichert – nur solange man speichern kann (der Knopf ist vorerst
+   ausgeblendet, dann gibt es weder Punkt noch Rückfrage) */
+const cbOffen = () => !cbSaveBtn.hidden && Boolean(cb.branche) && cbStand() !== cbGespeichert;
 
 function cbSyncSave() {
   const offen = cbOffen();
