@@ -85,7 +85,7 @@ const CB_SPALTEN = ['links', 'mitte', 'rechts'];
    die Achse, auf der die Genres liegen; Klangbild und Positionierung liefern die
    Charakter-Moods */
 const CB_REGLER = [
-  { key: 'energie',    label: 'Energie',    pole: ['Low', 'High'] },
+  { key: 'energie',    label: 'Energie',    pole: ['Low Tempo', 'High Tempo'] },
   { key: 'beat',       label: 'Beat',       pole: ['atmosphärisch', 'rhythmisch'], bipolar: true },
   { key: 'stimmung',   label: 'Stimmung',   pole: ['ernst', 'heiter'],             bipolar: true },
   { key: 'klangbild',  label: 'Klangbild',  pole: ['akustisch', 'elektronisch'],   bipolar: true, charakter: true },
