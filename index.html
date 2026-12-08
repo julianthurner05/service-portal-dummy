@@ -476,18 +476,18 @@ Lebe Smart!</textarea>
 
         <div class="cb-edit">
 
-          <!-- Ort, ohne Überschriften, als Karte: oben die Branchen nebeneinander,
-               darunter klappen die Teilbereiche auf, sobald eine Branche gewählt
-               ist, bei Retail darunter die Fläche; ohne extra Abstand zwischen
-               den Zeilen. Kacheln mit Icon, gewählt weiß -->
+          <!-- Ort, ohne Überschriften, als Karte: je Abschnitt eine Leiste wie das
+               Feld eines Reglers, die Auswahl eine weiße Kapsel – oben die
+               Branchen, darunter klappen die Teilbereiche auf, sobald eine
+               Branche gewählt ist, bei Retail darunter die Fläche -->
           <section class="cb-card cb-ort" aria-label="Ort">
-            <div class="tiles tiles--on-card cb-branchen" id="cb-branchen" role="group" aria-label="Branche"></div>
+            <div class="cb-seg" id="cb-branchen" role="group" aria-label="Branche"></div>
             <div class="collapse" id="cb-ort-more">
               <div class="collapse__inner">
-                <div class="cb-options" id="cb-teilbereiche" role="group" aria-label="Teilbereich"></div>
+                <div class="cb-seg" id="cb-teilbereiche" role="group" aria-label="Teilbereich"></div>
                 <div class="collapse" id="cb-flaeche">
                   <div class="collapse__inner">
-                    <div class="cb-options" id="cb-flaechen" role="group" aria-label="Fläche"></div>
+                    <div class="cb-seg" id="cb-flaechen" role="group" aria-label="Fläche"></div>
                   </div>
                 </div>
               </div>

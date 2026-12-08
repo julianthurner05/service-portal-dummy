@@ -34,12 +34,6 @@ const CB_BRANCHEN = [
     ] },
 ];
 
-/* Icons der Flächen (Retail) */
-const CB_FLAECHEN_ICON = { 'Boutique': 'store', 'Große Fläche': 'warehouse' };
-/* Trennstellen für lange Namen in den schmalen Kacheln (weiches Trennzeichen,
-   unsichtbar, solange das Wort in die Zeile passt) */
-const CB_TRENNUNG = { 'Frühstücksbereich': 'Frühstücks\u00ADbereich', 'Hotelrestaurant': 'Hotel\u00ADrestaurant', 'Lebensmittel': 'Lebens\u00ADmittel' };
-
 /* BPM-Korridore Low / Mid / High: ca. 20 BPM breit, ca. 5 BPM Überlappung,
    der ganze Block verschiebt sich je Teilbereich */
 const CB_BPM = {
@@ -312,7 +306,7 @@ const cbMarkiere = (wrap, aktiv) => wrap.querySelectorAll('button').forEach(b =>
 
 /* Branche */
 CB_BRANCHEN.forEach(b => {
-  const el = cbButton('tile', `${icon(b.icon)}<span class="tile__text"><span class="tile__label">${b.label}</span></span>`, () => cbWaehleBranche(b));
+  const el = cbButton('cb-seg__item', escapeHtml(b.label), () => cbWaehleBranche(b));
   el.dataset.value = b.value;
   el.setAttribute('aria-pressed', 'false');
   cbBranchenEl.appendChild(el);
@@ -325,10 +319,10 @@ function cbWaehleBranche(b) {
   cb.flaeche = null;
   cbMarkiere(cbBranchenEl, b.value);
 
-  /* Teilbereich (+ Fläche bei Retail): kleine Kacheln mit Icon */
+  /* Teilbereich (+ Fläche bei Retail): Segmente in ihren Leisten */
   cbTeileEl.innerHTML = '';
   b.teile.forEach(t => {
-    const el = cbButton('cb-option', `${icon(t.icon)}<span>${escapeHtml(CB_TRENNUNG[t.label] || t.label)}</span>`, () => {
+    const el = cbButton('cb-seg__item', escapeHtml(t.label), () => {
       cb.teil = t;
       cbMarkiere(cbTeileEl, t.value);
       cbUpdate();
@@ -341,7 +335,7 @@ function cbWaehleBranche(b) {
   setCollapse(cbFlaecheWrap, Boolean(b.flaechen));
   cbFlaechenEl.innerHTML = '';
   (b.flaechen || []).forEach(f => {
-    const el = cbButton('cb-option', `${icon(CB_FLAECHEN_ICON[f])}<span>${escapeHtml(f)}</span>`, () => {
+    const el = cbButton('cb-seg__item', escapeHtml(f), () => {
       cb.flaeche = f;
       cbMarkiere(cbFlaechenEl, f);
       cbUpdate();
