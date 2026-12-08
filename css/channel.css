@@ -5,11 +5,12 @@
    Feld wie im Dashboard
    ================================================================ */
 .cb-view {
-  /* Regler: ein flaches Feld (--hoehe), der Griff ein Kreis; die Füllung
+  /* Regler: ohne eigenes Feld, nur Rastmarken, Pole, Füllung und Griff auf
+     dem Hintergrund (Höhe --hoehe), der Griff ein Kreis; die Füllung
      umschließt ihn mit kleinem Rand (--polster). --inset ist der Weg vom
      Ende der Bahn bis zur Mitte des Griffs */
   --hoehe: 40px;
-  --griff: 32px;
+  --griff: 20px;
   --polster: 4px;
   --inset: calc(var(--polster) + var(--griff) / 2);
   container: cb-view / inline-size;   /* Einstellungen | Channel je nach Breite */
@@ -338,7 +339,6 @@
   position: relative;
   height: var(--hoehe);
   border-radius: var(--radius-md);
-  background: var(--white-6);   /* auf dem Seitenhintergrund so kräftig wie zuvor auf der Karte */
   overflow: hidden;
 }
 
@@ -353,11 +353,12 @@
 
 .cb-pill__fill {
   position: absolute;
-  top: 0;
-  bottom: 0;
+  top: 50%;
   left: calc(var(--rand) - var(--um-l));
   width: calc(var(--bahn) * var(--p) + 2 * var(--inset) + var(--um-l) + var(--um-r));
-  border-radius: calc(var(--hoehe) / 2);
+  height: calc(2 * var(--inset));   /* so hoch wie Griff und Polster */
+  margin-top: calc(-1 * var(--inset));
+  border-radius: var(--inset);
   background: var(--white-14);
   pointer-events: none;
   transition: --um-l var(--dur-fast) var(--ease), --um-r var(--dur-fast) var(--ease);
