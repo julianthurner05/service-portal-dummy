@@ -359,7 +359,7 @@
    heller (--a setzt channel.js). Liegt der Griff auf einem Strich, deckt
    er ihn zu */
 .cb-pill__rast {
-  --a: 0.1;
+  --a: 0.05;
   position: absolute;
   top: 50%;
   left: calc(var(--rand) + var(--inset) + var(--bahn) * var(--x));
@@ -370,7 +370,7 @@
   pointer-events: none;
 }
 
-.cb-pill__rast--stufe { --a: 0.18; height: 14px; margin-top: -7px; }
+.cb-pill__rast--stufe { --a: 0.11; height: 14px; margin-top: -7px; }
 
 /* die beiden Pole links und rechts in der Zeile, leise; sie werden Stufe für
    Stufe heller, je näher ihnen der Griff kommt (--a setzt channel.js) */
