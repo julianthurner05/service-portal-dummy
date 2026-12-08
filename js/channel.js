@@ -141,6 +141,7 @@ const cb = {
   branche: null, teil: null, flaeche: null,
   energie: 50, beat: 50, stimmung: 50, klangbild: 50, zielgruppe: 50, positionierung: 50,   // 0 … 100, 50 = Mitte
   name: '',                              // leer: der Name ergibt sich von selbst
+  id: null,                              // der geöffnete gespeicherte Channel, null: neu
 };
 
 /* ---- Helfer ---- */
@@ -247,6 +248,14 @@ function cbMix() {
     .slice(0, 3);
   const gewichte = CB_MIX[nah.length] || [];
   return nah.map((g, i) => ({ name: g.name, anteil: gewichte[i] }));
+}
+
+/* automatischer Name: Ort · stärkster Mood, ohne Branche leer */
+function cbAutoName() {
+  const ort = cb.teil?.label || cb.branche?.label;
+  if (!ort) return '';
+  const tag = cbCharakter()[0] || cbMoods(cbStufe())[0];
+  return `${ort} · ${cbGross(tag)}`;
 }
 
 /* Dummy-Tracks: Genres nach Gewicht verzahnt, BPM im Korridor der Stufe */
@@ -421,8 +430,9 @@ const cbPolBreite = new ResizeObserver(() => {
 });
 cbReglerEl.querySelectorAll('.cb-pill__pol').forEach(p => cbPolBreite.observe(p));
 
-/* Name des Channels: frei überschreibbar; wird das Feld geleert, gilt wieder
-   der automatische Name (Ort · Mood). Enter übernimmt, Escape verwirft */
+/* Name des Channels oben über dem Builder: frei überschreibbar; wird das
+   Feld geleert, gilt wieder der automatische Name (Ort · Mood). Enter
+   übernimmt, Escape verwirft */
 let cbNameVorher = '';
 cbNameEl.addEventListener('focus', () => { cbNameVorher = cb.name; });
 cbNameEl.addEventListener('input', () => { cb.name = cbNameEl.value.trim(); cbUpdate(); });
@@ -487,11 +497,9 @@ function cbUpdate() {
     input.setAttribute('aria-valuetext', cbStufenText(r, st));
   });
 
-  /* Name und Herkunft (für Channel und Steckbrief); ohne eigenen Namen
-     Ort · stärkster Mood */
-  const ort = cb.teil?.label || cb.branche?.label;
-  const tag = charakter[0] || cbMoods(stufe)[0];
-  const autoName = ort ? `${ort} · ${cbGross(tag)}` : '–';
+  /* Name und Herkunft (für Titel, Channel und Steckbrief); ohne eigenen
+     Namen Ort · stärkster Mood */
+  const autoName = cbAutoName();
   const name = cb.name || autoName;
   const herkunft = [cb.branche?.label, cb.teil?.label, cb.flaeche].filter(Boolean).join(' · ');
   const genresHtml = mix.length ? mix.map(m => cbTag(`${m.anteil} % ${m.name}`)).join('') : cbLeer;
@@ -499,10 +507,10 @@ function cbUpdate() {
 
   /* Channel */
   cbChannel.classList.toggle('is-empty', !cb.branche);
-  cbNameEl.placeholder = autoName;
+  cbNameEl.placeholder = autoName || 'Neuer Channel';
   if (document.activeElement !== cbNameEl) cbNameEl.value = name;   /* beim Tippen nicht dazwischenfunken */
+  $cb('cb-channel-titel').textContent = name || '–';
   $cb('cb-channel-meta').textContent = herkunft;
-  $cb('cb-cover').style.setProperty('--cover', s.farbe);
   $cb('cb-channel-genres').innerHTML = genresHtml;
   $cb('cb-channel-moods').innerHTML = charakterHtml;
   $cb('cb-channel-energie').innerHTML = `<span class="cb-dot" style="background:${s.farbe}"></span>${s.label}`;
@@ -516,7 +524,7 @@ function cbUpdate() {
     </li>`).join('');
 
   /* Steckbrief */
-  $cb('cb-name').textContent = name;
+  $cb('cb-name').textContent = name || '–';
   $cb('cb-where').textContent = herkunft;
   $cb('cb-where').hidden = !cb.branche;
   $cb('cb-mix').innerHTML = mix.length
@@ -534,32 +542,148 @@ function cbUpdate() {
   cbSyncSave();
 }
 
-/* ---- Speichern: der Channel bleibt im Browser und ist beim nächsten Öffnen
-        wieder da. Bis zur nächsten Änderung steht am Knopf „Gespeichert“;
-        Ungespeichertes zeigt der Menüpunkt mit einem Punkt ---- */
+/* ---- Speichern: beliebig viele Channels bleiben im Browser (CB_LISTE_KEY,
+        der zuletzt gespeicherte zuerst). „Channel speichern“ aktualisiert
+        den geöffneten oder legt einen neuen an; der zuletzt gespeicherte
+        steht außerdem unter CB_KEY fürs Dashboard. Bis zur nächsten Änderung
+        steht am Knopf „Gespeichert“; Ungespeichertes zeigt der Menüpunkt
+        mit einem Punkt ---- */
 const CB_KEY = 'sounddna-channel';
+const CB_LISTE_KEY = 'sounddna-channels';
+const CB_OFFEN_KEY = 'sounddna-channel-offen';   // id des geöffneten Channels, „neu“ nach Clear
 const cbSaveBtn = $cb('cb-save');
+const cbClearBtn = $cb('cb-clear');
+const cbListeToggle = $cb('cb-liste-toggle');
+const cbListeMenu = $cb('cb-liste-menu');
 const cbStand = () => JSON.stringify({
   branche: cb.branche?.value ?? null, teil: cb.teil?.value ?? null, flaeche: cb.flaeche, name: cb.name,
   regler: Object.fromEntries(CB_REGLER.map(r => [r.key, cbStufeVon(cb[r.key])])),   /* je Regler die Stufe 0 … 4 */
 });
-let cbGespeichert = null;
-try { cbGespeichert = localStorage.getItem(CB_KEY); } catch { /* privat – dann ohne */ }
+let cbGespeichert = null;   // Stand des geöffneten Channels, wie er gespeichert ist
+
+const cbLies = key => { try { return localStorage.getItem(key); } catch { return null; } };
+const cbSchreib = (key, wert) => { try { localStorage.setItem(key, wert); } catch { /* privat – dann nur bis zum Neuladen */ } };
+
+/* [{ id, zeit, titel, stand }] – stand ist der JSON-Text von cbStand() */
+let cbListe = [];
+try { cbListe = JSON.parse(cbLies(CB_LISTE_KEY)) || []; } catch { cbListe = []; }
+if (!Array.isArray(cbListe)) cbListe = [];
+
+/* ältere Stände: nur der eine Channel unter CB_KEY – er wird der erste der Liste */
+if (!cbListe.length) {
+  const alt = cbLies(CB_KEY);
+  let s = null;
+  try { s = JSON.parse(alt); } catch { /* kaputt – dann ohne */ }
+  if (s && CB_BRANCHEN.some(b => b.value === s.branche)) {
+    cbListe = [{ id: `c${Date.now()}`, zeit: Date.now(), titel: '', stand: alt }];
+    cbSchreib(CB_LISTE_KEY, JSON.stringify(cbListe));
+  }
+}
+
+const cbOffen = () => Boolean(cb.branche) && cbStand() !== cbGespeichert;
 
 function cbSyncSave() {
-  const offen = Boolean(cb.branche) && cbStand() !== cbGespeichert;
+  const offen = cbOffen();
   const gespeichert = Boolean(cb.branche) && !offen;
   cbSaveBtn.classList.toggle('is-saved', gespeichert);
   cbSaveBtn.disabled = !offen;
   cbSaveBtn.querySelector('span').textContent = gespeichert ? 'Gespeichert' : 'Channel speichern';
+  cbClearBtn.disabled = !cb.branche && !cb.name && cb.id === null;
   setDraftDot('channel', offen);
 }
 
 cbSaveBtn.addEventListener('click', () => {
-  cbGespeichert = cbStand();
-  try { localStorage.setItem(CB_KEY, cbGespeichert); } catch { /* privat – dann nur bis zum Neuladen */ }
+  const stand = cbStand();
+  let eintrag = cbListe.find(e => e.id === cb.id);
+  if (eintrag) cbListe = cbListe.filter(e => e !== eintrag);
+  else eintrag = { id: `c${Date.now()}` };
+  Object.assign(eintrag, { zeit: Date.now(), titel: cb.name || cbAutoName(), stand });
+  cbListe.unshift(eintrag);   /* der zuletzt gespeicherte zuerst */
+  cb.id = eintrag.id;
+  cbGespeichert = stand;
+  cbSchreib(CB_LISTE_KEY, JSON.stringify(cbListe));
+  cbSchreib(CB_KEY, stand);
+  cbSchreib(CB_OFFEN_KEY, cb.id);
   cbSyncSave();
+  cbRenderListe();
   showToast('success', 'Channel gespeichert.');
+});
+
+/* Builder leeren: keine Branche, Regler in der Mitte, Teilbereich und Regler
+   wieder zugeklappt */
+function cbLeere() {
+  cb.branche = null;
+  cb.teil = null;
+  cb.flaeche = null;
+  cb.name = '';
+  CB_REGLER.forEach(r => {
+    cancelAnimationFrame(cbAnim[r.key]);
+    cb[r.key] = 50;
+    cbInputs[r.key].value = 50;
+  });
+  cbMarkiere(cbBranchenEl, null);
+  cbTeileEl.innerHTML = '';
+  cbFlaechenEl.innerHTML = '';
+  cbFlaecheWrap.hidden = true;
+  setCollapse(cbOrtMore, false);
+  setCollapse(cbMore, false);
+}
+
+/* bei ungespeicherten Änderungen erst nachfragen */
+const cbDarfVerwerfen = async () => !cbOffen() || confirmDialog({
+  title: 'Ungespeicherte Änderungen verwerfen?',
+  confirmLabel: 'Verwerfen',
+  cancelLabel: 'Abbrechen',
+});
+
+cbClearBtn.addEventListener('click', async () => {
+  if (!(await cbDarfVerwerfen())) return;
+  cbLeere();
+  cb.id = null;
+  cbGespeichert = null;
+  cbSchreib(CB_OFFEN_KEY, 'neu');
+  cbUpdate();
+  cbRenderListe();
+});
+
+/* Liste der gespeicherten Channels: Name und Ort, der geöffnete weiß */
+function cbRenderListe() {
+  cbListeToggle.disabled = !cbListe.length;
+  cbListeMenu.innerHTML = cbListe.map(e => {
+    let s = null;
+    try { s = JSON.parse(e.stand); } catch { /* kaputt – dann ohne Ort */ }
+    const b = CB_BRANCHEN.find(x => x.value === s?.branche);
+    const t = b?.teile.find(x => x.value === s?.teil);
+    const ort = [b?.label, t?.label, s?.flaeche].filter(Boolean).join(' · ');
+    return `
+      <button class="cb-liste__item${e.id === cb.id ? ' is-active' : ''}" type="button" role="menuitem" data-id="${escapeHtml(e.id)}">
+        <span class="cb-liste__name">${escapeHtml(e.titel || s?.name || b?.label || 'Channel')}</span>
+        <span class="cb-liste__meta">${escapeHtml(ort)}</span>
+      </button>`;
+  }).join('');
+}
+
+function cbListeOeffnen(auf) {
+  cbListeMenu.hidden = !auf;
+  cbListeToggle.setAttribute('aria-expanded', String(auf));
+}
+
+cbListeToggle.addEventListener('click', () => cbListeOeffnen(cbListeMenu.hidden));
+document.addEventListener('click', e => { if (!e.target.closest('#cb-liste')) cbListeOeffnen(false); });
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && !cbListeMenu.hidden) { cbListeOeffnen(false); cbListeToggle.focus(); }
+});
+
+cbListeMenu.addEventListener('click', async e => {
+  const item = e.target.closest('.cb-liste__item');
+  if (!item) return;
+  cbListeOeffnen(false);
+  const eintrag = cbListe.find(x => x.id === item.dataset.id);
+  if (!eintrag || (eintrag.id === cb.id && !cbOffen())) return;
+  if (!(await cbDarfVerwerfen())) return;
+  cbOeffne(eintrag);
+  cbUpdate();
+  cbRenderListe();
 });
 
 /* je Regler die Stufe 0 … 4 aus einem gespeicherten Stand (auch fürs Dashboard);
@@ -580,24 +704,41 @@ function cbStufenAus(s) {
   }));
 }
 
-/* gespeicherten Channel beim Laden wieder einstellen */
-function cbLade() {
+/* einen gespeicherten Channel im Builder öffnen */
+function cbOeffne(eintrag) {
   let s = null;
-  try { s = JSON.parse(cbGespeichert); } catch { /* kaputt – dann leer */ }
+  try { s = JSON.parse(eintrag.stand); } catch { /* kaputt – dann leer */ }
+  cbLeere();
   const b = s && CB_BRANCHEN.find(x => x.value === s.branche);
-  if (!b) return;
-  cbWaehleBranche(b);
-  const t = b.teile.find(x => x.value === s.teil);
-  if (t) { cb.teil = t; cbMarkiere(cbTeileEl, t.value); }
-  if ((b.flaechen || []).includes(s.flaeche)) { cb.flaeche = s.flaeche; cbMarkiere(cbFlaechenEl, s.flaeche); }
-  cb.name = typeof s.name === 'string' ? s.name.slice(0, 40) : '';
-  const stufen = cbStufenAus(s);
-  CB_REGLER.forEach(r => {
-    cb[r.key] = stufen[r.key] * CB_RAST;
-    cbInputs[r.key].value = cb[r.key];
-  });
+  if (b) {
+    cbWaehleBranche(b);
+    const t = b.teile.find(x => x.value === s.teil);
+    if (t) { cb.teil = t; cbMarkiere(cbTeileEl, t.value); }
+    if ((b.flaechen || []).includes(s.flaeche)) { cb.flaeche = s.flaeche; cbMarkiere(cbFlaechenEl, s.flaeche); }
+    cb.name = typeof s.name === 'string' ? s.name.slice(0, 40) : '';
+    const stufen = cbStufenAus(s);
+    CB_REGLER.forEach(r => {
+      cb[r.key] = stufen[r.key] * CB_RAST;
+      cbInputs[r.key].value = cb[r.key];
+    });
+  }
+  cb.id = eintrag.id;
   cbGespeichert = cbStand();   /* in der aktuellen Form, sonst gälte ein älterer Stand als ungespeichert */
+  if (!eintrag.titel) {   /* übernommene ältere Stände hatten noch keinen */
+    eintrag.titel = cb.name || cbAutoName();
+    cbSchreib(CB_LISTE_KEY, JSON.stringify(cbListe));
+  }
+  cbSchreib(CB_OFFEN_KEY, cb.id);
+}
+
+/* beim Laden: der zuletzt geöffnete Channel, nach Clear ein leerer */
+function cbLade() {
+  const offen = cbLies(CB_OFFEN_KEY);
+  if (offen === 'neu') return;
+  const eintrag = cbListe.find(e => e.id === offen) || cbListe[0];
+  if (eintrag) cbOeffne(eintrag);
 }
 
 cbLade();
 cbUpdate();
+cbRenderListe();

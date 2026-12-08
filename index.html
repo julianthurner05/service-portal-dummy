@@ -447,6 +447,25 @@ Lebe Smart!</textarea>
          rechts der Channel, der sich bei jeder Änderung sofort aktualisiert.
          Wie im Dashboard ist jede Spalte ein leichtes Feld, darauf die Karten -->
     <section class="cb-view" data-screen="channel" lang="de" hidden>
+      <!-- oben: der Name des Channels zum Überschreiben (leer gilt wieder der
+           automatische, Ort · Mood); rechts die gespeicherten Channels und Clear -->
+      <div class="cb-kopf">
+        <label class="cb-titel">
+          <input class="cb-titel__input" id="cb-channel-name" type="text" maxlength="40" spellcheck="false" autocomplete="off" aria-label="Name des Channels">
+          <svg class="icon"><use href="#i-pencil"/></svg>
+        </label>
+        <div class="cb-kopf__aktionen">
+          <div class="cb-liste" id="cb-liste">
+            <button class="ghost-btn ghost-btn--fill cb-liste__toggle" id="cb-liste-toggle" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="cb-liste-menu">
+              <span>Gespeicherte Channels</span>
+              <svg class="icon"><use href="#i-chevron-down"/></svg>
+            </button>
+            <div class="cb-liste__menu" id="cb-liste-menu" role="menu" hidden></div>
+          </div>
+          <button class="ghost-btn ghost-btn--fill" id="cb-clear" type="button">Clear</button>
+        </div>
+      </div>
+
       <div class="cb-layout">
         <div class="cb-edit">
 
@@ -486,16 +505,10 @@ Lebe Smart!</textarea>
         <aside class="cb-result">
           <div class="cb-feld cb-channel is-empty" id="cb-channel">
             <section class="cb-card">
+              <!-- ohne Bild; der Name wird oben über dem Builder vergeben -->
               <div class="cb-channel__head">
-                <div class="cb-channel__cover" id="cb-cover"><svg class="icon"><use href="#i-wave"/></svg></div>
-                <div class="cb-channel__info">
-                  <!-- der Name lässt sich überschreiben; leer gilt wieder der automatische -->
-                  <label class="cb-channel__name">
-                    <input class="cb-channel__name-input" id="cb-channel-name" type="text" maxlength="40" spellcheck="false" autocomplete="off" aria-label="Name des Channels">
-                    <svg class="icon"><use href="#i-pencil"/></svg>
-                  </label>
-                  <p class="cb-channel__meta" id="cb-channel-meta"></p>
-                </div>
+                <p class="cb-channel__name" id="cb-channel-titel"></p>
+                <p class="cb-channel__meta" id="cb-channel-meta"></p>
               </div>
 
               <div class="cb-channel__player">
