@@ -202,7 +202,7 @@
 }
 
 /* links etwas mehr Luft in den Karten */
-.cb-edit .cb-card { padding: 30px 28px; }
+.cb-edit .cb-card { padding: 18px; }
 
 /* Die sechs Regler untereinander in einer Karte, ohne Namen (die Pole
    sagen, worum es geht; der Name steht als aria-label am Regler) über die
@@ -370,8 +370,8 @@
   top: 50%;
   left: 14px;
   translate: 0 -50%;
-  font-size: var(--fs-label);
-  letter-spacing: var(--ls-label);
+  font-size: var(--fs-small);
+  letter-spacing: var(--ls-small);
   white-space: nowrap;
   color: rgba(var(--fg), 0.38);   /* etwas blasser als --text-40 (0,5) */
   pointer-events: none;
@@ -634,7 +634,7 @@
 
 /* Handy (Kacheln: base.css) */
 @media (max-width: 600px) {
-  .cb-edit .cb-card,
+  .cb-edit .cb-card { padding: 14px; }
   .cb-np,
   .cb-details { padding: 22px 20px; }
   .cb-np { min-height: 200px; }
