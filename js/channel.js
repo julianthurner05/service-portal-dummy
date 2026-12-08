@@ -288,6 +288,7 @@ function cbTracks(mix, bpm) {
 const $cb = id => document.getElementById(id);
 const cbBranchenEl   = $cb('cb-branchen');
 const cbTeileEl      = $cb('cb-teilbereiche');
+const cbOrtMore      = $cb('cb-ort-more');  // klappt mit der ersten Branche auf
 const cbFlaecheWrap  = $cb('cb-flaeche');   // klappt bei Retail auf
 const cbFlaechenEl   = $cb('cb-flaechen');
 const cbReglerEl     = $cb('cb-regler');
@@ -302,14 +303,6 @@ function cbButton(cls, html, onClick) {
   el.addEventListener('click', onClick);
   return el;
 }
-
-/* bis eine Branche gewählt ist: so viele leere Teilbereich-Kacheln, wie eine
-   Branche hat */
-function cbLeereTeile() {
-  const n = Math.max(...CB_BRANCHEN.map(b => b.teile.length));
-  cbTeileEl.innerHTML = '<span class="cb-option cb-option--leer" aria-hidden="true"></span>'.repeat(n);
-}
-cbLeereTeile();
 
 const cbMarkiere = (wrap, aktiv) => wrap.querySelectorAll('button').forEach(b => {
   const on = b.dataset.value === aktiv;
@@ -344,6 +337,7 @@ function cbWaehleBranche(b) {
     cbTeileEl.appendChild(el);
   });
 
+  setCollapse(cbOrtMore, true);
   setCollapse(cbFlaecheWrap, Boolean(b.flaechen));
   cbFlaechenEl.innerHTML = '';
   (b.flaechen || []).forEach(f => {
@@ -630,8 +624,8 @@ cbSaveBtn.addEventListener('click', () => {
   showToast('success', 'Channel gespeichert.');
 });
 
-/* Builder leeren: keine Branche, Regler in der Mitte, die Teilbereiche
-   wieder leer, die Fläche zugeklappt */
+/* Builder leeren: keine Branche, Regler in der Mitte, Teilbereich und
+   Fläche wieder zugeklappt */
 function cbLeere() {
   cb.branche = null;
   cb.teil = null;
@@ -643,8 +637,9 @@ function cbLeere() {
     cbInputs[r.key].value = 50;
   });
   cbMarkiere(cbBranchenEl, null);
-  cbLeereTeile();
+  cbTeileEl.innerHTML = '';
   cbFlaechenEl.innerHTML = '';
+  setCollapse(cbOrtMore, false);
   setCollapse(cbFlaecheWrap, false);
   cbTrackNr = 0;   /* ein anderer Channel beginnt wieder beim ersten Track */
   cbPlayer.load(30);

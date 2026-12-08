@@ -248,7 +248,7 @@
 
 /* ---- Ort ohne Überschriften, als Karte auf dem Feld: die Abschnitte als
         Zeilen untereinander – oben die drei Branchen, darunter die
-        Teilbereiche (bis eine Branche gewählt ist leer), bei Retail darunter
+        Teilbereiche (klappen mit der ersten Branche auf), bei Retail darunter
         die beiden Flächen. In jeder Zeile teilen sich die Kacheln die
         Breite; zwischen den Zeilen derselbe Abstand wie zwischen den
         Kacheln, ebenso zum Kartenrand (8 px) ---- */
@@ -265,12 +265,8 @@
 .cb-ort #cb-flaechen {
   display: flex;
   gap: 8px;
-  margin-top: 8px;   /* bei den Flächen klappt der Abstand mit auf und zu */
+  margin-top: 8px;   /* der Abstand klappt mit auf und zu */
 }
-
-/* leer, bis eine Branche gewählt ist: Kacheln ohne Icon und Schrift */
-.cb-option--leer,
-.cb-option--leer:hover { background: var(--white-6); cursor: default; }
 
 /* in der Zeile wie die Branchen: Icon oben, Name unten (darf umbrechen) */
 .cb-ort .cb-option {
