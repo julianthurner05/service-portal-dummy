@@ -203,13 +203,15 @@
 /* links etwas mehr Luft in den Karten */
 .cb-edit .cb-card { padding: 28px; }
 
-/* Die sechs Regler untereinander in einer Karte: links der Name, rechts das
+/* Die sechs Regler untereinander, ohne Karte direkt auf dem Seitenhinter-
+   grund, so breit wie die Ort-Karte darüber: links der Name, rechts das
    Feld; die Namensspalte ist so breit wie der längste Name, so beginnen
    alle Felder auf einer Linie. Ohne Branche gedämpft wie der Channel */
 .cb-regler-karte {
   container-type: inline-size;
   display: flex;
   flex-direction: column;
+  padding-top: 20px;   /* mit dem Abstand im Layout 28 px unter dem Ort */
   transition: opacity var(--transition);
 }
 
@@ -336,7 +338,7 @@
   position: relative;
   height: var(--hoehe);
   border-radius: var(--radius-md);
-  background: var(--white-3);
+  background: var(--white-6);   /* auf dem Seitenhintergrund so kräftig wie zuvor auf der Karte */
   overflow: hidden;
 }
 

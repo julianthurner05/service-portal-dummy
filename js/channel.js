@@ -517,7 +517,7 @@ function cbUpdate() {
   if (cbWarFertig && !fertig) { cbTrackNr = 0; cbPlayer.load(30); }
   cbWarFertig = fertig;
   cbChannel.classList.toggle('is-empty', !fertig);
-  cbReglerEl.closest('.cb-card').classList.toggle('is-empty', !cb.branche);
+  cbReglerEl.closest('.cb-regler-karte').classList.toggle('is-empty', !cb.branche);
   cbNameEl.placeholder = autoName || 'Neuer Channel';
   if (document.activeElement !== cbNameEl) cbNameEl.value = name;   /* beim Tippen nicht dazwischenfunken */
   $cb('cb-channel-titel').textContent = name || '–';
