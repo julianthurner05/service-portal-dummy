@@ -12,6 +12,7 @@
   --griff: 32px;
   --polster: 4px;
   --inset: calc(var(--polster) + var(--griff) / 2);
+  container: cb-view / inline-size;   /* Einstellungen | Channel je nach Breite */
   width: 100%;
   max-width: 1320px;
   align-self: flex-start;
@@ -26,14 +27,16 @@
   margin-bottom: 16px;
 }
 
-/* ---- darüber: der Name als Titel und rechts Clear all (wie im SpotTool
-        über der Fläche); so weit eingerückt wie die Karten im Feld ---- */
+/* ---- über dem Feld (linke Spalte): der Name als Titel und rechts Clear all
+        (wie im SpotTool über der Fläche); so weit eingerückt wie die
+        Kacheln im Feld ---- */
 .cb-kopf {
+  grid-column: 1;
   display: flex;
   align-items: center;
   gap: 16px;
-  padding-inline: 8px;   /* = Rand des Felds: Clear all endet über der Regler-Karte */
-  margin-bottom: 18px;
+  padding-inline: 8px;   /* = Rand des Felds: Clear all endet über den Kacheln */
+  margin-bottom: 4px;    /* mit dem Zeilenabstand des Layouts 18 px */
 }
 
 /* wie der Titel im SpotTool: ein schlichtes Feld in Überschriftgröße, ohne
@@ -44,7 +47,7 @@
   display: flex;
   align-items: center;
   height: 30px;
-  padding-left: 28px;   /* = Innenabstand der Regler-Karte; im Ort: Kartenrand 8 + Kachel 20 */
+  padding-left: 20px;   /* = Innenabstand der Kacheln und der Regler-Karte */
   cursor: text;
 }
 
@@ -170,23 +173,21 @@
 }
 
 .cb-layout {
-  container: cb-layout / inline-size;   /* Ort | Regler je nach Breite des Builders */
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
   gap: 14px;
 }
 
-/* oben die Einstellungen auf einem Feld wie .home-col im Dashboard – leichte
-   Fläche mit 8 px Rand, die Karten darauf heben sich etwas heller ab; das
-   Feld ist um seinen Innenabstand runder. Ort und die Regler-Karte
-   nebeneinander, gleich breit und gleich hoch (so passen die fünf
-   Teilbereiche nebeneinander). Ort liegt ohne eigene Karte direkt auf dem Feld, zur
-   Regler-Karte so viel Abstand wie zwischen den Ort-Abschnitten. Der
-   Channel darunter steht ohne Feld */
+/* links die Einstellungen auf einem Feld wie .home-col im Dashboard –
+   leichte Fläche mit 8 px Rand, die Karten darauf heben sich etwas heller
+   ab; das Feld ist um seinen Innenabstand runder. Ort liegt ohne eigene
+   Karte direkt auf dem Feld, darunter die Regler-Karte. Der Channel rechts
+   daneben steht ohne Feld */
 .cb-edit {
+  grid-column: 1;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 24px;
+  align-content: start;
+  gap: 8px;
   padding: 8px;
   border-radius: calc(var(--radius-lg) + 8px);
   background: var(--white-3);
@@ -199,13 +200,13 @@
   background: var(--white-3);
 }
 
-/* links etwas mehr Luft in den Karten */
-.cb-edit .cb-card { padding: 28px; }
+/* im Feld so viel Innenabstand wie die Kacheln: Titel, Kacheln und Regler
+   beginnen auf einer Linie */
+.cb-edit .cb-card { padding: 20px; }
 
 /* Die sechs Regler untereinander in einer Karte: links der Name, rechts das
    Feld; die Namensspalte ist so breit wie der längste Name, so beginnen
-   alle Felder auf einer Linie. Ist die Karte höher (so hoch wie der Ort),
-   verteilen sich die Zeilen. Ohne Branche gedämpft wie der Channel */
+   alle Felder auf einer Linie. Ohne Branche gedämpft wie der Channel */
 .cb-regler-karte {
   container-type: inline-size;
   display: flex;
@@ -249,42 +250,29 @@
 /* ---- Ort ohne Überschriften und ohne eigene Karte, direkt auf dem Feld:
         die Abschnitte als Zeilen untereinander – oben die drei Branchen,
         darunter die Teilbereiche, bei Retail darunter die beiden Flächen.
-        In jeder Zeile teilen sich die Kacheln die Breite, die Zeilen
-        zusammen die Höhe der Regler-Karte; zwischen den Abschnitten mehr
-        Abstand als zwischen den Kacheln ---- */
-.cb-ort {
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
-}
-
+        In jeder Zeile teilen sich die Kacheln die Breite; zwischen den
+        Zeilen derselbe Abstand wie zwischen den Kacheln ---- */
 .cb-branchen.tiles {
-  flex: 1 1 0;
   display: flex;
   gap: 8px;
 }
 
-.cb-branchen .tile { flex: 1 1 0; min-width: 0; min-height: 96px; }
-
-/* die Teilbereiche (und bei Retail die Flächen) nehmen den Rest; so steht
-   die Branchenzeile beim Aufklappen schon an ihrem Platz */
-.cb-ort #cb-ort-more { flex: 1 1 0; }
-.cb-ort:has(#cb-flaeche:not([hidden])) #cb-ort-more { flex-grow: 2; }
+.cb-branchen .tile { flex: 1 1 0; min-width: 0; min-height: 104px; }
 
 .cb-ort .collapse__inner {
   display: flex;
   flex-direction: column;
-  gap: 24px;
-}
-
-.cb-ort #cb-teilbereiche,
-.cb-ort #cb-flaechen {
-  flex: 1 1 0;
-  display: flex;
   gap: 8px;
 }
 
-.cb-ort .cb-sub { flex: 1 1 0; display: flex; }
+/* der Abstand zu den Branchen klappt mit auf und zu */
+.cb-ort #cb-teilbereiche { margin-top: 8px; }
+
+.cb-ort #cb-teilbereiche,
+.cb-ort #cb-flaechen {
+  display: flex;
+  gap: 8px;
+}
 
 /* in der Zeile wie die Branchen: Icon oben, Name unten (darf umbrechen) */
 .cb-ort .cb-option {
@@ -469,9 +457,19 @@
 .cb-pill__input::-moz-range-track { height: 100%; background: transparent; }
 .cb-pill__input::-moz-range-thumb { width: calc(2 * var(--inset)); height: var(--hoehe); border: 0; background: transparent; }
 
-/* ---- darunter: der Channel als eine große, ruhige Fläche wie Now playing
-        im Dashboard – oben der Name, unten Play und der Track, der läuft,
-        darunter sein Fortschritt als dünner Balken ---- */
+/* ---- rechts daneben: der Channel als eine große, ruhige Fläche wie Now
+        playing im Dashboard, so hoch wie das Feld – oben der Name, unten
+        Play und der Track, der läuft, darunter sein Fortschritt als dünner
+        Balken ---- */
+.cb-result {
+  grid-column: 2;
+  grid-row: 2;
+  display: flex;
+  flex-direction: column;
+}
+
+.cb-result .cb-np { flex: 1; }
+
 .cb-np {
   min-height: 240px;
   display: flex;
@@ -521,6 +519,8 @@
 }
 
 .cb-np__of { margin-left: 0.3em; color: var(--text-40); }   /* ein Leerzeichen mehr zum Titel */
+
+.cb-np__skip { margin-left: -12px; }   /* näher an Play: 10 px zwischen den Icons statt 16 */
 
 /* der Fortschritt wie bei Now playing: 4 px, ohne Griff; klicken und
    ziehen springt weiterhin */
@@ -642,10 +642,11 @@
 .cb-lvl > .cb-lvl__moods { grid-column: 2 / -1; margin-top: 2px; white-space: normal; opacity: 0.75; }
 
 /* ---- schmaler: alles untereinander ---- */
-/* ist der Builder schmaler, als fünf Teilbereiche neben den Reglern
-   brauchen: Ort über den Reglern */
-@container cb-layout (max-width: 1100px) {
-  .cb-edit { grid-template-columns: minmax(0, 1fr); }
+/* ist der Builder zu schmal für fünf Teilbereiche nebeneinander links:
+   der Channel unter das Feld */
+@container cb-view (max-width: 920px) {
+  .cb-layout { grid-template-columns: minmax(0, 1fr); }
+  .cb-result { grid-column: 1; grid-row: auto; }
 }
 
 /* Handy (Kacheln: base.css) */
@@ -682,6 +683,5 @@
   .cb-pill__pol--rechts { left: auto; right: var(--polster); }
   /* Teilbereich und Fläche untereinander wie die Branchen */
   .cb-options { grid-template-columns: minmax(0, 1fr); }
-  .cb-titel { padding-left: 20px; }
   .cb-liste__menu { width: min(300px, calc(100vw - 40px)); }
 }

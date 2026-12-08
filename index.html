@@ -444,8 +444,8 @@ Lebe Smart!</textarea>
       <p class="akm-disclaimer">Die Ersparnis gilt nur, wenn am Standort keine andere lizenzpflichtige Musikquelle läuft, zum Beispiel Radio, TV mit Ton oder Live-Musik.</p>
     </section>
 
-    <!-- Channel Builder: oben auf einem leichten Feld wie im Dashboard die
-         Einstellungen (Ort und Regler nebeneinander), darunter ohne Feld der
+    <!-- Channel Builder: links auf einem leichten Feld wie im Dashboard die
+         Einstellungen (Ort, darunter die Regler), rechts daneben ohne Feld der
          Channel, der sich bei jeder Änderung sofort aktualisiert -->
     <section class="cb-view" data-screen="channel" lang="de" hidden>
       <!-- ganz oben, außerhalb des Builders: die gespeicherten Channels
@@ -460,26 +460,26 @@ Lebe Smart!</textarea>
         </div>
       </div>
 
-      <!-- darunter über dem Feld: der Name des Channels zum Überschreiben (leer
-           gilt wieder der automatische, Ort · Mood), rechts Clear all wie im
-           SpotTool -->
-      <div class="cb-kopf">
-        <label class="cb-titel">
-          <input class="cb-titel__input" id="cb-channel-name" type="text" maxlength="40" spellcheck="false" autocomplete="off" aria-label="Name des Channels">
-        </label>
-        <button class="ghost-btn ghost-btn--sm cb-clear" id="cb-clear" type="button">
-          <svg class="icon"><use href="#i-x"/></svg>
-          Clear all
-        </button>
-      </div>
-
       <div class="cb-layout">
+        <!-- über dem Feld (linke Spalte): der Name des Channels zum Überschreiben (leer
+             gilt wieder der automatische, Ort · Mood), rechts Clear all wie im
+             SpotTool -->
+        <div class="cb-kopf">
+          <label class="cb-titel">
+            <input class="cb-titel__input" id="cb-channel-name" type="text" maxlength="40" spellcheck="false" autocomplete="off" aria-label="Name des Channels">
+          </label>
+          <button class="ghost-btn ghost-btn--sm cb-clear" id="cb-clear" type="button">
+            <svg class="icon"><use href="#i-x"/></svg>
+            Clear all
+          </button>
+        </div>
+
         <div class="cb-edit">
 
           <!-- Ort, ohne Überschriften und ohne eigene Karte: oben die Branchen
                nebeneinander, darunter klappen die Teilbereiche und (Retail) die
-               Flächen als weitere Zeilen auf, sobald eine Branche gewählt ist –
-               Kacheln mit Icon, gewählt weiß -->
+               Flächen als weitere Zeilen auf, sobald eine Branche gewählt ist,
+               ohne extra Abstand dazwischen – Kacheln mit Icon, gewählt weiß -->
           <section class="cb-ort" aria-label="Ort">
             <div class="tiles tiles--on-card cb-branchen" id="cb-branchen" role="group" aria-label="Branche"></div>
 
@@ -493,7 +493,7 @@ Lebe Smart!</textarea>
             </div>
           </section>
 
-          <!-- Die sechs Regler neben dem Ort, untereinander in einer Karte
+          <!-- Die sechs Regler unter dem Ort, untereinander in einer Karte
                (channel.js baut sie aus CB_REGLER): links der Name (ist die Karte
                schmal, darüber), die Pole links und rechts im Regler, dazwischen
                fünf Rastmarken. Bis eine Branche gewählt ist, gedämpft wie der Channel -->
@@ -504,8 +504,9 @@ Lebe Smart!</textarea>
 
         <!-- darunter: der Channel als Ergebnis (provisorisch, mit Dummy-Tracks) –
              eine große, ruhige Fläche wie Now playing im Dashboard, ohne Feld
-             drumherum: oben der Name, unten Play, Skip und der Track, der
-             läuft, mit dünnem Fortschritt.
+             drumherum, rechts neben dem Feld und so hoch wie es: oben der
+             Name, unten Play, Skip und der Track, der läuft, mit dünnem
+             Fortschritt.
              Speichern ist vorerst ausgeblendet („hidden“ entfernen) -->
         <aside class="cb-result">
           <section class="cb-card cb-channel cb-np is-empty" id="cb-channel">
