@@ -96,8 +96,8 @@ const CB_RAST = 25;                 // Abstand der Stufen
 const CB_LETZTE = 100 / CB_RAST;    // Stufen 0 … 4
 const CB_MAGNET = 0.35;             // so viel vom halben Abstand hält eine Stufe den Griff fest
 const CB_LINEAL = 32;               // Striche-Abstände auf der Bahn, jeder achte ist eine Stufe
-const CB_STRICH = { von: 0.05, bis: 1, kurve: 3, stufe: 0.11 };   // Helligkeit der Striche: weit weg … am Griff; Kurve des Abfalls; Stufen-Striche nie blasser als
-const CB_POL    = { von: 0.2, bis: 0.9, kurve: 2 };                // Helligkeit der Pole: Griff am anderen Ende … am Pol
+const CB_STRICH = { von: 0.07, bis: 1, kurve: 3, stufe: 0.14 };   // Helligkeit der Striche: weit weg … am Griff; Kurve des Abfalls; Stufen-Striche nie blasser als
+const CB_POL    = { von: 0.25, bis: 0.9, kurve: 2 };                // Helligkeit der Pole: Griff am anderen Ende … am Pol
 
 const CB_DANCE  = { verschiebung: 0.1, min: 0.2, max: 0.95, gewicht: 0.5 };
 const CB_VALENZ = { verschiebung: 0.1, min: 0.3, max: 0.9 };
