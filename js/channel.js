@@ -96,7 +96,7 @@ const CB_RAST = 25;                 // Abstand der Stufen
 const CB_LETZTE = 100 / CB_RAST;    // Stufen 0 … 4
 const CB_MAGNET = 0.35;             // so viel vom halben Abstand hält eine Stufe den Griff fest
 const CB_LINEAL = 32;               // Striche-Abstände auf der Bahn, jeder achte ist eine Stufe
-const CB_STRICH = { von: 0.2, bis: 0.85 };   // Helligkeit der Striche im gewählten Teil: am Ursprung … am Griff
+const CB_STRICH = { von: 0.18, bis: 1 };   // Helligkeit der Striche im gewählten Teil: am Ursprung … am Griff
 
 const CB_DANCE  = { verschiebung: 0.1, min: 0.2, max: 0.95, gewicht: 0.5 };
 const CB_VALENZ = { verschiebung: 0.1, min: 0.3, max: 0.9 };
@@ -397,14 +397,12 @@ CB_REGLER.forEach(r => {
   const raster = Array.from({ length: CB_LINEAL + 1 }, (_, i) =>
     `<span class="cb-pill__rast${i % (CB_LINEAL / CB_LETZTE) ? '' : ' cb-pill__rast--stufe'}" style="--x:${i / CB_LINEAL}"></span>`).join('');
   regel.innerHTML = `
-    <label class="cb-regel__name" for="cb-${r.key}">${r.label}</label>
     <div class="cb-pill${r.bipolar ? ' cb-pill--bipolar' : ''}">
-      <span class="cb-pill__fill"></span>
       ${raster}
       <span class="cb-pill__pol" aria-hidden="true">${r.pole[0]}</span>
       <span class="cb-pill__pol cb-pill__pol--rechts" aria-hidden="true">${r.pole[1]}</span>
       <span class="cb-pill__thumb"></span>
-      <input class="cb-pill__input" id="cb-${r.key}" type="range" min="0" max="100" step="any" value="50">
+      <input class="cb-pill__input" id="cb-${r.key}" type="range" min="0" max="100" step="any" value="50" aria-label="${r.label}">
     </div>`;
 
   const input = regel.querySelector('input');
@@ -490,12 +488,10 @@ function cbUpdate() {
   const charakter = cbCharakter();
   const bpm = cbBpm(stufe);
 
-  /* Regler: Füllung und Griff aus dem Zustand (--p 0 … 1) */
+  /* Regler: Griff und Striche aus dem Zustand (--p 0 … 1) */
   CB_REGLER.forEach(r => {
     const input = cbInputs[r.key], pill = input.parentElement, st = cbStufeVon(cb[r.key]);
     pill.style.setProperty('--p', cb[r.key] / 100);
-    pill.dataset.seite = Math.abs(cb[r.key] - 50) < 0.5 ? 'mitte' : cb[r.key] < 50 ? 'links' : 'rechts';
-    pill.dataset.max = cb[r.key] > 99.9 ? 'rechts' : cb[r.key] < 0.1 ? 'links' : '';
     /* Striche im gewählten Teil: vom Ursprung (links bzw. Mitte) zum Griff heller */
     const von = r.bipolar ? 0.5 : 0, weg = cb[r.key] / 100 - von;
     cbStriche[r.key].forEach(({ el, x }) => {

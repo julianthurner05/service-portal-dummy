@@ -5,13 +5,13 @@
    Feld wie im Dashboard
    ================================================================ */
 .cb-view {
-  /* Regler: ohne eigenes Feld, nur Rastmarken, Pole, Füllung und Griff auf
-     der Karte (Höhe --hoehe), der Griff ein kleiner hellgrauer Kreis; die
-     Füllung umschließt ihn mit Rand (--polster). --inset ist der Weg vom
-     Ende der Bahn bis zur Mitte des Griffs */
-  --hoehe: 40px;
+  /* Regler: ohne eigenes Feld und ohne Füllung, nur Rastmarken, Pole und
+     Griff auf der Karte (Höhe --hoehe), der Griff ein kleiner hellgrauer
+     Kreis; --polster ist die Luft zwischen Bahnende und Griff, --inset der
+     Weg vom Ende der Bahn bis zur Mitte des Griffs */
+  --hoehe: 46px;
   --griff: 20px;
-  --polster: 6px;   /* Füllung 32 px hoch, der Griff bleibt 20 px */
+  --polster: 10px;
   --inset: calc(var(--polster) + var(--griff) / 2);
   container: cb-view / inline-size;   /* Einstellungen | Channel je nach Breite */
   width: 100%;
@@ -202,13 +202,12 @@
 }
 
 /* links etwas mehr Luft in den Karten */
-.cb-edit .cb-card { padding: 28px; }
+.cb-edit .cb-card { padding: 32px 28px; }
 
-/* Die sechs Regler untereinander in einer Karte: links der Name, rechts der
-   Regler; die Namensspalte ist so breit wie der längste Name, so beginnen
-   alle Regler auf einer Linie. Ohne Branche gedämpft wie der Channel */
+/* Die sechs Regler untereinander in einer Karte, ohne Namen (die Pole
+   sagen, worum es geht; der Name steht als aria-label am Regler) über die
+   ganze Breite. Ohne Branche gedämpft wie der Channel */
 .cb-regler-karte {
-  container-type: inline-size;
   display: flex;
   flex-direction: column;
   transition: opacity var(--transition);
@@ -219,24 +218,9 @@
 .cb-regler {
   flex: 1;
   display: grid;
-  grid-template-columns: max-content minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
   align-items: center;
-  gap: 24px 28px;
-}
-
-.cb-regel { display: contents; }
-
-.cb-regel__name {
-  font-size: var(--fs-base);
-  letter-spacing: var(--ls-base);
-  color: var(--text-100);
-}
-
-/* schmale Karte: der Name steht über dem Regler, so bleibt die Bahn lang */
-@container (max-width: 420px) {
-  .cb-regler { grid-template-columns: minmax(0, 1fr); row-gap: 14px; }
-  .cb-regel { display: block; }
-  .cb-regel__name { display: block; margin-bottom: 10px; }
+  row-gap: 28px;
 }
 
 /* Titel wie in den Dashboard-Karten: schlicht, ohne Nummer (Steckbrief) */
@@ -253,19 +237,20 @@
         die beiden Flächen. In jeder Zeile teilen sich die Kacheln die
         Breite; zwischen den Zeilen derselbe Abstand wie zwischen den
         Kacheln, ebenso zum Kartenrand (8 px) ---- */
-.cb-edit .cb-ort.cb-card { padding: 8px; }
+/* Rundung wie beim Channel-Feld rechts: die Kacheln so rund wie die Karten,
+   die Ort-Karte um ihren Abstand zu ihnen (8 px) runder, so passen die
+   Ecken genau ineinander */
+.cb-edit .cb-ort.cb-card { padding: 8px; border-radius: calc(var(--radius-lg) + 8px); }
 
-/* die Kacheln 8 px runder als ihr Abstand zum Kartenrand weniger: so laufen
-   ihre Ecken parallel zu denen der Karte (wie die Karten im Channel-Feld) */
 .cb-ort .tile,
-.cb-ort .cb-option { border-radius: calc(var(--radius-lg) - 8px); }
+.cb-ort .cb-option { border-radius: var(--radius-lg); }
 
 .cb-branchen.tiles {
   display: flex;
   gap: 8px;
 }
 
-.cb-branchen .tile { flex: 1 1 0; min-width: 0; min-height: 124px; }
+.cb-branchen .tile { flex: 1 1 0; min-width: 0; min-height: 143px; }
 
 .cb-ort #cb-teilbereiche,
 .cb-ort #cb-flaechen {
@@ -279,7 +264,7 @@
   flex: 1 1 0;
   min-width: 0;
   height: auto;
-  min-height: 100px;
+  min-height: 115px;
   flex-direction: column;
   align-items: flex-start;
   justify-content: space-between;
@@ -344,45 +329,6 @@
   overflow: hidden;
 }
 
-/* gewählter Teil: eine gleichmäßige Fläche vom Anfang der Bahn (bei
-   Gegensatzpaaren von der Mitte) bis über den Griff hinaus, um ihn herum
-   mit dem Polster als Rand, die Enden rund wie der Griff. Steht der Regler
-   ganz außen, schlingt sie sich auch um den Pol bis an den Feldrand
-   (--um-l, --um-r; data-max: channel.js) – nur dieses Stück läuft kurz
-   nach, der Griff selbst folgt dem Zeiger direkt */
-@property --um-l { syntax: '<length>'; inherits: false; initial-value: 0px; }
-@property --um-r { syntax: '<length>'; inherits: false; initial-value: 0px; }
-
-.cb-pill__fill {
-  position: absolute;
-  top: 50%;
-  left: calc(var(--rand) - var(--um-l));
-  width: calc(var(--bahn) * var(--p) + 2 * var(--inset) + var(--um-l) + var(--um-r));
-  height: calc(2 * var(--inset));   /* so hoch wie Griff und Polster */
-  margin-top: calc(-1 * var(--inset));
-  border-radius: var(--inset);
-  background: var(--white-14);
-  pointer-events: none;
-  transition: --um-l var(--dur-fast) var(--ease), --um-r var(--dur-fast) var(--ease);
-}
-
-.cb-pill[data-max="links"] .cb-pill__fill { --um-l: var(--rand); }
-.cb-pill[data-max="rechts"] .cb-pill__fill { --um-r: var(--rand); }
-
-/* Gegensatzpaare: von der Mitte bis zur äußeren Kante um den Griff, in der
-   Mitte keine Fläche (data-seite: channel.js) */
-.cb-pill--bipolar .cb-pill__fill {
-  left: calc(var(--rand) + var(--inset) + var(--bahn) * 0.5);
-  width: calc(var(--bahn) * (var(--p) - 0.5) + var(--inset) + var(--um-r));
-}
-
-.cb-pill--bipolar[data-seite="links"] .cb-pill__fill {
-  left: calc(var(--rand) + var(--bahn) * var(--p) - var(--um-l));
-  width: calc(var(--bahn) * (0.5 - var(--p)) + var(--inset) + var(--um-l));
-}
-
-.cb-pill--bipolar[data-seite="mitte"] .cb-pill__fill { display: none; }
-
 /* Griff: ein kleiner Kreis, hellgrau statt voll weiß (deckend, damit er die
    Rastmarken zudeckt) */
 .cb-pill__thumb {
@@ -398,9 +344,9 @@
 }
 
 /* Lineal: feine Striche über die ganze Bahn, an den fünf Stufen etwas
-   länger. Im gewählten Teil werden sie zum Griff hin heller (--a setzt
-   channel.js) – der Verlauf liegt auf den Strichen, nicht auf der Fläche.
-   Liegt der Griff auf einem Strich, deckt er ihn zu */
+   länger. Den gewählten Teil zeigen nur sie: vom Ursprung (links, bei
+   Gegensatzpaaren die Mitte) zum Griff hin werden sie deutlich heller
+   (--a setzt channel.js). Liegt der Griff auf einem Strich, deckt er ihn zu */
 .cb-pill__rast {
   --a: 0.1;
   position: absolute;
@@ -694,10 +640,10 @@
   .cb-branchen.tiles,
   .cb-ort #cb-teilbereiche,
   .cb-ort #cb-flaechen { flex-direction: column; }
-  .cb-branchen .tile { flex: none; min-height: 56px; }
+  .cb-branchen .tile { flex: none; min-height: 64px; }
   .cb-ort .cb-option {
     flex: none;
-    height: 52px;
+    height: 60px;
     min-height: 0;
     flex-direction: row;
     align-items: center;
@@ -709,10 +655,7 @@
   /* neben der Schrift ist für die Bahn kein Platz: die Pole stehen unter
      dem Feld an den Enden der Bahn */
   .cb-pill { --rand: 0px; overflow: visible; margin-bottom: 30px; }
-  /* der Name steht hier über dem Feld */
-  .cb-regler { grid-template-columns: minmax(0, 1fr); row-gap: 16px; }
-  .cb-regel { display: block; }
-  .cb-regel__name { display: block; margin-bottom: 12px; }
+  .cb-regler { row-gap: 16px; }
   .cb-pill__pol { top: calc(100% + 12px); left: var(--polster); translate: none; }
   .cb-pill__pol--rechts { left: auto; right: var(--polster); }
   /* Teilbereich und Fläche untereinander wie die Branchen */
