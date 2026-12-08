@@ -377,7 +377,7 @@
 .cb-pill__pol {
   position: absolute;
   top: 50%;
-  left: 14px;
+  right: calc(100% - 14px - var(--pol-w, 90px));
   translate: 0 -50%;
   font-size: var(--fs-small);
   letter-spacing: var(--ls-small);
@@ -387,9 +387,9 @@
   transition: color var(--transition);
 }
 
-/* der rechte Pol linksbündig: alle rechten Pole beginnen auf einer Linie,
-   so weit vom Rand, wie der breiteste Pol braucht (--pol-w) */
-.cb-pill__pol--rechts { left: calc(100% - 14px - var(--pol-w, 90px)); }
+/* Pole zur Bahn hin bündig: alle linken enden auf einer Linie, alle rechten
+   beginnen auf einer, so weit vom Rand, wie der breiteste Pol braucht (--pol-w) */
+.cb-pill__pol--rechts { left: calc(100% - 14px - var(--pol-w, 90px)); right: auto; }
 
 /* unsichtbarer Input über der Bahn; sein Griff ist so breit wie Griff und
    Polster (2 × --inset), damit Zeiger und Griff exakt übereinstimmen */
@@ -671,8 +671,8 @@
      dem Feld an den Enden der Bahn */
   .cb-pill { --rand: 0px; overflow: visible; margin-bottom: 30px; }
   .cb-regler { row-gap: 16px; }
-  .cb-pill__pol { top: calc(100% + 12px); left: var(--polster); translate: none; }
-  .cb-pill__pol--rechts { left: calc(100% - var(--polster) - var(--pol-w, 90px)); }
+  .cb-pill__pol { top: calc(100% + 12px); right: calc(100% - var(--polster) - var(--pol-w, 90px)); translate: none; }
+  .cb-pill__pol--rechts { left: calc(100% - var(--polster) - var(--pol-w, 90px)); right: auto; }
   /* Teilbereich und Fläche untereinander wie die Branchen */
   .cb-options { grid-template-columns: minmax(0, 1fr); }
   .cb-titel { padding-left: 20px; }
