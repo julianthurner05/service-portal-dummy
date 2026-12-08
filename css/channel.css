@@ -27,15 +27,13 @@
   margin-bottom: 16px;
 }
 
-/* ---- über dem Feld (linke Spalte): der Name als Titel und rechts Clear all
-        (wie im SpotTool über der Fläche); so weit eingerückt wie die
-        Kacheln im Feld ---- */
+/* ---- über den Einstellungen (linke Spalte): der Name als Titel und rechts
+        Clear all (wie im SpotTool über der Fläche) ---- */
 .cb-kopf {
   grid-column: 1;
   display: flex;
   align-items: center;
   gap: 16px;
-  padding-inline: 8px;   /* = Rand des Felds: Clear all endet über den Karten */
   margin-bottom: 4px;    /* mit dem Zeilenabstand des Layouts 18 px */
 }
 
@@ -178,23 +176,21 @@
   gap: 14px;
 }
 
-/* links die Einstellungen auf einem Feld wie .home-col im Dashboard –
-   leichte Fläche mit 8 px Rand, die Karten darauf heben sich etwas heller
-   ab; das Feld ist um seinen Innenabstand runder. Oben die Ort-Karte,
-   darunter die Regler-Karte. Der Channel rechts daneben auf einem eigenen
-   Feld */
-.cb-edit,
-.cb-feld {
-  padding: 8px;
-  border-radius: calc(var(--radius-lg) + 8px);
-  background: var(--white-3);
-}
-
+/* links die Einstellungen ohne Feld: oben die Ort-Karte, darunter die
+   Regler-Karte. Rechts daneben der Channel auf einem Feld wie .home-col im
+   Dashboard – leichte Fläche mit 8 px Rand, die Karten darauf heben sich
+   etwas heller ab; das Feld ist um seinen Innenabstand runder */
 .cb-edit {
   grid-column: 1;
   display: grid;
   align-content: start;
   gap: 8px;
+}
+
+.cb-feld {
+  padding: 8px;
+  border-radius: calc(var(--radius-lg) + 8px);
+  background: var(--white-3);
 }
 
 /* Karten wie im Dashboard: Fläche statt Linie, rundum gleicher Innenabstand */
@@ -252,10 +248,10 @@
 
 /* ---- Ort ohne Überschriften, als Karte auf dem Feld: die Abschnitte als
         Zeilen untereinander – oben die drei Branchen, darunter die
-        Teilbereiche, bei Retail darunter die beiden Flächen. In jeder Zeile
-        teilen sich die Kacheln die Breite; zwischen den Zeilen derselbe
-        Abstand wie zwischen den Kacheln. Die Kacheln liegen so nah am
-        Kartenrand wie die Karten am Feldrand (8 px) ---- */
+        Teilbereiche (bis eine Branche gewählt ist leer), bei Retail darunter
+        die beiden Flächen. In jeder Zeile teilen sich die Kacheln die
+        Breite; zwischen den Zeilen derselbe Abstand wie zwischen den
+        Kacheln, ebenso zum Kartenrand (8 px) ---- */
 .cb-edit .cb-ort.cb-card { padding: 8px; }
 
 .cb-branchen.tiles {
@@ -265,20 +261,16 @@
 
 .cb-branchen .tile { flex: 1 1 0; min-width: 0; min-height: 104px; }
 
-.cb-ort .collapse__inner {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-/* der Abstand zu den Branchen klappt mit auf und zu */
-.cb-ort #cb-teilbereiche { margin-top: 8px; }
-
 .cb-ort #cb-teilbereiche,
 .cb-ort #cb-flaechen {
   display: flex;
   gap: 8px;
+  margin-top: 8px;   /* bei den Flächen klappt der Abstand mit auf und zu */
 }
+
+/* leer, bis eine Branche gewählt ist: Kacheln ohne Icon und Schrift */
+.cb-option--leer,
+.cb-option--leer:hover { background: var(--white-6); cursor: default; }
 
 /* in der Zeile wie die Branchen: Icon oben, Name unten (darf umbrechen) */
 .cb-ort .cb-option {
