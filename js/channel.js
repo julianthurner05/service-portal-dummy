@@ -85,7 +85,7 @@ const CB_SPALTEN = ['links', 'mitte', 'rechts'];
    die Achse, auf der die Genres liegen; Klangbild und Positionierung liefern die
    Charakter-Moods */
 const CB_REGLER = [
-  { key: 'energie',    label: 'Energie',    pole: ['Low Tempo', 'High Tempo'], linear: true },
+  { key: 'energie',    label: 'Energie',    pole: ['Low Tempo', 'High Tempo'] },
   { key: 'beat',       label: 'Beat',       pole: ['Atmosphärisch', 'Rhythmisch'], bipolar: true },
   { key: 'stimmung',   label: 'Stimmung',   pole: ['Ernst', 'Heiter'],             bipolar: true },
   { key: 'klangbild',  label: 'Klangbild',  pole: ['Akustisch', 'Elektronisch'],   bipolar: true, charakter: true },
@@ -96,7 +96,7 @@ const CB_RAST = 25;                 // Abstand der Stufen
 const CB_LETZTE = 100 / CB_RAST;    // Stufen 0 … 4
 const CB_MAGNET = 0.35;             // so viel vom halben Abstand hält eine Stufe den Griff fest
 const CB_LINEAL = 32;               // Striche-Abstände auf der Bahn, jeder achte ist eine Stufe
-const CB_STRICH = { von: 0.1, bis: 1, kurve: 3, weite: 0.5, stufe: 0.18 };   // Helligkeit der Striche: weit weg … am Griff; Kurve des Abfalls (linear: gerade bis weite, dann blass); Stufen-Striche nie blasser als
+const CB_STRICH = { von: 0.1, bis: 1, kurve: 3, stufe: 0.18 };   // Helligkeit der Striche: weit weg … am Griff; Kurve des Abfalls; Stufen-Striche nie blasser als
 const CB_POL    = { von: 0.3, bis: 0.9, kurve: 2 };                // Helligkeit der Pole: Griff am anderen Ende … am Pol
 
 const CB_DANCE  = { verschiebung: 0.1, min: 0.2, max: 0.95, gewicht: 0.5 };
@@ -499,11 +499,9 @@ function cbUpdate() {
     const input = cbInputs[r.key], pill = input.parentElement, st = cbStufeVon(cb[r.key]);
     const p = cb[r.key] / 100;
     pill.style.setProperty('--p', p);
-    /* alle Striche: je näher am Griff, desto heller – beim Tempo gleichmäßig
-       bis zur halben Bahn, sonst steil abfallend */
+    /* alle Striche: je näher am Griff, desto heller */
     cbStriche[r.key].forEach(({ el, x, stufe }) => {
-      const d = Math.abs(x - p);
-      const nah = r.linear ? Math.max(0, 1 - d / CB_STRICH.weite) : (1 - d) ** CB_STRICH.kurve;
+      const nah = (1 - Math.abs(x - p)) ** CB_STRICH.kurve;
       const a = CB_STRICH.von + (CB_STRICH.bis - CB_STRICH.von) * nah;
       el.style.setProperty('--a', (stufe ? Math.max(a, CB_STRICH.stufe) : a).toFixed(3));
     });
