@@ -255,6 +255,11 @@
         Kacheln, ebenso zum Kartenrand (8 px) ---- */
 .cb-edit .cb-ort.cb-card { padding: 8px; }
 
+/* die Kacheln 8 px runder als ihr Abstand zum Kartenrand weniger: so laufen
+   ihre Ecken parallel zu denen der Karte (wie die Karten im Channel-Feld) */
+.cb-ort .tile,
+.cb-ort .cb-option { border-radius: calc(var(--radius-lg) - 8px); }
+
 .cb-branchen.tiles {
   display: flex;
   gap: 8px;
@@ -280,7 +285,6 @@
   justify-content: space-between;
   gap: 10px;
   padding: 14px;
-  border-radius: var(--radius-lg);
 }
 
 .cb-ort .cb-option span {
@@ -700,7 +704,6 @@
     justify-content: flex-start;
     gap: 12px;
     padding: 0 16px;
-    border-radius: var(--radius-md);
   }
   .cb-ort .cb-option span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
   /* neben der Schrift ist für die Bahn kein Platz: die Pole stehen unter
