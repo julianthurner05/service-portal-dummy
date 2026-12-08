@@ -157,6 +157,9 @@
   gap: 18px;
 }
 
+/* Change password und Set up: links im Feld */
+.acc-card__actions--start { justify-content: flex-start; }
+
 /* Log out wie Disable (Zwei-Faktor): Ghost-Button, erst beim Hover rot
    (.ghost-btn--danger in base.css) */
 
