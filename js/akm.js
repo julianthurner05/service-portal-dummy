@@ -254,7 +254,38 @@ function akmRender() {
   akmSdna.textContent = g ? akmSpanne(g.sdna) : '– €';
   akmDiffLabel.textContent = akmStandorte.length > 1 ? 'Ersparnis gesamt' : 'Ersparnis';
   akmDiff.textContent = g ? akmSpanne(g.ersparnis) : '– €';
+
+  akmPasseEin(akmAmount);
+  akmPasseEin(akmDiff);
 }
+
+/* ---- „pro Jahr“ bleibt neben dem Betrag: ist die Zeile zu lang, wird nur
+        der Betrag so viel kleiner, dass sie passt; unter 24 px darf sie
+        lieber umbrechen (.is-eng). Alles in CSS-Pixeln (offset/scroll/client),
+        also auch mit dem Zoom der Laptop-Breiten richtig ---- */
+const AKM_BETRAG_MIN = 24;
+
+function akmPasseEin(betrag) {
+  const zeile = betrag.parentElement;
+  betrag.style.fontSize = '';
+  zeile.classList.remove('is-eng');
+  const zuViel = zeile.scrollWidth - zeile.clientWidth;
+  const breite = betrag.offsetWidth;
+  if (zuViel <= 0 || !breite) return;   // passt, oder die Ansicht ist versteckt
+  const px = Math.floor(parseFloat(getComputedStyle(betrag).fontSize) * (breite - zuViel - 1) / breite);
+  if (px < AKM_BETRAG_MIN) zeile.classList.add('is-eng');
+  else betrag.style.fontSize = `${px}px`;
+}
+
+/* neu einpassen, wenn sich die Breite ändert (Fenster, Ansicht wird
+   sichtbar). Beobachtet wird der Titel über dem Betrag: er ist so breit wie
+   dessen Zeile, ändert sich beim Einpassen aber nicht – so entsteht keine
+   ResizeObserver-Schleife */
+const akmBetragUnter = new Map([akmAmount, akmDiff].map(b =>
+  [b.closest('.akm-result, .akm-compare__cell').querySelector('.akm-title'), b]));
+const akmBreitenRO = new ResizeObserver(eintraege =>
+  eintraege.forEach(e => akmPasseEin(akmBetragUnter.get(e.target))));
+akmBetragUnter.forEach((_, titel) => akmBreitenRO.observe(titel));
 
 /* ---- Standort-Pillen vor „Standort hinzufügen“; entfernen lässt sich ein
         Standort erst, wenn es mindestens zwei gibt ---- */

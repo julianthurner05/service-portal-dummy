@@ -12,7 +12,7 @@
 
 .akm-view {
   width: 100%;
-  max-width: 1080px;
+  max-width: 1200px;
   min-height: 100%;   /* damit der Disclaimer ganz unten stehen kann */
   align-self: flex-start;
   display: flex;
@@ -142,7 +142,7 @@
 
 .akm-top {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 340px;
+  grid-template-columns: minmax(0, 1fr) 380px;
   gap: 48px;
   align-items: stretch;
 }
@@ -229,17 +229,20 @@
 .akm-result .akm-more { align-self: flex-start; }
 .akm-result .akm-result__value { margin-top: auto; padding-top: 28px; }
 
+/* „pro Jahr“ immer neben der Zahl: ist die Zeile zu lang, macht js/akm.js
+   (akmPasseEin) die Zahl so viel kleiner, dass sie passt; erst unter 24 px
+   darf es wieder umbrechen (.is-eng) */
 .akm-result__value {
   display: flex;
   align-items: baseline;
-  flex-wrap: wrap;
   gap: 2px 14px;
   font-size: var(--fs-card-title);
   color: var(--text-55);
 }
 
-/* „pro Jahr“ neben der Zahl; nur wenn sie zu lang wird, rutscht es darunter */
-.akm-result__value > :last-child { white-space: nowrap; }
+.akm-result__value > * { white-space: nowrap; }
+.akm-result__value.is-eng { flex-wrap: wrap; }
+.akm-result__value.is-eng .akm-result__amount { white-space: normal; }
 
 .akm-result__amount {
   font-size: 56px;
@@ -275,7 +278,7 @@
 .akm-compare {
   margin-top: 14px;
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr)) minmax(0, 1.3fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr)) minmax(0, 1.6fr);
   grid-template-areas: "bisher sdna diff";
   gap: 24px 32px;
 }
