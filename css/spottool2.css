@@ -172,15 +172,16 @@ body.spottool-2 #create-btn:hover {
   box-shadow: none;
 }
 
-/* ---- Das Eingabefeld steht der Höhe nach mittig in der Ansicht, unabhängig
-        vom Fuß darunter: oben ein leerer Platzhalter, unten der Fuß – beide
-        gleich hoch (flex 1 1 0). Wird es eng, behält der Fuß seine Höhe und
-        das Feld rückt nach oben, statt ihn zu überdecken ---- */
-body.spottool-2 .creation-view::before { content: ""; flex: 1 1 0; }
+/* ---- Das Eingabefeld steht der Höhe nach mittig in der Ansicht – eine Spur
+        darüber (optische Mitte) –, unabhängig vom Fuß darunter: oben ein
+        leerer Platzhalter, unten der Fuß; sie teilen sich den freien Platz
+        46 : 54. Wird es eng, behält der Fuß seine Höhe und das Feld rückt
+        nach oben, statt ihn zu überdecken ---- */
+body.spottool-2 .creation-view::before { content: ""; flex: 46 1 0; }
 body.spottool-2 .creation-block { margin: 0; }
 
 body.spottool-2 .creation-foot {
-  flex: 1 1 0;
+  flex: 54 1 0;
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
