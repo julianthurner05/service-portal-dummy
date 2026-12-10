@@ -1868,10 +1868,7 @@ calTraySettings.addEventListener('keydown', e => {
   }
 });
 
-/* nach „Done“ kein Toast mit der Änderung – nur, wenn belegte Slots
-   übersprungen wurden */
-const noteSkipped = n => { if (n) showToast('success', `${n} taken slot${n === 1 ? '' : 's'} skipped.`); };
-
+/* „Done“: übernehmen – ohne Toast, bestätigt wird erst beim Speichern */
 function applyRepeat() {
   const r = repeat;
   const slots = repeatSlots(r);
@@ -1892,16 +1889,16 @@ function applyRepeat() {
     recordUndo();
     /* nur einmalige Ausnahmen geändert */
     if (same) {
-      noteSkipped(applyOnce(s, once));
+      applyOnce(s, once);
       closeRepeat();
       renderCalendar();
       return;
     }
     const def = { days, slots: [...slots], start: r.start, end, override: r.override, weekly };
-    let { skipped } = r.series ? updateSeries(r.series.id, def) : addSeries({ ...def, spotId: r.spot.id });
-    if (once.length) skipped += applyOnce(s, once);
+    if (r.series) updateSeries(r.series.id, def);
+    else addSeries({ ...def, spotId: r.spot.id });
+    if (once.length) applyOnce(s, once);
     if (!r.series && isMaster() && r.allStores) addSeriesToAllStores(r.spot, def);
-    noteSkipped(skipped);
     closeRepeat();
     renderCalendar();
     return;
@@ -1909,25 +1906,22 @@ function applyRepeat() {
   if (r.mode === 'day') {
     if (slots.length === 1) { closeRepeat(); return; }
     recordUndo();
-    let skipped = 0;
     slots.slice(1).forEach(slot => {
       if (cellBlocked(r.date, slot)) return;      /* Stille Stunde: dort spielt nichts, die Wiederholung läuft durch */
-      if (!placeSpot(r.week, r.spot.id, r.item.day, slot, r.override) && !spotAt(r.week, r.item.day, slot, r.spot.id)) skipped++;
+      placeSpot(r.week, r.spot.id, r.item.day, slot, r.override);
     });
     mergeSingles(r.week, r.spot.id);
-    noteSkipped(skipped);
   } else {
     recordUndo();
     /* der Slot geht in der Serie auf – hat der Spot schon eine, in dieser */
     const join = joinsSeries(r);
     removeItem(r.week, r.item.id);
     const def = { days, slots, start: repeatStart(r), end: join ? null : end, override: r.override };
-    const { skipped } = addSeries({ ...def, spotId: r.spot.id });
+    addSeries({ ...def, spotId: r.spot.id });
     if (!join && isMaster() && r.allStores) addSeriesToAllStores(r.spot, def);
     /* lief die Serie dort schon (z. B. nur diese Woche ausgenommen), bleibt der Slot einzeln stehen */
     const own = runningSeries(r.spot.id, repeatStart(r));
     if (own && daySlots(own, r.item.day).includes(r.item.slot) && cellFree(r.week, r.item.day, r.item.slot)) placeSpot(r.week, r.spot.id, r.item.day, r.item.slot);
-    noteSkipped(skipped);
   }
   closeRepeat();
   renderCalendar();
@@ -1951,33 +1945,9 @@ document.addEventListener('keydown', e => {
     if (draftUndo(repeat, e.shiftKey)) return;
     if (repeat.hist && repeat.hist.length) return;
   }
-  dropUndoToast();
   closeRepeat();
   if (e.shiftKey ? redoPlan() : undoPlan()) renderCalendar();
 });
-
-/* Undo auch in der Meldung (Löschen, Entfernen, Discard) – wie ⌘Z, aber nur,
-   solange dieser Schritt der letzte ist: eine neue Änderung, ⌘Z, Save, ein
-   anderer Store oder eine andere Rolle nimmt die Meldung weg.
-   undo: eigener Rückweg statt ⌘Z (Discard über mehrere Stores) */
-let undoToastClose = null;
-function dropUndoToast() { undoToastClose?.(); undoToastClose = null; }
-
-function toastWithUndo(message, undo = null) {
-  dropUndoToast();
-  const step = undoStack[undoStack.length - 1];
-  undoToastClose = showToast('success', message, {
-    label: 'Undo',
-    run: () => {
-      undoToastClose = null;
-      if (undoStack[undoStack.length - 1] !== step) return;
-      closeRepeat();
-      if (undo) undo();
-      else if (undoPlan()) renderCalendar();
-    },
-  });
-}
-onPlanChange(kind => { if (['dirty', 'saved', 'store', 'access'].includes(kind)) dropUndoToast(); });
 
 /* neue oder gelöschte Spots aus dem SpotTool sofort in der Palette */
 onPlanChange(kind => {
@@ -2014,22 +1984,12 @@ function savePlanNow() {
 }
 
 document.getElementById('cal-save').addEventListener('click', savePlanNow);
+/* Discard: ohne Toast – den offenen Store holt ⌘Z zurück (discardPlan merkt ihn sich) */
 document.getElementById('cal-discard').addEventListener('click', () => {
   if (!anyUnsaved()) return;
   closeRepeat();
-  /* für Undo: die anderen Stores (Master Editor) stehen nur im Speicher –
-     vorher merken; den offenen merkt sich discardPlan für ⌘Z */
-  const others = unsavedList().filter(st => st !== currentStore).map(st => [st.id, readLocal(planKey(st.id), null)]);
-  const current = planDirty();
-  const n = discardAll();
+  discardAll();
   renderCalendar();
-  toastWithUndo(`Changes${storesNote(n)} discarded.`, () => {
-    others.forEach(([id, data]) => { if (data) { writeLocal(planKey(id), data); unsavedStores.add(id); } });
-    writeLocal(UNSAVED_KEY, [...unsavedStores]);
-    if (current) undoPlan();
-    renderCalendar();
-    syncSaveState();
-  });
 });
 document.addEventListener('keydown', e => {
   if (calendarView.hidden || !(e.metaKey || e.ctrlKey) || e.key.toLowerCase() !== 's') return;
