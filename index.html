@@ -352,9 +352,27 @@ Lebe Smart!</textarea>
          mit sounddna (Texte deutsch, die Hinweise bei den Ergebnissen sind
          Pflichttexte und bleiben wörtlich) -->
     <section class="akm-view" data-screen="akm" lang="de" hidden>
-      <!-- Schritt 1 in einem Feld: Eingaben links, AKM-Kosten rechts daneben -->
+      <!-- Standorte: jeder hat seine eigenen Eingaben und wird für sich
+           gerechnet, Schritt 2 zählt sie zusammen. Die Pillen (Name, darunter
+           die Ersparnis des Standorts) setzt js/akm.js vor den Knopf -->
+      <div class="akm-standorte" id="akm-standorte">
+        <button class="akm-standorte__add" id="akm-add" type="button">
+          <svg class="icon"><use href="#i-plus"/></svg>
+          <span>Standort hinzufügen</span>
+        </button>
+      </div>
+
+      <!-- Schritt 1 in einem Feld: Eingaben des gewählten Standorts links,
+           seine AKM-Kosten rechts daneben -->
       <div class="akm-top">
         <div class="akm-inputs">
+          <div class="akm-field">
+            <div class="akm-field__head">
+              <label class="akm-title" for="akm-name">Standort</label>
+              <input class="akm-input akm-input--name" id="akm-name" type="text" autocomplete="off" spellcheck="false" maxlength="40">
+            </div>
+          </div>
+
           <div class="akm-field">
             <h2 class="akm-title">Branche</h2>
             <div class="tiles tiles--5 tiles--on-card" id="akm-branche"></div>
@@ -412,8 +430,8 @@ Lebe Smart!</textarea>
       </div>
 
       <!-- Schritt 2 in einem eigenen Feld, von links nach rechts: bisher → mit
-           sounddna → Ersparnis. Unser Preis ist noch provisorisch (SDNA_PREIS
-           in js/akm.js) -->
+           sounddna → Ersparnis, die Summen über alle Standorte. Unser Preis ist
+           erfunden und steht als Spanne da (SDNA_PREIS in js/akm.js) -->
       <div class="akm-compare is-empty" id="akm-compare">
         <!-- die Aufschlüsselung rechts neben dem Titel (wie die Meta im
              Dashboard), so stehen die Summen auf einer Linie -->
