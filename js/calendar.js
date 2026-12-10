@@ -596,7 +596,8 @@ function seriesWithout(r, dayI, slot) {
 
 /* ✕ an einem Slot: was weg soll, nach Reichweite – dieser Slot einmal oder
    für immer (die Uhrzeit an diesem Wochentag), der Tag, die Woche, alles ab
-   hier. Für immer nur an einem Slot der Serie an seinem Platz. */
+   hier. Für immer nur an einem Slot der Serie an seinem Platz; „All …“ nur,
+   wenn es in der Reichweite wirklich mehrere Slots des Spots gibt. */
 function openSlotMenu(x, focus = false) {
   const it = weekItems(calWeekStart).find(i => i.id === +x.dataset.x);
   if (!it) return;
@@ -606,12 +607,13 @@ function openSlotMenu(x, focus = false) {
   const date = calWeekDays(calWeekStart)[it.day];
   const sr = it.seriesId && userSeries.find(o => o.id === it.seriesId);
   const home = sr && !sr.past && canEditEntry(sr) && !excTo(sr, date, it.slot) && daySlots(sr, it.day).includes(it.slot);
+  const several = scope => countSpotSlots(it.spotId, scope, calWeekStart, it.day, it.slot) > 1;
   slotMenu.innerHTML = [
     ['slot', 'This slot'],
     home && seriesWithout(sr, it.day, it.slot) && ['always', 'Always this slot'],
-    ['day', `All on ${shortDate(date)}`],
-    ['week', 'All this week'],
-    ['from', 'All from here on'],
+    several('day') && ['day', `All on ${shortDate(date)}`],
+    several('week') && ['week', 'All this week'],
+    several('from') && ['from', 'All from here on'],
   ].filter(Boolean).map(([v, label]) => `<button class="context-menu__item" role="menuitem" data-remove="${v}" type="button">${label}</button>`).join('');
   slotMenu.hidden = false;
   x.closest('.cal-item').classList.add('is-menu');

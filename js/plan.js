@@ -974,6 +974,40 @@ function removeSpotSlots(spotId, scope, monday, day = null, slot = 0) {
   return removed;
 }
 
+/* Wie viele Slots removeSpotSlots mit derselben Reichweite nähme – ohne
+   etwas zu ändern, gezählt nur bis `cap`: das ✕-Menü bietet „All …“ nur an,
+   wenn es wirklich mehr als den einen Slot träfe. 'from' sieht auch in die
+   Wochen danach, die noch nicht geöffnet sind – dort laufen die Serien des
+   Spots weiter (längstens zwei Jahre voraus) */
+function countSpotSlots(spotId, scope, monday, day = null, slot = 0, cap = 2) {
+  if (scope !== 'from') {
+    return Math.min(cap, spotSlotsAhead(spotId, monday, scope === 'day' ? day : null).filter(canEditItem).length);
+  }
+  const from = weekDates(monday)[day];
+  /* bis wann noch etwas kommen kann: das Ende der Serien (ohne Ende offen)
+     und die letzte geöffnete Woche mit dem Spot */
+  let last = from;
+  for (const r of userSeries) {
+    if (r.spotId !== spotId || !canEditEntry(r) || (r.end && r.end < from)) continue;
+    if (!r.end) { last = null; break; }
+    if (r.end > last) last = r.end;
+  }
+  if (last) weeks.forEach((items, key) => {
+    const sunday = weekDates(parseDate(key))[6];
+    if (sunday > last && items.some(i => i.spotId === spotId)) last = sunday;
+  });
+  let n = 0;
+  for (let k = 0, m = new Date(monday); k < 105 && n < cap && (!last || m <= last); k++, m.setDate(m.getDate() + 7)) {
+    const dates = weekDates(m);
+    for (const it of peekWeek(m)) {
+      if (it.spotId !== spotId || !canEditItem(it) || it.slot < playedSlots(dates[it.day])) continue;
+      if (dates[it.day] < from || (sameDay(dates[it.day], from) && it.slot < slot)) continue;
+      if (++n >= cap) break;
+    }
+  }
+  return n;
+}
+
 /* ---------------------------------------------------------------
    Abgelaufen: eine Schedule war nur zeitlich begrenzt geplant (alle ihre
    Serien haben ein Ende) und es kommt kein Slot mehr – auch heute nicht.
