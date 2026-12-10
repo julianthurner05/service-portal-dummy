@@ -311,10 +311,11 @@ body.spottool-2 .card--deleted {
 }
 
 /* iPad hochkant (History in zwei Spalten, base.css): Fehler, Gelöscht und
-   Generieren als Kachel in Kartengröße, mit Fläche – trotzdem nur mit ihren
-   zwei Elementen. „Failed“ bzw. der Hinweis steht oben, wo in den Karten
-   das Datum steht, der Titel darunter auf der Linie der anderen Titel;
-   beim Generieren läuft der Ladebalken unten, wo sonst der Player steht */
+   Generieren nehmen den Platz einer Karte ein, bleiben aber ohne Fläche und
+   nur mit ihren zwei Elementen. „Failed“ bzw. der Hinweis steht oben, wo in
+   den Karten das Datum steht, der Titel darunter auf der Linie der anderen
+   Titel; beim Generieren läuft der Ladebalken unten, wo sonst der Player
+   steht */
 @media (min-width: 601px) and (max-width: 980px) {
   body.spottool-2 .card--pending,
   body.spottool-2 .card--error,
@@ -325,7 +326,6 @@ body.spottool-2 .card--deleted {
     flex-direction: column;
     align-items: stretch;
     gap: 14px;
-    background: var(--white-3);
   }
 
   body.spottool-2 .card--error .card__title-row,
