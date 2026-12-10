@@ -216,10 +216,14 @@
 .akm-input:hover,
 .akm-input:focus { background: var(--card-bg); }
 
-/* Name des Standorts: Text statt Zahl, also breiter und linksbündig */
+/* Name des Standorts: ohne Titel ein Feld über die ganze Breite, gerundet
+   und eingerückt wie die Kacheln darunter, Text links */
 .akm-input--name {
-  width: 280px;
-  font-size: var(--fs-base);
+  width: 100%;
+  height: 52px;
+  padding: 0 20px;
+  border-radius: var(--radius-lg);
+  font-size: var(--fs-card-title);
   text-align: left;
 }
 
@@ -391,7 +395,7 @@
 /* Handy: schmalere Eingabe, damit die Titel daneben Platz haben */
 @media (max-width: 600px) {
   .akm-input { width: 100px; }
-  .akm-input--name { width: 0; flex: 1 1 auto; max-width: 240px; }
+  .akm-input--name { width: 100%; }
   .akm-field--box { padding: 16px 16px 18px; }
   .akm-standorte { grid-template-columns: minmax(0, 1fr); gap: 8px; }
 }

@@ -370,16 +370,14 @@ Lebe Smart!</textarea>
            seine AKM-Kosten rechts daneben -->
       <div class="akm-top">
         <div class="akm-inputs">
+          <!-- Name und Branche ohne Titel: nur das Feld (Platzhalter
+               „Standort N“) und die Kacheln -->
           <div class="akm-field">
-            <div class="akm-field__head">
-              <label class="akm-title" for="akm-name">Standort</label>
-              <input class="akm-input akm-input--name" id="akm-name" type="text" autocomplete="off" spellcheck="false" maxlength="40">
-            </div>
+            <input class="akm-input akm-input--name" id="akm-name" type="text" autocomplete="off" spellcheck="false" maxlength="40" aria-label="Name des Standorts">
           </div>
 
           <div class="akm-field">
-            <h2 class="akm-title">Branche</h2>
-            <div class="tiles tiles--5 tiles--on-card" id="akm-branche"></div>
+            <div class="tiles tiles--5 tiles--on-card" id="akm-branche" role="group" aria-label="Branche"></div>
           </div>
 
           <!-- Regler auf logarithmischer Skala, die Zahl daneben bleibt tippbar
