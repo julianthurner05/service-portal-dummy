@@ -10,7 +10,8 @@ const titleInput     = document.getElementById('spot-title');
 const textFirst      = document.getElementById('text-first');
 const textSecond     = document.getElementById('text-second');
 const searchInput    = document.getElementById('history-search');
-const langToggle     = document.getElementById('lang-toggle');
+const showDeletedBtn = document.getElementById('history-show-deleted');
+const langToggle    = document.getElementById('lang-toggle');
 const langToggleIcon = document.getElementById('lang-toggle-icon');
 const firstLangLabel = document.getElementById('first-lang-label');
 const secondLangArea = document.getElementById('second-lang-area');
@@ -294,6 +295,7 @@ async function deleteSpot(card) {
     saved: savedSnap ? savedSnap.spots.filter(hit).map(s => ({ ...s })) : null,
   };
   setCardState(card, 'deleted');
+  applySearch();                       /* ohne „Show deleted“ verschwindet die Karte */
   const emptied = retireSpot(title);
   clearPlanHistory();
   showToast('success', emptied ? `“${title}” deleted – ${emptied} schedule${emptied === 1 ? ' is' : 's are'} empty now.` : `“${title}” deleted.`, {
@@ -322,6 +324,7 @@ function undoDelete(card, before) {
     dirtyMemo = null;
   }
   setCardState(card, before.status);
+  applySearch();
   card.querySelector('.badge--received').hidden = !before.received;
   emitPlanChange('spots');
   emitPlanChange('week');
@@ -405,19 +408,30 @@ function setEmptyState(total, filtered) {
   historyEmpty.hidden = filtered > 0;
 }
 
+/* Gelöschte Spots stehen nur mit Häkchen bei „Show deleted“ in der Liste;
+   ohne zählen sie auch nicht mit (sind nur Gelöschte da, gilt sie als leer) */
 function applySearch() {
   const q = searchInput.value.trim().toLowerCase();
+  const showDeleted = showDeletedBtn.getAttribute('aria-checked') === 'true';
   const cards = [...historyList.querySelectorAll('.card')];
-  let visible = 0;
+  let listed = 0, visible = 0;
   cards.forEach(card => {
-    const show = card._state.title.toLowerCase().includes(q);
+    const inList = showDeleted || card._state.status !== 'deleted';
+    const show = inList && card._state.title.toLowerCase().includes(q);
     card.style.display = show ? '' : 'none';
+    if (inList) listed++;
     if (show) visible++;
   });
-  setEmptyState(cards.length, visible);
+  setEmptyState(listed, visible);
 }
 
 searchInput.addEventListener('input', applySearch);
+
+showDeletedBtn.addEventListener('click', () => {
+  const on = showDeletedBtn.getAttribute('aria-checked') !== 'true';
+  showDeletedBtn.setAttribute('aria-checked', String(on));
+  applySearch();
+});
 /* ---- /EXTRA ---- */
 
 /* ---------------------------------------------------------------

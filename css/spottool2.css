@@ -238,6 +238,41 @@ body.spottool-2 .history__search {
 }
 
 body.spottool-2 .history__search .icon { color: var(--text-40); width: 15px; height: 15px; }
+
+/* „Show deleted“ rechts neben der Suche, so hoch wie sie: ohne Häkchen
+   sind gelöschte Spots ausgeblendet (creation.js). Das Kästchen ist eine
+   Fläche, angehakt hell mit dunklem Haken – wie die Häkchen im Calendar */
+body.spottool-2 .history__check {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 40px;
+  font-size: var(--fs-label);
+  letter-spacing: var(--ls-label);
+  color: var(--text-60);
+  transition: color var(--transition);
+}
+
+body.spottool-2 .history__check:hover { color: var(--text-100); }
+
+body.spottool-2 .history__check-box {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: calc(5px * var(--radius-scale));
+  background: var(--white-6);
+  color: var(--dunkelblau);
+  transition: background var(--transition);
+}
+
+body.spottool-2 .history__check:hover .history__check-box { background: var(--white-10); }
+body.spottool-2 .history__check-box .icon { width: 12px; height: 12px; opacity: 0; transition: opacity var(--transition); }
+body.spottool-2 .history__check[aria-checked="true"] .history__check-box { background: var(--text-100); }
+body.spottool-2 .history__check[aria-checked="true"] .history__check-box .icon { opacity: 1; }
 body.spottool-2 .history__list { margin-top: 0; gap: 12px; }
 
 /* Schmal scrollt die Seite selbst – die Suche bleibt unter der Kopfleiste */
