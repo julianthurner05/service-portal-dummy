@@ -1145,15 +1145,14 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
     min-height: calc(100svh / var(--ui-zoom) - 56px);
   }
 
-  /* History mittig, die Karten so breit wie am Desktop (382 px) – auf dem
-     iPad laufen sie nicht über die volle Breite; auf dem Handy mit 16 px Rand
-     wie das Eingabefeld. 394 px und 20 px: das Polster von 6 px je Seite
-     eingerechnet */
+  /* History mittig, auf dem Handy mit 16 px Rand wie das Eingabefeld; 140 px
+     Abstand zum Mittelbereich (mit dessen 40 px unten 180 px bis zur
+     Überschrift). 20 px: das Polster von 6 px je Seite eingerechnet */
   .history {
     overflow: visible;
     border-left: none;
     width: min(394px, 100% - 20px);
-    margin: 80px auto 0;
+    margin: 140px auto 0;
     padding: 0 6px 56px;
   }
 
@@ -1161,6 +1160,19 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
 
   /* unsichtbare Tooltips verbreitern sonst die Seite (die scrollt hier selbst) */
   [data-tip]:not(:hover, :focus-visible)::after { display: none; }
+}
+
+/* iPad hochkant: die History in zwei Spalten, die Karten höchstens so breit
+   wie am Desktop (382 px). 788 px: 2 × 382 + 12 px Lücke + 2 × 6 px Polster */
+@media (min-width: 601px) and (max-width: 980px) {
+  .history { width: min(788px, 100% - 20px); }
+  .history__list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+  /* Fehler, Gelöscht und Generieren sind Zeilen ohne Fläche – sie laufen über
+     beide Spalten, statt eine Lücke neben einer Karte zu lassen */
+  .history__list > .card--error,
+  .history__list > .card--deleted,
+  .history__list > .card--pending { grid-column: 1 / -1; }
 }
 
 /* Laptop-Höhen (z. B. 14-Zoll-MacBook): alles eine Spur kompakter,
