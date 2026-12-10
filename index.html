@@ -214,13 +214,6 @@
     <!-- Spot Creation -->
     <section class="creation-view" data-screen="creation">
 
-      <p class="recipient-line">
-        <span class="recipient-line__label">Spots go to</span>
-        <span class="recipient-line__name">Julian Thurner</span>
-        <span class="recipient-line__sep">·</span>
-        <span class="recipient-line__email">julian.thurner@sound-dna.com</span>
-      </p>
-
       <div class="creation-block" id="creation-block">
 
       <div class="creation-toolbar">
@@ -279,7 +272,18 @@ Lebe Smart!</textarea>
 
       </div>
 
-      <p class="ai-note">Spots are generated with synthetic voices. Mistakes can happen – always listen to the result and double-check names, prices and dates before scheduling.</p>
+      <!-- Empfänger und KI-Hinweis ganz unten; das Eingabefeld steht trotzdem
+           mittig in der Ansicht (css/spottool2.css) -->
+      <div class="creation-foot">
+        <p class="recipient-line">
+          <span class="recipient-line__label">Spots go to</span>
+          <span class="recipient-line__name">Julian Thurner</span>
+          <span class="recipient-line__sep">·</span>
+          <span class="recipient-line__email">julian.thurner@sound-dna.com</span>
+        </p>
+
+        <p class="ai-note">Spots are generated with synthetic voices. Mistakes can happen – always listen to the result and double-check names, prices and dates before scheduling.</p>
+      </div>
 
     </section>
 
