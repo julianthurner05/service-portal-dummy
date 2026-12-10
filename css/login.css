@@ -23,7 +23,7 @@
 .login__inner {
   width: 100%;
   max-width: 550px;
-  min-height: 100vh;
+  min-height: calc(100vh / var(--ui-zoom));
   padding: 56px 24px 40px;
   display: flex;
   flex-direction: column;

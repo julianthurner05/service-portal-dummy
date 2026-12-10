@@ -440,7 +440,7 @@ CB_REGLER.forEach(r => {
    die Pole sichtbar sind oder die Schrift lädt */
 const cbPolBreite = new ResizeObserver(() => {
   const breite = Math.max(0, ...[...cbReglerEl.querySelectorAll('.cb-pill__pol')]
-    .map(p => Math.ceil(p.getBoundingClientRect().width)));
+    .map(p => Math.ceil(cssRect(p).width)));
   if (breite) cbReglerEl.style.setProperty('--pol-w', `${breite}px`);
 });
 cbReglerEl.querySelectorAll('.cb-pill__pol').forEach(p => cbPolBreite.observe(p));

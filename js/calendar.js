@@ -378,14 +378,15 @@ const dragIsNew = () => !!calDrag && calDrag.from === 'library';
 /* Eigenes Drag-Bild: eine saubere Titel-Pille statt des Browser-Schnappschusses
    (der nahm Überstände wie Tooltips mit und war im Collapsed-Modus nur eine Linie) */
 function setDragImage(e, el, spot) {
-  const r = el.getBoundingClientRect();
+  const r = el.getBoundingClientRect(), z = uiZoom();
   const ghost = document.createElement('div');
   ghost.className = `cal-ghost${spot.category ? '' : ' is-new'}${entrySpot(spot) ? '' : ' is-empty'}`;
-  ghost.style.cssText = `${spot.category ? catStyle(spot.category) : ''}width:${Math.round(Math.min(r.width, 320))}px;`;
+  ghost.style.cssText = `${spot.category ? catStyle(spot.category) : ''}width:${Math.round(Math.min(r.width / z, 320))}px;`;
   ghost.textContent = entryName(spot);
   document.body.appendChild(ghost);
+  /* Versatz in Bildschirm-Pixeln – das Bild hat schon die verkleinerte Größe */
   const x = Math.min(Math.max(e.clientX - r.left, 0), r.width);
-  const y = Math.min(Math.max(e.clientY - r.top, 0), ghost.offsetHeight);
+  const y = Math.min(Math.max(e.clientY - r.top, 0), ghost.offsetHeight * z);
   e.dataTransfer.setDragImage(ghost, x, y);
   setTimeout(() => ghost.remove(), 0);
 }
@@ -615,9 +616,9 @@ function openSlotMenu(x, focus = false) {
   slotMenu.hidden = false;
   x.closest('.cal-item').classList.add('is-menu');
   /* unter dem ✕, rechtsbündig; unten zu wenig Platz → darüber */
-  const r = x.getBoundingClientRect();
+  const r = cssRect(x);
   const h = slotMenu.offsetHeight;
-  const top = r.bottom + 4 + h > window.innerHeight - 8 ? r.top - 4 - h : r.bottom + 4;
+  const top = r.bottom + 4 + h > innerHeight / uiZoom() - 8 ? r.top - 4 - h : r.bottom + 4;
   slotMenu.style.top = `${Math.round(top)}px`;
   slotMenu.style.left = `${Math.round(r.right - slotMenu.offsetWidth)}px`;
   /* per Tastatur geöffnet: Fokus gleich auf den ersten Eintrag */

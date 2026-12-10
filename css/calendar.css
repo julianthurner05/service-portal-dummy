@@ -542,7 +542,7 @@
   position: sticky;
   top: var(--head-h);
   width: var(--tray-w);
-  height: calc(100vh - var(--top-gap) - var(--main-pad-b));
+  height: calc(100vh / var(--ui-zoom) - var(--top-gap) - var(--main-pad-b));
   flex: none;
   display: flex;
   justify-content: flex-end;       /* die Liste hängt rechts – sie bleibt stehen, wenn das Feld auf- und zugeht */

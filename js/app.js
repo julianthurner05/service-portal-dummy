@@ -17,6 +17,20 @@ const toastsEl       = document.getElementById('toasts');
 const use = name => `<use href="#i-${name}"/>`;
 const icon = (name, cls = '') => `<svg class="icon${cls ? ' ' + cls : ''}">${use(name)}</svg>`;
 
+/* ---- Gesamtgröße: auf Laptops ist das Tool per CSS-zoom verkleinert
+        (--ui-zoom, tokens.css). getBoundingClientRect, clientX/Y und
+        innerHeight zählen dann in Bildschirm-Pixeln, style-Werte und offset*
+        in CSS-Pixeln – uiZoom() ist der Faktor dazwischen (1 ohne Zoom),
+        cssRect() das Rechteck eines Elements in CSS-Pixeln ---- */
+function uiZoom() {
+  const html = document.documentElement;
+  return html.getBoundingClientRect().width / parseFloat(getComputedStyle(html).width) || 1;
+}
+function cssRect(el) {
+  const z = uiZoom(), r = el.getBoundingClientRect();
+  return { left: r.left / z, top: r.top / z, right: r.right / z, bottom: r.bottom / z, width: r.width / z, height: r.height / z };
+}
+
 const ICON_PLUS     = use('plus');
 const ICON_MINUS    = use('minus');
 const ICON_X        = use('x');
@@ -167,11 +181,11 @@ function buildDropdown(root, { options, value = null, placeholder = '', onChange
     root.classList.add('is-open');
     menu.hidden = false;
     if (host) {
-      const t = toggle.getBoundingClientRect();
+      const t = cssRect(toggle);
       menu.style.position = 'fixed';
       menu.style.left = `${t.left}px`;
       const h = menu.offsetHeight;
-      menu.style.top = `${t.bottom + 6 + h > innerHeight - 8 ? Math.max(8, t.top - 6 - h) : t.bottom + 6}px`;
+      menu.style.top = `${t.bottom + 6 + h > innerHeight / uiZoom() - 8 ? Math.max(8, t.top - 6 - h) : t.bottom + 6}px`;
       host.addEventListener('scroll', close, { once: true });
     }
     const sel = menu.querySelector('.is-selected');

@@ -12,6 +12,11 @@
 
 html, body { height: 100%; }
 
+/* Gesamtgröße (--ui-zoom, tokens.css): auf Laptops alles eine Spur kleiner.
+   vh/vw zählen dabei unverkleinert – wo die volle Höhe gemeint ist, durch
+   --ui-zoom teilen; JS rechnet mit uiZoom() / cssRect() (app.js) */
+html { zoom: var(--ui-zoom); }
+
 body {
   background: var(--dunkelblau);
   font-family: var(--font);

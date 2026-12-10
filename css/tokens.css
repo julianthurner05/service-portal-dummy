@@ -101,6 +101,10 @@
   --fs-badge:       11.5px;   --ls-badge:      0.015em;
   --fs-small:       11.5px;   --ls-small:      0.015em;
 
+  /* ---- Gesamtgröße: 1 = wie gestaltet (große Screens), auf Laptops
+          kleiner – siehe Media Query unter :root ---- */
+  --ui-zoom:        1;
+
   /* ---- Hairlines (Breite × Alpha = optische Strichstärke) ---- */
   --hair-w:         1px;
   --hair-a:         0.07;
@@ -159,6 +163,13 @@
     --hair-w: 0.5px;
     --hair-a: 0.14; --hair-a-menu: 0.08; --hair-a-side: 0.1;
   }
+}
+
+/* Laptops (bis 1600 px Fensterbreite, mit Maus oder Trackpad): das ganze Tool
+   auf 90 % – wie ein Browser-Zoom, angewendet in base.css (html { zoom }).
+   Tablet und Handy behalten 100 % und ihre eigenen Layouts */
+@media (min-width: 981px) and (max-width: 1600px) and (pointer: fine) {
+  :root { --ui-zoom: 0.9; }
 }
 
 /* ================================================================
