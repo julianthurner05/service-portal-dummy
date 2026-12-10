@@ -597,24 +597,27 @@ function seriesWithout(r, dayI, slot) {
 /* ✕ an einem Slot: was weg soll, nach Reichweite – dieser Slot einmal oder
    für immer (die Uhrzeit an diesem Wochentag), der Tag, die Woche, alles ab
    hier. Für immer nur an einem Slot der Serie an seinem Platz; „All …“ nur,
-   wenn es in der Reichweite wirklich mehrere Slots des Spots gibt. */
+   wenn es in der Reichweite wirklich mehrere Slots des Spots gibt. Bliebe
+   nur „This slot, once“, nimmt das ✕ ihn gleich heraus – ohne Menü, Undo im Toast. */
 function openSlotMenu(x, focus = false) {
   const it = weekItems(calWeekStart).find(i => i.id === +x.dataset.x);
   if (!it) return;
   closeAllMenus();
   closeSlotMenu();
-  slotMenuItem = it;
   const date = calWeekDays(calWeekStart)[it.day];
   const sr = it.seriesId && userSeries.find(o => o.id === it.seriesId);
   const home = sr && !sr.past && canEditEntry(sr) && !excTo(sr, date, it.slot) && daySlots(sr, it.day).includes(it.slot);
   const several = scope => countSpotSlots(it.spotId, scope, calWeekStart, it.day, it.slot) > 1;
-  slotMenu.innerHTML = [
-    ['slot', 'This slot'],
-    home && seriesWithout(sr, it.day, it.slot) && ['always', 'Always this slot'],
+  const options = [
+    ['slot', 'This slot, once'],
+    home && seriesWithout(sr, it.day, it.slot) && ['always', 'This slot, always'],
     several('day') && ['day', `All on ${shortDate(date)}`],
     several('week') && ['week', 'All this week'],
     several('from') && ['from', 'All from here on'],
-  ].filter(Boolean).map(([v, label]) => `<button class="context-menu__item" role="menuitem" data-remove="${v}" type="button">${label}</button>`).join('');
+  ].filter(Boolean);
+  if (options.length === 1) { removeSlotScope(it, 'slot'); return; }
+  slotMenuItem = it;
+  slotMenu.innerHTML = options.map(([v, label]) => `<button class="context-menu__item" role="menuitem" data-remove="${v}" type="button">${label}</button>`).join('');
   slotMenu.hidden = false;
   x.closest('.cal-item').classList.add('is-menu');
   /* unter dem ✕, rechtsbündig; unten zu wenig Platz → darüber */
@@ -672,10 +675,15 @@ slotMenu.addEventListener('click', e => {
   const btn = e.target.closest('[data-remove]');
   if (!btn || !slotMenuItem) return;
   e.stopPropagation();
-  const { id, spotId, day, slot, seriesId } = slotMenuItem;
-  const spot = spotById(spotId);
-  const scope = btn.dataset.remove;
+  const item = slotMenuItem;
   closeSlotMenu();
+  removeSlotScope(item, btn.dataset.remove);
+});
+
+/* entfernen, was am ✕ gewählt ist (bzw. gleich der Slot, wenn es nur ihn gibt) */
+function removeSlotScope(item, scope) {
+  const { id, spotId, day, slot, seriesId } = item;
+  const spot = spotById(spotId);
   recordUndo();
   if (scope === 'slot') {
     removeItem(calWeekStart, id);
@@ -697,9 +705,9 @@ slotMenu.addEventListener('click', e => {
     scope === 'from' ? `“${name}” removed from ${longDate(calWeekDays(calWeekStart)[day])}, ${slotTime(slot)} on.`
     : scope === 'week' ? `${slots} of “${name}” removed this week.`
     : `${slots} of “${name}” removed on ${longDate(calWeekDays(calWeekStart)[day])}.`);
-});
+}
 
-/* ein einzelner Slot entfernt (✕ → This slot, in die Liste gezogen) */
+/* ein einzelner Slot entfernt (✕ → This slot, once bzw. gleich am ✕, in die Liste gezogen) */
 const slotRemovedText = (spot, day, slot) =>
   `“${entryName(spot)}” removed on ${shortDate(calWeekDays(calWeekStart)[day])} at ${slotTime(slot)}.`;
 
