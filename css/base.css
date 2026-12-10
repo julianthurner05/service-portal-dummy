@@ -1145,13 +1145,14 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
     min-height: calc(100svh / var(--ui-zoom) - 56px);
   }
 
-  /* History so breit wie das Eingabefeld darüber (.creation-view: höchstens
-     620 px, sonst 16 px Rand) – auf dem iPad laufen die Karten nicht über die
-     volle Breite. 632 px und 20 px: das Polster von 6 px je Seite eingerechnet */
+  /* History mittig, die Karten so breit wie am Desktop (382 px) – auf dem
+     iPad laufen sie nicht über die volle Breite; auf dem Handy mit 16 px Rand
+     wie das Eingabefeld. 394 px und 20 px: das Polster von 6 px je Seite
+     eingerechnet */
   .history {
     overflow: visible;
     border-left: none;
-    width: min(632px, 100% - 20px);
+    width: min(394px, 100% - 20px);
     margin: 80px auto 0;
     padding: 0 6px 56px;
   }
