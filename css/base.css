@@ -1130,17 +1130,29 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
   body,
   body.no-history {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto 1fr;
+    grid-template-rows: max-content 1fr;   /* max-content: die Zeile wächst mit langem Inhalt über die min-height von .main hinaus */
     overflow: auto;
     padding-top: 56px;
   }
 
-  .main { overflow: visible; --main-bottom: 40px; padding: 20px 16px var(--main-bottom); }
+  /* Der Mittelbereich füllt den ersten Bildschirm unter der Kopfleiste (svh:
+     mit eingeblendeten Browser-Leisten) – die History beginnt erst darunter */
+  .main {
+    overflow: visible;
+    --main-bottom: 40px;
+    padding: 20px 16px var(--main-bottom);
+    min-height: calc(100vh / var(--ui-zoom) - 56px);
+    min-height: calc(100svh / var(--ui-zoom) - 56px);
+  }
 
+  /* History so breit wie das Eingabefeld darüber (.creation-view: höchstens
+     620 px, sonst 16 px Rand) – auf dem iPad laufen die Karten nicht über die
+     volle Breite. 632 px und 20 px: das Polster von 6 px je Seite eingerechnet */
   .history {
     overflow: visible;
     border-left: none;
-    margin: 36px 12px 0;
+    width: min(632px, 100% - 20px);
+    margin: 80px auto 0;
     padding: 0 6px 56px;
   }
 
