@@ -310,6 +310,51 @@ body.spottool-2 .card--deleted {
   padding-inline: var(--st2-card-pad-left) var(--st2-card-pad);
 }
 
+/* iPad hochkant (History in zwei Spalten, base.css): Fehler, Gelöscht und
+   Generieren als Kachel in Kartengröße, mit Fläche – trotzdem nur mit ihren
+   zwei Elementen. „Failed“ bzw. der Hinweis steht oben, wo in den Karten
+   das Datum steht, der Titel darunter auf der Linie der anderen Titel;
+   beim Generieren läuft der Ladebalken unten, wo sonst der Player steht */
+@media (min-width: 601px) and (max-width: 980px) {
+  body.spottool-2 .card--pending,
+  body.spottool-2 .card--error,
+  body.spottool-2 .card--deleted {
+    min-height: 172px;
+    padding: var(--st2-card-pad);
+    padding-left: var(--st2-card-pad-left);
+    flex-direction: column;
+    align-items: stretch;
+    gap: 14px;
+    background: var(--white-3);
+  }
+
+  body.spottool-2 .card--error .card__title-row,
+  body.spottool-2 .card--deleted .card__title-row {
+    flex-direction: column-reverse;
+    align-items: flex-start;
+    justify-content: flex-start;
+    gap: 14px;
+  }
+
+  body.spottool-2 .card--error .badge--failed,
+  body.spottool-2 .card--deleted .card__deleted-note { margin: 0; line-height: 1cap; }
+
+  body.spottool-2 .card--pending .card__title-row { max-width: none; }
+
+  body.spottool-2 .card--pending .card__title,
+  body.spottool-2 .card--error .card__title,
+  body.spottool-2 .card--deleted .card__title {
+    max-width: 310px;              /* wie in den Karten */
+    white-space: normal;
+  }
+
+  /* auf der Linie der Player-Leiste: mittig in der 10,5 px hohen Player-Zeile */
+  body.spottool-2 .card--pending .card__pending {
+    flex: none;
+    margin: auto 0 calc((14px * 18 / 24 - 1px) / 2);
+  }
+}
+
 /* Tags mit einer Fläche ohne Linie („New“ bleibt, wie es ist) … */
 body.spottool-2 .card .badge:not(.badge--new, .badge--failed) {
   border-color: transparent;
