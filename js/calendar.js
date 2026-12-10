@@ -287,7 +287,6 @@ async function askRemoveSchedule(spot) {
   recordUndo();
   removeSchedule(spot.id);
   renderCalendar();
-  toastWithUndo(`“${name}” removed.`);
 }
 
 /* ---- Hover: alle Slots desselben Spots leuchten auf – auch beim Zeigen
@@ -542,9 +541,7 @@ calTray.addEventListener('dragleave', e => {
 calTray.addEventListener('drop', e => {
   if (!calDrag) return;
   e.preventDefault();
-  let removed = null;
   if (calDrag.from === 'grid') {
-    removed = weekItems(calWeekStart).find(i => i.id === calDrag.id) || null;
     recordUndo();
     removeItem(calWeekStart, calDrag.id);
   } else if (calDrag.from === 'library') {
@@ -559,7 +556,6 @@ calTray.addEventListener('drop', e => {
   }
   endDrag();
   renderCalendar();
-  if (removed) toastWithUndo(slotRemovedText(spotById(removed.spotId), removed.day, removed.slot));
 });
 
 /* ---------------------------------------------------------------
@@ -680,36 +676,25 @@ slotMenu.addEventListener('click', e => {
   removeSlotScope(item, btn.dataset.remove);
 });
 
-/* entfernen, was am ✕ gewählt ist (bzw. gleich der Slot, wenn es nur ihn gibt) */
+/* entfernen, was am ✕ gewählt ist (bzw. gleich der Slot, wenn es nur ihn
+   gibt) – ohne Toast: Änderungen bestätigt erst „Changes saved“, zurück
+   geht es mit ⌘Z oder Discard */
 function removeSlotScope(item, scope) {
   const { id, spotId, day, slot, seriesId } = item;
-  const spot = spotById(spotId);
   recordUndo();
   if (scope === 'slot') {
     removeItem(calWeekStart, id);
     renderCalendar();
-    toastWithUndo(slotRemovedText(spot, day, slot));
     return;
   }
   if (scope === 'always') {
     const r = userSeries.find(sr => sr.id === seriesId);
     updateSeries(r.id, { ...seriesWithout(r, day, slot), end: r.end, override: false });
     renderCalendar();
-    toastWithUndo(`“${entryName(spot)}” no longer runs on ${DAY_NAMES[day]}s at ${slotTime(slot)}.`);
     return;
   }
-  const n = removeSpotSlots(spotId, scope, calWeekStart, day, slot);
-  const slots = `${n} slot${n === 1 ? '' : 's'}`;
-  const name = entryName(spot);
-  toastWithUndo(
-    scope === 'from' ? `“${name}” removed from ${longDate(calWeekDays(calWeekStart)[day])}, ${slotTime(slot)} on.`
-    : scope === 'week' ? `${slots} of “${name}” removed this week.`
-    : `${slots} of “${name}” removed on ${longDate(calWeekDays(calWeekStart)[day])}.`);
+  removeSpotSlots(spotId, scope, calWeekStart, day, slot);
 }
-
-/* ein einzelner Slot entfernt (✕ → This slot, once bzw. gleich am ✕, in die Liste gezogen) */
-const slotRemovedText = (spot, day, slot) =>
-  `“${entryName(spot)}” removed on ${shortDate(calWeekDays(calWeekStart)[day])} at ${slotTime(slot)}.`;
 
 /* Tastatur: Enter (oder Leertaste) auf einem Slot bzw. einem Eintrag der
    Liste wirkt wie ein Klick – öffnet das Feld */
@@ -867,7 +852,6 @@ calLibList.addEventListener('click', e => {
   if (a.title === entrySpot(spot)) return;
   recordUndo();
   setSpotAudio(spot.id, a.title === spot.title ? null : { title: a.title });
-  showToast('success', `“${entryName(spot)}” now plays “${a.title}”.`);
 });
 
 /* ziehen – nur über Titel und Fläche, im Player wird gespult */
@@ -1822,10 +1806,8 @@ calTraySettings.addEventListener('click', e => {
   else if (act && act.dataset.act === 'audio') { if (audioSpot) closeLibrary(); else openAudioPicker(r.spot); return; }
   else if (act && act.dataset.act === 'clear') {
     /* Spot raus – die Schedule bleibt mit allen Slots leer stehen */
-    const title = entrySpot(r.spot);
     recordUndo();
     setSpotAudio(r.spot.id, { title: null });
-    showToast('success', `“${title}” removed from “${entryName(r.spot)}”.`);
     return;
   }
   else if (act && act.dataset.act === 'cancel') {
@@ -1886,8 +1868,9 @@ calTraySettings.addEventListener('keydown', e => {
   }
 });
 
-const timesLabel = slots => (slots.length > 4 ? `${slots.length} times a day` : `at ${slots.map(slotTime).join(', ')}`);
-const skippedNote = n => (n ? ` ${n} taken slot${n === 1 ? '' : 's'} skipped.` : '');
+/* nach „Done“ kein Toast mit der Änderung – nur, wenn belegte Slots
+   übersprungen wurden */
+const noteSkipped = n => { if (n) showToast('success', `${n} taken slot${n === 1 ? '' : 's'} skipped.`); };
 
 function applyRepeat() {
   const r = repeat;
@@ -1909,8 +1892,7 @@ function applyRepeat() {
     recordUndo();
     /* nur einmalige Ausnahmen geändert */
     if (same) {
-      const skipped = applyOnce(s, once);
-      showToast('success', `“${entryName(r.spot)}”: ${once.length} one-time exception${once.length === 1 ? '' : 's'} updated.${skippedNote(skipped)}`);
+      noteSkipped(applyOnce(s, once));
       closeRepeat();
       renderCalendar();
       return;
@@ -1918,17 +1900,12 @@ function applyRepeat() {
     const def = { days, slots: [...slots], start: r.start, end, override: r.override, weekly };
     let { skipped } = r.series ? updateSeries(r.series.id, def) : addSeries({ ...def, spotId: r.spot.id });
     if (once.length) skipped += applyOnce(s, once);
-    const stores = !r.series && isMaster() && r.allStores ? addSeriesToAllStores(r.spot, def) : 0;
-    const when = byDay(days, slots, weekly)
-      ? slotsByDay(days, slots, weekly).map(([d, list]) => `${d} ${list.map(slotTime).join(', ')}`).join(' · ')
-      : `${daysLabel(days)} ${timesLabel(slots)}`;
-    showToast('success', `“${entryName(r.spot)}” ${r.series ? 'now runs' : 'runs'} every ${when}${end ? ` until ${longDate(end)}` : ''}${stores ? ` in all ${stores + 1} stores` : ''}.${skippedNote(skipped)}`);
+    if (!r.series && isMaster() && r.allStores) addSeriesToAllStores(r.spot, def);
+    noteSkipped(skipped);
     closeRepeat();
     renderCalendar();
     return;
   }
-  const time = slotTime(r.item.slot);
-  const perDay = slots.length > 1 ? `every ${r.every} min from ${time} to ${slotTime(slots[slots.length - 1])}` : `at ${time}`;
   if (r.mode === 'day') {
     if (slots.length === 1) { closeRepeat(); return; }
     recordUndo();
@@ -1938,7 +1915,7 @@ function applyRepeat() {
       if (!placeSpot(r.week, r.spot.id, r.item.day, slot, r.override) && !spotAt(r.week, r.item.day, slot, r.spot.id)) skipped++;
     });
     mergeSingles(r.week, r.spot.id);
-    showToast('success', `“${entryName(r.spot)}” runs ${perDay} on ${longDate(r.date)}.${skippedNote(skipped)}`);
+    noteSkipped(skipped);
   } else {
     recordUndo();
     /* der Slot geht in der Serie auf – hat der Spot schon eine, in dieser */
@@ -1946,13 +1923,11 @@ function applyRepeat() {
     removeItem(r.week, r.item.id);
     const def = { days, slots, start: repeatStart(r), end: join ? null : end, override: r.override };
     const { skipped } = addSeries({ ...def, spotId: r.spot.id });
-    const stores = !join && isMaster() && r.allStores ? addSeriesToAllStores(r.spot, def) : 0;
+    if (!join && isMaster() && r.allStores) addSeriesToAllStores(r.spot, def);
     /* lief die Serie dort schon (z. B. nur diese Woche ausgenommen), bleibt der Slot einzeln stehen */
     const own = runningSeries(r.spot.id, repeatStart(r));
     if (own && daySlots(own, r.item.day).includes(r.item.slot) && cellFree(r.week, r.item.day, r.item.slot)) placeSpot(r.week, r.spot.id, r.item.day, r.item.slot);
-    showToast('success', join
-      ? `“${entryName(r.spot)}” now also runs every ${daysLabel(days)} ${perDay}.${skippedNote(skipped)}`
-      : `“${entryName(r.spot)}” runs every ${daysLabel(days)} ${perDay}${end ? ` until ${longDate(end)}` : ''}${stores ? ` in all ${stores + 1} stores` : ''}.${skippedNote(skipped)}`);
+    noteSkipped(skipped);
   }
   closeRepeat();
   renderCalendar();
