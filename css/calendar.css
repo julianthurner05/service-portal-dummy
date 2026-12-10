@@ -6,6 +6,7 @@
      Viewport und scrollt; Kopf, Tageszeile und Liste bleiben stehen */
   --slot-gap: 5px;
   --slot-h: 28px;
+  --slot-x-inset: calc((var(--slot-h) - 16px) / 2);   /* ✕ am Slot (16 px): rechts so weit drinnen wie oben und unten */
   --slot-radius: calc(6px * var(--radius-scale));
   --head-h: 70px;                /* Höhe der Kopfzeile (aus calendar.js gemessen) */
   --main-pad: 34px;              /* oberer Innenabstand des Scrollbereichs (aus calendar.js) */
@@ -440,14 +441,15 @@
   pointer-events: none;
 }
 
-.cal-item:hover .cal-item__label { right: 20px; color: var(--text-100); }
+.cal-item:hover .cal-item__label { right: calc(var(--slot-x-inset) + 18px); color: var(--text-100); }
 
-/* ✕ (Slot entfernen) rechts im Slot */
+/* ✕ (Slot entfernen) rechts im Slot – sein Hover-Feld hat rechts so viel
+   Abstand wie oben und unten; der Titel endet 18 px davor */
 .cal-item__x {
   position: absolute;
   top: calc(var(--slot-h) / 2);
   transform: translateY(-50%);
-  right: 2px;
+  right: var(--slot-x-inset);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -462,7 +464,7 @@
 
 .cal-item:hover .cal-item__x,
 .cal-item.is-menu .cal-item__x { opacity: 1; pointer-events: auto; }
-.cal-item.is-menu .cal-item__label { right: 20px; color: var(--text-100); }
+.cal-item.is-menu .cal-item__label { right: calc(var(--slot-x-inset) + 18px); color: var(--text-100); }
 .cal-item.is-menu .cal-slot__inner { background: color-mix(in srgb, var(--cat) var(--cat-tint-strong), var(--cat-base)); }
 
 /* Menü am ✕ – liegt über allem, an der Fensterposition des ✕ */
@@ -475,7 +477,7 @@
    auf dem ✕ selbst sowieso */
 .cal-item:focus-visible .cal-item__x,
 .cal-item__x:focus-visible { opacity: 1; pointer-events: auto; }
-.cal-item:is(:focus-visible, :has(.cal-item__x:focus-visible)) .cal-item__label { right: 20px; color: var(--text-100); }
+.cal-item:is(:focus-visible, :has(.cal-item__x:focus-visible)) .cal-item__label { right: calc(var(--slot-x-inset) + 18px); color: var(--text-100); }
 .cal-item__x:focus-visible { outline-offset: 0; }
 
 
