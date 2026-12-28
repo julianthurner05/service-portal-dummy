@@ -96,7 +96,8 @@ const modalText    = document.getElementById('modal-text');
 const modalCancel  = document.getElementById('modal-cancel');
 const modalConfirm = document.getElementById('modal-confirm');
 
-/* danger: Löschen, Entfernen, Verwerfen – der Bestätigen-Button ist dann rot */
+/* danger: Löschen, Entfernen, Verwerfen – markiert den Dialog (.is-danger);
+   der Bestätigen-Button bleibt trotzdem weiß, rot gibt es hier nicht */
 function confirmDialog({ title, text, confirmLabel = 'Confirm', cancelLabel = 'Cancel', danger = false }) {
   return new Promise(resolve => {
     modalEl.firstElementChild.classList.toggle('is-danger', danger);
