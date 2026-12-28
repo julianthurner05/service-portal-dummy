@@ -2022,6 +2022,17 @@ function savePlanNow() {
   closeRepeat();
   const n = commitAll();
   showToast('success', `Changes${storesNote(n)} saved.`);
+  startSync();
+}
+
+/* Player-Status in der Leiste: Gespeichertes geht an die Player im Store –
+   solange „Synchronizing…“, danach „Synchronized“ (im Dummy nach 2,4 s) */
+const calSync = document.getElementById('cal-sync');
+let syncTimer = null;
+function startSync() {
+  clearTimeout(syncTimer);
+  calSync.classList.add('is-syncing');
+  syncTimer = setTimeout(() => calSync.classList.remove('is-syncing'), 2400);
 }
 
 document.getElementById('cal-save').addEventListener('click', savePlanNow);

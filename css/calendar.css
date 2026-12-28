@@ -110,6 +110,30 @@
 /* der Punkt optisch mittig zwischen „Calendar“ und dem Store */
 .cal-weekbar__dot { margin-left: 1px; }
 
+/* Player-Status des Stores hinter seinem Namen, leiser als der Name: beim
+   Synchronisieren pulsiert der Punkt grau, danach ist er grün. Beide Texte
+   liegen übereinander – so breit wie der längere, die Leiste springt nicht */
+.cal-sync {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0 10px 0 -2px;
+  font-size: var(--fs-label);
+  letter-spacing: var(--ls-label);
+  color: var(--text-55);
+  white-space: nowrap;
+}
+.cal-sync__dot { flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--gruen-soft); }
+.cal-sync__text { display: grid; }
+.cal-sync__text > span { grid-area: 1 / 1; }
+.cal-sync__text > span + span,
+.cal-sync.is-syncing .cal-sync__text > span:first-child { visibility: hidden; }
+.cal-sync.is-syncing .cal-sync__text > span + span { visibility: visible; }
+.cal-sync.is-syncing .cal-sync__dot { background: var(--text-55); animation: cal-sync 0.9s ease-in-out infinite alternate; }
+
+@keyframes cal-sync { to { opacity: 0.2; } }
+
 /* Store-Auswahl (Master Viewer, Master Editor) hinter „Announcement Calendar · “ –
    feste Breite, damit die Leiste beim Wechseln nicht springt; das Menü geht nach
    oben auf, Stores mit ungespeicherten Änderungen tragen einen Punkt */
@@ -1427,9 +1451,21 @@
   .cal-tray.is-editing .cal-lib__inner { width: auto; margin: 0; padding: 0 0 18px; }
 }
 
-/* ganz schmal: in der Leiste nur der Store (wie im Calendar (alt)) */
+/* ganz schmal: in der Leiste nur der Store (wie im Calendar (alt)); die Leiste
+   geht über die volle Breite und wird knapper, der Store-Name kürzt sich
+   notfalls mit „…“ – sonst ragte sie über den Bildschirmrand */
 @media (max-width: 600px) {
   .cal-weekbar__app { display: none; }
   .cal-week__year { display: none; }
+  .cal-bars { align-self: stretch; min-width: 0; }
+  .cal-weekbar { gap: 2px; padding: 0 4px; }
+  .cal-weekbar__store { flex: 1 1 auto; min-width: 0; padding: 0 6px; overflow: hidden; text-overflow: ellipsis; }
+  .cal-weekbar__divider { margin: 0 2px; }
+  .cal-week__label { padding: 0 4px; }
+  .cal-week__nav { width: 24px; }
+  .cal-weekbar .cal-today { padding: 0 8px; }
+  /* vom Player-Status nur der Punkt am Store – der Text bleibt für Screenreader */
+  .cal-sync { margin: 0 6px 0 -4px; }
+  .cal-sync__text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 }
 

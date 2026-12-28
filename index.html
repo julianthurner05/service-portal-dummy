@@ -312,6 +312,12 @@ Lebe Smart!</textarea>
             <div class="cal-weekbar">
               <span class="cal-weekbar__store"><span class="cal-weekbar__app">Announcement Calendar <span class="cal-weekbar__dot">·</span> </span><span id="cal-store-name"></span></span>
               <div class="dropdown cal-store" id="cal-store" hidden></div>
+              <!-- Player-Status des Stores: nach dem Speichern „Synchronizing…“, dann
+                   „Synchronized“ (beide Texte übereinander, die Leiste springt nicht) -->
+              <span class="cal-sync" id="cal-sync" role="status">
+                <span class="cal-sync__dot"></span>
+                <span class="cal-sync__text"><span>Synchronized</span><span>Synchronizing…</span></span>
+              </span>
               <span class="cal-weekbar__divider"></span>
               <button class="cal-week__nav" id="cal-prev" aria-label="Previous week" data-tip="Previous week">
                 <svg class="icon"><use href="#i-chevron-left"/></svg>
