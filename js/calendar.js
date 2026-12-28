@@ -280,19 +280,21 @@ calTrayList.addEventListener('click', e => {
   openSeries(spot, series);
 });
 
-/* ✕ an einer Schedule: erst fragen – läuft sie noch, gehen ihre kommenden
-   Slots mit (removeSchedule, plan.js); ⌘Z holt sie zurück, gilt mit Save */
+/* ✕ an einer Schedule: ist sie eingeplant, erst fragen – ihre kommenden
+   Slots gehen mit (removeSchedule, plan.js); sonst gleich weg. ⌘Z holt sie
+   zurück, gilt mit Save */
 async function askRemoveSchedule(spot) {
   if (!canEdit()) return;
   setLit(null);
-  const name = entryName(spot);
-  const ok = await confirmDialog({
-    title: `Remove “${name}”?`,
-    text: entryLive(spot) ? 'Its upcoming slots will be removed from the calendar.' : '',
-    confirmLabel: 'Remove',
-    danger: true,
-  });
-  if (!ok || !spotById(spot.id)) return;
+  if (entryLive(spot)) {
+    const ok = await confirmDialog({
+      title: `Remove “${entryName(spot)}”?`,
+      text: 'Its upcoming slots will be removed from the calendar.',
+      confirmLabel: 'Remove',
+      danger: true,
+    });
+    if (!ok || !spotById(spot.id)) return;
+  }
   closeRepeat();
   recordUndo();
   removeSchedule(spot.id);
