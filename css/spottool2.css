@@ -223,7 +223,7 @@ body.spottool-2 .history__toolbar {
   position: sticky;
   top: -34px;
   z-index: 6;
-  flex-wrap: wrap;                  /* „Show deleted“ rutscht nur unter die Suche, wenn es daneben keinen Platz hat */
+  flex-wrap: wrap;                  /* „Show deleted“ rutscht erst unter die Suche, wenn sie schmaler als 160 px würde */
   row-gap: 4px;
   margin: 0;
   padding: 34px 0 14px;
@@ -240,6 +240,12 @@ body.spottool-2 .history__search {
 }
 
 body.spottool-2 .history__search .icon { color: var(--text-40); width: 15px; height: 15px; }
+
+/* die Suche gibt Platz her, statt „Show deleted“ hinauszuschieben: das Feld
+   hat keine eigene Breite (die eines leeren Eingabefelds wäre je nach
+   Browser über 200 px), die Suche mindestens 160 px */
+body.spottool-2 .history__search { min-width: 160px; }
+body.spottool-2 .history__search input { width: 0; }
 
 /* „Show deleted“ rechts neben der Suche, so hoch wie sie: ohne Häkchen
    sind gelöschte Spots ausgeblendet (creation.js). Das Kästchen ist eine
