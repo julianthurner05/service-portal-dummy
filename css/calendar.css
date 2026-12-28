@@ -271,9 +271,10 @@
   min-width: 0;
   display: grid;
   grid-template-columns: 50px repeat(var(--cal-days, 6), minmax(0, 1fr));
-  /* ohne Rahmen direkt auf der Seite (wie das SpotTool); unten Platz für
-     die Wochen-Leiste, damit sie am Ende keine Slots verdeckt */
-  padding-bottom: 80px;
+  /* ohne Rahmen direkt auf der Seite (wie das SpotTool). Die Leisten stehen
+     unter dem Raster: ganz unten angekommen bleiben zwischen letzter Zeile
+     und Leiste 36px hier plus deren 14px Abstand, rund 50px */
+  padding-bottom: 36px;
 }
 
 .cal-col {
