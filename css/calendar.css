@@ -663,6 +663,12 @@
     height: calc(100vh / var(--ui-zoom) - 2 * var(--tray-gap));
     margin-top: calc(-1 * var(--tray-pull));
     margin-right: calc(-1 * var(--tray-pull));
+    /* unten darf es über das Ende des Kalenders hinaus kleben: sonst schöbe
+       das Ende es ganz unten um die 16px hoch, um die es tiefer reicht, und
+       beim Nachfedern am Ende ginge es mit dem Kalender mit. Der negative
+       Außenabstand erweitert nur den Bereich, in dem sticky es hält – die
+       Höhe der Zeile bestimmt weiter der Kalender */
+    margin-bottom: calc(-100vh / var(--ui-zoom));
     z-index: 61;
   }
   .cal-tray.is-adding,
