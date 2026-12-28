@@ -169,8 +169,12 @@ const sameDay   = (a, b) => a.getFullYear() === b.getFullYear() && a.getMonth() 
 const weekDates = monday => [...Array(7)].map((_, i) => { const d = new Date(monday); d.setDate(d.getDate() + i); return d; });
 const calWeekDays = monday => weekDates(monday).slice(0, CAL_DAYS);
 
-/* frei bespielbar: offen und keine Quiet Hour */
-const cellBlocked = (date, slot) => !isOpen(date) || isQuiet(dayIdx(date), slotTime(slot));
+/* Quiet Hour: dort spielt nie etwas, auch nichts von Hand */
+const cellQuiet = (date, slot) => isQuiet(dayIdx(date), slotTime(slot));
+/* wo Serien spielen: offen und keine Quiet Hour. Ein geschlossener Tag
+   (Feiertag) hat seine Slots wie jeder andere – sie bleiben nur leer, von
+   Hand lässt sich dort trotzdem etwas einplanen (cellFree) */
+const cellBlocked = (date, slot) => !isOpen(date) || cellQuiet(date, slot);
 
 /* ---------------------------------------------------------------
    Änderungen melden – Calendar, Home und SpotTool hören mit
@@ -491,7 +495,7 @@ function buildWeek(monday, seriesList, spotList) {
       const day = x ? dayIdx(parseDate(x.to.date)) : di;
       const at = x ? x.to.slot : slot;
       const cell = `${day}:${at}`;
-      if (at < 0 || at >= CAL_SLOTS || taken.has(cell) || cellBlocked(dates[day], at)) return;
+      if (at < 0 || at >= CAL_SLOTS || taken.has(cell) || (x ? cellQuiet(dates[day], at) : cellBlocked(dates[day], at))) return;
       taken.add(cell);
       items.push({ spotId: r.spotId, day, slot: at, seriesId: r.id });
     });
@@ -823,7 +827,7 @@ function seedPlan(store) {
    derselbe Spot auch. */
 function clearCellFor(monday, dayI, slot, spotId = null) {
   const date = weekDates(monday)[dayI];
-  if (slot < playedSlots(date) || cellBlocked(date, slot)) return;
+  if (slot < playedSlots(date) || cellQuiet(date, slot)) return;
   const items = weekItems(monday);
   const i = items.findIndex(x => x.day === dayI && x.slot === slot);
   if (i >= 0 && items[i].spotId !== spotId && canEditItem(items[i])) {
@@ -1125,9 +1129,10 @@ function spotEndsSoon(spot) {
   return end >= today && (end - today) / 864e5 <= ENDS_SOON_DAYS;
 }
 
-/* frei für einen Spot: offen, keine Quiet Hour, kein fixer und kein anderer Slot */
+/* frei für einen Spot: keine Quiet Hour, kein anderer Slot – auch an
+   einem geschlossenen Tag (dort spielen nur keine Serien) */
 function cellFree(monday, dayI, slot, ignoreId = null) {
-  if (dayI < 0 || dayI >= CAL_DAYS || slot < 0 || slot >= CAL_SLOTS || cellBlocked(weekDates(monday)[dayI], slot)) return false;
+  if (dayI < 0 || dayI >= CAL_DAYS || slot < 0 || slot >= CAL_SLOTS || cellQuiet(weekDates(monday)[dayI], slot)) return false;
   return !weekItems(monday).some(i => i.id !== ignoreId && i.day === dayI && i.slot === slot);
 }
 

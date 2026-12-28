@@ -144,14 +144,9 @@ function renderCalendar() {
       <div class="cal-col__head">${DAY_NAMES[di].slice(0, 3)}<span class="cal-col__date">${date.getDate()}</span></div>
       <div class="cal-col__body">`;
 
-    /* geschlossener Tag (Feiertag): ein Block über den ganzen Tag, gezeichnet
-       wie die Quiet Hour – wie im calendar-iframe */
-    if (!isOpen(date)) {
-      html += `<div class="cal-quiet${played > 0 ? ' is-past' : ''}" data-rows="${CAL_SLOTS}" style="height: calc(${CAL_SLOTS} * var(--slot-h) + ${CAL_SLOTS - 1} * var(--slot-gap))">Closed</div>
-        </div></div>`;
-      return;
-    }
-
+    /* ein geschlossener Tag (Feiertag) hat dieselben Slots wie jeder andere –
+       Serien lassen ihn aus, er bleibt also leer, außer es kommt von Hand
+       etwas hinein (plan.js, cellBlocked) */
     for (let s = 0; s < CAL_SLOTS; s++) {
       const past = s < played;
       const pastCls = past ? ' is-past' : '';
@@ -1729,7 +1724,7 @@ function previewCells() {
     out.keep.push(r.item.id);
     const date = dates[r.item.day];
     slots.forEach(slot => {
-      if (slot === r.item.slot || slot < playedSlots(date) || cellBlocked(date, slot)) return;
+      if (slot === r.item.slot || slot < playedSlots(date) || cellQuiet(date, slot)) return;
       const at = items.find(i => i.day === r.item.day && i.slot === slot);
       if (!at) out.place.push({ day: r.item.day, slot });
       else if (at.spotId === r.spot.id) out.keep.push(at.id);
@@ -1948,7 +1943,7 @@ function applyRepeat() {
     if (slots.length === 1) { closeRepeat(); return; }
     recordUndo();
     slots.slice(1).forEach(slot => {
-      if (cellBlocked(r.date, slot)) return;      /* Stille Stunde: dort spielt nichts, die Wiederholung läuft durch */
+      if (cellQuiet(r.date, slot)) return;        /* Stille Stunde: dort spielt nichts, die Wiederholung läuft durch */
       placeSpot(r.week, r.spot.id, r.item.day, slot, r.override);
     });
     mergeSingles(r.week, r.spot.id);
