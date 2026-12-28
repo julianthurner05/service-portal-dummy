@@ -223,6 +223,8 @@ body.spottool-2 .history__toolbar {
   position: sticky;
   top: -34px;
   z-index: 6;
+  flex-wrap: wrap;                  /* „Show deleted“ rutscht nur unter die Suche, wenn es daneben keinen Platz hat */
+  row-gap: 4px;
   margin: 0;
   padding: 34px 0 14px;
   background: var(--dunkelblau);
