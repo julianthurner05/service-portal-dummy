@@ -500,6 +500,20 @@ function buildWeek(monday, seriesList, spotList) {
       items.push({ spotId: r.spotId, day, slot: at, seriesId: r.id });
     });
   }));
+  /* Extra: von Hand dazu, nur an dem Tag – auch an einem geschlossenen */
+  order.forEach(r => {
+    const spot = spotList.find(x => x.id === r.spotId);
+    if (!spot || spot.retired) return;
+    (r.except || []).forEach(x => {
+      if (!isExtra(x) || !x.to) return;
+      const d = parseDate(x.to.date);
+      const day = dates.findIndex(dd => sameDay(dd, d));
+      const cell = `${day}:${x.to.slot}`;
+      if (day < 0 || day >= CAL_DAYS || taken.has(cell) || cellQuiet(d, x.to.slot)) return;
+      taken.add(cell);
+      items.push({ spotId: r.spotId, day, slot: x.to.slot, seriesId: r.id });
+    });
+  });
   return items;
 }
 
@@ -630,7 +644,10 @@ const runningSeries = (spotId, from) =>
 
 /* ---- Ausnahmen: ein Slot einer Serie, in einer Woche verschoben (to) oder
    entfernt (to: null). Die Serie selbst bleibt, wie sie ist – auch ohne
-   Ende. date/slot: wo der Slot laut Serie stünde (nach den wöchentlichen). ---- */
+   Ende. date/slot: wo der Slot laut Serie stünde (nach den wöchentlichen).
+   Extra (slot: null): an dem Tag läuft der Spot zusätzlich um to – von Hand
+   in den Kalender gezogen, während seine Serie läuft (dropSpot). ---- */
+const isExtra = x => x.slot === null;
 const excOf = (r, date, slot) => (r.except || []).find(x => x.date === fmtDate(date) && x.slot === slot) || null;
 const excTo = (r, date, slot) => (r.except || []).find(x => x.to && x.to.date === fmtDate(date) && x.to.slot === slot) || null;
 const seriesSlotAt = (r, date, dayI, slot) => seriesOn(r, date, dayI) && daySlots(r, dayI).includes(slot) && !excOf(r, date, slot);
@@ -661,6 +678,7 @@ function noteRemove(it, monday, replaced = false) {
   const date = weekDates(monday)[it.day];
   const mark = replaced ? { replaced: { date: fmtDate(date), slot: it.slot, seq: Date.now() } } : {};
   const x = excTo(r, date, it.slot);
+  if (x && isExtra(x) && !replaced) { r.except = r.except.filter(e => e !== x); return true; }
   if (x) { x.to = null; Object.assign(x, mark); return true; }
   if (!seriesSlotAt(r, date, it.day, it.slot)) return false;
   r.except = [...(r.except || []), { date: fmtDate(date), slot: it.slot, to: null, ...mark }];
@@ -708,7 +726,9 @@ function forgetReplaced(spotId, scope, monday, day, slot) {
   };
   userSeries.forEach(r => {
     if (r.spotId !== spotId || !canEditEntry(r)) return;
-    (r.except || []).forEach(x => { if (x.replaced && inScope(parseDate(x.replaced.date), x.replaced.slot)) delete x.replaced; });
+    const gone = x => x.replaced && inScope(parseDate(x.replaced.date), x.replaced.slot);
+    r.except = (r.except || []).filter(x => !(gone(x) && isExtra(x)));
+    r.except.forEach(x => { if (gone(x)) delete x.replaced; });
   });
   for (let i = buried.length - 1; i >= 0; i--) {
     const { week, item } = buried[i];
@@ -717,7 +737,7 @@ function forgetReplaced(spotId, scope, monday, day, slot) {
 }
 
 /* noch nicht gespielt – nur solche Ausnahmen lassen sich zurücknehmen */
-const excAhead = x => x.slot >= playedSlots(parseDate(x.date)) && (!x.to || x.to.slot >= playedSlots(parseDate(x.to.date)));
+const excAhead = x => (isExtra(x) || x.slot >= playedSlots(parseDate(x.date))) && (!x.to || x.to.slot >= playedSlots(parseDate(x.to.date)));
 
 /* der verschobene Slot einer Ausnahme in seiner Woche */
 function excItem(r, x) {
@@ -973,6 +993,12 @@ function updateSeries(seriesId, { days, slots, end = null, override = false, wee
   });
   splitSeries(r);
   Object.assign(r, { days: next.days, slots: next.slots, end: next.end, weekly: next.weekly, override: r.override || override });
+  /* ein Extra auf einer Uhrzeit, zu der die Serie jetzt ohnehin läuft, ist keins mehr */
+  r.except = (r.except || []).filter(x => {
+    if (!isExtra(x) || !x.to) return true;
+    const d = parseDate(x.to.date);
+    return !(seriesSlotAt(r, d, dayIdx(d), x.to.slot) && !cellBlocked(d, x.to.slot));
+  });
   emitPlanChange('week');
   return { placed, skipped };
 }
@@ -1143,6 +1169,51 @@ function placeSpot(monday, spotId, dayI, slot, override = false) {
   weekItems(monday).push(it);
   emitPlanChange('week');
   return it;
+}
+
+/* Spot von Hand in eine Zelle (aus der Liste gezogen oder kopiert): läuft an
+   dem Tag eine Serie von ihm, gehört der Slot zu ihr – ist es eine ihrer
+   Uhrzeiten, steht er einfach wieder da (ein Skip dort fällt weg), sonst als
+   Ausnahme Extra, nur an dem Tag. Ohne Serie ein einzelner Slot (placeSpot).
+   Liefert { item, series } */
+function dropSpot(monday, spotId, dayI, slot) {
+  const date = weekDates(monday)[dayI];
+  const r = runningSeries(spotId, date);
+  if (!r || r.start > dayStart(date) || !canEditEntry(r)) return { item: placeSpot(monday, spotId, dayI, slot), series: null };
+  if (!cellFree(monday, dayI, slot)) return { item: null, series: null };
+  const skip = excOf(r, date, slot);
+  if (skip && !skip.to) r.except = r.except.filter(e => e !== skip);
+  else if (skip || !seriesSlotAt(r, date, dayI, slot) || cellBlocked(date, slot)) {
+    r.except = [...(r.except || []), { date: fmtDate(date), slot: null, to: { date: fmtDate(date), slot } }];
+  }
+  const item = { id: ++itemUid, spotId, day: dayI, slot, seriesId: r.id };
+  weekItems(monday).push(item);
+  emitPlanChange('week');
+  return { item, series: r };
+}
+
+/* Extra aus dem Bearbeitungsfeld: dazu bzw. wieder weg (to: { date, slot }) */
+function addExtra(seriesId, to) {
+  const r = userSeries.find(x => x.id === seriesId);
+  const d = parseDate(to.date);
+  if (!r || !cellFree(mondayOf(d), dayIdx(d), to.slot)) return false;
+  r.except = [...(r.except || []), { date: to.date, slot: null, to: { ...to } }];
+  weekItems(mondayOf(d)).push({ id: ++itemUid, spotId: r.spotId, day: dayIdx(d), slot: to.slot, seriesId: r.id });
+  emitPlanChange('week');
+  return true;
+}
+
+function removeExtra(seriesId, to) {
+  const r = userSeries.find(x => x.id === seriesId);
+  const x = r && (r.except || []).find(e => isExtra(e) && e.to && e.to.date === to.date && e.to.slot === to.slot);
+  if (!x) return false;
+  const d = parseDate(to.date);
+  const items = weekItems(mondayOf(d));
+  const i = items.findIndex(it => it.seriesId === r.id && it.day === dayIdx(d) && it.slot === to.slot);
+  if (i >= 0) items.splice(i, 1);
+  r.except = r.except.filter(e => e !== x);
+  emitPlanChange('week');
+  return true;
 }
 
 /* Einzelne Slots eines Spots in einer Woche schließen sich zusammen: laufen

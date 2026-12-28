@@ -495,21 +495,22 @@ calGrid.addEventListener('drop', e => {
   const slot = +cell.dataset.slot;
   const { spotId } = calDrag;
   recordUndo();
-  let placed = null;
+  let placed = null, extraOf = null;
+  /* läuft eine Serie des Spots, kommt der Slot in sie (Extra, plan.js dropSpot) */
   if (isCopy(e)) {
-    placeSpot(calWeekStart, spotId, day, slot);
+    dropSpot(calWeekStart, spotId, day, slot);
   } else if (calDrag.from === 'grid') {
     moveItem(calWeekStart, calDrag.id, day, slot);
   } else {
-    placed = placeSpot(calWeekStart, spotId, day, slot);
+    ({ item: placed, series: extraOf } = dropSpot(calWeekStart, spotId, day, slot));
   }
   /* einzelne Slots zur selben Uhrzeit an mehreren Tagen: eine Serie für diese Woche */
   const merged = mergeSingles(calWeekStart, spotId);
   calDrag = null;
   renderCalendar();
-  if (placed && merged) {
+  if (placed && (merged || extraOf)) {
     /* gleich als Serie bearbeiten – Cancel nimmt das Ablegen zurück */
-    openSeries(spotById(spotId), merged);
+    openSeries(spotById(spotId), merged || extraOf);
     repeat.dropped = true;
     repeat.steps = undoStack.length;
   } else if (placed) openRepeat(placed);
@@ -653,7 +654,8 @@ calGrid.addEventListener('click', e => {
   const pos = x && draftEditing() && draftPos(x);
   if (pos) {
     e.stopPropagation();
-    if (pos.once) pos.once.to = null;
+    if (pos.once && pos.once.slot === null) repeat.once = repeat.once.filter(o => o !== pos.once);
+    else if (pos.once) pos.once.to = null;
     else draftRemove(repeat, DAYS[pos.day], pos.slot);
     renderRepeat();
     return;
@@ -1081,7 +1083,7 @@ function openSeries(spot, series = null) {
     days: new Set(series ? series.days : []), end: series && series.end ? fmtDate(series.end) : null,
     times: series ? [...series.slots].sort((a, b) => a - b) : [], override: false,
     weekly: series ? (series.weekly || []).map(w => ({ ...w })) : [],
-    once: series ? onceSaved(series).map(x => ({ date: x.date, slot: x.slot, to: x.to && { ...x.to } })) : [],
+    once: series ? onceSaved(series).map(x => ({ date: x.date, slot: x.slot, to: x.to && { ...x.to }, ...(x.slot === null && { key: onceKey(x) }) })) : [],
     readonly: series ? !canEditEntry(series) : !canPlaceSpot(spot), allStores: false,
   };
   enterEditing(spot);
@@ -1259,7 +1261,8 @@ function draftMove(r, d, p, d2, q) {
    [{ date, slot, to: { date, slot } | null }]) wie die wöchentlichen: die
    Vorschau zeigt ihn, Done schreibt ihn in den Plan, Cancel verwirft ihn ---- */
 const onceSaved = sr => (sr.except || []).filter(excAhead);
-const onceKey = x => `${x.date}|${x.slot}`;
+/* Extra (slot null): nach seiner Uhrzeit – im Entwurf bleibt der Schlüssel, wenn sie sich ändert */
+const onceKey = x => x.key || (x.slot === null ? `${x.date}|+${x.to ? `${x.to.date}|${x.to.slot}` : ''}` : `${x.date}|${x.slot}`);
 const toSig = t => (t ? `${t.date}|${t.slot}` : '-');
 
 /* was sich gegenüber dem Plan ändert: je Slot vorher (was) und jetzt (now) –
@@ -1295,9 +1298,14 @@ const onceOpen = (r, d) => seriesSlotsOn(r.series, d)
 function onceRows(r) {
   if (!r.series) return [];
   const sched = { slots: r.times, weekly: draftWeekly(r) };
+  const at = x => (x.slot === null ? x.to.slot : x.slot);
   return r.once
-    .filter(x => { const d = parseDate(x.date), di = dayIdx(d); return seriesOn(r.series, d, di) && r.days.has(DAYS[di]) && daySlots(sched, di).includes(x.slot); })
-    .sort((a, b) => parseDate(a.date) - parseDate(b.date) || a.slot - b.slot)
+    .filter(x => {
+      if (x.slot === null) return !!x.to;
+      const d = parseDate(x.date), di = dayIdx(d);
+      return seriesOn(r.series, d, di) && r.days.has(DAYS[di]) && daySlots(sched, di).includes(x.slot);
+    })
+    .sort((a, b) => parseDate(a.date) - parseDate(b.date) || at(a) - at(b))
     .map(x => ({ x, d: parseDate(x.date) }));
 }
 
@@ -1318,8 +1326,13 @@ function addOnce(r, date) {
 /* Done: erst zurücknehmen, was sich ändert, dann neu setzen; liefert, was nicht ging (belegt) */
 function applyOnce(sr, diff) {
   let skipped = 0;
-  diff.forEach(c => { if (c.was !== undefined) resetException(sr.id, c.date, c.slot); });
   diff.forEach(c => {
+    if (c.was === undefined) return;
+    if (c.slot === null) { if (c.was) removeExtra(sr.id, c.was); }
+    else resetException(sr.id, c.date, c.slot);
+  });
+  diff.forEach(c => {
+    if (c.slot === null) { if (c.now && !addExtra(sr.id, c.now)) skipped++; return; }
     if (c.now === undefined) { if (excOf(sr, parseDate(c.date), c.slot)) skipped++; return; }
     if (!setOnce(sr.id, c.date, c.slot, c.now ? c.now.slot : null)) skipped++;
   });
@@ -1332,13 +1345,23 @@ function oncePreview(r, p) {
   const items = weekItems(calWeekStart);
   const at = (day, slot) => items.find(i => i.day === day && i.slot === slot);
   const sched = { slots: r.times, weekly: draftWeekly(r) };
+  /* ein Extra, das bleibt, gehört zum Entwurf wie die Slots der Serie (hell, zu ziehen) */
+  r.once.forEach(o => {
+    if (o.slot !== null || !o.to) return;
+    const saved = onceSaved(r.series).find(x => onceKey(x) === onceKey(o));
+    const d = parseDate(o.to.date);
+    if (!saved || toSig(saved.to) !== toSig(o.to) || !sameDay(mondayOf(d), calWeekStart)) return;
+    const it = at(dayIdx(d), o.to.slot);
+    if (it && it.seriesId === r.series.id && !p.keep.includes(it.id)) p.keep.push(it.id);
+  });
   onceDiff(r).forEach(c => {
     const d = parseDate(c.date);
     const di = dayIdx(d);
-    if (!sameDay(mondayOf(d), calWeekStart) || !r.days.has(DAYS[di]) || !daySlots(sched, di).includes(c.slot)) return;
-    const from = c.was === undefined ? at(di, c.slot) : c.was ? at(dayIdx(parseDate(c.was.date)), c.was.slot) : null;
+    const extra = c.slot === null;
+    if (!sameDay(mondayOf(d), calWeekStart) || (!extra && (!r.days.has(DAYS[di]) || !daySlots(sched, di).includes(c.slot)))) return;
+    const from = c.was === undefined ? (extra ? null : at(di, c.slot)) : c.was ? at(dayIdx(parseDate(c.was.date)), c.was.slot) : null;
     const own = from && from.seriesId === r.series.id ? from : null;
-    const to = c.now === undefined ? { day: di, slot: c.slot } : c.now ? { day: dayIdx(parseDate(c.now.date)), slot: c.now.slot } : null;
+    const to = c.now === undefined ? (extra ? null : { day: di, slot: c.slot }) : c.now ? { day: dayIdx(parseDate(c.now.date)), slot: c.now.slot } : null;
     if (own) { p.keep = p.keep.filter(id => id !== own.id); p.remove.push(own.id); }
     if (!to) return;
     const there = at(to.day, to.slot);
@@ -1369,15 +1392,16 @@ function exceptionList(r, perDay) {
           <div class="dropdown cal-plain" data-dd="rule-to" data-rule="${i}"></div>
           ${x(`data-rule-x="${i}"`)}`}
         </div>`;
+  /* Extra: statt der Uhrzeit der Serie „Extra“, ohne Pfeil – wie bei Every */
   const onceRow = ({ x: e, d }, i) => `
-        <div class="cal-exc cal-rule cal-once" data-sig="o|${e.date}|${e.slot}|${e.to ? `${e.to.date}|${e.to.slot}` : ''}">
+        <div class="cal-exc cal-rule cal-once" data-sig="o|${e.date}|${e.slot ?? '+'}|${e.to ? `${e.to.date}|${e.to.slot}` : ''}">
           ${text('Only')}
           ${cell(shortDate(d))}
-          ${r.readonly ? `${cell(slotTime(e.slot))}${text('→')}${cell(e.to ? onceTo(e) : 'Skip')}<span></span>` : `
-          <div class="dropdown cal-plain" data-dd="once-slot" data-once="${i}"></div>
-          ${text('→')}
+          ${r.readonly ? `${cell(e.slot === null ? 'Extra' : slotTime(e.slot))}${text(e.slot === null ? '' : '→')}${cell(e.to ? onceTo(e) : 'Skip')}<span></span>` : `
+          ${e.slot === null ? cell('Extra') : `<div class="dropdown cal-plain" data-dd="once-slot" data-once="${i}"></div>`}
+          ${text(e.slot === null ? '' : '→')}
           <div class="dropdown cal-plain" data-dd="once-to" data-once="${i}"></div>
-          ${x(`data-exc="${e.date}|${e.slot}"`)}`}
+          ${x(`data-exc="${onceKey(e)}"`)}`}
         </div>`;
   return `
     <div class="cal-box cal-xbox">
@@ -1643,7 +1667,7 @@ function renderRepeat() {
       const monday = mondayOf(d);
       const taken = new Set(r.once.filter(o => o !== x && o.to && o.to.date === x.date).map(o => o.to.slot));
       buildDropdown(dd, {
-        options: [{ value: 'skip', label: 'Skip' },
+        options: [...(x.slot === null ? [] : [{ value: 'skip', label: 'Skip' }]),
                   ...[...Array(CAL_SLOTS).keys()].filter(t => t !== x.slot && t >= played && !taken.has(t) && cellFree(monday, dayI, t, cur ? cur.id : null)).map(timeOpt)],
         value: !x.to ? 'skip' : x.to.date === x.date ? slotTime(x.to.slot) : onceTo(x),
         tall: true,
