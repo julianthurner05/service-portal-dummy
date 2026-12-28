@@ -102,31 +102,31 @@
 
 .cal-weekbar__divider { flex: none; width: 1px; height: 18px; margin: 0 4px; background: var(--white-25); }
 
-/* vorne in der Leiste: der Player-Status als gefülltes Tag, dahinter welcher
-   Store das ist („Calendar“ steht schon in der Sidebar). Beim Synchronisieren
-   ist der Punkt grau und das Tag blinkt leicht, danach ist der Punkt grün; die
-   Breite gleitet zum neuen Text (calendar.js, showSyncing) */
+/* vorne in der Leiste welcher Store das ist („Calendar“ steht schon in der
+   Sidebar), dahinter sein Player-Status als gefülltes Tag. Beim
+   Synchronisieren ist der Punkt grau und das Tag blinkt leicht, danach ist
+   der Punkt grün */
 .cal-weekbar__store {
   min-width: 0;
   display: flex;
   align-items: center;
   gap: 16px;
-  /* links sitzt das Tag so weit vom Rand der Leiste wie oben und unten,
-     (42 − 24) / 2 = 9px: 6px Polster der Leiste + ihre Linie + dieser Rest */
-  padding: 0 10px 0 calc(3px - var(--hair-w));
+  /* der Name bündig mit dem ⚠ der Save-Leiste darüber; hinter dem Tag bis
+     zur Linie 9px, so viel wie oben und unten */
+  padding: 0 1px 0 8px;
   font-size: var(--fs-menu);
   color: var(--text-100);
   white-space: nowrap;
 }
-/* vor der Store-Auswahl: die Lücke der Leiste (4px) und deren Innenabstand
-   (10px) gehören schon zu den 16px hinter dem Tag */
-.cal-weekbar__store:has(+ .cal-store:not([hidden])) { margin-right: 2px; padding-right: 0; }
+/* Master: vorne die Store-Auswahl, am Rand wie Today hinten – ihr
+   Innenabstand (10px) gehört schon zu den 16px vor dem Tag */
+.cal-weekbar__store:has(> .cal-store:not([hidden])) { gap: 6px; padding-left: 0; }
 .cal-weekbar__name { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .cal-weekbar__name[hidden] { display: none; }
 
 /* beide Zustände liegen übereinander: das Tag ist immer so breit wie der
    längere, die Leiste ändert beim Synchronisieren ihre Breite nicht; Punkt
-   und Text stehen mittig, die Schrift ist dieselbe wie im Rest der Leisten */
+   und Text stehen mittig */
 .cal-sync {
   flex: none;
   display: grid;
@@ -134,7 +134,8 @@
   padding: 0 10px;
   border-radius: max(calc(var(--bar-r) - 9px), var(--radius-sm));   /* 9px vom Rand der Leiste: konzentrisch */
   background: var(--white-6);
-  font-size: var(--fs-menu);
+  font-size: var(--fs-badge);
+  letter-spacing: var(--ls-badge);
   color: var(--text-80);
 }
 .cal-sync__state { grid-area: 1 / 1; display: flex; align-items: center; justify-content: center; gap: 7px; }
@@ -147,7 +148,7 @@
 
 @keyframes cal-sync { to { opacity: 0.45; } }
 
-/* Store-Auswahl (Master Viewer, Master Editor) hinter dem Player-Status –
+/* Store-Auswahl (Master Viewer, Master Editor) vor dem Player-Status –
    feste Breite, damit die Leiste beim Wechseln nicht springt; das Menü geht nach
    oben auf, Stores mit ungespeicherten Änderungen tragen einen Punkt */
 .cal-store .dropdown__toggle {
@@ -196,7 +197,7 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  padding: 0 6px 0 calc(9px - var(--hair-w));   /* vorne wie das Sync-Tag der Woche: 9px vom Rand */
+  padding: 0 6px 0 14px;
   white-space: nowrap;
   background: var(--weekbar-bg);
   border: var(--weekbar-line);
@@ -207,13 +208,13 @@
 
 .cal-unsaved.is-open .cal-unsaved__bar { opacity: 1; }
 
-/* die Zeile selbst ist so hoch wie die Woche darunter (42px mit ihrer Linie) */
-.cal-unsaved__bar::before { content: ''; height: calc(42px - 2 * var(--hair-w)); margin-right: -6px; }
+/* die Zeile selbst ist so hoch wie die Woche darunter */
+.cal-unsaved__bar::before { content: ''; height: 42px; margin-right: -6px; }
 
 .cal-unsaved__icon { flex: none; width: 15px; height: 15px; color: var(--text-66); }
 .cal-unsaved__text { margin: 0 18px 0 4px; font-size: var(--fs-menu); color: var(--text-100); }
 
-.cal-unsaved .ghost-btn--sm { flex: none; padding: 0 10px; border-radius: var(--bar-in-r); font-size: var(--fs-menu); letter-spacing: inherit; }
+.cal-unsaved .ghost-btn--sm { flex: none; padding: 0 14px; border-radius: var(--bar-in-r); font-size: var(--fs-menu); letter-spacing: var(--ls-menu); }
 .cal-unsaved__discard { margin-left: auto; border-color: var(--white-25); color: var(--text-100); }
 .cal-unsaved__discard:hover { background: var(--white-10); }
 
@@ -635,7 +636,7 @@
 
 /* „+“: das Feld geht nach links über dem Kalender auf – der Kalender bleibt,
    wie er ist, und die Liste an ihrer Stelle (Breite und linker Rand ändern
-   sich gleich weit). Links die Creation History, ohne Linie zur Liste; sie
+   sich gleich weit). Links die Creation History, eine feine Linie zur Liste; sie
    schiebt sich von rechts herein und beim Zugehen wieder hinaus. Die
    Leisten unten bleiben darüber. */
 .cal-tray.is-adding {
@@ -666,6 +667,7 @@
 }
 
 .cal-lib {
+  position: relative;
   display: flex;
   flex: 1 1 0;
   min-width: 0;
@@ -673,6 +675,10 @@
   margin: -20px 0 -18px;
   overflow: hidden;
 }
+/* die feine Linie zur Liste: mittig in der Lücke, über die volle Höhe des
+   Felds wie die Linie der Sidebar */
+.cal-lib::after { content: ''; position: absolute; top: 0; bottom: 0; right: 9px; border-right: var(--hairline-side); }
+.cal-tray.is-editing .cal-lib::after { right: 8px; }
 .cal-lib__inner {
   flex: none;
   width: calc(var(--lib-w) - 18px);
@@ -733,7 +739,7 @@
 }
 .cal-lib__card:hover { background: var(--white-6); }
 .cal-lib__card:active { cursor: grabbing; }
-.cal-lib__card.is-listed { opacity: 0.6; cursor: default; }
+.cal-lib__card.is-listed { opacity: 0.4; cursor: default; }
 .cal-lib__card.is-listed:hover { background: var(--white-3); }
 
 /* die Datumszeile so hoch wie seine Großbuchstaben (wie im SpotTool) */
@@ -950,25 +956,25 @@
   color: var(--text-80);
 }
 
-/* „+“ klappt die Creation History auf – offen wird es zum ✕ */
-/* „Add spots“ unten mittig im Feld – klappt die Creation History auf */
+/* „Add spots“ unten über die volle Breite der Liste – klappt die Creation
+   History auf */
 .cal-tray__add {
   flex: none;
-  align-self: center;
-  display: inline-flex;
+  display: flex;
   align-items: center;
+  justify-content: center;
   gap: 8px;
   height: 36px;
   margin-top: 14px;
-  padding: 0 16px 0 14px;
+  padding: 0 14px;
   border-radius: var(--radius-md);
-  background: var(--white-10);
+  background: var(--white-6);
   font-size: var(--fs-menu);
-  color: var(--text-100);
-  transition: background var(--transition);
+  color: var(--text-80);
+  transition: background var(--transition), color var(--transition);
 }
 .cal-tray__add:hover,
-.cal-tray__add[aria-expanded="true"] { background: var(--white-14); }
+.cal-tray__add[aria-expanded="true"] { background: var(--white-10); color: var(--text-100); }
 .cal-tray__add .icon { width: 13px; height: 13px; }
 
 /* ✕ oben rechts in der Creation History – klappt sie wieder zu */
@@ -1633,6 +1639,7 @@
   .cal-tray:not(.is-adding) .cal-lib { display: none; }
   .cal-tray__main { width: auto; }
   .cal-lib { flex: none; margin: 0 0 28px; justify-content: stretch; }
+  .cal-lib::after { display: none; }
   .cal-lib__inner { flex: 1; width: auto; margin: 0; padding: 0; }
   .cal-lib__list { max-height: 320px; }
   .cal-tray.is-editing .cal-tray__settings { width: auto; }
@@ -1656,7 +1663,7 @@
   .cal-weekbar { gap: 2px; padding: 0 4px; }
   .cal-weekbar__store { flex: 1 1 auto; gap: 8px; padding: 0 6px 0 8px; }
   /* Master: hinter dem Punkt nimmt die Store-Auswahl den Platz und kürzt sich */
-  .cal-weekbar__store:has(+ .cal-store:not([hidden])) { flex: none; margin-right: -4px; }
+  .cal-weekbar__store:has(> .cal-store:not([hidden])) { gap: 0; padding-left: 0; }
   .cal-store { flex: 1 1 auto; min-width: 0; }
   .cal-store .dropdown__toggle { width: 100%; }
   .cal-weekbar__divider { margin: 0 2px; }

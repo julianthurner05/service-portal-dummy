@@ -307,19 +307,19 @@ Lebe Smart!</textarea>
                 <button class="ghost-btn ghost-btn--sm ghost-btn--invert" id="cal-save" type="button" tabindex="-1">Save</button>
               </div>
             </div>
-            <!-- dieselbe Leiste wie im Calendar (alt): vorne der Player-Status des
-                 Stores als Tag – nach dem Speichern „Synchronizing…“, dann
-                 „Synchronized“ –, dahinter der Store; Master Viewer / Master
-                 Editor wählen ihn hier aus -->
+            <!-- dieselbe Leiste wie im Calendar (alt): vorne der Store (Master
+                 Viewer / Master Editor wählen ihn hier aus), dahinter sein
+                 Player-Status als Tag – nach dem Speichern „Synchronizing…“,
+                 dann „Synchronized“ -->
             <div class="cal-weekbar">
-              <span class="cal-weekbar__store">
+              <div class="cal-weekbar__store">
+                <span class="cal-weekbar__name" id="cal-store-name"></span>
+                <div class="dropdown cal-store" id="cal-store" hidden></div>
                 <span class="cal-sync" id="cal-sync" role="status">
                   <span class="cal-sync__state"><span class="cal-sync__dot"></span><span class="cal-sync__text">Synchronized</span></span>
                   <span class="cal-sync__state"><span class="cal-sync__dot"></span><span class="cal-sync__text">Synchronizing…</span></span>
                 </span>
-                <span class="cal-weekbar__name" id="cal-store-name"></span>
-              </span>
-              <div class="dropdown cal-store" id="cal-store" hidden></div>
+              </div>
               <span class="cal-weekbar__divider"></span>
               <button class="cal-week__nav" id="cal-prev" aria-label="Previous week" data-tip="Previous week">
                 <svg class="icon"><use href="#i-chevron-left"/></svg>
@@ -691,9 +691,12 @@ Lebe Smart!</textarea>
       </div>
 
       <div class="legal-footer">
-        <button class="legal-link" data-legal="imprint">Imprint</button>
-        <button class="legal-link" data-legal="privacy">Privacy Policy</button>
-        <button class="legal-link" data-legal="licenses">Licenses</button>
+        <div class="legal-footer__links">
+          <button class="legal-link" data-legal="imprint">Imprint</button>
+          <button class="legal-link" data-legal="privacy">Privacy Policy</button>
+          <button class="legal-link" data-legal="licenses">Licenses</button>
+        </div>
+        <div class="legal-footer__version">v0.1.82<span class="legal-footer__beta">BETA</span></div>
       </div>
     </section>
 

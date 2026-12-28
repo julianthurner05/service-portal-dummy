@@ -31,9 +31,20 @@
   object-fit: cover;
 }
 
+/* das Foto gedämpft, damit die Schrift darauf mehr Kontrast hat; die Fläche
+   liegt auch über dem Ersatzbild im Hintergrund */
+.account-banner::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--card-bg);
+  opacity: 0.6;
+}
+
 /* bündig mit dem Text in den Karten darunter */
 .account-banner__content {
   position: absolute;
+  z-index: 1;
   left: var(--pad-panel);
   bottom: var(--pad-panel);
 }

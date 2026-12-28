@@ -813,14 +813,16 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
 
 @keyframes fade-in { from { opacity: 0; } }
 
-/* Dialog: gedecktes Weiß, dunkle Schrift, rundum gleich viel Luft. Unten zwei
-   gefüllte Buttons gleicher Breite – Abbrechen als zarte Fläche, Bestätigen
-   dunkel, beim Löschen und Entfernen im Fehlerrot (confirmDialog, danger) */
+/* Dialog: weiß wie die hellen Flächen im Dashboard (Kontingent-Leiste,
+   heutiger Balken), dunkle Schrift, rundum so viel Luft wie in den Spot-Cards
+   des SpotTools (28px). Unten zwei gefüllte Buttons gleicher Breite –
+   Abbrechen als zarte dunkle Fläche, Bestätigen dunkel; beim Löschen und
+   Entfernen im Rot der überzogenen Kontingent-Leiste (confirmDialog, danger) */
 .modal {
   width: 400px;
   max-width: calc(100vw - 32px);
-  padding: var(--pad-panel);
-  background: var(--card-new-bg);
+  padding: 28px;
+  background: color-mix(in srgb, rgb(var(--fg)) 90%, var(--dunkelblau));   /* --nav-active, deckend */
   color: var(--text-inverse);
   border-radius: var(--radius-lg);
   box-shadow: 0 16px 40px rgba(12, 14, 41, 0.45);
@@ -834,11 +836,11 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
   font-size: var(--fs-menu);
   letter-spacing: var(--ls-menu);
   line-height: 1.5;
-  color: var(--ink-70);
+  color: rgba(var(--inv), 0.75);   /* wie die Beschriftung der Kontingent-Leiste */
 }
 
 .modal__actions {
-  margin-top: var(--pad-panel);
+  margin-top: 28px;
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 8px;
@@ -855,12 +857,12 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
 }
 
 .modal__btn:focus-visible { outline-color: var(--ink-50); }
-.modal__btn--cancel { background: var(--text-100); color: var(--text-inverse); }   /* weiß auf dem hellen Dialog */
-.modal__btn--cancel:hover { background: color-mix(in srgb, var(--text-100) 60%, var(--card-new-bg)); }
-.modal__btn--confirm { background: var(--ink); color: var(--card-new-bg); }
+.modal__btn--cancel { background: var(--ink-10); color: var(--text-inverse); }
+.modal__btn--cancel:hover { background: rgba(var(--inv), 0.16); }
+.modal__btn--confirm { background: var(--ink); color: var(--text-100); }
 .modal__btn--confirm:hover { background: var(--ink-85); }
-.modal.is-danger .modal__btn--confirm { background: color-mix(in srgb, var(--fehler) 82%, var(--ink)); color: var(--text-100); }
-.modal.is-danger .modal__btn--confirm:hover { background: color-mix(in srgb, var(--fehler) 70%, var(--ink)); }
+.modal.is-danger .modal__btn--confirm { background: var(--fehler-text); color: var(--text-inverse); }
+.modal.is-danger .modal__btn--confirm:hover { background: color-mix(in srgb, var(--fehler-text) 85%, var(--ink)); }
 
 .cancel-btn {
   font-size: var(--fs-base);
@@ -976,7 +978,7 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
 .toast--success { background: color-mix(in srgb, var(--gruen-soft) 26%, var(--menu-blau)); }
 .toast--error   { background: color-mix(in srgb, var(--fehler) 26%, var(--menu-blau)); }
 
-.toast__text { flex: 1; }
+.toast__text { flex: 1; line-height: 1.4; }   /* zweizeilig etwas luftiger */
 
 /* Knopf in der Meldung (Undo) */
 .toast__action {
@@ -1264,9 +1266,39 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
 
 .legal-link:hover { color: var(--text-80); }
 
+/* Account: die Links mittig, rechts außen Version und Beta-Tag (gefüllt wie
+   die Tags unter „What's new“); schmal steht die Version unter den Links */
 .legal-footer {
   margin-top: 40px;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  column-gap: 22px;
+}
+.legal-footer__links { grid-column: 2; display: flex; justify-content: center; gap: 22px; }
+.legal-footer__version {
+  justify-self: end;
   display: flex;
-  justify-content: center;
-  gap: 22px;
+  align-items: center;
+  gap: 10px;
+  font-size: var(--fs-section);
+  letter-spacing: var(--ls-section);
+  color: var(--text-40);
+  white-space: nowrap;
+}
+.legal-footer__beta {
+  height: 22px;
+  display: inline-flex;
+  align-items: center;
+  padding: 0 9px;
+  border-radius: var(--radius-md);
+  font-size: var(--fs-badge);
+  letter-spacing: var(--ls-badge);
+  color: var(--text-55);
+  background: var(--white-6);
+}
+@media (max-width: 600px) {
+  .legal-footer { grid-template-columns: 1fr; justify-items: center; row-gap: 16px; }
+  .legal-footer__links { grid-column: auto; flex-wrap: wrap; }
+  .legal-footer__version { justify-self: center; }
 }
