@@ -1179,7 +1179,10 @@ function placeSpot(monday, spotId, dayI, slot, override = false) {
 function dropSpot(monday, spotId, dayI, slot) {
   const date = weekDates(monday)[dayI];
   const r = runningSeries(spotId, date);
-  if (!r || r.start > dayStart(date) || !canEditEntry(r)) return { item: placeSpot(monday, spotId, dayI, slot), series: null };
+  /* eine Serie nur dieser Woche nimmt den Slot über mergeSingles auf – sie richtet sich neu aus */
+  if (!r || r.start > dayStart(date) || !canEditEntry(r) || weekSeriesOf(monday, spotId) === r) {
+    return { item: placeSpot(monday, spotId, dayI, slot), series: null };
+  }
   if (!cellFree(monday, dayI, slot)) return { item: null, series: null };
   const skip = excOf(r, date, slot);
   if (skip && !skip.to) r.except = r.except.filter(e => e !== skip);
@@ -1216,34 +1219,48 @@ function removeExtra(seriesId, to) {
   return true;
 }
 
+/* die Serie eines Spots, die nur in dieser Woche läuft (Ende spätestens Samstag) */
+function weekSeriesOf(monday, spotId) {
+  const cur = runningSeries(spotId, monday);
+  const last = dayStart(weekDates(monday)[CAL_DAYS - 1]);
+  return cur && cur.end && cur.start >= dayStart(monday) && cur.end <= last ? cur : null;
+}
+
 /* Einzelne Slots eines Spots in einer Woche schließen sich zusammen: laufen
    sie an mindestens zwei Tagen zur selben Uhrzeit, werden sie eine Serie, die
-   nur diese Woche läuft (Ende Samstag) – Muster und Ausnahmen wie im
-   Bearbeitungsfeld (scheduleOf). Gibt es so eine Serie schon, kommt jeder
-   weitere einzelne Slot des Spots in dieser Woche dazu. Hat der Spot eine
-   Serie, die länger läuft, bleiben sie einzeln. Gespieltes bleibt, wie es ist.
-   Liefert die Serie, wenn sich etwas zusammengeschlossen hat. */
+   nur diese Woche läuft (Ende Samstag). Ihr Hauptrhythmus ist, was die meisten
+   Slots abdeckt; was davon abweicht, sind Ausnahmen – Skip, andere Uhrzeit,
+   Extra (scheduleOf, wie im Bearbeitungsfeld). So eine Serie richtet sich nach
+   jeder Änderung in der Woche neu danach aus, was dort steht – ein weiterer
+   Slot kommt dazu, Verschobenes und Entferntes zählt mit, der Hauptrhythmus
+   kann wechseln; bleibt nichts, ist sie weg. Hat der Spot eine Serie, die
+   länger läuft, bleibt die, wie sie ist (dort gibt es Ausnahmen). Gespielte
+   einzelne Slots bleiben einzeln. Liefert die Serie, wenn sich etwas
+   zusammengeschlossen hat. */
 function mergeSingles(monday, spotId) {
   const dates = weekDates(monday);
-  const first = dayStart(monday);
-  const last = dayStart(dates[CAL_DAYS - 1]);
-  const cur = runningSeries(spotId, monday);
-  const week = cur && cur.end && cur.start >= first && cur.end <= last ? cur : null;
-  if (cur && !week) return null;
+  const week = weekSeriesOf(monday, spotId);
+  if (runningSeries(spotId, monday) && !week) return null;
   const items = weekItems(monday);
   const singles = items.filter(i => i.spotId === spotId && !i.seriesId && i.slot >= playedSlots(dates[i.day]) && canEditItem(i));
-  if (!singles.length) return null;
+  const own = week ? items.filter(i => i.seriesId === week.id) : [];
+  if (!week && !singles.length) return null;
+  if (week && !own.length && !singles.length) {
+    userSeries.splice(userSeries.indexOf(week), 1);
+    emitPlanChange('week');
+    return null;
+  }
   const sets = new Map();
-  [...(week ? items.filter(i => i.seriesId === week.id) : []), ...singles].forEach(i =>
-    sets.set(DAYS[i.day], [...(sets.get(DAYS[i.day]) || []), i.slot].sort((x, y) => x - y)));
+  [...own, ...singles].forEach(i => sets.set(DAYS[i.day], [...(sets.get(DAYS[i.day]) || []), i.slot].sort((x, y) => x - y)));
   if (!week) {
     const runs = new Map();
     sets.forEach(list => list.forEach(t => runs.set(t, (runs.get(t) || 0) + 1)));
     if (![...runs.values()].some(n => n >= 2)) return null;
   }
-  /* die Serie liegt ganz in dieser Woche – was dort steht, ist sie */
-  const r = week || { id: ++seriesUid, spotId, start: first, end: last, override: false, by: CURRENT_USER, role: currentRole, at: new Date() };
-  Object.assign(r, scheduleOf(sets), { except: [] });
+  /* die Serie liegt ganz in dieser Woche – was dort steht, ist sie (nur ein
+     ersetzter Slot behält seine Ausnahme, damit er zurückkommen kann) */
+  const r = week || { id: ++seriesUid, spotId, start: dayStart(monday), end: dayStart(dates[CAL_DAYS - 1]), override: false, by: CURRENT_USER, role: currentRole, at: new Date() };
+  Object.assign(r, scheduleOf(sets), { except: (r.except || []).filter(x => x.replaced) });
   if (!week) userSeries.push(r);
   singles.forEach(i => { i.seriesId = r.id; delete i.by; delete i.role; delete i.at; });
   emitPlanChange('week');

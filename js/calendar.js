@@ -554,6 +554,7 @@ calTray.addEventListener('drop', e => {
   if (calDrag.from === 'grid') {
     recordUndo();
     removeItem(calWeekStart, calDrag.id);
+    mergeSingles(calWeekStart, calDrag.spotId);       /* eine Serie nur dieser Woche richtet sich neu aus */
   } else if (calDrag.from === 'library') {
     const g = targetGroup(e);
     if (g && !spotListed(calDrag.title)) {
@@ -695,6 +696,7 @@ function removeSlotScope(item, scope) {
   recordUndo();
   if (scope === 'slot') {
     removeItem(calWeekStart, id);
+    mergeSingles(calWeekStart, spotId);               /* eine Serie nur dieser Woche richtet sich neu aus */
     renderCalendar();
     return;
   }
@@ -705,6 +707,7 @@ function removeSlotScope(item, scope) {
     return;
   }
   removeSpotSlots(spotId, scope, calWeekStart, day, slot);
+  mergeSingles(calWeekStart, spotId);
 }
 
 /* Tastatur: Enter (oder Leertaste) auf einem Slot bzw. einem Eintrag der
