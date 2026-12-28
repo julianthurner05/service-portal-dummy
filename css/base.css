@@ -814,13 +814,16 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
 @keyframes fade-in { from { opacity: 0; } }
 
 /* Dialog: im Blau der Menüs und Toasts, helle Schrift, rundum so viel Luft
-   wie in den Karten der Listen (--pad-card). Unten zwei gefüllte Buttons
-   gleicher Breite – Abbrechen als zarte helle Fläche, Bestätigen weiß wie die
-   Primär-Buttons; beim Löschen und Entfernen im Rot der überzogenen
-   Kontingent-Leiste im Dashboard (confirmDialog, danger) */
+   wie in den Karten der Listen (--pad-card) und mindestens so hoch wie die
+   Spot-Cards im SpotTool – oben der Text, unten die Buttons. Die Buttons wie
+   Discard und Save im Kalender: Abbrechen umrandet, Bestätigen weiß; beim
+   Löschen und Entfernen rot mit weißer Schrift (confirmDialog, danger) */
 .modal {
   width: 400px;
   max-width: calc(100vw - 32px);
+  min-height: 172px;
+  display: flex;
+  flex-direction: column;
   padding: var(--pad-card);
   background: var(--menu-blau);
   color: var(--text-100);
@@ -840,7 +843,8 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
 }
 
 .modal__actions {
-  margin-top: var(--pad-card);
+  margin-top: auto;
+  padding-top: var(--pad-card);
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 8px;
@@ -856,12 +860,12 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
   transition: background var(--transition);
 }
 
-.modal__btn--cancel { background: var(--white-10); color: var(--text-100); }
-.modal__btn--cancel:hover { background: var(--white-14); }
+.modal__btn--cancel { border: var(--hair-w) solid var(--white-25); color: var(--text-100); }
+.modal__btn--cancel:hover { background: var(--white-10); }
 .modal__btn--confirm { background: var(--nav-active); color: var(--text-inverse); }
 .modal__btn--confirm:hover { background: var(--text-100); }
-.modal.is-danger .modal__btn--confirm { background: var(--fehler-text); color: var(--text-inverse); }
-.modal.is-danger .modal__btn--confirm:hover { background: color-mix(in srgb, var(--fehler-text) 80%, var(--text-100)); }
+.modal.is-danger .modal__btn--confirm { background: var(--fehler); color: var(--text-100); }
+.modal.is-danger .modal__btn--confirm:hover { background: color-mix(in srgb, var(--fehler) 85%, var(--text-100)); }
 
 .cancel-btn {
   font-size: var(--fs-base);

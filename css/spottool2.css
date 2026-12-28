@@ -176,9 +176,13 @@ body.spottool-2 #create-btn:hover {
         darüber (optische Mitte) –, unabhängig vom Fuß darunter: oben ein
         leerer Platzhalter, unten der Fuß; sie teilen sich den freien Platz
         46 : 54. Wird es eng, behält der Fuß seine Höhe und das Feld rückt
-        nach oben, statt ihn zu überdecken ---- */
+        nach oben, statt ihn zu überdecken; reicht auch das nicht, schiebt
+        das Feld den Fuß nach unten (die Ansicht scrollt). Der Block wird nie
+        kleiner als sein Inhalt – sonst durfte er bis auf die gemerkte
+        Mindesthöhe (freezeCreationHeight) schrumpfen, und der Fuß lag über
+        dem Feld ---- */
 body.spottool-2 .creation-view::before { content: ""; flex: 46 1 0; }
-body.spottool-2 .creation-block { margin: 0; }
+body.spottool-2 .creation-block { margin: 0; flex-shrink: 0; }
 
 body.spottool-2 .creation-foot {
   flex: 54 1 0;
