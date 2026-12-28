@@ -179,9 +179,18 @@ const planListeners = new Set();
 const onPlanChange  = fn => planListeners.add(fn);
 let planMuted = false;                /* beim Aufsetzen eines Plans still */
 let dirtyMemo = null;                 /* „ungespeichert?“ – nach jeder Änderung neu bestimmt */
+let restoreQueued = false;
 const emitPlanChange = kind => {
   dirtyMemo = null;
-  if (!planMuted) planListeners.forEach(fn => fn(kind));
+  if (planMuted) return;
+  /* ist durch die Änderung eine Zelle frei geworden, in der ein ersetzter
+     Slot stand, kommt er zurück – erst wenn die Änderung ganz durch ist
+     (restoreReplaced) */
+  if (kind === 'week' && !restoreQueued) {
+    restoreQueued = true;
+    queueMicrotask(() => { restoreQueued = false; if (restoreReplaced()) emitPlanChange('week'); });
+  }
+  planListeners.forEach(fn => fn(kind));
 };
 
 /* ---------------------------------------------------------------
@@ -453,6 +462,7 @@ const quietPlan = () => QUIET_HOURS.map(q =>
 let itemUid = 0;
 const weeks = new Map();              /* Montag 'dd.mm.yyyy' → [{ id, spotId, day, slot, seriesId?, by?, at? }]
                                          by/at nur bei Slots ohne Serie – sonst steht es an der Serie */
+const buried = [];                    /* ersetzte einzelne Slots: [{ week: Montag, item, seq }] (restoreReplaced) */
 
 /* Slots einer Woche – beim ersten Zugriff aus den Serien befüllt, in ihrer
    Reihenfolge (Schlussdurchsagen zuerst, zeitlich begrenzte Aktionen vorne);
@@ -509,7 +519,7 @@ const dayStart = d => new Date(d.getFullYear(), d.getMonth(), d.getDate());
 
 /* Kopie einer Serie mit eigenen Listen (Verlauf, Speichern) */
 const copySeries = r => ({ ...r, days: [...r.days], slots: [...r.slots],
-                           except: (r.except || []).map(x => ({ ...x, to: x.to && { ...x.to } })),
+                           except: (r.except || []).map(x => ({ ...x, to: x.to && { ...x.to }, ...(x.replaced && { replaced: { ...x.replaced } }) })),
                            weekly: (r.weekly || []).map(w => ({ ...w })) });
 
 function seriesOn(r, date, dayI) {
@@ -638,15 +648,68 @@ function noteMove(it, monday, dayI, slot) {
   else x.to = { date: to, slot };
 }
 
-/* ein Slot einer Serie wird entfernt */
-function noteRemove(it, monday) {
+/* ein Slot einer Serie wird entfernt – replaced: ein anderer Spot hat ihn
+   ersetzt (Replace taken slots); die Ausnahme merkt sich die Zelle, damit er
+   zurückkommt, wenn sie wieder frei wird. Liefert, ob es eine Ausnahme gibt */
+function noteRemove(it, monday, replaced = false) {
   const r = seriesOf(it);
-  if (!r) return;
+  if (!r) return false;
   const date = weekDates(monday)[it.day];
+  const mark = replaced ? { replaced: { date: fmtDate(date), slot: it.slot, seq: Date.now() } } : {};
   const x = excTo(r, date, it.slot);
-  if (x) { x.to = null; return; }
-  if (!seriesSlotAt(r, date, it.day, it.slot)) return;
-  r.except = [...(r.except || []), { date: fmtDate(date), slot: it.slot, to: null }];
+  if (x) { x.to = null; Object.assign(x, mark); return true; }
+  if (!seriesSlotAt(r, date, it.day, it.slot)) return false;
+  r.except = [...(r.except || []), { date: fmtDate(date), slot: it.slot, to: null, ...mark }];
+  return true;
+}
+
+/* ---- Replace taken slots: ersetzt ist nicht gelöscht – wird die Zelle
+   wieder frei (der ersetzende Slot gelöscht oder verschoben), kommt der
+   Slot, der dort stand, zurück; ein Slot einer Serie über seine Ausnahme
+   (replaced), ein einzelner Slot liegt solange in buried. Wurden in einer
+   Zelle nacheinander mehrere ersetzt, kommt der zuletzt ersetzte zurück.
+   Gespieltes bleibt, wie es war. ---- */
+function restoreReplaced() {
+  const back = [];
+  userSeries.forEach(r => (r.except || []).forEach(x => {
+    if (!x.replaced || x.to) return;
+    const d = parseDate(x.replaced.date);
+    back.push({ seq: x.replaced.seq || 0, monday: mondayOf(d), day: dayIdx(d), slot: x.replaced.slot, spotId: r.spotId,
+      put: () => {
+        weekItems(mondayOf(d)).push({ id: ++itemUid, spotId: r.spotId, day: dayIdx(d), slot: x.replaced.slot, seriesId: r.id });
+        if (x.replaced.date === x.date && x.replaced.slot === x.slot) r.except = r.except.filter(e => e !== x);
+        else { x.to = { date: x.replaced.date, slot: x.replaced.slot }; delete x.replaced; }
+      } });
+  }));
+  buried.forEach(b => back.push({ seq: b.seq, monday: parseDate(b.week), day: b.item.day, slot: b.item.slot, spotId: b.item.spotId,
+    put: () => { weekItems(parseDate(b.week)).push({ ...b.item, id: ++itemUid }); buried.splice(buried.indexOf(b), 1); } }));
+  let n = 0;
+  back.sort((a, b) => b.seq - a.seq).forEach(c => {
+    const sp = spotById(c.spotId);
+    if (!weeks.has(fmtDate(c.monday)) || !sp || sp.retired) return;
+    if (c.slot < playedSlots(weekDates(c.monday)[c.day]) || !cellFree(c.monday, c.day, c.slot)) return;
+    c.put();
+    n++;
+  });
+  return n;
+}
+
+/* der Spot wird dort ganz herausgenommen (removeSpotSlots): seine ersetzten
+   Slots in dieser Reichweite kommen auch nicht mehr zurück */
+function forgetReplaced(spotId, scope, monday, day, slot) {
+  const dates = weekDates(monday);
+  const inScope = (date, s) => {
+    if (scope === 'from') return date > dates[day] || (sameDay(date, dates[day]) && s >= slot);
+    return sameDay(mondayOf(date), monday) && (scope !== 'day' || dayIdx(date) === day);
+  };
+  userSeries.forEach(r => {
+    if (r.spotId !== spotId || !canEditEntry(r)) return;
+    (r.except || []).forEach(x => { if (x.replaced && inScope(parseDate(x.replaced.date), x.replaced.slot)) delete x.replaced; });
+  });
+  for (let i = buried.length - 1; i >= 0; i--) {
+    const { week, item } = buried[i];
+    if (item.spotId === spotId && canEditItem(item) && inScope(weekDates(parseDate(week))[item.day], item.slot)) buried.splice(i, 1);
+  }
 }
 
 /* noch nicht gespielt – nur solche Ausnahmen lassen sich zurücknehmen */
@@ -698,7 +761,7 @@ function setOnce(seriesId, date, slot, to) {
   if (!x || !cellFree(monday, dayI, to)) return false;
   weekItems(monday).push({ id: ++itemUid, spotId: r.spotId, day: dayI, slot: to, seriesId: r.id });
   if (to === slot) r.except = r.except.filter(e => e !== x);
-  else x.to = { date, slot: to };
+  else { x.to = { date, slot: to }; delete x.replaced; }
   emitPlanChange('week');
   return true;
 }
@@ -717,6 +780,7 @@ function seedPlan(store) {
   spots.length = 0;
   userSeries.length = 0;
   weeks.clear();
+  buried.length = 0;
   spotUid = itemUid = seriesUid = 0;
   SPOT_LIBRARY.forEach(s => addSpot(s));
   const shifted = t => hhmm(minutesOf(t) + store.shift);
@@ -753,15 +817,17 @@ function seedPlan(store) {
 }
 
 /* Zelle für einen Spot freimachen (Replace taken slots): ein anderer,
-   noch nicht gespielter Slot dort wird entfernt – sofern der User ihn ändern
-   darf. Gesperrte und gespielte Zellen bleiben, wie sie sind, derselbe Spot auch. */
+   noch nicht gespielter Slot dort macht Platz – sofern der User ihn ändern
+   darf. Er ist nur ersetzt: wird die Zelle wieder frei, kommt er zurück
+   (restoreReplaced). Gesperrte und gespielte Zellen bleiben, wie sie sind,
+   derselbe Spot auch. */
 function clearCellFor(monday, dayI, slot, spotId = null) {
   const date = weekDates(monday)[dayI];
   if (slot < playedSlots(date) || cellBlocked(date, slot)) return;
   const items = weekItems(monday);
   const i = items.findIndex(x => x.day === dayI && x.slot === slot);
   if (i >= 0 && items[i].spotId !== spotId && canEditItem(items[i])) {
-    noteRemove(items[i], monday);
+    if (!noteRemove(items[i], monday, true)) buried.push({ week: fmtDate(monday), item: { ...items[i] }, seq: Date.now() });
     items.splice(i, 1);
   }
 }
@@ -970,6 +1036,7 @@ function removeSpotSlots(spotId, scope, monday, day = null, slot = 0) {
       removed++;
     }
   });
+  forgetReplaced(spotId, scope, monday, day, slot);
   emitPlanChange('week');
   return removed;
 }
@@ -1176,6 +1243,7 @@ function snapshotPlan() {
     weeks: [...weeks].map(([key, items]) => [key, items.map(i => ({ ...i }))]),
     series: userSeries.map(copySeries),
     spots: spots.map(sp => ({ ...sp })),     /* hist wird nie verändert, nur ersetzt */
+    buried: buried.map(b => ({ ...b, item: { ...b.item } })),
     rev: planRev,
   };
 }
@@ -1185,6 +1253,7 @@ function restorePlan(snap) {
   snap.weeks.forEach(([key, items]) => weeks.set(key, items.map(i => ({ ...i }))));
   userSeries.splice(0, userSeries.length, ...snap.series.map(copySeries));
   spots.splice(0, spots.length, ...snap.spots.map(sp => ({ ...sp })));
+  buried.splice(0, buried.length, ...(snap.buried || []).map(b => ({ ...b, item: { ...b.item } })));
   if (snap.rev !== undefined) planRev = snap.rev;
   emitPlanChange('spots');
   emitPlanChange('week');
@@ -1354,6 +1423,7 @@ function discardPlan() {
 function reviveSnapshot(data) {
   data.series.forEach(r => { r.start = new Date(r.start); r.end = r.end ? new Date(r.end) : null; r.at = r.at ? new Date(r.at) : null; });
   data.weeks.forEach(([, items]) => items.forEach(i => { if (i.at) i.at = new Date(i.at); }));
+  (data.buried || []).forEach(b => { if (b.item.at) b.item.at = new Date(b.item.at); });
 }
 
 function loadPlan() {
