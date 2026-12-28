@@ -966,29 +966,97 @@
   color: var(--text-80);
 }
 
-/* „Add spots“ unten über die volle Breite der Liste – klappt die Creation
-   History auf */
+/* „+“ oben links: klappt die Creation History auf, dreht sich dabei zum ✕
+   und klappt sie wieder zu. Beim Zeigen eine Fläche, konzentrisch im Buckel */
 .cal-tray__add {
   flex: none;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  height: 36px;
-  margin-top: 14px;
-  padding: 0 14px;
-  border-radius: var(--radius-md);
-  background: var(--white-6);
-  font-size: var(--fs-menu);
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
   color: var(--text-80);
-  transition: background var(--transition), color var(--transition);
+  transition: color var(--transition);
 }
-.cal-tray__add:hover { background: var(--white-10); color: var(--text-100); }
-/* offen ist er nicht mehr klickbar – zu geht es mit dem ✕ */
-.cal-tray__add[aria-expanded="true"] { pointer-events: none; }
-.cal-tray__add .icon { width: 13px; height: 13px; }
+.cal-tray__add::before {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  border-radius: 50%;
+  transition: background var(--transition);
+}
+.cal-tray__add:hover { color: var(--text-100); }
+.cal-tray__add:hover::before { background: var(--white-10); }
+.cal-tray__add .icon {
+  position: relative;
+  width: 14px;
+  height: 14px;
+  transition: rotate var(--dur) var(--ease), scale var(--dur) var(--ease);
+}
+.cal-tray.is-adding .cal-tray__add { color: var(--text-55); }
+.cal-tray.is-adding .cal-tray__add:hover { color: var(--text-100); }
+.cal-tray.is-adding .cal-tray__add .icon { rotate: 45deg; scale: 1.2; }
 
-/* ✕ oben rechts in der Creation History – klappt sie wieder zu */
+/* Am Desktop wächst das Plus als runder Buckel aus dem linken Rand des Felds,
+   auf Höhe der Überschrift – mittig auf der Linie, an der die Creation
+   History beim Aufgehen beginnt; offen steht dort das ✕. Der Buckel ist ein
+   Stück Feldfläche (1px vor dem Rand, damit der Rahmen beim Ziehen sichtbar
+   bleibt) plus ein Kreis, durch #f-goo weich verschmolzen. Er liegt unter
+   dem Inhalt des Felds; offen ist er eingezogen und wächst nach dem Zugehen
+   wieder heraus. */
+@media (min-width: 981px) {
+  .cal-tray__main > .cal-tray__head { position: relative; }
+  .cal-tray__main .cal-tray__add { position: absolute; left: -34px; top: 0; }
+  .cal-goo {
+    position: absolute;
+    z-index: -1;
+    left: -56px;
+    top: -16px;                    /* Oberkante des Felds */
+    width: 100px;
+    height: 84px;
+    filter: url(#f-goo);
+    pointer-events: none;
+  }
+  .cal-goo__edge {
+    position: absolute;
+    inset: 1px 0 0 39px;           /* 1px innerhalb der Kanten oben und links */
+    border-top-left-radius: calc(var(--radius-lg) - 1px);
+    background: var(--tray-bg);
+  }
+  .cal-goo__bump {
+    position: absolute;
+    left: 21px;                    /* Mitte wie das Plus */
+    top: 15px;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: var(--tray-bg);
+    transition: translate var(--dur) cubic-bezier(0.34, 1.4, 0.64, 1), scale var(--dur) cubic-bezier(0.34, 1.4, 0.64, 1);
+  }
+  .cal-tray:not(.is-adding):not(.is-closing) .cal-tray__add:hover + .cal-goo .cal-goo__bump { scale: 1.08; }
+  .cal-tray:is(.is-adding, .is-closing) .cal-goo { visibility: hidden; }
+  .cal-tray:is(.is-adding, .is-closing) .cal-goo__bump { translate: 22px 0; scale: 0.5; transition: none; }
+
+  /* offen schließt das ✕ am Rand; das in der Creation History bleibt nur
+     beim Wechseln des Audios. Die Linie beginnt unter dem ✕ */
+  .cal-tray:not(.is-editing) .cal-lib__close { display: none; }
+  .cal-tray:not(.is-editing) .cal-lib::after { top: 48px; }
+}
+
+/* Handy und iPad hochkant: das Plus ohne Buckel als Fläche vor der Überschrift;
+   offen schließt das ✕ der Creation History darüber */
+@media (max-width: 980px) {
+  .cal-goo { display: none; }
+  .cal-tray__main > .cal-tray__head { justify-content: flex-start; gap: 10px; }
+  .cal-tray__add { width: 24px; height: 24px; background: var(--white-6); transition: background var(--transition), color var(--transition); }
+  .cal-tray__add::before { display: none; }
+  .cal-tray__add:hover { background: var(--white-10); }
+  .cal-tray__add .icon { width: 13px; height: 13px; }
+  .cal-tray.is-adding .cal-tray__main .cal-tray__add { display: none; }
+}
+
+/* ✕ oben rechts in der Creation History – klappt sie wieder zu (am Desktop
+   nur beim Wechseln des Audios, sonst ist es das gedrehte Plus) */
 .cal-lib__close {
   flex: none;
   display: grid;

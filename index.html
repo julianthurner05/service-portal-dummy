@@ -22,6 +22,12 @@
 
   <!-- ============ ICON-SPRITE (lucide) – wird per <use href="#i-…"> referenziert ============ -->
   <svg class="sprite" aria-hidden="true">
+    <!-- Klebrige Kante: weichzeichnen und die Deckkraft hart abschneiden – so
+         wächst der Plus-Buckel ohne Kante aus dem Feld „Scheduling Spots“ -->
+    <filter id="f-goo" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation="5"/>
+      <feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 12 -5.5"/>
+    </filter>
     <!-- Dashboard-Icon: Lucide „layout-dashboard“ -->
     <symbol id="i-dashboard" viewBox="0 0 24 24"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></symbol>
     <symbol id="i-wave" viewBox="0 0 24 24"><path d="M2 13a2 2 0 0 0 2-2V7a2 2 0 0 1 4 0v13a2 2 0 0 0 4 0V4a2 2 0 0 1 4 0v13a2 2 0 0 0 4 0v-4a2 2 0 0 1 2-2"/></symbol>
@@ -336,8 +342,9 @@ Lebe Smart!</textarea>
           </div>
         </div>
         <aside class="cal-tray" id="cal-tray">
-          <!-- Creation History: „Add spots“ klappt das Feld nach links auf, die
-               Spots lassen sich in eine Kategorie der Liste ziehen; ✕ klappt es zu -->
+          <!-- Creation History: das „+“ oben links am Feld klappt es nach links
+               auf, die Spots lassen sich in eine Kategorie der Liste ziehen; das
+               Plus dreht sich dabei zum ✕ und klappt es wieder zu -->
           <div class="cal-lib" id="cal-lib" inert>
             <div class="cal-lib__inner">
               <div class="cal-tray__head">
@@ -355,12 +362,13 @@ Lebe Smart!</textarea>
           </div>
           <div class="cal-tray__main">
             <div class="cal-tray__head">
+              <button class="cal-tray__add" id="cal-add-spots" type="button" aria-expanded="false" aria-label="Add spots" data-tip="Add spots" data-tip-pos="bottom">
+                <svg class="icon"><use href="#i-plus"/></svg>
+              </button>
+              <span class="cal-goo" aria-hidden="true"><span class="cal-goo__edge"></span><span class="cal-goo__bump"></span></span>
               <p class="cal-tray__title">Scheduling Spots</p>
             </div>
             <div class="cal-tray__list" id="cal-tray-list"></div>
-            <button class="cal-tray__add" id="cal-add-spots" type="button" aria-expanded="false">
-              <svg class="icon"><use href="#i-plus"/></svg>Add spots
-            </button>
           </div>
           <div class="cal-tray__settings" id="cal-tray-settings" hidden></div>
         </aside>
