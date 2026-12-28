@@ -13,7 +13,7 @@
   --top-gap: var(--main-pad);    /* Abstand des Kalenders zur Oberkante – rundum gleich */
   --main-pad-b: 56px;            /* unterer Innenabstand des Scrollbereichs (aus calendar.js) */
   --tray-w: 300px;               /* Breite der Liste rechts */
-  --lib-w: 388px;                /* Creation History links daneben (aufgeklappt) – Karten so breit wie im SpotTool (348 px) */
+  --lib-w: 300px;                /* Creation History links daneben (aufgeklappt) */
   --layout-gap: 18px;            /* Abstand Raster ↔ Liste */
   position: relative;            /* Bezug für das Wiederholen-Fenster */
   width: 100%;
@@ -628,23 +628,24 @@
   flex-direction: column;
 }
 
-/* Creation History wie im SpotTool (spottool2.css) – die gilt: Suche als
-   Fläche, Karten mit demselben Polster, derselben Schrift und demselben
-   Player. Suche: 40 px hoch, links so viel Platz wie über und unter der
-   Lupe; bis zur ersten Karte 14 px (mit dem Polster der Liste) */
+/* Creation History wie im SpotTool (spottool2.css), nur kompakter: Suche als
+   Fläche, Karten mit Datum, Titel und Player wie dort – knapperes Polster,
+   kleinere Schrift, niedriger. Suche: 34 px hoch, links so viel Platz wie
+   über und unter der Lupe; bis zur ersten Karte 10 px (mit dem Polster der
+   Liste) */
 .cal-lib__search {
   flex: none;
   display: flex;
   align-items: center;
-  gap: 12px;
-  height: 40px;
-  margin-bottom: 10px;
-  padding: 0 var(--pad-panel) 0 calc((40px - 15px) / 2);
+  gap: 10px;
+  height: 34px;
+  margin-bottom: 6px;
+  padding: 0 14px 0 calc((34px - 14px) / 2);
   border-radius: var(--radius-lg);
   background: var(--white-3);
 }
-.cal-lib__search .icon { flex: none; width: 15px; height: 15px; color: var(--text-40); }
-.cal-lib__search input { flex: 1; width: 0; min-width: 0; }
+.cal-lib__search .icon { flex: none; width: 14px; height: 14px; color: var(--text-40); }
+.cal-lib__search input { flex: 1; width: 0; min-width: 0; font-size: var(--fs-menu); letter-spacing: var(--ls-menu); }
 
 .cal-lib__card[hidden] { display: none; }
 
@@ -656,20 +657,21 @@
   padding: 4px 6px 2px;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 8px;
 }
 
-/* Spot aus dem SpotTool – die Karte aus seiner Creation History, nur ohne
-   Tags und ⋮: rundum 28 px Polster (links 4 px weniger), oben das Datum,
-   14 px darunter der Titel, unten der Player. Zum Ziehen in eine
-   Kategorie; steckt er schon in der Liste: ausgegraut */
+/* Spot aus dem SpotTool – die Karte aus seiner Creation History, kleiner und
+   ohne Tags und ⋮: rundum 18 px Polster (links 3 px weniger), oben das
+   Datum, 10 px darunter der Titel (bis zwei Zeilen), unten der Player; alle
+   gleich hoch. Zum Ziehen in eine Kategorie; steckt er schon in der Liste:
+   ausgegraut */
 .cal-lib__card {
   flex: none;
   display: flex;
   flex-direction: column;
-  gap: 14px;
-  min-height: 172px;
-  padding: 28px 28px 28px 24px;
+  gap: 10px;
+  min-height: 118px;
+  padding: 18px 18px 18px 15px;
   border-radius: var(--radius-lg);
   background: var(--white-3);
   cursor: grab;
@@ -684,23 +686,21 @@
 .cal-lib__card .cal-spot__top { height: auto; }
 .cal-lib__card .cal-spot__date { overflow: visible; line-height: 1cap; color: var(--text-40); }
 .cal-lib__card .cal-spot__title {
-  display: block;
-  max-width: 310px;
   margin: 0;
-  padding-right: 8px;
-  font-size: var(--fs-card-title);
-  letter-spacing: var(--ls-card-title);
-  line-height: 1.45;
+  padding-right: 4px;
+  font-size: var(--fs-menu);
+  letter-spacing: var(--ls-menu);
+  line-height: 1.4;
 }
 
 /* Player unten, so hoch wie das Play-Dreieck: nur das Symbol ohne Kreis,
-   bündig mit dem Polster, die Leiste 20 px dahinter, ohne Griff */
+   bündig mit dem Polster, die Leiste etwas näher dran als dort, ohne Griff */
 .cal-lib__card .cal-audio {
   --track-rest: var(--white-14);
   height: calc(14px * 18 / 24);
   margin-top: auto;
   padding-right: 0;
-  gap: 20px;
+  gap: 16px;
   cursor: default;
 }
 .cal-lib__card .cal-audio .play-btn { width: 34px; height: 34px; margin: 0 -12px 0 -12.5px; }
@@ -1554,15 +1554,15 @@
   .cal-tray__main { width: auto; }
   .cal-lib { flex: none; margin: 0 0 28px; justify-content: stretch; }
   .cal-lib__inner { flex: 1; width: auto; margin: 0; padding: 0; }
-  .cal-lib__list { max-height: 400px; }       /* zwei Karten und ein Stück der dritten */
+  .cal-lib__list { max-height: 320px; }
   .cal-tray.is-editing .cal-tray__settings { width: auto; }
   .cal-tray.is-editing .cal-lib { margin: 0 0 28px; }
   .cal-tray.is-editing .cal-lib__inner { width: auto; margin: 0; padding: 0; }
 }
 
-/* iPad hochkant: die Karten in zwei Spalten wie die Creation History im SpotTool */
+/* iPad hochkant: die Karten nebeneinander, etwa so breit wie am Desktop */
 @media (min-width: 601px) and (max-width: 980px) {
-  .cal-lib__list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start; }
+  .cal-lib__list { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); align-content: start; }
 }
 
 /* ganz schmal: in der Leiste nur der Store (wie im Calendar (alt)); die Leiste
