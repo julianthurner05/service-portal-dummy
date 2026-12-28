@@ -314,8 +314,8 @@ Lebe Smart!</textarea>
             <div class="cal-weekbar">
               <span class="cal-weekbar__store">
                 <span class="cal-sync" id="cal-sync" role="status">
-                  <span class="cal-sync__dot"></span>
-                  <span class="cal-sync__text"><span>Synchronized</span><span>Synchronizing…</span></span>
+                  <span class="cal-sync__state"><span class="cal-sync__dot"></span><span class="cal-sync__text">Synchronized</span></span>
+                  <span class="cal-sync__state"><span class="cal-sync__dot"></span><span class="cal-sync__text">Synchronizing…</span></span>
                 </span>
                 <span class="cal-weekbar__name" id="cal-store-name"></span>
               </span>
@@ -336,11 +336,16 @@ Lebe Smart!</textarea>
           </div>
         </div>
         <aside class="cal-tray" id="cal-tray">
-          <!-- Creation History: „+“ klappt das Feld nach links auf, die Spots
-               lassen sich in eine Kategorie der Liste ziehen -->
+          <!-- Creation History: „Add spots“ klappt das Feld nach links auf, die
+               Spots lassen sich in eine Kategorie der Liste ziehen; ✕ klappt es zu -->
           <div class="cal-lib" id="cal-lib" inert>
             <div class="cal-lib__inner">
-              <div class="cal-tray__head"><p class="cal-tray__title">Creation History</p></div>
+              <div class="cal-tray__head">
+                <p class="cal-tray__title">Creation History</p>
+                <button class="cal-lib__close" id="cal-lib-close" type="button" aria-label="Close" data-tip="Close" data-tip-pos="bottom">
+                  <svg class="icon"><use href="#i-x"/></svg>
+                </button>
+              </div>
               <div class="cal-lib__search">
                 <svg class="icon"><use href="#i-search"/></svg>
                 <input type="text" id="cal-lib-search" placeholder="Search..." autocomplete="off" spellcheck="false">
@@ -351,11 +356,11 @@ Lebe Smart!</textarea>
           <div class="cal-tray__main">
             <div class="cal-tray__head">
               <p class="cal-tray__title">Scheduling Spots</p>
-              <button class="cal-tray__add" id="cal-add-spots" type="button" aria-label="Add spots" aria-expanded="false" data-tip="Add spots" data-tip-pos="bottom">
-                <svg class="icon"><use href="#i-plus"/></svg>
-              </button>
             </div>
             <div class="cal-tray__list" id="cal-tray-list"></div>
+            <button class="cal-tray__add" id="cal-add-spots" type="button" aria-expanded="false">
+              <svg class="icon"><use href="#i-plus"/></svg>Add spots
+            </button>
           </div>
           <div class="cal-tray__settings" id="cal-tray-settings" hidden></div>
         </aside>

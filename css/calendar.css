@@ -110,38 +110,40 @@
   min-width: 0;
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding-right: 10px;
+  gap: 16px;
+  /* links sitzt das Tag so weit vom Rand der Leiste wie oben und unten,
+     (42 − 24) / 2 = 9px: 6px Polster der Leiste + ihre Linie + dieser Rest */
+  padding: 0 10px 0 calc(3px - var(--hair-w));
   font-size: var(--fs-menu);
   color: var(--text-100);
   white-space: nowrap;
 }
-/* vor der Store-Auswahl: deren Innenabstand gehört schon zur Luft hinter dem Tag */
-.cal-weekbar__store:has(+ .cal-store:not([hidden])) { margin-right: -2px; padding-right: 0; }
+/* vor der Store-Auswahl: die Lücke der Leiste (4px) und deren Innenabstand
+   (10px) gehören schon zu den 16px hinter dem Tag */
+.cal-weekbar__store:has(+ .cal-store:not([hidden])) { margin-right: 2px; padding-right: 0; }
 .cal-weekbar__name { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .cal-weekbar__name[hidden] { display: none; }
 
+/* beide Zustände liegen übereinander: das Tag ist immer so breit wie der
+   längere, die Leiste ändert beim Synchronisieren ihre Breite nicht; Punkt
+   und Text stehen mittig, die Schrift ist dieselbe wie im Rest der Leisten */
 .cal-sync {
   flex: none;
-  display: flex;
-  align-items: center;
-  gap: 7px;
+  display: grid;
   height: 24px;
-  padding: 0 10px 0 9px;
-  border-radius: calc(var(--bar-r) - 6px);   /* 6px vom Rand der Leiste: konzentrisch */
+  padding: 0 10px;
+  border-radius: max(calc(var(--bar-r) - 9px), var(--radius-sm));   /* 9px vom Rand der Leiste: konzentrisch */
   background: var(--white-6);
-  font-size: var(--fs-badge);
-  letter-spacing: var(--ls-badge);
-  color: var(--text-66);
+  font-size: var(--fs-menu);
+  color: var(--text-80);
 }
+.cal-sync__state { grid-area: 1 / 1; display: flex; align-items: center; justify-content: center; gap: 7px; }
+.cal-sync__state + .cal-sync__state,
+.cal-sync.is-syncing .cal-sync__state:first-child { visibility: hidden; }
+.cal-sync.is-syncing .cal-sync__state + .cal-sync__state { visibility: visible; }
 .cal-sync__dot { flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--gruen-soft); }
-.cal-sync__text { position: relative; overflow: hidden; transition: width var(--dur) var(--ease); }
-.cal-sync__text > span { display: block; }
-.cal-sync__text > span + span,
-.cal-sync.is-syncing .cal-sync__text > span:first-child { position: absolute; top: 0; left: 0; visibility: hidden; }
-.cal-sync.is-syncing .cal-sync__text > span + span { position: static; visibility: visible; }
+.cal-sync__state + .cal-sync__state .cal-sync__dot { background: var(--text-55); }
 .cal-sync.is-syncing { animation: cal-sync 0.9s ease-in-out infinite alternate; }
-.cal-sync.is-syncing .cal-sync__dot { background: var(--text-55); }
 
 @keyframes cal-sync { to { opacity: 0.45; } }
 
@@ -194,7 +196,7 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  padding: 0 6px 0 14px;
+  padding: 0 6px 0 calc(9px - var(--hair-w));   /* vorne wie das Sync-Tag der Woche: 9px vom Rand */
   white-space: nowrap;
   background: var(--weekbar-bg);
   border: var(--weekbar-line);
@@ -205,13 +207,13 @@
 
 .cal-unsaved.is-open .cal-unsaved__bar { opacity: 1; }
 
-/* die Zeile selbst ist so hoch wie die Woche darunter */
-.cal-unsaved__bar::before { content: ''; height: 42px; margin-right: -6px; }
+/* die Zeile selbst ist so hoch wie die Woche darunter (42px mit ihrer Linie) */
+.cal-unsaved__bar::before { content: ''; height: calc(42px - 2 * var(--hair-w)); margin-right: -6px; }
 
 .cal-unsaved__icon { flex: none; width: 15px; height: 15px; color: var(--text-66); }
 .cal-unsaved__text { margin: 0 18px 0 4px; font-size: var(--fs-menu); color: var(--text-100); }
 
-.cal-unsaved .ghost-btn--sm { flex: none; padding: 0 14px; border-radius: var(--bar-in-r); font-size: var(--fs-menu); letter-spacing: var(--ls-menu); }
+.cal-unsaved .ghost-btn--sm { flex: none; padding: 0 10px; border-radius: var(--bar-in-r); font-size: var(--fs-menu); letter-spacing: inherit; }
 .cal-unsaved__discard { margin-left: auto; border-color: var(--white-25); color: var(--text-100); }
 .cal-unsaved__discard:hover { background: var(--white-10); }
 
@@ -519,7 +521,7 @@
   justify-content: center;
   width: 16px;
   height: 16px;
-  border-radius: max(calc(var(--slot-radius) - var(--slot-x-inset)), 2px);   /* konzentrisch zum Slot */
+  border-radius: max(calc(var(--slot-radius) - var(--slot-x-inset)), var(--radius-xs));   /* konzentrisch zum Slot */
   color: var(--text-55);
   opacity: 0;
   pointer-events: none;            /* unsichtbar ⇒ nicht klickbar, sonst löschen Streuklicks */
@@ -646,6 +648,23 @@
 /* Zugehen: bis es wieder schmal ist, bleibt es darüber und behält den Schatten */
 .cal-tray.is-closing { z-index: 58; box-shadow: inset 0 0 0 1px transparent, var(--shadow); }
 
+/* am Desktop rückt das Feld näher an den Rand: oben, unten und rechts so weit
+   wie die Wochenleiste vom unteren Rand (28px). Es ragt dafür in den
+   Innenabstand des Scrollbereichs und liegt über dem Kopfstreifen (60) */
+@media (min-width: 981px) {
+  .cal-tray {
+    --tray-gap: 28px;
+    --tray-pull: calc(var(--main-pad) - var(--tray-gap));
+    top: calc(var(--head-h) - var(--tray-pull));
+    height: calc(100vh / var(--ui-zoom) - 2 * var(--tray-gap));
+    margin-top: calc(-1 * var(--tray-pull));
+    margin-right: calc(-1 * var(--tray-pull));
+    z-index: 61;
+  }
+  .cal-tray.is-adding,
+  .cal-tray.is-closing { z-index: 61; }
+}
+
 .cal-lib {
   display: flex;
   flex: 1 1 0;
@@ -714,12 +733,12 @@
 }
 .cal-lib__card:hover { background: var(--white-6); }
 .cal-lib__card:active { cursor: grabbing; }
-.cal-lib__card.is-listed { opacity: 0.4; cursor: default; }
+.cal-lib__card.is-listed { opacity: 0.6; cursor: default; }
 .cal-lib__card.is-listed:hover { background: var(--white-3); }
 
 /* die Datumszeile so hoch wie seine Großbuchstaben (wie im SpotTool) */
 .cal-lib__card .cal-spot__top { height: auto; }
-.cal-lib__card .cal-spot__date { overflow: visible; line-height: 1cap; color: var(--text-40); }
+.cal-lib__card .cal-spot__date { overflow: visible; line-height: 1cap; color: var(--text-55); }
 .cal-lib__card .cal-spot__title {
   margin: 0;
   padding-right: 4px;
@@ -847,6 +866,10 @@
 }
 .cal-lift.is-returning .cal-lift__title { transition: opacity 120ms var(--ease); }
 .cal-lift.is-returning .cal-lift__card { transition: opacity 200ms var(--ease) 100ms; }
+/* zeigt der Zeiger noch auf die Karte, kommt es in ihrer Hover-Farbe an – und
+   die Karte bleibt darin, bis der Zeiger sie verlässt (calendar.js, holdHover) */
+.cal-lift.is-returning.is-hovered .cal-lift__box { background: color-mix(in srgb, var(--text-100) 6%, var(--tray-bg)); }
+.cal-lib__card.is-hover { background: var(--white-6); }
 .cal-lib__none { grid-column: 1 / -1; padding: 6px 2px; font-size: var(--fs-small); letter-spacing: var(--ls-small); color: var(--text-40); }
 
 /* Viewer: keine Liste – der Kalender nimmt die ganze Breite. Ein Klick auf
@@ -928,20 +951,39 @@
 }
 
 /* „+“ klappt die Creation History auf – offen wird es zum ✕ */
+/* „Add spots“ unten mittig im Feld – klappt die Creation History auf */
 .cal-tray__add {
+  flex: none;
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  margin-top: 14px;
+  padding: 0 16px 0 14px;
+  border-radius: var(--radius-md);
+  background: var(--white-10);
+  font-size: var(--fs-menu);
+  color: var(--text-100);
+  transition: background var(--transition);
+}
+.cal-tray__add:hover,
+.cal-tray__add[aria-expanded="true"] { background: var(--white-14); }
+.cal-tray__add .icon { width: 13px; height: 13px; }
+
+/* ✕ oben rechts in der Creation History – klappt sie wieder zu */
+.cal-lib__close {
   flex: none;
   display: grid;
   place-items: center;
   width: 28px;
   height: 28px;
-  border-radius: max(calc(var(--radius-lg) - 14px), 2px);   /* in der Ecke der Liste: konzentrisch (12/16px Luft) */
+  border-radius: var(--radius-sm);
   color: var(--text-55);
   transition: background var(--transition), color var(--transition);
 }
-.cal-tray__add:hover,
-.cal-tray__add[aria-expanded="true"] { background: var(--white-10); color: var(--text-100); }
-.cal-tray__add .icon { width: 14px; height: 14px; transition: transform 300ms var(--ease); }
-.cal-tray__add[aria-expanded="true"] .icon { transform: rotate(45deg); }
+.cal-lib__close:hover { background: var(--white-10); color: var(--text-100); }
+.cal-lib__close .icon { width: 14px; height: 14px; }
 
 .cal-tray__list {
   flex: 1 1 auto;
@@ -1071,7 +1113,7 @@
   justify-content: center;
   width: 18px;
   height: 18px;
-  border-radius: max(calc(var(--slot-radius) - 5px), 2px);   /* konzentrisch zum Eintrag (5px Luft) */
+  border-radius: max(calc(var(--slot-radius) - 5px), var(--radius-xs));   /* konzentrisch zum Eintrag (5px Luft) */
   color: var(--text-55);
   opacity: 0;
   pointer-events: none;            /* unsichtbar ⇒ nicht klickbar */
@@ -1108,7 +1150,7 @@
   justify-content: center;
   width: 24px;
   height: 24px;
-  border-radius: max(calc(var(--radius-lg) - 17px), 2px);   /* in der Ecke des Felds: konzentrisch (16/18px Luft) */
+  border-radius: max(calc(var(--radius-lg) - 17px), var(--radius-sm));   /* in der Ecke des Felds: konzentrisch (16/18px Luft) */
   color: var(--text-55);
   transition: background var(--transition), color var(--transition);
 }
@@ -1391,7 +1433,7 @@
   padding-top: 28px;
 }
 /* in den unteren Ecken des Felds: konzentrisch (16px Luft) */
-.cal-repeat__foot .ghost-btn { border-radius: max(calc(var(--radius-lg) - 16px), 2px); }
+.cal-repeat__foot .ghost-btn { border-radius: max(calc(var(--radius-lg) - 16px), var(--radius-sm)); }
 
 .cal-tray__settings [disabled] { opacity: 0.4; pointer-events: none; }
 
@@ -1400,7 +1442,7 @@
    audio“ unter der Karte; leer gestrichelt */
 .cal-spot { --spot-r: calc(10px * var(--radius-scale)); margin-top: 28px; padding: 12px 14px 14px; border-radius: var(--spot-r); background: var(--edit-field); }
 /* Play unten links im Feld: konzentrisch (8px Luft) */
-.cal-spot .play-btn { border-radius: max(calc(var(--spot-r) - 8px), 2px); }
+.cal-spot .play-btn { border-radius: max(calc(var(--spot-r) - 8px), var(--radius-xs)); }
 .cal-spot__top { display: flex; align-items: center; justify-content: space-between; gap: 8px; height: 22px; }
 .cal-spot__date { min-width: 0; font-size: var(--fs-small); letter-spacing: var(--ls-small); color: var(--text-55); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .cal-spot__change {
@@ -1604,8 +1646,8 @@
 }
 
 /* ganz schmal: vom Player-Status nur der Punkt vor dem Store; die Leiste geht
-   über die volle Breite und wird knapper, der Store-Name kürzt sich notfalls
-   mit „…“ – sonst ragte sie über den Bildschirmrand */
+   über die volle Breite und wird knapper, der Store-Name (oder die Auswahl)
+   kürzt sich notfalls mit „…“ – sonst ragte sie über den Bildschirmrand */
 @media (max-width: 600px) {
   .cal-sync { height: auto; padding: 0; background: none; }
   .cal-sync__text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
@@ -1613,6 +1655,10 @@
   .cal-bars { align-self: stretch; min-width: 0; }
   .cal-weekbar { gap: 2px; padding: 0 4px; }
   .cal-weekbar__store { flex: 1 1 auto; gap: 8px; padding: 0 6px 0 8px; }
+  /* Master: hinter dem Punkt nimmt die Store-Auswahl den Platz und kürzt sich */
+  .cal-weekbar__store:has(+ .cal-store:not([hidden])) { flex: none; margin-right: -4px; }
+  .cal-store { flex: 1 1 auto; min-width: 0; }
+  .cal-store .dropdown__toggle { width: 100%; }
   .cal-weekbar__divider { margin: 0 2px; }
   .cal-week__label { padding: 0 4px; }
   .cal-week__nav { width: 24px; }

@@ -308,7 +308,7 @@
 
 .card--new .card__date { color: var(--ink-50); }
 /* ⋯ oben rechts in der Karte: konzentrisch zu ihrer Ecke (15/18px Luft) */
-.card .kebab { border-radius: max(calc(var(--radius-lg) - 16px), 2px); }
+.card .kebab { border-radius: max(calc(var(--radius-lg) - 16px), var(--radius-sm)); }
 .card--new .kebab:hover { background: var(--ink-6); }
 
 .card--new .badge {

@@ -127,6 +127,10 @@
   --radius-scale:   1;        /* Apple-Rundung: siehe RUNDUNG unten */
   --radius-lg:      calc(15px * var(--radius-scale));
   --radius-md:      calc(10px * var(--radius-scale));
+  /* Untergrenzen beim Verschachteln: innen = außen − Abstand, aber nie kleiner –
+     ohne corner-shape (etwa in Safari) wären Buttons sonst fast eckig */
+  --radius-sm:      calc(6px * var(--radius-scale));
+  --radius-xs:      calc(4px * var(--radius-scale));
 
   /* ---- Schatten: dunkelblau statt schwarz ---- */
   --shadow:         0 8px 22px rgba(12, 14, 41, 0.45);

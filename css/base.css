@@ -834,7 +834,7 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
   font-size: var(--fs-menu);
   letter-spacing: var(--ls-menu);
   line-height: 1.5;
-  color: var(--ink-50);
+  color: var(--ink-70);
 }
 
 .modal__actions {
@@ -855,12 +855,12 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
 }
 
 .modal__btn:focus-visible { outline-color: var(--ink-50); }
-.modal__btn--cancel { background: var(--ink-6); color: var(--text-inverse); }
-.modal__btn--cancel:hover { background: var(--ink-10); }
+.modal__btn--cancel { background: var(--text-100); color: var(--text-inverse); }   /* weiß auf dem hellen Dialog */
+.modal__btn--cancel:hover { background: color-mix(in srgb, var(--text-100) 60%, var(--card-new-bg)); }
 .modal__btn--confirm { background: var(--ink); color: var(--card-new-bg); }
 .modal__btn--confirm:hover { background: var(--ink-85); }
-.modal.is-danger .modal__btn--confirm { background: var(--fehler); color: var(--text-100); }
-.modal.is-danger .modal__btn--confirm:hover { background: color-mix(in srgb, var(--fehler) 88%, var(--ink)); }
+.modal.is-danger .modal__btn--confirm { background: color-mix(in srgb, var(--fehler) 82%, var(--ink)); color: var(--text-100); }
+.modal.is-danger .modal__btn--confirm:hover { background: color-mix(in srgb, var(--fehler) 70%, var(--ink)); }
 
 .cancel-btn {
   font-size: var(--fs-base);

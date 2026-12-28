@@ -487,6 +487,7 @@ calGrid.addEventListener('drop', e => {
       else if (o && to.slot === o.slot) repeat.once = repeat.once.filter(x => x !== o);
       else if (o) o.to = { date: o.date, slot: to.slot };
       else draftMove(repeat, DAYS[calDrag.day], calDrag.slot, DAYS[to.day], to.slot);
+      if (!o || isCopy(e)) closedDayExtra(repeat, to);
     }
     endDrag();
     if (to) renderRepeat();
@@ -763,7 +764,6 @@ function openLibrary() {
   trayClosed();
   calTray.classList.add('is-adding');
   calAddBtn.setAttribute('aria-expanded', 'true');
-  calAddBtn.dataset.tip = 'Close';
 }
 
 /* „Change audio“ / „Choose audio“: dasselbe Feld neben dem Bearbeitungsfeld */
@@ -795,7 +795,6 @@ function closeLibrary() {
   audioSpot = null;
   syncAudioBtn();
   calAddBtn.setAttribute('aria-expanded', 'false');
-  calAddBtn.dataset.tip = 'Add spots';
 }
 
 function renderLibrary() {
@@ -856,6 +855,7 @@ document.addEventListener('keydown', e => {
 });
 
 calAddBtn.addEventListener('click', () => (libraryOpen() ? closeLibrary() : openLibrary()));
+document.getElementById('cal-lib-close').addEventListener('click', closeLibrary);
 /* Esc schließt nur das Feld – ein Bearbeitungsfeld daneben bleibt offen */
 document.addEventListener('keydown', e => {
   if (e.key !== 'Escape' || !libraryOpen()) return;
@@ -987,6 +987,19 @@ function dropLift() {
   setTimeout(() => el.remove(), 160);
 }
 
+/* nach dem Ziehen kennt der Browser :hover erst wieder, wenn sich die Maus
+   bewegt – die Karte unter dem Zeiger bleibt so lange in der Hover-Farbe,
+   bis er sie verlässt */
+function holdHover(card) {
+  card.classList.add('is-hover');
+  const off = e => {
+    if (card.contains(e.target)) return;
+    card.classList.remove('is-hover');
+    document.removeEventListener('pointermove', off);
+  };
+  document.addEventListener('pointermove', off);
+}
+
 /* Platz, an den das Bild fliegt – nur, wenn er in seiner Liste und im Fenster zu sehen ist */
 function shownRect(el, list) {
   if (!el || !el.isConnected || el.hidden) return null;
@@ -1014,6 +1027,7 @@ function settleLift(entry = null, category = null) {
     entry.classList.add('is-arriving');    /* der Eintrag erscheint, wenn das Bild angekommen ist */
   } else {
     el.classList.add('is-card', 'is-returning');
+    if (x >= r.left && x <= r.right && y >= r.top && y <= r.bottom) { el.classList.add('is-hovered'); holdHover(card); }
   }
   Object.assign(box.style, { left: `${(r.left - x) / z}px`, top: `${(r.top - y) / z}px`, width: `${r.width / z}px`, height: `${r.height / z}px` });
   const ms = parseFloat(getComputedStyle(box).transitionDuration) * 1000 || 0;
@@ -1355,6 +1369,17 @@ function draftDrop(e) {
   const o = calDrag && calDrag.once;
   if (to && o && !isCopy(e) && fmtDate(calWeekDays(calWeekStart)[to.day]) !== o.date) return null;
   return to;
+}
+
+/* an einem geschlossenen Tag (Feiertag) lässt die Serie den Slot aus – wohin
+   er gezogen wurde, steht er trotzdem: wie von Hand eingeplant als Extra nur
+   an dem Tag (plan.js, dropSpot) */
+function closedDayExtra(r, to) {
+  const date = calWeekDays(calWeekStart)[to.day];
+  if (!r.series || isOpen(date)) return;
+  const d = fmtDate(date);
+  if (r.once.some(x => x.to && x.to.date === d && x.to.slot === to.slot)) return;
+  r.once.push({ date: d, slot: null, to: { date: d, slot: to.slot } });
 }
 
 /* an einem Wochentag eine Uhrzeit raus: Extra fällt weg, Verschobenes wird
@@ -2186,20 +2211,9 @@ function savePlanNow() {
    solange „Synchronizing…“, danach „Synchronized“ (im Dummy nach 2,4 s). Die
    Breite gleitet vom alten zum neuen Text, danach ist sie wieder automatisch */
 const calSync = document.getElementById('cal-sync');
-const calSyncText = calSync.querySelector('.cal-sync__text');
 let syncTimer = null;
-function showSyncing(on) {
-  const from = calSyncText.offsetWidth;
-  calSyncText.style.width = '';
-  calSync.classList.toggle('is-syncing', on);
-  const to = calSyncText.offsetWidth;
-  clearTimeout(calSyncText.settle);
-  if (!from || Math.abs(from - to) < 1) return;
-  calSyncText.style.width = `${from}px`;
-  void calSyncText.offsetWidth;
-  calSyncText.style.width = `${to}px`;
-  calSyncText.settle = setTimeout(() => { calSyncText.style.width = ''; }, 420);
-}
+/* beide Texte stehen übereinander im Tag (calendar.css) – nur umschalten */
+const showSyncing = on => calSync.classList.toggle('is-syncing', on);
 function startSync() {
   clearTimeout(syncTimer);
   showSyncing(true);
