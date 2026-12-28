@@ -854,7 +854,8 @@ document.addEventListener('keydown', e => {
   calLibSearch.select();
 });
 
-calAddBtn.addEventListener('click', () => (libraryOpen() ? closeLibrary() : openLibrary()));
+/* „Add spots“ öffnet nur – geschlossen wird mit dem ✕ in der Creation History */
+calAddBtn.addEventListener('click', () => { if (!libraryOpen()) openLibrary(); });
 document.getElementById('cal-lib-close').addEventListener('click', closeLibrary);
 /* Esc schließt nur das Feld – ein Bearbeitungsfeld daneben bleibt offen */
 document.addEventListener('keydown', e => {
@@ -2211,9 +2212,20 @@ function savePlanNow() {
    solange „Synchronizing…“, danach „Synchronized“ (im Dummy nach 2,4 s). Die
    Breite gleitet vom alten zum neuen Text, danach ist sie wieder automatisch */
 const calSync = document.getElementById('cal-sync');
+const calSyncText = calSync.querySelector('.cal-sync__text');
 let syncTimer = null;
-/* beide Texte stehen übereinander im Tag (calendar.css) – nur umschalten */
-const showSyncing = on => calSync.classList.toggle('is-syncing', on);
+function showSyncing(on) {
+  const from = calSyncText.offsetWidth;
+  calSyncText.style.width = '';
+  calSync.classList.toggle('is-syncing', on);
+  const to = calSyncText.offsetWidth;
+  clearTimeout(calSyncText.settle);
+  if (!from || Math.abs(from - to) < 1) return;
+  calSyncText.style.width = `${from}px`;
+  void calSyncText.offsetWidth;
+  calSyncText.style.width = `${to}px`;
+  calSyncText.settle = setTimeout(() => { calSyncText.style.width = ''; }, 420);
+}
 function startSync() {
   clearTimeout(syncTimer);
   showSyncing(true);

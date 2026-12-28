@@ -307,18 +307,18 @@ Lebe Smart!</textarea>
                 <button class="ghost-btn ghost-btn--sm ghost-btn--invert" id="cal-save" type="button" tabindex="-1">Save</button>
               </div>
             </div>
-            <!-- dieselbe Leiste wie im Calendar (alt): vorne der Store (Master
-                 Viewer / Master Editor wählen ihn hier aus), dahinter sein
-                 Player-Status als Tag – nach dem Speichern „Synchronizing…“,
-                 dann „Synchronized“ -->
+            <!-- dieselbe Leiste wie im Calendar (alt): vorne der Player-Status des
+                 Stores als Tag – nach dem Speichern „Synchronizing…“, dann
+                 „Synchronized“ –, dahinter der Store; Master Viewer / Master
+                 Editor wählen ihn hier aus -->
             <div class="cal-weekbar">
               <div class="cal-weekbar__store">
+                <span class="cal-sync" id="cal-sync" role="status">
+                  <span class="cal-sync__dot"></span>
+                  <span class="cal-sync__text"><span>Synchronized</span><span>Synchronizing…</span></span>
+                </span>
                 <span class="cal-weekbar__name" id="cal-store-name"></span>
                 <div class="dropdown cal-store" id="cal-store" hidden></div>
-                <span class="cal-sync" id="cal-sync" role="status">
-                  <span class="cal-sync__state"><span class="cal-sync__dot"></span><span class="cal-sync__text">Synchronized</span></span>
-                  <span class="cal-sync__state"><span class="cal-sync__dot"></span><span class="cal-sync__text">Synchronizing…</span></span>
-                </span>
               </div>
               <span class="cal-weekbar__divider"></span>
               <button class="cal-week__nav" id="cal-prev" aria-label="Previous week" data-tip="Previous week">

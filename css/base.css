@@ -813,17 +813,17 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
 
 @keyframes fade-in { from { opacity: 0; } }
 
-/* Dialog: weiß wie die hellen Flächen im Dashboard (Kontingent-Leiste,
-   heutiger Balken), dunkle Schrift, rundum so viel Luft wie in den Spot-Cards
-   des SpotTools (28px). Unten zwei gefüllte Buttons gleicher Breite –
-   Abbrechen als zarte dunkle Fläche, Bestätigen dunkel; beim Löschen und
-   Entfernen im Rot der überzogenen Kontingent-Leiste (confirmDialog, danger) */
+/* Dialog: im Blau der Menüs und Toasts, helle Schrift, rundum so viel Luft
+   wie in den Karten der Listen (--pad-card). Unten zwei gefüllte Buttons
+   gleicher Breite – Abbrechen als zarte helle Fläche, Bestätigen weiß wie die
+   Primär-Buttons; beim Löschen und Entfernen im Rot der überzogenen
+   Kontingent-Leiste im Dashboard (confirmDialog, danger) */
 .modal {
   width: 400px;
   max-width: calc(100vw - 32px);
-  padding: 28px;
-  background: color-mix(in srgb, rgb(var(--fg)) 90%, var(--dunkelblau));   /* --nav-active, deckend */
-  color: var(--text-inverse);
+  padding: var(--pad-card);
+  background: var(--menu-blau);
+  color: var(--text-100);
   border-radius: var(--radius-lg);
   box-shadow: 0 16px 40px rgba(12, 14, 41, 0.45);
   animation: view-in var(--dur) var(--ease);
@@ -836,11 +836,11 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
   font-size: var(--fs-menu);
   letter-spacing: var(--ls-menu);
   line-height: 1.5;
-  color: rgba(var(--inv), 0.75);   /* wie die Beschriftung der Kontingent-Leiste */
+  color: var(--text-66);
 }
 
 .modal__actions {
-  margin-top: 28px;
+  margin-top: var(--pad-card);
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 8px;
@@ -856,13 +856,12 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
   transition: background var(--transition);
 }
 
-.modal__btn:focus-visible { outline-color: var(--ink-50); }
-.modal__btn--cancel { background: var(--ink-10); color: var(--text-inverse); }
-.modal__btn--cancel:hover { background: rgba(var(--inv), 0.16); }
-.modal__btn--confirm { background: var(--ink); color: var(--text-100); }
-.modal__btn--confirm:hover { background: var(--ink-85); }
+.modal__btn--cancel { background: var(--white-10); color: var(--text-100); }
+.modal__btn--cancel:hover { background: var(--white-14); }
+.modal__btn--confirm { background: var(--nav-active); color: var(--text-inverse); }
+.modal__btn--confirm:hover { background: var(--text-100); }
 .modal.is-danger .modal__btn--confirm { background: var(--fehler-text); color: var(--text-inverse); }
-.modal.is-danger .modal__btn--confirm:hover { background: color-mix(in srgb, var(--fehler-text) 85%, var(--ink)); }
+.modal.is-danger .modal__btn--confirm:hover { background: color-mix(in srgb, var(--fehler-text) 80%, var(--text-100)); }
 
 .cancel-btn {
   font-size: var(--fs-base);

@@ -102,53 +102,55 @@
 
 .cal-weekbar__divider { flex: none; width: 1px; height: 18px; margin: 0 4px; background: var(--white-25); }
 
-/* vorne in der Leiste welcher Store das ist („Calendar“ steht schon in der
-   Sidebar), dahinter sein Player-Status als gefülltes Tag. Beim
-   Synchronisieren ist der Punkt grau und das Tag blinkt leicht, danach ist
-   der Punkt grün */
+/* vorne in der Leiste der Player-Status als gefülltes Tag, dahinter welcher
+   Store das ist („Calendar“ steht schon in der Sidebar). Beim Synchronisieren
+   ist der Punkt grau und das Tag blinkt leicht, danach ist der Punkt grün; die
+   Breite gleitet zum neuen Text (calendar.js, showSyncing) */
 .cal-weekbar__store {
   min-width: 0;
   display: flex;
   align-items: center;
   gap: 16px;
-  /* der Name bündig mit dem ⚠ der Save-Leiste darüber; hinter dem Tag bis
-     zur Linie 9px, so viel wie oben und unten */
-  padding: 0 1px 0 8px;
+  /* links sitzt das Tag so weit vom Rand der Leiste wie oben und unten,
+     (42 − 24) / 2 = 9px: 6px Polster der Leiste + ihre Linie + dieser Rest */
+  padding: 0 10px 0 calc(3px - var(--hair-w));
   font-size: var(--fs-menu);
   color: var(--text-100);
   white-space: nowrap;
 }
-/* Master: vorne die Store-Auswahl, am Rand wie Today hinten – ihr
-   Innenabstand (10px) gehört schon zu den 16px vor dem Tag */
-.cal-weekbar__store:has(> .cal-store:not([hidden])) { gap: 6px; padding-left: 0; }
+/* Master: hinter dem Tag die Store-Auswahl – ihr Innenabstand (10px) gehört
+   schon zu den 16px */
+.cal-weekbar__store:has(> .cal-store:not([hidden])) { gap: 6px; padding-right: 0; }
 .cal-weekbar__name { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .cal-weekbar__name[hidden] { display: none; }
 
-/* beide Zustände liegen übereinander: das Tag ist immer so breit wie der
-   längere, die Leiste ändert beim Synchronisieren ihre Breite nicht; Punkt
-   und Text stehen mittig */
+/* das Tag ist so breit wie sein Text, links und rechts gleich viel Polster;
+   beim Umschalten gleitet es zur neuen Breite */
 .cal-sync {
   flex: none;
-  display: grid;
+  display: flex;
+  align-items: center;
+  gap: 7px;
   height: 24px;
   padding: 0 10px;
   border-radius: max(calc(var(--bar-r) - 9px), var(--radius-sm));   /* 9px vom Rand der Leiste: konzentrisch */
-  background: var(--white-6);
+  background: var(--white-10);
   font-size: var(--fs-badge);
   letter-spacing: var(--ls-badge);
   color: var(--text-80);
 }
-.cal-sync__state { grid-area: 1 / 1; display: flex; align-items: center; justify-content: center; gap: 7px; }
-.cal-sync__state + .cal-sync__state,
-.cal-sync.is-syncing .cal-sync__state:first-child { visibility: hidden; }
-.cal-sync.is-syncing .cal-sync__state + .cal-sync__state { visibility: visible; }
 .cal-sync__dot { flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--gruen-soft); }
-.cal-sync__state + .cal-sync__state .cal-sync__dot { background: var(--text-55); }
+.cal-sync__text { position: relative; overflow: hidden; transition: width var(--dur) var(--ease); }
+.cal-sync__text > span { display: block; }
+.cal-sync__text > span + span,
+.cal-sync.is-syncing .cal-sync__text > span:first-child { position: absolute; top: 0; left: 0; visibility: hidden; }
+.cal-sync.is-syncing .cal-sync__text > span + span { position: static; visibility: visible; }
 .cal-sync.is-syncing { animation: cal-sync 0.9s ease-in-out infinite alternate; }
+.cal-sync.is-syncing .cal-sync__dot { background: var(--text-55); }
 
 @keyframes cal-sync { to { opacity: 0.45; } }
 
-/* Store-Auswahl (Master Viewer, Master Editor) vor dem Player-Status –
+/* Store-Auswahl (Master Viewer, Master Editor) hinter dem Player-Status –
    feste Breite, damit die Leiste beim Wechseln nicht springt; das Menü geht nach
    oben auf, Stores mit ungespeicherten Änderungen tragen einen Punkt */
 .cal-store .dropdown__toggle {
@@ -675,10 +677,11 @@
   margin: -20px 0 -18px;
   overflow: hidden;
 }
-/* die feine Linie zur Liste: mittig in der Lücke, über die volle Höhe des
-   Felds wie die Linie der Sidebar */
-.cal-lib::after { content: ''; position: absolute; top: 0; bottom: 0; right: 9px; border-right: var(--hairline-side); }
-.cal-tray.is-editing .cal-lib::after { right: 8px; }
+/* die feine Linie zur Liste: mittig zwischen den Karten der Creation History
+   (sie enden vor ihrem 4px-Scrollbalken) und der Liste, über die volle Höhe
+   des Felds – so zart wie möglich */
+.cal-lib::after { content: ''; position: absolute; top: 0; bottom: 0; right: calc(20px - var(--hair-w) / 2); width: var(--hair-w); background: rgba(var(--fg), 0.05); }
+.cal-tray.is-editing .cal-lib::after { right: calc(18px - var(--hair-w) / 2); }
 .cal-lib__inner {
   flex: none;
   width: calc(var(--lib-w) - 18px);
@@ -975,6 +978,8 @@
 }
 .cal-tray__add:hover,
 .cal-tray__add[aria-expanded="true"] { background: var(--white-10); color: var(--text-100); }
+/* offen bleibt er hell stehen und ist nicht mehr klickbar – zu geht es mit dem ✕ */
+.cal-tray__add[aria-expanded="true"] { pointer-events: none; }
 .cal-tray__add .icon { width: 13px; height: 13px; }
 
 /* ✕ oben rechts in der Creation History – klappt sie wieder zu */
@@ -1663,7 +1668,7 @@
   .cal-weekbar { gap: 2px; padding: 0 4px; }
   .cal-weekbar__store { flex: 1 1 auto; gap: 8px; padding: 0 6px 0 8px; }
   /* Master: hinter dem Punkt nimmt die Store-Auswahl den Platz und kürzt sich */
-  .cal-weekbar__store:has(> .cal-store:not([hidden])) { gap: 0; padding-left: 0; }
+  .cal-weekbar__store:has(> .cal-store:not([hidden])) { gap: 0; padding-right: 0; }
   .cal-store { flex: 1 1 auto; min-width: 0; }
   .cal-store .dropdown__toggle { width: 100%; }
   .cal-weekbar__divider { margin: 0 2px; }
