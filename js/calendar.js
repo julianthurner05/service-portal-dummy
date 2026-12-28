@@ -40,6 +40,7 @@
    ================================================================ */
 
 const calGrid      = document.getElementById('cal-grid');
+const calDays      = document.getElementById('cal-days');
 const calRange     = document.getElementById('cal-range');
 const calTray      = document.getElementById('cal-tray');
 const calTrayList  = document.getElementById('cal-tray-list');
@@ -48,14 +49,15 @@ const calStore     = document.getElementById('cal-store');
 const calStoreName = document.getElementById('cal-store-name');
 const calUnsaved   = document.getElementById('cal-unsaved');
 
-/* aus dem Menü geöffnet (app.js) */
+/* aus dem Menü geöffnet (app.js) – am Handy auf dem heutigen Tag */
 function showCalendar() {
+  if (sameDay(calWeekStart, calWeekOf(new Date()))) calDay = calTodayIdx();
   renderCalendar();
   scrollToNow();
 }
 
 /* aktuelle Woche geöffnet (Menü, Today): die Jetzt-Linie ins Bild holen –
-   nach dem Layout, am Handy auch seitlich zur heutigen Spalte */
+   nach dem Layout */
 function scrollToNow() {
   requestAnimationFrame(() => {
     const line = calGrid.querySelector('.cal-now');
@@ -83,6 +85,12 @@ function rememberWeek(d) {
   try { sessionStorage.setItem(WEEK_KEY, `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`); } catch { /* gesperrt */ }
 }
 let calWeekStart = savedWeek() || calWeekOf(new Date());
+
+/* Handy: ein Tag statt der Woche (wie im calendar-iframe) – welcher, 0 = Montag.
+   Er bleibt beim Wochenwechsel; Today, Datum wählen und das Menü springen auf
+   den Tag. Sonntag ist nicht im Raster: dann der Montag der nächsten Woche */
+const calTodayIdx = () => (dayIdx(new Date()) < CAL_DAYS ? dayIdx(new Date()) : 0);
+let calDay = calTodayIdx();
 
 /* Zeitspalte: volle Stunde kräftig, halbe Stunde nur im Expanded-Modus */
 function timeColumn() {
@@ -122,12 +130,17 @@ function renderCalendar() {
   let html = timeColumn();
 
   playedMark = days.map(d => playedSlots(d, today)).join();
+  let dayBtns = '';
 
   days.forEach((date, di) => {
     /* Gespieltes ist nur noch zum Nachsehen – kein Ziehen, Löschen, Ablegen */
     const played = playedSlots(date, today);
     const pastDay = played === CAL_SLOTS && !sameDay(date, today);
-    html += `<div class="cal-col${sameDay(date, today) ? ' cal-col--today' : ''}${pastDay ? ' cal-col--past' : ''}" data-day="${di}">
+    /* Handy: Knopf in der Tagesleiste; die anderen Tage blendet calendar.css aus (is-off) */
+    dayBtns += `<button class="cal-days__btn${di === calDay ? ' is-active' : ''}${sameDay(date, today) ? ' is-today' : ''}${pastDay ? ' is-past' : ''}" type="button" data-day="${di}" aria-pressed="${di === calDay}">
+        <span>${DAY_NAMES[di].slice(0, 3)}</span><span class="cal-days__date">${date.getDate()}</span>
+      </button>`;
+    html += `<div class="cal-col${sameDay(date, today) ? ' cal-col--today' : ''}${pastDay ? ' cal-col--past' : ''}${di === calDay ? '' : ' is-off'}" data-day="${di}">
       <div class="cal-col__head">${DAY_NAMES[di].slice(0, 3)}<span class="cal-col__date">${date.getDate()}</span></div>
       <div class="cal-col__body">`;
 
@@ -176,6 +189,7 @@ function renderCalendar() {
   });
 
   calGrid.innerHTML = html;
+  calDays.innerHTML = dayBtns;
 
   /* Bearbeitungsmodus übersteht den Wochenwechsel; er endet erst, wenn der
      Slot bzw. die Serie weg ist (Cancel, Undo …). Ziel und Vorschau gleich
@@ -2056,7 +2070,15 @@ const calPrev = document.getElementById('cal-prev');
 const calNext = document.getElementById('cal-next');
 calPrev.addEventListener('click', () => { calWeekStart.setDate(calWeekStart.getDate() - 7); renderCalendar(); });
 calNext.addEventListener('click', () => { calWeekStart.setDate(calWeekStart.getDate() + 7); renderCalendar(); });
-document.getElementById('cal-today').addEventListener('click', () => { calWeekStart = calWeekOf(new Date()); renderCalendar(); scrollToNow(); });
+document.getElementById('cal-today').addEventListener('click', () => { calWeekStart = calWeekOf(new Date()); calDay = calTodayIdx(); renderCalendar(); scrollToNow(); });
+
+/* Handy: anderen Tag zeigen – die Seite bleibt auf derselben Uhrzeit stehen */
+calDays.addEventListener('click', e => {
+  const btn = e.target.closest('.cal-days__btn');
+  if (!btn || +btn.dataset.day === calDay) return;
+  calDay = +btn.dataset.day;
+  renderCalendar();
+});
 
 /* Klick auf die Woche: Datum wählen, der Kalender springt in dessen Woche */
 calRange.addEventListener('click', e => {
@@ -2065,7 +2087,12 @@ calRange.addEventListener('click', e => {
   if (wrap.querySelector('.datepicker')) { closeAllMenus(); return; }
   openDatepicker(wrap, {
     value: fmtDate(calWeekStart),
-    onSelect: d => { calWeekStart = calWeekOf(parseDate(d)); renderCalendar(); },
+    onSelect: d => {
+      const date = parseDate(d);
+      calWeekStart = calWeekOf(date);
+      calDay = dayIdx(date) < CAL_DAYS ? dayIdx(date) : 0;
+      renderCalendar();
+    },
   });
 });
 
