@@ -1020,15 +1020,24 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
 }
 
 /* ================================================================
-   SCROLLBARS
+   SCROLLBARS – überall dieselbe schmale Leiste, in jeder Fläche, die
+   scrollt (ohne eigene Regel zeigte Windows z. B. in den Listen des
+   Kalenders die klassische mit Pfeilen). Menüs (Dropdown, Lightbox,
+   Channel-Liste) haben einen etwas helleren Griff.
    ================================================================ */
-.main::-webkit-scrollbar,
-.history::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar { width: 4px; height: 4px; }
 
-.main::-webkit-scrollbar-thumb,
-.history::-webkit-scrollbar-thumb {
+::-webkit-scrollbar-thumb {
   background: var(--white-10);
   border-radius: 2px;
+}
+
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-corner { background: transparent; }
+
+/* Firefox kennt die -webkit-Regeln nicht: dort die schmale Standardleiste */
+@supports not selector(::-webkit-scrollbar) {
+  * { scrollbar-width: thin; scrollbar-color: var(--white-10) transparent; }
 }
 
 /* ================================================================

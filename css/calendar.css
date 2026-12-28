@@ -641,6 +641,19 @@
 .cal-lib__card .cal-audio { cursor: default; }
 .cal-lib__card.is-listed { opacity: 0.4; cursor: default; }
 .cal-lib__card.is-listed:hover { background: var(--white-6); }
+
+/* Klick statt Ziehen (calendar.js, hintDrag): die Karte ruckt kurz Richtung
+   Liste und federt zurück – höchstens 6px, so viel Rand hat die Liste –, die
+   Kategorien leuchten als Ziel auf */
+.cal-lib__card.is-nudging { animation: cal-nudge 560ms ease-out; }
+
+@keyframes cal-nudge {
+  28% { transform: translate(var(--nudge-x), var(--nudge-y)); }
+  52% { transform: translate(calc(var(--nudge-x) * -0.35), calc(var(--nudge-y) * -0.35)); }
+  76% { transform: translate(calc(var(--nudge-x) * 0.12), calc(var(--nudge-y) * 0.12)); }
+}
+
+.cal-tray.is-hinting .cal-tray__group[data-cat] { background: var(--white-6); }
 .cal-lib__none { padding: 6px 2px; font-size: var(--fs-small); letter-spacing: var(--ls-small); color: var(--text-40); }
 
 /* Viewer: keine Liste – der Kalender nimmt die ganze Breite. Ein Klick auf

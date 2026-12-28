@@ -78,6 +78,12 @@ function musicChannel() {
 
 const clockLabel = t => t.replace(/^0/, '');               /* „09:00“ → „9:00“ */
 
+/* Player-Status: kommt nicht live, sondern per Abfrage – daneben steht, wann
+   zuletzt abgefragt wurde (im Dummy beim Laden, dann alle 5 Minuten) */
+const PLAYER_POLL_MS = 5 * 60 * 1000;
+let playerCheckedAt = new Date();
+const playerChecked = () => clockLabel(hhmm(playerCheckedAt.getHours() * 60 + playerCheckedAt.getMinutes()));
+
 /* nächste Öffnung – heute, morgen oder am Wochentag */
 function nextOpening(now) {
   for (let i = 0; i < 14; i++) {
@@ -124,7 +130,7 @@ function musicTileHtml(m) {
     <div class="home-stat home-stat--music" data-key="${escapeHtml(musicKey(m))}">
       <div class="home-stat__top">
         <p class="home-card__title">Now playing</p>
-        <p class="home-music__status"><span class="home-music__dot"></span>Player online</p>
+        <p class="home-music__status"><span class="home-music__dot"></span>Player online · ${playerChecked()}</p>
       </div>
       <div>
         <p class="home-stat__value">${value}</p>
@@ -383,6 +389,13 @@ setInterval(() => {
   if (tile.dataset.key !== musicKey(m)) { tile.outerHTML = musicTileHtml(m); return; }
   tile.querySelector('.home-music__elapsed').style.width = `${musicPct(m)}%`;
 }, 1000);
+
+/* neue Abfrage des Players: Uhrzeit in der Kachel nachziehen */
+setInterval(() => {
+  playerCheckedAt = new Date();
+  const tile = homeMusicSlot.querySelector('.home-stat--music');
+  if (tile) tile.outerHTML = musicTileHtml(musicNow(new Date()));
+}, PLAYER_POLL_MS);
 
 /* Navigation aus dem Dashboard heraus */
 homeView.addEventListener('click', e => {

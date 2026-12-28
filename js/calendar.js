@@ -842,10 +842,36 @@ document.addEventListener('keydown', e => {
   closeLibrary();
 });
 
-/* Spot wählen (Change audio): Klick auf die Karte, nicht in den Player */
+/* Klick statt Ziehen: kurz zeigen, wohin die Karte gehört – sie ruckt Richtung
+   Liste (daneben oder darunter) und federt zurück, die Kategorien leuchten auf */
+let dragHint = null;                   /* { card, timer } */
+
+function hintDrag(card) {
+  if (dragHint) { clearTimeout(dragHint.timer); dragHint.card.classList.remove('is-nudging'); }
+  const cr = card.getBoundingClientRect(), lr = calTrayList.getBoundingClientRect();
+  const beside = lr.left >= cr.right - 1;
+  card.style.setProperty('--nudge-x', beside ? '6px' : '0px');
+  card.style.setProperty('--nudge-y', beside ? '0px' : '6px');
+  void card.offsetWidth;               /* Animation neu starten, auch beim zweiten Klick */
+  card.classList.add('is-nudging');
+  calTray.classList.add('is-hinting');
+  dragHint = { card, timer: setTimeout(endDragHint, 900) };
+}
+
+function endDragHint() {
+  if (!dragHint) return;
+  clearTimeout(dragHint.timer);
+  dragHint.card.classList.remove('is-nudging');
+  calTray.classList.remove('is-hinting');
+  dragHint = null;
+}
+
+/* Klick auf die Karte, nicht in den Player: Spot wählen (Change audio) –
+   sonst der Hinweis aufs Ziehen */
 calLibList.addEventListener('click', e => {
   const card = e.target.closest('.cal-lib__card');
-  if (!audioSpot || !card || e.target.closest('.cal-audio')) return;
+  if (!card || e.target.closest('.cal-audio')) return;
+  if (!audioSpot) { if (card.draggable) hintDrag(card); return; }
   const spot = audioSpot;
   const a = card._spot;
   closeLibrary();
@@ -861,6 +887,7 @@ calLibList.addEventListener('dragstart', e => {
   const card = e.target.closest('.cal-lib__card[draggable="true"]');
   if (!card || libGrabsPlayer || !canEdit()) { e.preventDefault(); return; }
   const a = card._spot;
+  endDragHint();
   calDrag = { from: 'library', title: a.title, duration: a.duration };
   e.dataTransfer.effectAllowed = 'copy';
   e.dataTransfer.setData('text/plain', a.title);
