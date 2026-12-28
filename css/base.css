@@ -816,8 +816,9 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
 /* Dialog: im Blau der Menüs und Toasts, helle Schrift, rundum so viel Luft
    wie in den Karten der Listen (--pad-card) und mindestens so hoch wie die
    Spot-Cards im SpotTool – oben der Text, unten die Buttons. Die Buttons wie
-   Discard und Save im Kalender: Abbrechen umrandet, Bestätigen weiß; beim
-   Löschen und Entfernen rot mit weißer Schrift (confirmDialog, danger) */
+   Discard und Save im Kalender: Abbrechen zart umrandet, Bestätigen weiß;
+   beim Löschen und Entfernen im gedeckten Rot der Fehlermeldungen mit weißer
+   Schrift (confirmDialog, danger) */
 .modal {
   width: 400px;
   max-width: calc(100vw - 32px);
@@ -860,12 +861,12 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
   transition: background var(--transition);
 }
 
-.modal__btn--cancel { border: var(--hair-w) solid var(--white-25); color: var(--text-100); }
+.modal__btn--cancel { border: var(--hair-w) solid var(--white-10); color: var(--text-100); }
 .modal__btn--cancel:hover { background: var(--white-10); }
 .modal__btn--confirm { background: var(--nav-active); color: var(--text-inverse); }
 .modal__btn--confirm:hover { background: var(--text-100); }
-.modal.is-danger .modal__btn--confirm { background: var(--fehler); color: var(--text-100); }
-.modal.is-danger .modal__btn--confirm:hover { background: color-mix(in srgb, var(--fehler) 85%, var(--text-100)); }
+.modal.is-danger .modal__btn--confirm { background: color-mix(in srgb, var(--fehler) 26%, var(--menu-blau)); color: var(--text-100); }   /* wie .toast--error */
+.modal.is-danger .modal__btn--confirm:hover { background: color-mix(in srgb, var(--fehler) 36%, var(--menu-blau)); }
 
 .cancel-btn {
   font-size: var(--fs-base);

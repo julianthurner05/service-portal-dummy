@@ -976,9 +976,8 @@
   color: var(--text-80);
   transition: background var(--transition), color var(--transition);
 }
-.cal-tray__add:hover,
-.cal-tray__add[aria-expanded="true"] { background: var(--white-10); color: var(--text-100); }
-/* offen bleibt er hell stehen und ist nicht mehr klickbar – zu geht es mit dem ✕ */
+.cal-tray__add:hover { background: var(--white-10); color: var(--text-100); }
+/* offen ist er nicht mehr klickbar – zu geht es mit dem ✕ */
 .cal-tray__add[aria-expanded="true"] { pointer-events: none; }
 .cal-tray__add .icon { width: 13px; height: 13px; }
 
