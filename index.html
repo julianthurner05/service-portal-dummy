@@ -307,10 +307,18 @@ Lebe Smart!</textarea>
                 <button class="ghost-btn ghost-btn--sm ghost-btn--invert" id="cal-save" type="button" tabindex="-1">Save</button>
               </div>
             </div>
-            <!-- dieselbe Leiste wie im Calendar (alt): vorne welcher Kalender das ist –
-                 Master Viewer / Master Editor wählen den Store hier aus -->
+            <!-- dieselbe Leiste wie im Calendar (alt): vorne der Player-Status des
+                 Stores als Tag – nach dem Speichern „Synchronizing…“, dann
+                 „Synchronized“ –, dahinter der Store; Master Viewer / Master
+                 Editor wählen ihn hier aus -->
             <div class="cal-weekbar">
-              <span class="cal-weekbar__store"><span class="cal-weekbar__app">Announcement Calendar <span class="cal-weekbar__dot">·</span> </span><span id="cal-store-name"></span></span>
+              <span class="cal-weekbar__store">
+                <span class="cal-sync" id="cal-sync" role="status">
+                  <span class="cal-sync__dot"></span>
+                  <span class="cal-sync__text"><span>Synchronized</span><span>Synchronizing…</span></span>
+                </span>
+                <span class="cal-weekbar__name" id="cal-store-name"></span>
+              </span>
               <div class="dropdown cal-store" id="cal-store" hidden></div>
               <span class="cal-weekbar__divider"></span>
               <button class="cal-week__nav" id="cal-prev" aria-label="Previous week" data-tip="Previous week">
@@ -348,12 +356,6 @@ Lebe Smart!</textarea>
               </button>
             </div>
             <div class="cal-tray__list" id="cal-tray-list"></div>
-            <!-- Player-Status des Stores: nach dem Speichern „Synchronizing…“, dann
-                 „Synchronized“ (beide Texte übereinander, die Zeile springt nicht) -->
-            <p class="cal-sync" id="cal-sync" role="status">
-              <span class="cal-sync__dot"></span>
-              <span class="cal-sync__text"><span>Synchronized</span><span>Synchronizing…</span></span>
-            </p>
           </div>
           <div class="cal-tray__settings" id="cal-tray-settings" hidden></div>
         </aside>
@@ -848,8 +850,8 @@ Lebe Smart!</textarea>
       <p class="modal__title" id="modal-title"></p>
       <p class="modal__text" id="modal-text"></p>
       <div class="modal__actions">
-        <button class="cancel-btn" id="modal-cancel"></button>
-        <button class="primary-btn primary-btn--small" id="modal-confirm"></button>
+        <button class="modal__btn modal__btn--cancel" id="modal-cancel" type="button"></button>
+        <button class="modal__btn modal__btn--confirm" id="modal-confirm" type="button"></button>
       </div>
     </div>
   </div>

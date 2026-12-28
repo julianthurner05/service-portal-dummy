@@ -36,9 +36,11 @@
           (Dunkelblau auf Hell) ---- */
   --ink:            rgb(var(--inv));
   --ink-6:          rgba(var(--inv), 0.06);
+  --ink-10:         rgba(var(--inv), 0.10);
   --ink-25:         rgba(var(--inv), 0.25);
   --ink-50:         rgba(var(--inv), 0.50);
   --ink-70:         rgba(var(--inv), 0.70);
+  --ink-85:         rgba(var(--inv), 0.85);
   --backdrop:       rgba(12, 14, 41, 0.72);  /* hinter Dialogen und Lightbox */
 
   /* ---- Akzente: vier Kategorien, ein Fehlerrot (+ helle Textvariante) ---- */
@@ -186,6 +188,7 @@
   [data-tip]::after { corner-shape: squircle; }
 
   .switch, .switch__knob, .nav-item__dot, .slider__thumb, .dropdown__dot, .cal-tray__dot,
+  .cal-sync__dot, .akm-standort__remove,
   .cb-dot, .home-music__dot, .home-next__dot,
   .home-music__progress, .home-course__now,
   .cb-pill__thumb { corner-shape: round; }

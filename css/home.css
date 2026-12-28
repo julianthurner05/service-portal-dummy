@@ -280,7 +280,7 @@
 
 .home-bar__fill {
   width: 100%;
-  border-radius: 6px 6px 3px 3px;
+  border-radius: calc(6px * var(--radius-scale)) calc(6px * var(--radius-scale)) calc(3px * var(--radius-scale)) calc(3px * var(--radius-scale));
   background: var(--white-14);
   transition: background var(--transition);
 }

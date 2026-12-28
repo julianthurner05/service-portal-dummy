@@ -282,7 +282,7 @@ async function deleteSpot(card) {
     const text = !placed.length ? 'It will leave the Scheduling Spots list.'
       : placed.length === 1 ? `“${entryName(placed[0])}” keeps its slots, but without audio.`
       : `${placed.length} schedules keep their slots, but without audio.`;
-    const ok = await confirmDialog({ title: `Delete “${title}”?`, text, confirmLabel: 'Delete' });
+    const ok = await confirmDialog({ title: `Delete “${title}”?`, text, confirmLabel: 'Delete', danger: true });
     if (!ok || card._state.status === 'deleted') return;
   }
 

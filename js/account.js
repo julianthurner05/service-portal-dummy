@@ -103,7 +103,7 @@ document.getElementById('mfa-verify').addEventListener('click', () => {
 });
 
 document.getElementById('mfa-disable').addEventListener('click', async () => {
-  const ok = await confirmDialog({ title: 'Disable two-factor authentication?', text: 'Your account will be protected by password only.', confirmLabel: 'Disable' });
+  const ok = await confirmDialog({ title: 'Disable two-factor authentication?', text: 'Your account will be protected by password only.', confirmLabel: 'Disable', danger: true });
   if (!ok) return;
   showMfa('off');
   showToast('success', 'Two-factor authentication disabled.');

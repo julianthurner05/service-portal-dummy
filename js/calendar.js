@@ -290,6 +290,7 @@ async function askRemoveSchedule(spot) {
     title: `Remove “${name}”?`,
     text: entryLive(spot) ? 'Its upcoming slots will be removed from the calendar.' : '',
     confirmLabel: 'Remove',
+    danger: true,
   });
   if (!ok || !spotById(spot.id)) return;
   closeRepeat();
@@ -442,14 +443,16 @@ calendarView.addEventListener('dragover', e => {
   calTray.classList.toggle('is-sorting-new', inTray && dragIsNew());
 });
 
-function endDrag() {
+/* keepLift: das Bild aus der Creation History fliegt gleich in seinen neuen
+   Eintrag – sonst fliegt es zurück in seine Karte */
+function endDrag(keepLift = false) {
   calDrag = null;
-  dropLift();
+  if (!keepLift) settleLift();
   calTray.classList.remove('is-sorting', 'is-sorting-new');
   clearDropMarks();
   calGrid.querySelectorAll('.is-dragging').forEach(el => el.classList.remove('is-dragging'));
 }
-calendarView.addEventListener('dragend', endDrag);
+calendarView.addEventListener('dragend', () => endDrag());
 
 /* freie Zellen nehmen Slots an */
 calGrid.addEventListener('dragover', e => {
@@ -552,6 +555,7 @@ calTray.addEventListener('dragleave', e => {
 calTray.addEventListener('drop', e => {
   if (!calDrag) return;
   e.preventDefault();
+  let added = null;
   if (calDrag.from === 'grid') {
     recordUndo();
     removeItem(calWeekStart, calDrag.id);
@@ -560,14 +564,15 @@ calTray.addEventListener('drop', e => {
     const g = targetGroup(e);
     if (g && !spotListed(calDrag.title)) {
       recordUndo();
-      addToList(calDrag, g.dataset.cat);
+      added = addToList(calDrag, g.dataset.cat);
     }
   } else {
     const g = targetGroup(e);
     if (g) { recordUndo(); setSpotCategory(calDrag.spotId, g.dataset.cat); }
   }
-  endDrag();
+  endDrag(!!added);
   renderCalendar();
+  if (added) settleLift(calTrayList.querySelector(`.cal-tray__item[data-spot="${added.id}"]`), added.category);
 });
 
 /* ---------------------------------------------------------------
@@ -921,7 +926,8 @@ calLibList.addEventListener('dragstart', e => {
   const a = card._spot;
   endDragHint();
   calDrag = { from: 'library', title: a.title, duration: a.duration };
-  e.dataTransfer.effectAllowed = 'copy';
+  /* „move“ nur für das Ablegen neben den Kategorien (siehe unten bei dragover) */
+  e.dataTransfer.effectAllowed = 'copyMove';
   e.dataTransfer.setData('text/plain', a.title);
   liftCard(e, card);
   setLit(null);
@@ -930,10 +936,11 @@ calLibList.addEventListener('dragstart', e => {
 /* Ziehen aus der Creation History: statt eines festen Zugbilds schrumpft die
    Karte kurz zur kleinen Version, die am Zeiger hängt – so breit wie ein
    Eintrag der Liste, noch ohne Kategorie. Das Zugbild des Browsers bleibt
-   leer; das Bild folgt dem Zeiger über dragover, 1:1 ohne Nachziehen */
+   leer; das Bild folgt dem Zeiger über dragover, 1:1 ohne Nachziehen. Beim
+   Loslassen fliegt es an seinen Platz (settleLift) */
 const BLANK_DRAG = new Image();
 BLANK_DRAG.src = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
-let lifted = null;                     /* { el, z, at } – das schwebende Bild, solange gezogen wird */
+let lifted = null;                     /* { el, box, z, x, y, title, at } – das schwebende Bild, solange gezogen wird */
 
 function liftCard(e, card) {
   dropLift();
@@ -957,7 +964,7 @@ function liftCard(e, card) {
   box.querySelector('.cal-lift__title').textContent = card._spot.title;
   box.style.cssText = `left:${-px}px;top:${-py}px;width:${cw}px;height:${ch}px;`;
   document.body.appendChild(el);
-  lifted = { el, z, at: performance.now() };
+  lifted = { el, box, z, title: card._spot.title, x: e.clientX, y: e.clientY, at: performance.now() };
   moveLift(e.clientX, e.clientY);
   void box.offsetWidth;                /* Ausgangslage: genau über der Karte */
   el.classList.remove('is-card');
@@ -965,9 +972,13 @@ function liftCard(e, card) {
 }
 
 function moveLift(x, y) {
-  if (lifted) lifted.el.style.transform = `translate(${x / lifted.z}px, ${y / lifted.z}px)`;
+  if (!lifted) return;
+  lifted.x = x;
+  lifted.y = y;
+  lifted.el.style.transform = `translate(${x / lifted.z}px, ${y / lifted.z}px)`;
 }
 
+/* ohne Ziel: blendet am Zeiger aus */
 function dropLift() {
   if (!lifted) return;
   const { el } = lifted;
@@ -976,11 +987,62 @@ function dropLift() {
   setTimeout(() => el.remove(), 160);
 }
 
-document.addEventListener('dragover', e => { if (lifted && (e.clientX || e.clientY)) moveLift(e.clientX, e.clientY); });
+/* Platz, an den das Bild fliegt – nur, wenn er in seiner Liste und im Fenster zu sehen ist */
+function shownRect(el, list) {
+  if (!el || !el.isConnected || el.hidden) return null;
+  const r = el.getBoundingClientRect(), l = list.getBoundingClientRect();
+  const top = Math.max(l.top, 0), bottom = Math.min(l.bottom, innerHeight);
+  return r.width && r.bottom > top && r.top < bottom ? r : null;
+}
+
+/* Loslassen: das Bild fliegt an seinen Platz und geht dort auf – abgelegt in
+   den neuen Eintrag der Liste (es nimmt dabei dessen Farbe an), sonst zurück in
+   die Karte, aus der es kam (es wächst wieder zur Karte). Ist der Platz nicht
+   zu sehen, blendet es am Zeiger aus */
+function settleLift(entry = null, category = null) {
+  if (!lifted) return;
+  const { el, box, z, x, y, title } = lifted;
+  const card = !entry && libraryOpen()
+    ? [...calLibList.querySelectorAll('.cal-lib__card')].find(c => c._spot && c._spot.title === title)
+    : null;
+  const r = entry ? shownRect(entry, calTrayList) : shownRect(card, calLibList);
+  if (!r) { dropLift(); return; }
+  lifted = null;
+  if (entry) {
+    el.style.cssText += catStyle(category);
+    el.classList.add('is-landing');
+    entry.classList.add('is-arriving');    /* der Eintrag erscheint, wenn das Bild angekommen ist */
+  } else {
+    el.classList.add('is-card', 'is-returning');
+  }
+  Object.assign(box.style, { left: `${(r.left - x) / z}px`, top: `${(r.top - y) / z}px`, width: `${r.width / z}px`, height: `${r.height / z}px` });
+  const ms = parseFloat(getComputedStyle(box).transitionDuration) * 1000 || 0;
+  setTimeout(() => {
+    if (entry) entry.classList.remove('is-arriving');
+    el.remove();
+  }, ms + 20);
+}
+
+/* Während eine Karte gezogen wird, nimmt die ganze Seite das Ablegen an: so
+   fliegt sie beim Loslassen sofort zurück – sonst schickt macOS erst das leere
+   Zugbild zurück, und dragend kommt spät. Neben den Kategorien heißt es „move“,
+   der Zeiger zeigt dort kein Plus */
+document.addEventListener('dragover', e => {
+  if (!lifted) return;
+  if (e.clientX || e.clientY) moveLift(e.clientX, e.clientY);
+  if (e.defaultPrevented) return;
+  e.preventDefault();
+  e.dataTransfer.dropEffect = 'move';
+});
+document.addEventListener('drop', e => {
+  if (!lifted || e.defaultPrevented) return;
+  e.preventDefault();
+  endDrag();
+});
 /* Sicherheitsnetz: während des Ziehens kommen keine Zeigerereignisse – kommt
    wieder eins, ist das Ziehen vorbei (auch wenn dragend die Karte nicht mehr
    erreicht, weil die Liste neu gezeichnet wurde) */
-document.addEventListener('pointermove', () => { if (lifted && performance.now() - lifted.at > 100) dropLift(); });
+document.addEventListener('pointermove', () => { if (lifted && performance.now() - lifted.at > 100) settleLift(); });
 
 /* Liste geändert (Undo, Discard, Store) – Tags nachziehen */
 onPlanChange(kind => { if (kind === 'spots' && libraryOpen()) renderLibrary(); });
@@ -2121,13 +2183,27 @@ function savePlanNow() {
 }
 
 /* Player-Status in der Leiste: Gespeichertes geht an die Player im Store –
-   solange „Synchronizing…“, danach „Synchronized“ (im Dummy nach 2,4 s) */
+   solange „Synchronizing…“, danach „Synchronized“ (im Dummy nach 2,4 s). Die
+   Breite gleitet vom alten zum neuen Text, danach ist sie wieder automatisch */
 const calSync = document.getElementById('cal-sync');
+const calSyncText = calSync.querySelector('.cal-sync__text');
 let syncTimer = null;
+function showSyncing(on) {
+  const from = calSyncText.offsetWidth;
+  calSyncText.style.width = '';
+  calSync.classList.toggle('is-syncing', on);
+  const to = calSyncText.offsetWidth;
+  clearTimeout(calSyncText.settle);
+  if (!from || Math.abs(from - to) < 1) return;
+  calSyncText.style.width = `${from}px`;
+  void calSyncText.offsetWidth;
+  calSyncText.style.width = `${to}px`;
+  calSyncText.settle = setTimeout(() => { calSyncText.style.width = ''; }, 420);
+}
 function startSync() {
   clearTimeout(syncTimer);
-  calSync.classList.add('is-syncing');
-  syncTimer = setTimeout(() => calSync.classList.remove('is-syncing'), 2400);
+  showSyncing(true);
+  syncTimer = setTimeout(() => showSyncing(false), 2400);
 }
 
 document.getElementById('cal-save').addEventListener('click', savePlanNow);

@@ -663,6 +663,7 @@ const cbDarfVerwerfen = async () => !cbOffen() || confirmDialog({
   title: 'Ungespeicherte Änderungen verwerfen?',
   confirmLabel: 'Verwerfen',
   cancelLabel: 'Abbrechen',
+  danger: true,
 });
 
 cbClearBtn.addEventListener('click', async () => {
@@ -712,7 +713,7 @@ async function cbLoesche(id) {
   const eintrag = cbListe.find(x => x.id === id);
   if (!eintrag) return;
   const name = cbListenName(eintrag);
-  const ok = await confirmDialog({ title: `„${name}“ löschen?`, confirmLabel: 'Löschen', cancelLabel: 'Abbrechen' });
+  const ok = await confirmDialog({ title: `„${name}“ löschen?`, confirmLabel: 'Löschen', cancelLabel: 'Abbrechen', danger: true });
   if (ok) {
     cbListe = cbListe.filter(x => x !== eintrag);
     cbSchreib(CB_LISTE_KEY, JSON.stringify(cbListe));

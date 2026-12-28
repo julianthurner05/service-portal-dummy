@@ -85,8 +85,10 @@ const modalText    = document.getElementById('modal-text');
 const modalCancel  = document.getElementById('modal-cancel');
 const modalConfirm = document.getElementById('modal-confirm');
 
-function confirmDialog({ title, text, confirmLabel = 'Confirm', cancelLabel = 'Cancel' }) {
+/* danger: Löschen, Entfernen, Verwerfen – der Bestätigen-Button ist dann rot */
+function confirmDialog({ title, text, confirmLabel = 'Confirm', cancelLabel = 'Cancel', danger = false }) {
   return new Promise(resolve => {
+    modalEl.firstElementChild.classList.toggle('is-danger', danger);
     modalTitle.textContent = title;
     modalText.textContent = text || '';
     modalText.hidden = !text;
