@@ -38,6 +38,17 @@ const ICON_INFINITY = use('infinity');
 const SVG_PLAY      = use('play');
 const SVG_PAUSE     = use('pause');
 
+/* ---- Scrollbalken mit .scroll-autohide (Creation History): sichtbar nur
+        beim Scrollen und kurz danach – scroll steigt nicht auf, darum in der
+        Capture-Phase am Dokument ---- */
+document.addEventListener('scroll', e => {
+  const el = e.target;
+  if (!(el instanceof Element) || !el.classList.contains('scroll-autohide')) return;
+  el.classList.add('is-scrolling');
+  clearTimeout(el.scrollHide);
+  el.scrollHide = setTimeout(() => el.classList.remove('is-scrolling'), 900);
+}, { capture: true, passive: true });
+
 /* ---- Meldungen rechts oben – auf Wunsch mit einem Knopf daneben
         (action: { label: 'Undo', run }). Liefert die Funktion zum Schließen ---- */
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');

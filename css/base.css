@@ -1043,6 +1043,18 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
   * { scrollbar-width: thin; scrollbar-color: var(--white-10) transparent; }
 }
 
+/* Creation History (SpotTool und Calendar): der Griff erscheint nur beim
+   Scrollen und kurz danach (is-scrolling, app.js) – und solange der Zeiger
+   auf ihm liegt, damit man ihn ziehen kann. Sein Platz bleibt frei, nichts
+   verschiebt sich */
+.scroll-autohide::-webkit-scrollbar-thumb { background: transparent; }
+.scroll-autohide.is-scrolling::-webkit-scrollbar-thumb,
+.scroll-autohide::-webkit-scrollbar-thumb:hover { background: var(--white-10); }
+@supports not selector(::-webkit-scrollbar) {
+  .scroll-autohide { scrollbar-color: transparent transparent; }
+  .scroll-autohide.is-scrolling { scrollbar-color: var(--white-10) transparent; }
+}
+
 /* ================================================================
    TOOLTIP – für Buttons, die nur ein Icon zeigen (data-tip="Label").
    Erscheint nach 0,2 s über dem Button, verschwindet sofort.
