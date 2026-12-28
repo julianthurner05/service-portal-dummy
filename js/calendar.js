@@ -444,6 +444,7 @@ calendarView.addEventListener('dragover', e => {
 
 function endDrag() {
   calDrag = null;
+  dropLift();
   calTray.classList.remove('is-sorting', 'is-sorting-new');
   clearDropMarks();
   calGrid.querySelectorAll('.is-dragging').forEach(el => el.classList.remove('is-dragging'));
@@ -779,6 +780,7 @@ const syncAudioBtn = () => calTraySettings.querySelectorAll('[data-act="audio"]'
 
 function closeLibrary() {
   if (!libraryOpen()) return;
+  endDragHint();
   if (activePlayer && calLib.contains(activePlayer.el)) activePlayer.stop();
   calTray.classList.remove('is-adding', 'is-choosing');
   calTray.classList.add('is-closing');
@@ -857,11 +859,12 @@ document.addEventListener('keydown', e => {
 });
 
 /* Klick statt Ziehen: kurz zeigen, wohin die Karte gehört – sie ruckt Richtung
-   Liste (daneben oder darunter) und federt zurück, die Kategorien leuchten auf */
-let dragHint = null;                   /* { card, timer } */
+   Liste (daneben oder darunter) und federt zurück, die Kategorien leuchten
+   auf, und über der Klickstelle steht ein weißer Hinweis wie ein Tooltip */
+let dragHint = null;                   /* { card, tip, timers } */
 
-function hintDrag(card) {
-  if (dragHint) { clearTimeout(dragHint.timer); dragHint.card.classList.remove('is-nudging'); }
+function hintDrag(card, e) {
+  endDragHint();
   const cr = card.getBoundingClientRect(), lr = calTrayList.getBoundingClientRect();
   const beside = lr.left >= cr.right - 1;
   card.style.setProperty('--nudge-x', beside ? '6px' : '0px');
@@ -869,23 +872,38 @@ function hintDrag(card) {
   void card.offsetWidth;               /* Animation neu starten, auch beim zweiten Klick */
   card.classList.add('is-nudging');
   calTray.classList.add('is-hinting');
-  dragHint = { card, timer: setTimeout(endDragHint, 900) };
+  const z = uiZoom();
+  const tip = document.createElement('div');
+  tip.className = 'cal-drag-tip';
+  tip.textContent = 'Drag into a category';
+  tip.style.left = `${e.clientX / z}px`;
+  tip.style.top = `${e.clientY / z}px`;
+  document.body.appendChild(tip);
+  dragHint = { card, tip, timers: [
+    setTimeout(() => { card.classList.remove('is-nudging'); calTray.classList.remove('is-hinting'); }, 900),
+    setTimeout(() => tip.classList.add('is-leaving'), 1800),
+    setTimeout(endDragHint, 2000),
+  ] };
 }
 
 function endDragHint() {
   if (!dragHint) return;
-  clearTimeout(dragHint.timer);
+  dragHint.timers.forEach(clearTimeout);
   dragHint.card.classList.remove('is-nudging');
   calTray.classList.remove('is-hinting');
+  dragHint.tip.remove();
   dragHint = null;
 }
+
+/* der Hinweis steht fest am Bildschirm – scrollt die Liste, geht er */
+calLibList.addEventListener('scroll', endDragHint, { passive: true });
 
 /* Klick auf die Karte, nicht in den Player: Spot wählen (Change audio) –
    sonst der Hinweis aufs Ziehen */
 calLibList.addEventListener('click', e => {
   const card = e.target.closest('.cal-lib__card');
   if (!card || e.target.closest('.cal-audio')) return;
-  if (!audioSpot) { if (card.draggable) hintDrag(card); return; }
+  if (!audioSpot) { if (card.draggable) hintDrag(card, e); return; }
   const spot = audioSpot;
   const a = card._spot;
   closeLibrary();
@@ -905,9 +923,64 @@ calLibList.addEventListener('dragstart', e => {
   calDrag = { from: 'library', title: a.title, duration: a.duration };
   e.dataTransfer.effectAllowed = 'copy';
   e.dataTransfer.setData('text/plain', a.title);
-  setDragImage(e, card, { title: a.title, category: null, audio: null });
+  liftCard(e, card);
   setLit(null);
 });
+
+/* Ziehen aus der Creation History: statt eines festen Zugbilds schrumpft die
+   Karte kurz zur kleinen Version, die am Zeiger hängt – so breit wie ein
+   Eintrag der Liste, noch ohne Kategorie. Das Zugbild des Browsers bleibt
+   leer; das Bild folgt dem Zeiger über dragover, 1:1 ohne Nachziehen */
+const BLANK_DRAG = new Image();
+BLANK_DRAG.src = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+let lifted = null;                     /* { el, z, at } – das schwebende Bild, solange gezogen wird */
+
+function liftCard(e, card) {
+  dropLift();
+  e.dataTransfer.setDragImage(BLANK_DRAG, 0, 0);
+  const z = uiZoom(), r = card.getBoundingClientRect();
+  const cw = r.width / z, ch = r.height / z;
+  const px = (e.clientX - r.left) / z, py = (e.clientY - r.top) / z;
+  /* die kleine Version: so breit wie ein Eintrag der Liste (höchstens wie am
+     Desktop), der Zeiger an derselben Stelle der Breite, in der Höhe mittig */
+  const w = Math.min(calTrayList.clientWidth - 12, 264), h = 28;
+  const ox = Math.min(Math.max(px / cw * w, 14), w - 14), oy = h / 2;
+  const el = document.createElement('div');
+  el.className = 'cal-lift is-card';
+  el.innerHTML = '<div class="cal-lift__box"><span class="cal-lift__title"></span></div>';
+  const box = el.firstChild;
+  const snap = card.cloneNode(true);   /* die Karte, wie sie war – blendet beim Schrumpfen aus */
+  snap.removeAttribute('draggable');
+  snap.className = 'cal-lib__card cal-lift__card';
+  snap.style.cssText = `width:${cw}px;height:${ch}px;`;
+  box.prepend(snap);
+  box.querySelector('.cal-lift__title').textContent = card._spot.title;
+  box.style.cssText = `left:${-px}px;top:${-py}px;width:${cw}px;height:${ch}px;`;
+  document.body.appendChild(el);
+  lifted = { el, z, at: performance.now() };
+  moveLift(e.clientX, e.clientY);
+  void box.offsetWidth;                /* Ausgangslage: genau über der Karte */
+  el.classList.remove('is-card');
+  Object.assign(box.style, { left: `${-ox}px`, top: `${-oy}px`, width: `${w}px`, height: `${h}px` });
+}
+
+function moveLift(x, y) {
+  if (lifted) lifted.el.style.transform = `translate(${x / lifted.z}px, ${y / lifted.z}px)`;
+}
+
+function dropLift() {
+  if (!lifted) return;
+  const { el } = lifted;
+  lifted = null;
+  el.classList.add('is-gone');
+  setTimeout(() => el.remove(), 160);
+}
+
+document.addEventListener('dragover', e => { if (lifted && (e.clientX || e.clientY)) moveLift(e.clientX, e.clientY); });
+/* Sicherheitsnetz: während des Ziehens kommen keine Zeigerereignisse – kommt
+   wieder eins, ist das Ziehen vorbei (auch wenn dragend die Karte nicht mehr
+   erreicht, weil die Liste neu gezeichnet wurde) */
+document.addEventListener('pointermove', () => { if (lifted && performance.now() - lifted.at > 100) dropLift(); });
 
 /* Liste geändert (Undo, Discard, Store) – Tags nachziehen */
 onPlanChange(kind => { if (kind === 'spots' && libraryOpen()) renderLibrary(); });

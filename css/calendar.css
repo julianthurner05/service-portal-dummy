@@ -13,7 +13,7 @@
   --top-gap: var(--main-pad);    /* Abstand des Kalenders zur Oberkante – rundum gleich */
   --main-pad-b: 56px;            /* unterer Innenabstand des Scrollbereichs (aus calendar.js) */
   --tray-w: 300px;               /* Breite der Liste rechts */
-  --lib-w: 300px;                /* Creation History links daneben (aufgeklappt) */
+  --lib-w: 388px;                /* Creation History links daneben (aufgeklappt) – Karten so breit wie im SpotTool (348 px) */
   --layout-gap: 18px;            /* Abstand Raster ↔ Liste */
   position: relative;            /* Bezug für das Wiederholen-Fenster */
   width: 100%;
@@ -109,30 +109,6 @@
 .cal-weekbar__store:has(+ .cal-store:not([hidden])) { padding-right: 0; }
 /* der Punkt optisch mittig zwischen „Calendar“ und dem Store */
 .cal-weekbar__dot { margin-left: 1px; }
-
-/* Player-Status des Stores hinter seinem Namen, leiser als der Name: beim
-   Synchronisieren pulsiert der Punkt grau, danach ist er grün. Beide Texte
-   liegen übereinander – so breit wie der längere, die Leiste springt nicht */
-.cal-sync {
-  flex: none;
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  margin: 0 10px 0 -2px;
-  font-size: var(--fs-label);
-  letter-spacing: var(--ls-label);
-  color: var(--text-55);
-  white-space: nowrap;
-}
-.cal-sync__dot { flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--gruen-soft); }
-.cal-sync__text { display: grid; }
-.cal-sync__text > span { grid-area: 1 / 1; }
-.cal-sync__text > span + span,
-.cal-sync.is-syncing .cal-sync__text > span:first-child { visibility: hidden; }
-.cal-sync.is-syncing .cal-sync__text > span + span { visibility: visible; }
-.cal-sync.is-syncing .cal-sync__dot { background: var(--text-55); animation: cal-sync 0.9s ease-in-out infinite alternate; }
-
-@keyframes cal-sync { to { opacity: 0.2; } }
 
 /* Store-Auswahl (Master Viewer, Master Editor) hinter „Announcement Calendar · “ –
    feste Breite, damit die Leiste beim Wechseln nicht springt; das Menü geht nach
@@ -622,9 +598,9 @@
 
 /* „+“: das Feld geht nach links über dem Kalender auf – der Kalender bleibt,
    wie er ist, und die Liste an ihrer Stelle (Breite und linker Rand ändern
-   sich gleich weit). Links die Creation History, eine Linie über die ganze
-   Höhe trennt sie von der Liste; sie schiebt sich von rechts herein und
-   beim Zugehen wieder hinaus. Die Leisten unten bleiben darüber. */
+   sich gleich weit). Links die Creation History, ohne Linie zur Liste; sie
+   schiebt sich von rechts herein und beim Zugehen wieder hinaus. Die
+   Leisten unten bleiben darüber. */
 .cal-tray.is-adding {
   z-index: 58;                     /* über der Tageszeile (55), unter Kopfstreifen (60) und Leisten (70) */
   width: calc(var(--tray-w) + var(--lib-w));
@@ -650,21 +626,25 @@
   padding: 20px 18px 18px 0;
   display: flex;
   flex-direction: column;
-  border-right: var(--hairline);
 }
 
-/* Suche wie in der Creation History des SpotTools: Lupe, Feld, Linie darunter */
+/* Creation History wie im SpotTool (spottool2.css) – die gilt: Suche als
+   Fläche, Karten mit demselben Polster, derselben Schrift und demselben
+   Player. Suche: 40 px hoch, links so viel Platz wie über und unter der
+   Lupe; bis zur ersten Karte 14 px (mit dem Polster der Liste) */
 .cal-lib__search {
   flex: none;
   display: flex;
   align-items: center;
-  gap: 10px;
-  margin-bottom: 12px;
-  padding: 0 2px 10px;
-  border-bottom: var(--hairline);
+  gap: 12px;
+  height: 40px;
+  margin-bottom: 10px;
+  padding: 0 var(--pad-panel) 0 calc((40px - 15px) / 2);
+  border-radius: var(--radius-lg);
+  background: var(--white-3);
 }
-.cal-lib__search .icon { flex: none; width: 14px; height: 14px; color: var(--text-55); }
-.cal-lib__search input { flex: 1; min-width: 0; font-size: var(--fs-small); letter-spacing: var(--ls-small); }
+.cal-lib__search .icon { flex: none; width: 15px; height: 15px; color: var(--text-40); }
+.cal-lib__search input { flex: 1; width: 0; min-width: 0; }
 
 .cal-lib__card[hidden] { display: none; }
 
@@ -676,24 +656,57 @@
   padding: 4px 6px 2px;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 12px;
 }
 
-/* Spot aus dem SpotTool als kleine Karte – Datum, Titel, Player; zum
-   Ziehen in eine Kategorie. Steckt er schon in der Liste: ausgegraut */
+/* Spot aus dem SpotTool – die Karte aus seiner Creation History, nur ohne
+   Tags und ⋮: rundum 28 px Polster (links 4 px weniger), oben das Datum,
+   14 px darunter der Titel, unten der Player. Zum Ziehen in eine
+   Kategorie; steckt er schon in der Liste: ausgegraut */
 .cal-lib__card {
   flex: none;
-  padding: 10px 10px 12px 14px;
-  border-radius: calc(10px * var(--radius-scale));
-  background: var(--white-6);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-height: 172px;
+  padding: 28px 28px 28px 24px;
+  border-radius: var(--radius-lg);
+  background: var(--white-3);
   cursor: grab;
   transition: background var(--transition), opacity var(--transition);
 }
-.cal-lib__card:hover { background: var(--white-10); }
+.cal-lib__card:hover { background: var(--white-6); }
 .cal-lib__card:active { cursor: grabbing; }
-.cal-lib__card .cal-audio { cursor: default; }
 .cal-lib__card.is-listed { opacity: 0.4; cursor: default; }
-.cal-lib__card.is-listed:hover { background: var(--white-6); }
+.cal-lib__card.is-listed:hover { background: var(--white-3); }
+
+/* die Datumszeile so hoch wie seine Großbuchstaben (wie im SpotTool) */
+.cal-lib__card .cal-spot__top { height: auto; }
+.cal-lib__card .cal-spot__date { overflow: visible; line-height: 1cap; color: var(--text-40); }
+.cal-lib__card .cal-spot__title {
+  display: block;
+  max-width: 310px;
+  margin: 0;
+  padding-right: 8px;
+  font-size: var(--fs-card-title);
+  letter-spacing: var(--ls-card-title);
+  line-height: 1.45;
+}
+
+/* Player unten, so hoch wie das Play-Dreieck: nur das Symbol ohne Kreis,
+   bündig mit dem Polster, die Leiste 20 px dahinter, ohne Griff */
+.cal-lib__card .cal-audio {
+  --track-rest: var(--white-14);
+  height: calc(14px * 18 / 24);
+  margin-top: auto;
+  padding-right: 0;
+  gap: 20px;
+  cursor: default;
+}
+.cal-lib__card .cal-audio .play-btn { width: 34px; height: 34px; margin: 0 -12px 0 -12.5px; }
+.cal-lib__card .cal-audio .play-btn:hover { background: none; }
+.cal-lib__card .cal-audio .slider__thumb { display: none; }
+.cal-lib__card .cal-audio .card__time { min-width: 34px; text-align: right; letter-spacing: normal; color: var(--text-100); }
 
 /* Klick statt Ziehen (calendar.js, hintDrag): die Karte ruckt kurz Richtung
    Liste und federt zurück – höchstens 6px, so viel Rand hat die Liste –, die
@@ -707,7 +720,78 @@
 }
 
 .cal-tray.is-hinting .cal-tray__group[data-cat] { background: var(--white-6); }
-.cal-lib__none { padding: 6px 2px; font-size: var(--fs-small); letter-spacing: var(--ls-small); color: var(--text-40); }
+
+/* … und über der Klickstelle ein weißer Hinweis wie die Tooltips (base.css) */
+.cal-drag-tip {
+  position: fixed;
+  z-index: 1000;
+  padding: 4px 9px 5px;
+  border-radius: calc(7px * var(--radius-scale));
+  background: var(--nav-active);
+  box-shadow: var(--shadow);
+  font-size: 11px;
+  letter-spacing: 0.01em;
+  color: var(--text-inverse);
+  white-space: nowrap;
+  pointer-events: none;
+  translate: -50% calc(-100% - 8px);
+  animation: cal-drag-tip var(--t-fade-out) var(--ease);
+  transition: opacity var(--t-fade-out) var(--ease);
+}
+.cal-drag-tip.is-leaving { opacity: 0; }
+@keyframes cal-drag-tip { from { opacity: 0; translate: -50% calc(-100% - 6px); } }
+
+/* Ziehen aus der Creation History (calendar.js, liftCard): ein Bild genau
+   über der Karte schrumpft zur kleinen Version am Zeiger – so hoch wie ein
+   Eintrag der Liste, noch ohne Kategorie (Fläche und Linie wie .cal-ghost.is-new,
+   nur deckend). Die Karte darin blendet dabei aus, der Titel ein */
+.cal-lift {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 1000;
+  pointer-events: none;
+  transition: opacity 140ms var(--ease);
+}
+.cal-lift.is-gone { opacity: 0; }
+.cal-lift__box {
+  position: absolute;
+  overflow: hidden;
+  border-radius: calc(6px * var(--radius-scale));
+  background: color-mix(in srgb, var(--text-100) 10%, var(--tray-bg));
+  box-shadow: inset 0 0 0 1px var(--white-25), var(--shadow);
+  transition-property: left, top, width, height, border-radius, background-color, box-shadow;
+  transition-duration: var(--dur-fast);
+  transition-timing-function: var(--ease);
+}
+.cal-lift.is-card .cal-lift__box {
+  border-radius: var(--radius-lg);
+  background: color-mix(in srgb, var(--text-100) 6%, var(--tray-bg));   /* die Karte beim Zeigen */
+  box-shadow: inset 0 0 0 1px transparent, 0 0 0 transparent;
+}
+.cal-lift__card {
+  position: absolute;
+  top: 0;
+  left: 0;
+  background: none;
+  opacity: 0;
+  transition: opacity 120ms var(--ease);
+}
+.cal-lift.is-card .cal-lift__card { opacity: 1; }
+.cal-lift__title {
+  display: block;
+  padding: 0 9px;
+  font-size: var(--fs-small);
+  letter-spacing: var(--ls-small);
+  line-height: 28px;
+  color: var(--text-100);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: opacity 140ms var(--ease) 100ms;
+}
+.cal-lift.is-card .cal-lift__title { opacity: 0; transition: none; }
+.cal-lib__none { grid-column: 1 / -1; padding: 6px 2px; font-size: var(--fs-small); letter-spacing: var(--ls-small); color: var(--text-40); }
 
 /* Viewer: keine Liste – der Kalender nimmt die ganze Breite. Ein Klick auf
    einen Slot zeigt ihn zum Ansehen und Anhören im Feld rechts, schmaler,
@@ -870,6 +954,31 @@
 .cal-tray__group--expired.is-collapsed .cal-tray__item { display: none; }
 .cal-tray__group--expired.is-collapsed .cal-tray__cat { margin-bottom: 0; }
 .cal-tray__count { margin-left: auto; color: var(--text-40); }
+
+/* Player-Status des Stores am Fuß der Liste „Scheduling Spots“ – Punkt und
+   Schrift wie bei den Kategorien: beim Synchronisieren pulsiert der Punkt
+   grau, danach ist er grün. Beide Texte liegen übereinander, die Zeile
+   springt nicht */
+.cal-sync {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 14px 0 0 2px;
+  font-size: var(--fs-small);
+  letter-spacing: var(--ls-small);
+  color: var(--text-55);
+  white-space: nowrap;
+}
+.cal-sync__dot { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--gruen-soft); }
+.cal-sync__text { display: grid; }
+.cal-sync__text > span { grid-area: 1 / 1; }
+.cal-sync__text > span + span,
+.cal-sync.is-syncing .cal-sync__text > span:first-child { visibility: hidden; }
+.cal-sync.is-syncing .cal-sync__text > span + span { visibility: visible; }
+.cal-sync.is-syncing .cal-sync__dot { background: var(--text-55); animation: cal-sync 0.9s ease-in-out infinite alternate; }
+
+@keyframes cal-sync { to { opacity: 0.2; } }
 
 
 /* Spot in der Liste: sieht aus wie ein Slot im Kalender – nur der Titel */
@@ -1443,12 +1552,17 @@
   .cal-tray.is-closing { width: 100%; margin-left: 0; box-shadow: none; }
   .cal-tray:not(.is-adding) .cal-lib { display: none; }
   .cal-tray__main { width: auto; }
-  .cal-lib { flex: none; margin: 0 0 18px; justify-content: stretch; }
-  .cal-lib__inner { flex: 1; width: auto; margin: 0; padding: 0 0 18px; border-right: none; border-bottom: var(--hairline); }
-  .cal-lib__list { max-height: 320px; }
+  .cal-lib { flex: none; margin: 0 0 28px; justify-content: stretch; }
+  .cal-lib__inner { flex: 1; width: auto; margin: 0; padding: 0; }
+  .cal-lib__list { max-height: 400px; }       /* zwei Karten und ein Stück der dritten */
   .cal-tray.is-editing .cal-tray__settings { width: auto; }
-  .cal-tray.is-editing .cal-lib { margin: 0 0 18px; }
-  .cal-tray.is-editing .cal-lib__inner { width: auto; margin: 0; padding: 0 0 18px; }
+  .cal-tray.is-editing .cal-lib { margin: 0 0 28px; }
+  .cal-tray.is-editing .cal-lib__inner { width: auto; margin: 0; padding: 0; }
+}
+
+/* iPad hochkant: die Karten in zwei Spalten wie die Creation History im SpotTool */
+@media (min-width: 601px) and (max-width: 980px) {
+  .cal-lib__list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start; }
 }
 
 /* ganz schmal: in der Leiste nur der Store (wie im Calendar (alt)); die Leiste
@@ -1464,8 +1578,5 @@
   .cal-week__label { padding: 0 4px; }
   .cal-week__nav { width: 24px; }
   .cal-weekbar .cal-today { padding: 0 8px; }
-  /* vom Player-Status nur der Punkt am Store – der Text bleibt für Screenreader */
-  .cal-sync { margin: 0 6px 0 -4px; }
-  .cal-sync__text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 }
 
