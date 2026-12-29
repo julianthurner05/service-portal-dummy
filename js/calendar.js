@@ -2335,7 +2335,7 @@ calDays.addEventListener('click', e => {
    schließt einen Tag bzw. öffnet ihn wieder; daneben die nächsten
    geschlossenen Tage, mit ✕ wieder offen. Gilt wie jede Änderung erst mit
    „Save“. Sonntag ist immer zu, Vergangenes bleibt, wie es war. Nur Master
-   Viewer und Master Editor – je Store ---- */
+   Editor – je Store ---- */
 let renderClosedDays = null;
 function openClosedDays() {
   closeAllMenus();
