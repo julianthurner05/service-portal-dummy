@@ -1374,12 +1374,11 @@ function audioOf(spot) {
 
 /* der Spot als kleine Karte wie im SpotTool – oben Datum, darunter Titel und
    Player; unter der Karte „Change audio“ links, „Remove audio“ rechts;
-   leer: gestrichelte Fläche */
+   leer: gestrichelte Fläche mit „Choose audio“ (nur ansehen: „Empty“) */
 function spotCard(r, audio) {
   if (!audio.title) return `
     <div class="cal-spot is-empty">
-      <p class="cal-spot__empty">Empty</p>
-      ${r.readonly ? '' : `<button class="cal-spot__change${audioSpot ? ' is-active' : ''}" data-act="audio" type="button">Choose audio</button>`}
+      ${r.readonly ? '<p class="cal-spot__empty">Empty</p>' : `<button class="cal-spot__change${audioSpot ? ' is-active' : ''}" data-act="audio" type="button">Choose audio</button>`}
     </div>`;
   return `
     <div class="cal-spot">

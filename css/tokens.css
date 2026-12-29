@@ -66,6 +66,8 @@
   --cat-tint-commercial-strong: 58%;
   --cat-tint-marketing:   30%;   /* Türkis braucht mehr Anteil, sonst geht es neben Grün und Blau unter */
   --cat-tint-marketing-strong: 60%;
+  --cat-line:        60%;   /* gestrichelte Linie leerer Spots – gedeckt, aber in allen Farben zu sehen */
+  --cat-line-strong: 80%;   /* … beim Zeigen */
   --cat-base:        var(--card-bg);   /* Grundfläche, in die gemischt wird */
 
   /* ---- Energylevels (Channel Builder): Grün, Hellorange, Orange wie im
