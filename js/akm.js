@@ -132,7 +132,7 @@ const AKM_QUELLEN = [
 /* ---- Ansicht ---- */
 const akmStandorteEl = document.getElementById('akm-standorte');
 const akmAdd      = document.getElementById('akm-add');
-const akmName     = document.getElementById('akm-name');
+const akmKacheln  = () => [...akmStandorteEl.querySelectorAll('.akm-standort')];
 const akmBranchenEl = document.getElementById('akm-branche');
 const akmInput    = document.getElementById('akm-input');
 const akmRegler   = document.getElementById('akm-regler');
@@ -156,7 +156,6 @@ const akmSummen   = document.getElementById('akm-summen');
 const akmSpalten  = [...document.querySelectorAll('.akm-tabelle thead th')].map(th => th.textContent);
 const akmZahl     = new Intl.NumberFormat('de-DE');   // 1.592
 const akmEuro     = n => `${n === null ? '–' : akmZahl.format(n)} €`;
-const akmAnzahlText = n => `${n} ${n === 1 ? 'Standort' : 'Standorte'}`;
 
 const AKM_MAX_STELLEN = 7;
 const AKM_DIENST_STELLEN = 5;            // vor dem Komma
@@ -323,11 +322,12 @@ function akmRender() {
   akmSetze(akmAmount, laedt('akm'), akmEuro(e && e.akm));
   setCollapse(akmGrenze, akmUeberGrenze(akmAktiv));
 
-  /* die Namen in den Pillen */
-  akmStandorteEl.querySelectorAll('.akm-standort').forEach((pille, i) => {
+  /* die Namen in den Kacheln */
+  akmKacheln().forEach((kachel, i) => {
     const name = akmNameVon(akmStandorte[i]);
-    pille.querySelector('.akm-standort__name').textContent = name;
-    pille.querySelector('.akm-standort__remove')?.setAttribute('aria-label', `${name} entfernen`);
+    kachel.querySelector('.akm-standort__name').textContent = name;
+    kachel.querySelector('.akm-standort__input').placeholder = `Standort ${i + 1}`;
+    kachel.querySelector('.akm-standort__remove').setAttribute('aria-label', `${name} entfernen`);
   });
 
   /* alle Standorte zusammen: die Ersparnis mit sounddna music oder, wenn es
@@ -345,10 +345,10 @@ function akmRender() {
   /* Vergleich: heute gegen die beiden Varianten */
   akmBetraegeEl.forEach(el => akmSetze(el, laedt(el.dataset.betrag), akmEuro(g && g[el.dataset.betrag])));
 
-  /* Übersicht: eine Zeile je Standort, zuletzt Anzahl und Summen */
+  /* Übersicht: eine Zeile je Standort, zuletzt die Summen */
   akmStandorte.forEach((s, i) => akmFuelleZeile(akmZeilen.rows[i],
     [akmNameVon(s), s.branche.label, akmGroesse(s)], akmErgebnisse[i], mitPreis, s === akmAktiv));
-  akmFuelleZeile(akmSummen.rows[0], [akmAnzahlText(akmStandorte.length), '', ''], g, mitPreis, true);
+  akmFuelleZeile(akmSummen.rows[0], ['Gesamt', '', ''], g, mitPreis, true);
 }
 
 /* „300 m²“, „40 Plätze“ */
@@ -384,34 +384,61 @@ function akmFuelleZeile(tr, texte, r, mitPreis, eingabe) {
     zeige(i + 3, r && (mitPreis || k !== 'sdnaMusic') && akmEuro(r[k]), eingabe && akmLaedt.has(k)));
 }
 
-/* ---- Standort-Pillen vor „Standort hinzufügen“ und ihre Zeilen in der
-        Übersicht; entfernen lässt sich ein Standort erst, wenn es mindestens
-        zwei gibt ---- */
-function akmBaueStandorte() {
-  akmStandorteEl.querySelectorAll('.akm-standort').forEach(p => p.remove());
-  akmStandorte.forEach(() => {
-    const pille = document.createElement('div');
-    pille.className = 'akm-standort';
-    pille.innerHTML = '<button class="akm-standort__pick" type="button"><span class="akm-standort__name"></span></button>'
-      + (akmStandorte.length > 1 ? `<button class="akm-standort__remove" type="button">${icon('x')}</button>` : '');
-    akmStandorteEl.insertBefore(pille, akmAdd);
-  });
-  akmZeilen.replaceChildren(...akmStandorte.map(akmZeile));
-  akmMarkiereStandort();
+/* ---- Kachel eines Standorts vor „Standort hinzufügen“ und seine Zeile in der
+        Übersicht. Entfernen lässt er sich erst, wenn es mindestens zwei gibt
+        (css/akm.css) ---- */
+function akmBaueStandort() {
+  const kachel = document.createElement('div');
+  kachel.className = 'akm-standort';
+  kachel.innerHTML = '<button class="akm-standort__pick" type="button"><span class="akm-standort__name"></span></button>'
+    + '<input class="akm-standort__input" type="text" autocomplete="off" spellcheck="false" maxlength="40" aria-label="Name des Standorts">'
+    + `<button class="akm-standort__remove" type="button">${icon('x')}</button>`;
+  akmAdd.before(kachel);
+  akmZeilen.append(akmZeile());
+}
+
+/* Kacheln dazu oder weg: die übrigen gleiten an ihren neuen Platz, und das Feld
+   wächst oder schrumpft mit. Was neu ist oder die Reihe wechselt, blendet ein,
+   sobald dafür Platz ist */
+let akmBewegung = [];
+
+function akmGleite(aendere) {
+  akmBewegung.forEach(a => a.finish());
+  const vorher = new Map([...akmStandorteEl.children].map(el => [el, cssRect(el)]));
+  const hoehe = akmStandorteEl.offsetHeight;
+  const zeilen = new Set(akmZeilen.rows);
+  aendere();
+  if (reducedMotion.matches) return;
+
+  const stil = getComputedStyle(akmView);
+  const zeit = { duration: parseFloat(stil.getPropertyValue('--dur')), easing: stil.getPropertyValue('--ease').trim() };
+  const jetzt = [...akmStandorteEl.children].map(el => [el, vorher.get(el), cssRect(el)]);   // erst messen, dann bewegen
+  const jetztHoehe = akmStandorteEl.offsetHeight;
+  akmBewegung = jetzt.map(([el, alt, neu]) => el.animate(
+    !alt ? { opacity: [0, 0, 1], scale: ['0.94', '0.94', '1'], offset: [0, 0.4, 1] }
+      : alt.top !== neu.top ? { opacity: [0, 0, 1], offset: [0, 0.4, 1] }
+      : { translate: [`${alt.left - neu.left}px 0`, '0 0'], width: [`${alt.width}px`, `${neu.width}px`] }, zeit));
+  if (hoehe !== jetztHoehe) akmBewegung.push(akmStandorteEl.animate({ height: [`${hoehe}px`, `${jetztHoehe}px`] }, zeit));
+  [...akmZeilen.rows].filter(z => !zeilen.has(z)).forEach(z => akmBewegung.push(z.animate({ opacity: [0, 1] }, zeit)));
 }
 
 function akmMarkiereStandort() {
-  akmStandorteEl.querySelectorAll('.akm-standort').forEach((pille, i) => {
+  akmKacheln().forEach((kachel, i) => {
     const on = akmStandorte[i] === akmAktiv;
-    pille.classList.toggle('is-active', on);
-    pille.querySelector('.akm-standort__pick').setAttribute('aria-pressed', String(on));
+    kachel.classList.toggle('is-active', on);
+    kachel.querySelector('.akm-standort__pick').setAttribute('aria-pressed', String(on));
   });
+}
+
+/* Cursor in den Namen – beim Antippen am Touchscreen nicht, dort ginge jedes
+   Mal die Tastatur auf */
+function akmFokus(ev) {
+  if (ev.detail && !matchMedia('(hover: hover)').matches) return;
+  akmStandorteEl.querySelector('.is-active .akm-standort__input').focus();
 }
 
 /* den gewählten Standort ins Feld */
 function akmZeigeStandort() {
-  akmName.value = akmAktiv.name;
-  akmName.placeholder = `Standort ${akmStandorte.indexOf(akmAktiv) + 1}`;
   akmZeigeQuelle();
   akmZeigeBranche();
   akmRechneNeu();
@@ -468,15 +495,15 @@ function akmRichteHinweis(info) {
 akmView.querySelectorAll('.akm-info').forEach(akmRichteHinweis);
 
 akmStandorteEl.addEventListener('click', ev => {
-  const pille = ev.target.closest('.akm-standort');
-  if (!pille) return;
-  const s = akmStandorte[[...akmStandorteEl.querySelectorAll('.akm-standort')].indexOf(pille)];
-  if (ev.target.closest('.akm-standort__remove')) akmEntferne(s);
-  else if (s !== akmAktiv) {
-    akmAktiv = s;
+  const i = akmKacheln().indexOf(ev.target.closest('.akm-standort'));
+  if (i < 0) return;
+  if (ev.target.closest('.akm-standort__remove')) akmEntferne(i);
+  else if (akmStandorte[i] !== akmAktiv) {
+    akmAktiv = akmStandorte[i];
     akmMarkiereStandort();
     akmZeigeStandort();
-  }
+  } else return;
+  akmFokus(ev);
 });
 
 /* neuer Standort hinten: Branche, Größe und Musikquelle wie beim gewählten,
@@ -484,25 +511,33 @@ akmStandorteEl.addEventListener('click', ev => {
 akmAdd.addEventListener('click', () => {
   akmAktiv = { ...akmAktiv, name: '', werte: { ...akmAktiv.werte }, dienst: { ...akmAktiv.dienst } };
   akmStandorte.push(akmAktiv);
-  akmBaueStandorte();
+  akmGleite(() => {
+    akmBaueStandort();
+    akmMarkiereStandort();
+  });
   akmZeigeStandort();
-  akmName.focus();
+  akmStandorteEl.querySelector('.is-active .akm-standort__input').focus();
 });
 
-/* war er gewählt, rückt der nächste nach (am Ende der vorige); der Fokus
-   bleibt in der Reihe */
-function akmEntferne(s) {
-  const i = akmStandorte.indexOf(s);
-  akmStandorte.splice(i, 1);
+/* war er gewählt, rückt der nächste nach (am Ende der vorige) */
+function akmEntferne(i) {
+  const [s] = akmStandorte.splice(i, 1);
   if (s === akmAktiv) akmAktiv = akmStandorte[Math.min(i, akmStandorte.length - 1)];
-  akmBaueStandorte();
+  akmGleite(() => {
+    akmKacheln()[i].remove();
+    akmZeilen.deleteRow(i);
+    akmMarkiereStandort();
+  });
   akmZeigeStandort();
-  akmStandorteEl.querySelectorAll('.akm-standort__pick')[akmStandorte.indexOf(akmAktiv)].focus();
 }
 
-akmName.addEventListener('input', () => {
-  akmAktiv.name = akmName.value;
+akmStandorteEl.addEventListener('input', ev => {
+  akmAktiv.name = ev.target.value;
   akmRender();
+});
+
+akmStandorteEl.addEventListener('keydown', ev => {
+  if (ev.key === 'Enter' && ev.target.matches('.akm-standort__input')) ev.target.blur();
 });
 
 akmRegler.addEventListener('input', () => {
@@ -639,5 +674,6 @@ akmTeurer.append(...AKM_QUELLEN.map(q => {
 }));
 
 akmSummen.append(akmZeile());
-akmBaueStandorte();
+akmBaueStandort();
+akmMarkiereStandort();
 akmZeigeStandort();

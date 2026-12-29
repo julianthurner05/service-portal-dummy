@@ -406,9 +406,9 @@ Lebe Smart!</textarea>
           <h2 class="akm-titel" id="akm-titel-standort">Standorteingabe</h2>
           <div class="home-col">
             <!-- jeder Standort hat seine eigenen Eingaben und wird für sich
-                 gerechnet. Die Pillen mit den Namen setzt js/akm.js vor
-                 den Knopf -->
-            <div class="akm-standorte" id="akm-standorte">
+                 gerechnet. Die Kacheln mit den Namen setzt js/akm.js vor
+                 den Knopf; in der gewählten lässt sich der Name tippen -->
+            <div class="akm-standorte" id="akm-standorte" role="group" aria-label="Standorte">
               <button class="akm-standorte__add" id="akm-add" type="button">
                 <svg class="icon"><use href="#i-plus"/></svg>
                 <span>Standort hinzufügen</span>
@@ -416,10 +416,8 @@ Lebe Smart!</textarea>
             </div>
 
             <div class="home-card akm-eingaben">
-              <!-- Name und Branche ohne Titel: nur das Feld (Platzhalter
-                   „Standort N“) und die Kacheln -->
+              <!-- Branche ohne Titel, nur die Kacheln -->
               <div class="akm-punkt">
-                <input class="akm-input akm-input--name" id="akm-name" type="text" autocomplete="off" spellcheck="false" maxlength="40" aria-label="Name des Standorts">
                 <div class="tiles tiles--5 tiles--on-card akm-branchen" id="akm-branche" role="group" aria-label="Branche"></div>
               </div>
 
