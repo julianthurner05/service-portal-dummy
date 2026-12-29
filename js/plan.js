@@ -212,6 +212,7 @@ const emitPlanChange = kind => {
   /* ist durch die Änderung eine Zelle frei geworden, in der ein ersetzter
      Slot stand, kommt er zurück – erst wenn die Änderung ganz durch ist
      (restoreReplaced) */
+  if (kind === 'spots' || kind === 'week') syncSavedList();
   if (kind === 'week' && !restoreQueued) {
     restoreQueued = true;
     queueMicrotask(() => { restoreQueued = false; if (restoreReplaced()) emitPlanChange('week'); });
@@ -1489,7 +1490,8 @@ function clearPlanHistory() {
    Calendar (recordUndo) bekommt eine neue Nummer (planRev); gespeichert
    ist, solange sie der zuletzt gespeicherten entspricht – Undo bis dorthin
    heißt also wieder „nichts zu speichern“. Änderungen aus dem SpotTool
-   (Liste, Löschen, Audio) brauchen kein „Save“.
+   (Liste, Löschen, Audio) brauchen kein „Save“, und was nur in der Liste
+   steht und noch nicht im Calendar, auch nicht (syncSavedList).
    Jeder Store hat seinen eigenen Plan; ?reset in der Adresse startet
    überall wieder beim Basisplan. PLAN_VERSION hochzählen, wenn sich der
    Basisplan im Code ändert.
@@ -1532,6 +1534,30 @@ function setSavedSnap(snap) {
 const itemSig = i => `${i.spotId}:${i.day}:${i.slot}:${i.seriesId || 0}`;
 const weekSig = (items, gone) => items.filter(i => !gone.has(i.spotId)).map(itemSig).sort().join('|');
 const seriesSig = r => [r.id, r.spotId, r.days.join(), [...r.slots].sort((a, b) => a - b).join(), +r.start, +(r.end || 0), r.override ? 1 : 0, weeklySig(r.weekly)].join('/');
+
+/* Schedules, die weder im Entwurf noch im gespeicherten Stand Slots haben,
+   stehen nur in der Liste – neu dazu, andere Kategorie, wieder gelöscht: das
+   gilt sofort, der gespeicherte Stand zieht mit. Zu speichern gibt es erst
+   etwas, wenn sich im Calendar etwas ändert. */
+function syncSavedList() {
+  if (!savedSnap) return;
+  const inSaved = new Set(savedSnap.series.map(r => r.spotId));
+  savedSnap.weeks.forEach(([, items]) => items.forEach(i => inSaved.add(i.spotId)));
+  const listOnly = new Map(spots.filter(s => !inSaved.has(s.id) && !entryPlaced(s)).map(s => [s.id, s]));
+  const now = new Set(spots.map(s => s.id));
+  const kept = [], last = [];
+  savedSnap.spots.forEach(o => {
+    const s = listOnly.get(o.id);
+    listOnly.delete(o.id);
+    if (s) (s.category === o.category ? kept : last).push({ ...s });
+    else if (inSaved.has(o.id) || now.has(o.id)) kept.push(o);
+  });
+  const next = [...kept, ...last, ...[...listOnly.values()].map(s => ({ ...s }))];
+  if (JSON.stringify(next) === JSON.stringify(savedSnap.spots)) return;
+  savedSnap.spots = next;
+  writeLocal(savedKey(currentStore.id), savedSnap);
+  dirtyMemo = null;
+}
 
 const closedSig = closed => Object.entries(closed || {}).map(e => e.join('=')).sort().join('|');
 
@@ -1591,9 +1617,10 @@ function commitPlan() {
   emitPlanChange('saved');
 }
 
-/* „Discard“: zurück auf den gespeicherten Stand – auch, was seither über
-   die Creation History in die Liste kam. Im SpotTool Gelöschtes steckt dort schon
-   drin (retireSpot). Mit ⌘Z lässt sich das Verwerfen zurücknehmen. */
+/* „Discard“: zurück auf den gespeicherten Stand. Was über die Creation
+   History in die Liste kam (syncSavedList) und im SpotTool Gelöschtes
+   (retireSpot) stecken dort schon drin. Mit ⌘Z lässt sich das Verwerfen
+   zurücknehmen. */
 function discardPlan() {
   if (!planDirty() || !savedSnap) return false;
   recordUndo();
@@ -1654,6 +1681,7 @@ function openStore(store) {
     setSavedSnap(saved);
   } catch { writeSaved(); }
   loadPlan();
+  syncSavedList();
   planMuted = false;
 }
 
