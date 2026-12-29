@@ -406,13 +406,14 @@
   margin-bottom: 8px;
 }
 
-/* etwas kleiner als die übrigen Tags (22px, 11.5px) – gleiche Form */
+/* etwas kleiner als die übrigen Tags (22px, 11.5px), ganz rund: die Ecken
+   über die halbe Höhe (in tokens.css bei den runden) */
 .home-news__tag {
   height: 20px;
   display: inline-flex;
   align-items: center;
   padding: 0 8px;
-  border-radius: calc(9px * var(--radius-scale));
+  border-radius: 10px;
   font-size: 10.5px;
   letter-spacing: 0.02em;
   color: var(--text-55);
