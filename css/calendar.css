@@ -988,7 +988,7 @@
 
 /* Am Desktop sitzt das Plus außerhalb des Felds genau dort, wo offen das ✕
    der Creation History steht: auf Höhe der Überschrift, 26px vor dem Rand.
-   Dort wächst eine Lasche aus dem linken Rand – rundum 6px Fläche um das
+   Dort wächst eine Lasche aus dem linken Rand – rundum 4px Fläche um das
    Plus, die Ecken konzentrisch zu seiner Fläche beim Zeigen – und geht oben
    und unten weich ins Feld über: ein Stück Feldfläche (1px vor den Kanten,
    damit der Rahmen beim Ziehen sichtbar bleibt) plus ein Rechteck, durch
@@ -1024,11 +1024,11 @@
   }
   .cal-goo__bump {
     position: absolute;
-    left: 16px;                    /* 46px vor dem Rand bis 24px hinein */
-    top: 10px;                     /* 6px über dem Plus */
-    width: 70px;
-    height: 40px;
-    border-radius: calc(var(--radius-sm) + 6px) 0 0 calc(var(--radius-sm) + 6px);
+    left: 18px;                    /* 44px vor dem Rand bis 24px hinein */
+    top: 12px;                     /* 4px über dem Plus */
+    width: 68px;
+    height: 36px;
+    border-radius: calc(var(--radius-sm) + 4px) 0 0 calc(var(--radius-sm) + 4px);
     background: var(--tray-bg);
   }
 
