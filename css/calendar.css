@@ -130,7 +130,6 @@
   flex: none;
   display: flex;
   align-items: center;
-  gap: 7px;
   height: 24px;
   padding: 0 10px;
   border-radius: max(calc(var(--bar-r) - 9px), var(--radius-sm));   /* 9px vom Rand der Leiste: konzentrisch */
@@ -139,14 +138,14 @@
   letter-spacing: var(--ls-badge);
   color: var(--text-80);
 }
-.cal-sync__dot { flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--gruen-soft); }
+/* nur am Handy, wo der Text fehlt: Häkchen bzw. Sync-Pfeile (siehe unten) */
+.cal-sync__icon { display: none; }
 .cal-sync__text { position: relative; overflow: hidden; transition: width var(--dur) var(--ease); }
 .cal-sync__text > span { display: block; }
 .cal-sync__text > span + span,
 .cal-sync.is-syncing .cal-sync__text > span:first-child { position: absolute; top: 0; left: 0; visibility: hidden; }
 .cal-sync.is-syncing .cal-sync__text > span + span { position: static; visibility: visible; }
 .cal-sync.is-syncing { animation: cal-sync 0.9s ease-in-out infinite alternate; }
-.cal-sync.is-syncing .cal-sync__dot { background: var(--text-55); }
 
 @keyframes cal-sync { to { opacity: 0.45; } }
 
@@ -1849,11 +1848,14 @@
   .cal-lib__list { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); align-content: start; }
 }
 
-/* ganz schmal: vom Player-Status nur der Punkt vor dem Store; die Leiste geht
+/* ganz schmal: vom Player-Status nur ein Icon vor dem Store – Häkchen, beim
+   Synchronisieren die Sync-Pfeile; die Leiste geht
    über die volle Breite und wird knapper, der Store-Name (oder die Auswahl)
    kürzt sich notfalls mit „…“ – sonst ragte sie über den Bildschirmrand */
 @media (max-width: 600px) {
   .cal-sync { height: auto; padding: 0; background: none; }
+  .cal-sync:not(.is-syncing) .cal-sync__icon:first-child,
+  .cal-sync.is-syncing .cal-sync__icon + .cal-sync__icon { display: block; width: 13px; height: 13px; }
   .cal-sync__text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .cal-week__year { display: none; }
   .cal-bars { align-self: stretch; min-width: 0; }
