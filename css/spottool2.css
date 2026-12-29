@@ -441,26 +441,29 @@ body.spottool-2 .card__player { --track-rest: var(--white-14); }
 body.spottool-2 .card--new .card__player { --track-rest: rgba(var(--inv), 0.14); }
 body.spottool-2 .card__player .slider__thumb { display: none; }
 
-/* ---- Handy: der Sprechtext kleiner, und das Eingabefeld füllt den ersten
-        Bildschirm – der erste Text oben im Feld, Second Language unten,
-        Create und der Hinweis darunter am Ende ---- */
+/* ---- Handy: der Sprechtext kleiner. Auf dem ersten Bildschirm steht nur der
+        Eingabebereich, genau in der Mitte zwischen Kopfleiste und unterem
+        Rand; Empfänger und KI-Hinweis folgen erst darunter ---- */
 @media (max-width: 600px) {
   body.spottool-2 .lang-block__textarea { font-size: 15px; line-height: 1.6; }
   body.spottool-2 .composer__fields > .lang-block .field-error { line-height: calc(15px * 1.6); }
 
+  /* erste Zeile: der Bildschirm ohne Kopfleiste (56px) und ohne die 20px
+     Polster von .main oben und, gespiegelt, unten */
+  body.spottool-2 .creation-view { display: grid; grid-template-rows: minmax(calc(100svh - 56px - 2 * 20px), auto) auto; }
   body.spottool-2 .creation-view::before { content: none; }
   body.spottool-2 .creation-block {
-    flex: 1 0 auto;
+    align-self: center;
     grid-template-rows: auto minmax(0, 1fr) auto;
     align-content: stretch;
   }
-  /* der freie Platz liegt über Second Language – offen teilt er sich darüber
-     und darunter, der zweite Text sitzt dann unten */
+  /* zugeklappt behält der Block seine Höhe (freezeCreationHeight) und bleibt so
+     in der Mitte: der freie Platz liegt über Second Language */
   body.spottool-2 .composer__fields > .lang-block { flex: 1 0 auto; }
   body.spottool-2 .lang-collapse { flex: 0 0 auto; transition: grid-template-rows var(--dur) var(--ease), flex-grow var(--dur) var(--ease); }
   body.spottool-2 .lang-collapse.is-open { flex-grow: 1; }
   body.spottool-2 .lang-collapse .collapse__inner { display: flex; flex-direction: column; justify-content: flex-end; }
-  body.spottool-2 .creation-foot { flex: none; }
+  body.spottool-2 .creation-foot { min-width: 0; margin-top: 20px; }
   /* ganz schmal kürzt sich die Adresse */
   body.spottool-2 .recipient-line { max-width: 100%; }
   body.spottool-2 .recipient-line__email { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
