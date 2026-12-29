@@ -716,7 +716,8 @@ const excTo = (r, date, slot) => (r.except || []).find(x => x.to && x.to.date ==
 const seriesSlotAt = (r, date, dayI, slot) => seriesOn(r, date, dayI) && daySlots(r, dayI).includes(slot) && !excOf(r, date, slot);
 
 /* ein Slot einer Serie wird verschoben – zurück an seinen Platz hebt die
-   Ausnahme wieder auf */
+   Ausnahme wieder auf; wo die Serie nur ausfällt (Skip), spielt sie dort
+   wieder, und der verschobene Slot fällt an seinem Platz aus */
 function noteMove(it, monday, dayI, slot) {
   const r = seriesOf(it);
   if (!r) return;
@@ -728,8 +729,11 @@ function noteMove(it, monday, dayI, slot) {
     r.except = [...(r.except || []), x];
   }
   const to = fmtDate(dates[dayI]);
-  if (to === x.date && slot === x.slot) r.except = r.except.filter(e => e !== x);
-  else x.to = { date: to, slot };
+  const skip = excOf(r, dates[dayI], slot);
+  const fills = skip && skip !== x && !skip.to && seriesOn(r, dates[dayI], dayI) && daySlots(r, dayI).includes(slot);
+  if (fills) r.except = r.except.filter(e => e !== skip);
+  if ((to === x.date && slot === x.slot) || (fills && isExtra(x))) r.except = r.except.filter(e => e !== x);
+  else x.to = fills ? null : { date: to, slot };
 }
 
 /* ein Slot einer Serie wird entfernt – replaced: ein anderer Spot hat ihn

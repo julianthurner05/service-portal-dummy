@@ -490,12 +490,14 @@ calGrid.addEventListener('drop', e => {
     if (to) {
       e.preventDefault();
       const o = calDrag.once;
-      /* Kopie: dort zusätzlich – auf einem weggenommenen Slot hebt sie dessen Skip auf */
-      if (isCopy(e)) draftAdd(repeat, DAYS[to.day], to.slot);
-      /* einmalig verschoben: an seinen Platz zurück hebt die Ausnahme auf, sonst wandert sie mit */
-      else if (o && to.slot === o.slot) repeat.once = repeat.once.filter(x => x !== o);
-      else if (o) o.to = { date: o.date, slot: to.slot };
-      else draftMove(repeat, DAYS[calDrag.day], calDrag.slot, DAYS[to.day], to.slot);
+      const date = fmtDate(calWeekDays(calWeekStart)[to.day]);
+      if (o && !isCopy(e)) onceMove(repeat, o, to.slot);
+      else {
+        /* Kopie: dort zusätzlich. Wo der Slot weggenommen war, hebt beides den Skip auf – Every wie Only */
+        if (isCopy(e)) draftAdd(repeat, DAYS[to.day], to.slot);
+        else draftMove(repeat, DAYS[calDrag.day], calDrag.slot, DAYS[to.day], to.slot);
+        onceFill(repeat, date, to.slot);
+      }
     }
     endDrag();
     if (to) renderRepeat();
@@ -1438,14 +1440,18 @@ function draftRemove(r, d, p) {
   }
 }
 
+/* läuft die Uhrzeit laut Entwurf an dem Wochentag? */
+const draftRuns = (r, d, q) => r.days.has(d) && daySlots({ slots: r.times, weekly: r.weekly }, DAYS.indexOf(d)).includes(q);
+
 /* an einem Wochentag eine Uhrzeit dazu: ein Skip dort fällt weg, sonst Extra;
-   ist der Tag neu, läuft dort nur sie */
+   ist der Tag neu, läuft dort nur sie; läuft sie dort schon, bleibt alles */
 function draftAdd(r, d, q) {
   if (!r.days.has(d)) {
     r.days.add(d);
     r.weekly = [...r.weekly.filter(o => o.day !== d), ...rulesFor(d, r.times, [q])];
     return;
   }
+  if (draftRuns(r, d, q)) return;
   /* eine Uhrzeit der Serie, die dort ausfällt bzw. woandershin wandert, ist wieder da */
   const own = r.weekly.find(o => o.day === d && o.slot === q);
   if (own && own.to === null) r.weekly.splice(r.weekly.indexOf(own), 1);
@@ -1457,7 +1463,7 @@ function draftAdd(r, d, q) {
    oder eine Uhrzeit der Serie – zurück an ihren Platz hebt die Ausnahme auf)
    dort raus und hier dazu */
 function draftMove(r, d, p, d2, q) {
-  if (d !== d2 || r.times.includes(q)) { draftRemove(r, d, p); draftAdd(r, d2, q); return; }
+  if (d !== d2 || r.times.includes(q) || draftRuns(r, d, q)) { draftRemove(r, d, p); draftAdd(r, d2, q); return; }
   const w = r.weekly.find(o => o.day === d && o.to === p);
   if (w) w.to = q;
   else if (r.times.includes(p)) r.weekly.push({ day: d, slot: p, to: q });
@@ -1470,6 +1476,26 @@ const onceSaved = sr => (sr.except || []).filter(excAhead);
 /* Extra (slot null): nach seiner Uhrzeit – im Entwurf bleibt der Schlüssel, wenn sie sich ändert */
 const onceKey = x => x.key || (x.slot === null ? `${x.date}|+${x.to ? `${x.to.date}|${x.to.slot}` : ''}` : `${x.date}|${x.slot}`);
 const toSig = t => (t ? `${t.date}|${t.slot}` : '-');
+
+/* an dem Tag soll der Slot wieder stehen: die einmalige Ausnahme, die ihn dort
+   wegnimmt, fällt weg; war er nur verschoben, bleibt er dort als Extra */
+function onceFill(r, date, slot) {
+  const x = r.once.find(o => o.date === date && o.slot === slot);
+  if (!x) return;
+  r.once = r.once.filter(o => o !== x);
+  if (x.to) r.once.push({ date: x.to.date, slot: null, to: { ...x.to } });
+}
+
+/* einmalig verschobener Slot (oder Extra) an demselben Tag weitergezogen: an
+   seinen Platz zurück hebt die Ausnahme auf; auf einem Slot der Serie, der dort
+   nur ausfällt, spielt der wieder, der gezogene fällt aus; sonst wandert sie mit */
+function onceMove(r, o, slot) {
+  const skip = r.once.find(x => x !== o && x.date === o.date && x.slot === slot && !x.to);
+  const fills = skip && draftRuns(r, DAYS[dayIdx(parseDate(o.date))], slot);
+  if (fills) r.once = r.once.filter(x => x !== skip);
+  if (slot === o.slot || (fills && o.slot === null)) r.once = r.once.filter(x => x !== o);
+  else o.to = fills ? null : { date: o.date, slot };
+}
 
 /* was sich gegenüber dem Plan ändert: je Slot vorher (was) und jetzt (now) –
    undefined = keine Ausnahme, null = fällt aus, sonst wohin */
@@ -1573,7 +1599,7 @@ function oncePreview(r, p) {
     const there = at(to.day, to.slot);
     if (own && there === own) { p.remove = p.remove.filter(id => id !== own.id); p.keep.push(own.id); }
     else if (!there) p.place.push(to);
-    else if (there.spotId === r.spot.id) p.keep.push(there.id);
+    else if (there.spotId === r.spot.id) { p.remove = p.remove.filter(id => id !== there.id); p.keep.push(there.id); }
     else p.conflict.push({ id: there.id, day: to.day, slot: to.slot });
   });
   return p;
