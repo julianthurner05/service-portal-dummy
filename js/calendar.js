@@ -765,28 +765,15 @@ let trayClosing = 0;
 const trayClosed = () => { clearTimeout(trayClosing); calTray.classList.remove('is-closing'); };
 calTray.addEventListener('transitionend', e => { if (e.target === calTray && e.propertyName === 'width' && !libraryOpen()) trayClosed(); });
 
-/* am Desktop wächst die Creation History aus der Zunge (siehe calendar.css):
+/* am Desktop wächst die Creation History aus dem „+“ (siehe calendar.css):
    solange bleibt das Feld schmal (is-growing) und wird erst breit, wenn sie
-   ganz offen ist; zu ist es, wenn sie wieder ganz in der Zunge steckt. Unten
-   kommt sie zuletzt an */
+   ganz offen ist; zu ist es, wenn sie wieder ganz im Plus verschwunden ist */
 let trayGrowing = 0;
 const trayGrown = () => { clearTimeout(trayGrowing); calTray.classList.remove('is-growing'); };
 calLib.addEventListener('transitionend', e => {
-  if (e.target !== calLib || e.propertyName !== '--lib-b') return;
+  if (e.target !== calLib || e.propertyName !== '--lib-s') return;
   if (libraryOpen()) trayGrown(); else trayClosed();
 });
-
-/* alle Kanten gleich schnell: so schnell, wie unten in den ersten 70 % läuft
-   (siehe --lib-b in calendar.css) – oben (13px) und links brauchen dafür so
-   lange, wie es ihr Weg verlangt */
-function libPace() {
-  const dur = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--dur-slow')) || 480;
-  const speed = 1.3 * (calTray.getBoundingClientRect().height / uiZoom() - 47) / dur;
-  if (!(speed > 0)) return;
-  const left = parseFloat(getComputedStyle(calTray).getPropertyValue('--lib-w')) + 24 - 67;
-  calLib.style.setProperty('--lib-t-dur', (13 / speed).toFixed(1) + 'ms');
-  calLib.style.setProperty('--lib-l-dur', (left / speed).toFixed(1) + 'ms');
-}
 
 function openLibrary() {
   closeRepeat();
@@ -794,7 +781,6 @@ function openLibrary() {
   renderLibrary();
   calLib.inert = false;
   trayClosed();
-  libPace();
   calTray.classList.add('is-adding', 'is-growing');
   clearTimeout(trayGrowing);
   trayGrowing = setTimeout(trayGrown, 800);
@@ -823,7 +809,6 @@ function closeLibrary() {
   endDragHint();
   if (activePlayer && calLib.contains(activePlayer.el)) activePlayer.stop();
   trayGrown();
-  libPace();
   calTray.classList.remove('is-adding', 'is-choosing');
   calTray.classList.add('is-closing');
   clearTimeout(trayClosing);
