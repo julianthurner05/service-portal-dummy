@@ -152,7 +152,6 @@ const akmDiff     = document.getElementById('akm-diff');
 const akmTeurer   = document.getElementById('akm-teurer');
 const akmBetraegeEl = akmGesamt.querySelectorAll('[data-betrag]');
 const akmDiffZeilen = akmGesamt.querySelectorAll('[data-diff]');
-const akmAnzahl   = document.getElementById('akm-anzahl');
 const akmZeilen   = document.getElementById('akm-zeilen');
 const akmSummen   = document.getElementById('akm-summen');
 const akmSpalten  = [...document.querySelectorAll('.akm-tabelle thead th')].map(th => th.textContent);
@@ -369,7 +368,6 @@ function akmRender() {
   });
 
   /* Übersicht: eine Zeile je Standort, zuletzt Anzahl und Summen */
-  akmAnzahl.textContent = akmStandorte.length;
   akmStandorte.forEach((s, i) => akmFuelleZeile(akmZeilen.rows[i],
     [akmNameVon(s), s.branche.label, akmGroesse(s)], akmErgebnisse[i], mitPreis, s === akmAktiv));
   akmFuelleZeile(akmSummen.rows[0], [akmAnzahlText(akmStandorte.length), '', ''], g, mitPreis, true);
@@ -616,7 +614,6 @@ akmDienst.addEventListener('input', ev => {
 });
 
 document.getElementById('akm-angebot-btn').addEventListener('click', () => showToast('success', 'Angebot angefragt.'));
-document.getElementById('akm-kontakt').addEventListener('click', () => showToast('success', 'Erstgespräch angefragt.'));
 
 /* ---- Name im Browser-Tab, solange der Rechner offen ist; beim Verlassen
         nach oben, damit die nächste Ansicht nicht mitten in der Seite

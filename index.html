@@ -396,7 +396,8 @@ Lebe Smart!</textarea>
          der Text in .akm-tip) -->
     <section class="akm-view" data-screen="akm" lang="de" hidden>
       <div class="akm-grid">
-        <section class="home-col" aria-label="Standort">
+        <section class="home-col" aria-labelledby="akm-titel-standort">
+          <h2 class="akm-titel" id="akm-titel-standort">Standort</h2>
           <!-- jeder Standort hat seine eigenen Eingaben und wird für sich
                gerechnet. Die Pillen (Name, darunter der Unterschied zu heute)
                setzt js/akm.js vor den Knopf -->
@@ -449,7 +450,7 @@ Lebe Smart!</textarea>
           <!-- Ergebnis des Standorts (Schritt 1) -->
           <div class="home-card akm-kosten is-empty" id="akm-kosten">
             <div class="akm-kopf">
-              <h2 class="home-card__title">AKM-Kosten</h2>
+              <h3 class="home-card__title">AKM-Kosten</h3>
               <button class="akm-info" type="button" aria-label="Annahmen" aria-describedby="akm-tip-kosten"><svg class="icon"><use href="#i-info"/></svg></button>
               <div class="akm-tip akm-tip--breit" id="akm-tip-kosten" role="tooltip">
                 <p>Richtwert auf Basis des Gesamtvertrags AKM/VVAT, Stand <span id="akm-stand"></span>, netto pro&nbsp;Jahr. Die tatsächliche Einstufung legt die AKM fest.</p>
@@ -472,12 +473,13 @@ Lebe Smart!</textarea>
 
         <!-- immer die Summen über alle Standorte. Ab dem elften steht statt
              unserer Preise der Hinweis auf ein Angebot (.is-angebot) -->
-        <section class="home-col akm-gesamt is-empty" id="akm-gesamt" aria-label="Gesamt">
+        <section class="home-col akm-gesamt is-empty" id="akm-gesamt" aria-labelledby="akm-titel-gesamt">
+          <h2 class="akm-titel" id="akm-titel-gesamt">Gesamt</h2>
           <!-- sounddna music gegen heute: die Ersparnis oder, wenn es teurer
                ist, der Mehrpreis und der Hinweis zur bisherigen Musikquelle -->
           <div class="home-card akm-ersparnis">
             <div class="akm-kopf">
-              <h2 class="home-card__title" id="akm-diff-titel">Ersparnis gesamt</h2>
+              <h3 class="home-card__title" id="akm-diff-titel">Ersparnis gesamt</h3>
               <button class="akm-info" id="akm-diff-info" type="button" aria-label="Hinweis" aria-describedby="akm-tip-ersparnis"><svg class="icon"><use href="#i-info"/></svg></button>
               <div class="akm-tip" id="akm-tip-ersparnis" role="tooltip">
                 <p>Die Ersparnis gilt nur, wenn am Standort keine andere lizenzpflichtige Musikquelle läuft, zum Beispiel Radio, TV mit Ton oder Live-Musik.</p>
@@ -501,7 +503,7 @@ Lebe Smart!</textarea>
                js/akm.js, data-diff: Unterschied zu heute -->
           <div class="home-card akm-vergleich">
             <div class="akm-spalte">
-              <div class="akm-kopf"><h2 class="home-card__title">Bisherige Gesamtkosten</h2></div>
+              <div class="akm-kopf"><h3 class="home-card__title">Bisherige Gesamtkosten</h3></div>
               <dl>
                 <div class="acc-row"><dt class="acc-row__label">AKM</dt><dd class="acc-row__value akm-wert" data-betrag="akm"></dd></div>
                 <div class="acc-row"><dt class="acc-row__label">Musikquelle</dt><dd class="acc-row__value akm-wert" data-betrag="dienst"></dd></div>
@@ -511,13 +513,15 @@ Lebe Smart!</textarea>
 
             <div class="akm-spalte akm-spalte--sdna">
               <div class="akm-kopf">
-                <h2 class="home-card__title">sounddna music</h2>
+                <h3 class="home-card__title">sounddna music</h3>
                 <button class="akm-info" type="button" aria-label="Hinweis" aria-describedby="akm-tip-music"><svg class="icon"><use href="#i-info"/></svg></button>
                 <div class="akm-tip" id="akm-tip-music" role="tooltip">
                   <p>Das von sounddna gelieferte Repertoire ist AKM-frei.</p>
                   <p>Preise mit Standard-Repertoire. Individuelle Marken-Playlists auf Anfrage.</p>
                 </div>
               </div>
+              <!-- einmalig, steckt in keiner Summe -->
+              <p class="akm-player">Zuzüglich Player, einmalig <span class="akm-ganz" id="akm-player"></span> pro Standort.</p>
               <dl>
                 <div class="acc-row"><dt class="acc-row__label">AKM entfällt</dt><dd class="acc-row__value">0 €</dd></div>
                 <div class="acc-row"><dt class="acc-row__label">sounddna</dt><dd class="acc-row__value akm-wert" data-betrag="sdnaMusic"></dd></div>
@@ -528,7 +532,7 @@ Lebe Smart!</textarea>
 
             <div class="akm-spalte akm-spalte--sdna">
               <div class="akm-kopf">
-                <h2 class="home-card__title">Kommerzielle Musik</h2>
+                <h3 class="home-card__title">Kommerzielle Musik</h3>
                 <button class="akm-info" type="button" aria-label="Hinweis" aria-describedby="akm-tip-komm"><svg class="icon"><use href="#i-info"/></svg></button>
                 <div class="akm-tip" id="akm-tip-komm" role="tooltip">
                   <p>Willst du Hits, musst du zahlen. Das Abspielen von kommerziellem Repertoire ist <span class="akm-ganz">AKM-pflichtig.</span></p>
@@ -542,17 +546,13 @@ Lebe Smart!</textarea>
                 <div class="acc-row" data-diff="diffKomm"><dt class="acc-row__label"></dt><dd class="acc-row__value akm-wert"></dd></div>
               </dl>
             </div>
-
-            <!-- gilt für beide Varianten; einmalig, steckt in keiner Summe -->
-            <p class="akm-player">Zuzüglich Player, einmalig <span id="akm-player"></span> pro Standort.</p>
           </div>
 
           <!-- Übersicht: eine Zeile je Standort, zuletzt die Summen (setzt
                js/akm.js) -->
           <div class="home-card akm-uebersicht">
             <div class="akm-kopf">
-              <h2 class="home-card__title">Standorte gesamt</h2>
-              <span class="akm-kopf__rechts" id="akm-anzahl"></span>
+              <h3 class="home-card__title">Standorte gesamt</h3>
             </div>
             <table class="akm-tabelle">
               <thead>
@@ -571,10 +571,6 @@ Lebe Smart!</textarea>
           </div>
         </section>
       </div>
-
-      <!-- Abschluss: Erstgespräch vereinbaren. Es soll später ins CRM gehen, im
-           Dummy kommt nur eine Meldung -->
-      <button class="primary-btn akm-kontakt" id="akm-kontakt" type="button">Ja, weiter in Kontakt treten</button>
     </section>
 
     <!-- Channel Builder: links auf einem leichten Feld wie im Dashboard die

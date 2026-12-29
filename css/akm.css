@@ -4,7 +4,7 @@
    (.home-card, beide home.css), Titel oben, Inhalt unten, die Punkte als
    Zeilen mit Linien dazwischen (.acc-row, account.css). Drei Schriftgrößen:
    28 px für die beiden Ergebnisse, --fs-base für Titel und Auswahl,
-   --fs-menu für alles andere
+   --fs-menu für alles andere (nur die Player-Zeile ist kleiner)
    ================================================================ */
 
 /* längster Menüpunkt: in der Sidebar zwei Zeilen, „AKM-Rechner“ bleibt ganz */
@@ -52,6 +52,15 @@
   .home-col > .akm-eingaben { flex: none; }
 }
 
+/* ---- Beschriftung der beiden Felder, bündig mit dem Inhalt der Karten ---- */
+.akm-titel {
+  padding: 10px var(--pad-panel) 6px;
+  font-size: var(--fs-base);
+  font-weight: 400;
+  line-height: 1.2;
+  color: var(--text-55);
+}
+
 /* ---- Kopf einer Karte: Titel, das i dahinter, rechts Eingabe oder Zusatz ---- */
 .akm-kopf {
   position: relative;      /* Bezug für den Hinweis (.akm-tip) */
@@ -69,7 +78,6 @@
 .akm-kopf__rechts,
 .akm-text,
 .akm-link,
-.akm-player,
 .akm-tip {
   font-size: var(--fs-menu);
   letter-spacing: var(--ls-menu);
@@ -451,47 +459,52 @@
 }
 
 /* ---- Vergleich: heute und die beiden Varianten als Spalten, in jeder die
-        Punkte als Zeilen mit Linien. Nebeneinander teilen sich die Spalten ihre
-        Zeilen (subgrid): derselbe Punkt steht überall auf einer Höhe, auch
-        wenn einer umbricht ---- */
+        Punkte als Zeilen mit Linien. Nebeneinander enden alle Listen unten in
+        der Karte und teilen sich ihre Zeilen (subgrid), so stehen sie auch auf
+        einer Höhe, wenn ein Punkt umbricht ---- */
 .akm-vergleich {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 28px;
+  padding-bottom: calc(var(--pad-panel) - 10px);   /* die letzte Zeile ist höher als ihr Text */
 }
 
 .akm-spalte { min-width: 0; }
-.akm-spalte .akm-kopf { margin-bottom: 8px; }
+.akm-spalte dl { margin-top: 8px; }
 .akm-spalte .acc-row { gap: 10px; padding-block: 8px; }
 .akm-spalte .acc-row__label { white-space: normal; line-height: 1.35; }
 .akm-spalte .acc-row__value { flex: none; }
 .akm-summe > * { color: var(--text-100); }
 .is-empty .akm-spalte .akm-wert { color: var(--text-25); }
 
-/* letzte Zeile: darunter nur der Innenabstand der Karte */
+/* klein unter dem Titel */
 .akm-player {
-  padding-top: 10px;
-  border-top: var(--linie);
-  color: var(--text-66);
+  margin-top: 2px;
+  font-size: var(--fs-small);
+  letter-spacing: var(--ls-small);
+  line-height: 1.45;
+  text-wrap: balance;
+  color: var(--text-55);
 }
 
+/* Zeilen der Karte: Titel, Player, dann die Punkte; „Bisherige Gesamtkosten“
+   hat einen Punkt weniger und beginnt eine Zeile tiefer */
 @container akm-gesamt (min-width: 460px) {
   .akm-vergleich { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 28px; }
-  .akm-spalte, .akm-spalte dl { display: grid; grid-template-rows: subgrid; }
-  .akm-spalte dl { grid-row: 2 / -1; }
-  .akm-spalte .akm-kopf { align-self: start; }
+  .akm-spalte:first-child { grid-column: 1 / -1; }
 
-  .akm-spalte { grid-row: 5 / span 5; margin-top: 28px; }
-  .akm-spalte:first-child { grid-area: 1 / 1 / span 4 / -1; margin-top: 0; }
-  .akm-player { grid-column: 1 / -1; }
+  .akm-spalte--sdna { grid-row: 2 / span 6; margin-top: 28px; }
+  .akm-spalte--sdna, .akm-spalte--sdna dl { display: grid; grid-template-rows: subgrid; }
+  .akm-spalte--sdna dl { grid-row: 3 / -1; }
 }
 
 @container akm-gesamt (min-width: 600px) {
-  .akm-vergleich { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: 1fr; }
-  .akm-spalte { grid-row: 1 / span 5; margin-top: 0; }
-  .akm-spalte:first-child { grid-column-end: auto; }
-  .akm-spalte .akm-kopf { margin-bottom: 14px; }
-  .akm-player { grid-column: 2 / -1; }
+  .akm-vergleich { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: auto 1fr; }
+  .akm-spalte, .akm-spalte dl { display: grid; grid-template-rows: subgrid; }
+  .akm-spalte { grid-row: 1 / span 6; margin-top: 0; }
+  .akm-spalte:first-child { grid-column: auto; }
+  .akm-spalte dl { margin-top: 14px; }
+  .akm-spalte:first-child dl { grid-row: 4 / -1; margin-top: 0; }
 }
 
 /* ---- ab dem elften Standort: Angebot statt der Preise ---- */
@@ -500,8 +513,8 @@
 .akm-angebot .home-card__title { line-height: 1.35; }
 .akm-angebot .primary-btn { align-self: flex-start; }
 
-.akm-gesamt.is-angebot :is(.akm-ersparnis, .akm-spalte--sdna, .akm-player) { display: none; }
-.akm-gesamt.is-angebot .akm-spalte { grid-column: 1 / -1; margin-bottom: -10px; }   /* die Zeile ist höher als ihr Text */
+.akm-gesamt.is-angebot :is(.akm-ersparnis, .akm-spalte--sdna) { display: none; }
+.akm-gesamt.is-angebot .akm-spalte { grid-column: 1 / -1; }
 
 /* ---- Übersicht: eine Zeile je Standort, Linien dazwischen, zuletzt die
         Summen ---- */
@@ -570,9 +583,6 @@
   .akm-tabelle td:nth-child(n+4)::before { content: attr(data-label); color: var(--text-40); }
   .akm-tabelle td:empty { display: none; }
 }
-
-/* ---- Abschluss: rechts unter den Feldern, wie „Create Spot“ im SpotTool ---- */
-.akm-kontakt { align-self: flex-end; margin-top: 20px; }
 
 /* ganz schmal (320 px): die Felder stehen unter ihrem Titel */
 @media (max-width: 350px) {
