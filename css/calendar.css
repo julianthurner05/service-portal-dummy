@@ -967,7 +967,7 @@
 }
 
 /* „+“ oben links: klappt die Creation History auf, dreht sich dabei zum ✕
-   und klappt sie wieder zu. Beim Zeigen eine Fläche, konzentrisch im Buckel */
+   und klappt sie wieder zu. Beim Zeigen eine Fläche, konzentrisch in der Lasche */
 .cal-tray__add {
   flex: none;
   display: grid;
@@ -997,53 +997,55 @@
 .cal-tray.is-adding .cal-tray__add:hover { color: var(--text-100); }
 .cal-tray.is-adding .cal-tray__add .icon { rotate: 45deg; scale: 1.2; }
 
-/* Am Desktop wächst das Plus als runder Buckel aus dem linken Rand des Felds,
-   auf Höhe der Überschrift – mittig auf der Linie, an der die Creation
-   History beim Aufgehen beginnt; offen steht dort das ✕. Der Buckel ist ein
-   Stück Feldfläche (1px vor dem Rand, damit der Rahmen beim Ziehen sichtbar
-   bleibt) plus ein Kreis, durch #f-goo weich verschmolzen. Er liegt unter
-   dem Inhalt des Felds; offen ist er eingezogen und wächst nach dem Zugehen
-   wieder heraus. */
+/* Am Desktop sitzt das Plus ganz außerhalb des Felds, oben bündig: die
+   Oberkante läuft nach links in eine Lasche weiter, die rund endet und unten
+   weich in den linken Rand übergeht – das Plus mittig im runden Ende. Offen
+   steht an derselben Stelle das ✕, oben rechts in der Creation History. Die
+   Lasche ist ein Stück Feldfläche (1px vor den Kanten, damit der Rahmen beim
+   Ziehen sichtbar bleibt) plus ein Rechteck mit runder linker Seite, durch
+   #f-goo weich verschmolzen; sie liegt unter dem Inhalt des Felds. Offen ist
+   sie eingezogen und wächst nach dem Zugehen wieder aus dem Rand heraus. */
 @media (min-width: 981px) {
   .cal-tray__main > .cal-tray__head { position: relative; }
-  .cal-tray__main .cal-tray__add { position: absolute; left: -34px; top: 0; }
+  .cal-tray__main .cal-tray__add { position: absolute; left: -46px; top: -16px; }   /* Mitte 14px vor dem Rand, 14px unter der Oberkante */
   .cal-goo {
     position: absolute;
     z-index: -1;
-    left: -56px;
+    left: -60px;
     top: -16px;                    /* Oberkante des Felds */
     width: 100px;
-    height: 84px;
+    height: 76px;
     filter: url(#f-goo);
     pointer-events: none;
   }
   .cal-goo__edge {
     position: absolute;
-    inset: 1px 0 0 39px;           /* 1px innerhalb der Kanten oben und links */
+    inset: 1px 0 0 43px;           /* 1px innerhalb der Kanten oben und links */
     border-top-left-radius: calc(var(--radius-lg) - 1px);
     background: var(--tray-bg);
   }
   .cal-goo__bump {
     position: absolute;
-    left: 21px;                    /* Mitte wie das Plus */
-    top: 15px;
-    width: 30px;
-    height: 30px;
-    border-radius: 50%;
+    left: 14px;                    /* 28px vor dem Rand bis 24px hinein – deckt die Ecke */
+    top: 0;
+    width: 52px;
+    height: 28px;
+    border-radius: 14px 0 0 14px;
     background: var(--tray-bg);
-    transition: translate var(--dur) cubic-bezier(0.34, 1.4, 0.64, 1), scale var(--dur) cubic-bezier(0.34, 1.4, 0.64, 1);
+    transform-origin: 28px 50%;    /* am Rand des Felds */
+    transition: scale var(--dur) cubic-bezier(0.34, 1.4, 0.64, 1);
   }
-  .cal-tray:not(.is-adding):not(.is-closing) .cal-tray__add:hover + .cal-goo .cal-goo__bump { scale: 1.08; }
+  .cal-tray:not(.is-adding):not(.is-closing) .cal-tray__add:hover + .cal-goo .cal-goo__bump { scale: 1.06 1; }
   .cal-tray:is(.is-adding, .is-closing) .cal-goo { visibility: hidden; }
-  .cal-tray:is(.is-adding, .is-closing) .cal-goo__bump { translate: 22px 0; scale: 0.5; transition: none; }
+  .cal-tray:is(.is-adding, .is-closing) .cal-goo__bump { scale: 0 1; transition: none; }
 
-  /* offen schließt das ✕ am Rand; das in der Creation History bleibt nur
+  /* offen schließt das ✕ oben rechts; das in der Creation History bleibt nur
      beim Wechseln des Audios. Die Linie beginnt unter dem ✕ */
   .cal-tray:not(.is-editing) .cal-lib__close { display: none; }
-  .cal-tray:not(.is-editing) .cal-lib::after { top: 48px; }
+  .cal-tray:not(.is-editing) .cal-lib::after { top: 34px; }
 }
 
-/* Handy und iPad hochkant: das Plus ohne Buckel als Fläche vor der Überschrift;
+/* Handy und iPad hochkant: das Plus ohne Lasche als Fläche vor der Überschrift;
    offen schließt das ✕ der Creation History darüber */
 @media (max-width: 980px) {
   .cal-goo { display: none; }
