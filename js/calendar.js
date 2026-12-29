@@ -2356,14 +2356,11 @@ function openClosedDays() {
       const sp = specialDay(date);
       cells += `<button class="datepicker__day${date.getMonth() !== viewMonth ? ' is-muted' : ''}${off ? ' is-disabled' : ''}${closed ? ' is-closed' : ''}${sameDay(date, today) ? ' is-today' : ''}" data-date="${fmtDate(date)}" type="button" aria-pressed="${closed}"${off ? ' disabled' : ''}${sp ? ` data-tip="${escapeHtml(sp.name)}"` : ''}>${date.getDate()}</button>`;
     }
-    const rows = upcomingClosedDays().map(d => {
-      const sp = specialDay(d);
-      return `<div class="cal-closed__row">
+    /* nur die Daten, ohne Feiertagsnamen */
+    const rows = upcomingClosedDays().map(d => `<div class="cal-closed__row">
           <span class="cal-closed__date">${shortDate(d)}</span>
-          ${sp ? `<span class="cal-closed__name">${escapeHtml(sp.name)}</span>` : ''}
-          <button class="cal-closed__x" data-open="${fmtDate(d)}" type="button" aria-label="Remove" data-tip="Remove">${icon('x')}</button>
-        </div>`;
-    }).join('');
+          <button class="cal-closed__x" data-open="${fmtDate(d)}" type="button" aria-label="Remove">${icon('x')}</button>
+        </div>`).join('');
     /* neu gezeichnet bleibt die Liste, wo sie gerade gescrollt ist */
     const scrolled = pop.querySelector('.cal-closed__list')?.scrollTop || 0;
     pop.innerHTML = `

@@ -237,7 +237,7 @@
 .cal-closed__title { margin: 0 4px 12px; font-size: var(--fs-base); color: var(--text-100); }
 .cal-closed__body { display: flex; gap: 12px; }
 .cal-closed__cal { flex: none; width: 244px; }
-.cal-closed__side { position: relative; flex: none; width: 252px; }
+.cal-closed__side { position: relative; flex: none; width: 160px; }
 /* die nächsten geschlossenen Tage: gefüllte Zeilen, das ✕ rundum 4px vom Rand */
 .cal-closed__list {
   position: absolute;
@@ -259,8 +259,7 @@
   font-size: var(--fs-small);
   letter-spacing: var(--ls-small);
 }
-.cal-closed__date { flex: none; color: var(--text-100); }
-.cal-closed__name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-55); }
+.cal-closed__date { flex: none; white-space: nowrap; color: var(--text-100); }
 .cal-closed__x {
   flex: none;
   display: grid;
@@ -1590,11 +1589,10 @@
   color: var(--text-inverse);
 }
 
-/* Closed days: geschlossen ist gefüllt wie ein gewählter Tag – auch mehrere;
-   im Nachbarmonat halb, Vergangenes wie alles Vergangene blass */
+/* Closed days: geschlossen ist gefüllt wie ein gewählter Tag – auch mehrere,
+   Feiertage wie selbst gesetzte, auch vergangene und im Nachbarmonat */
 .datepicker__day.is-closed,
-.datepicker__day.is-closed:hover { background: var(--nav-active); color: var(--text-inverse); }
-.datepicker__day.is-closed.is-muted { opacity: 0.5; }
+.datepicker__day.is-closed:hover { background: var(--nav-active); color: var(--text-inverse); opacity: 1; }
 
 .datepicker__foot {
   margin-top: 8px;
