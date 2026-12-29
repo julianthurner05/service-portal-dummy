@@ -488,8 +488,30 @@ Lebe Smart!</textarea>
               <button class="primary-btn primary-btn--small" id="akm-angebot-btn" type="button">Angebot anfragen</button>
             </div>
 
+            <!-- Übersicht: eine Zeile je Standort, zuletzt die Summen (setzt
+                 js/akm.js) -->
+            <div class="home-card akm-uebersicht">
+              <div class="akm-kopf">
+                <h3 class="home-card__title">Standorte gesamt</h3>
+              </div>
+              <table class="akm-tabelle">
+                <thead>
+                  <tr>
+                    <th scope="col">Standort</th>
+                    <th scope="col">Branche</th>
+                    <th scope="col">Größe</th>
+                    <th scope="col">AKM <span class="akm-ganz">pro Jahr</span></th>
+                    <th scope="col">Bisherige Musikquelle <span class="akm-ganz">pro Jahr</span></th>
+                    <th scope="col">sounddna <span class="akm-ganz">pro Jahr</span></th>
+                  </tr>
+                </thead>
+                <tbody id="akm-zeilen"></tbody>
+                <tfoot id="akm-summen"></tfoot>
+              </table>
+            </div>
+
             <!-- heute, daneben die beiden Varianten. data-betrag: Summe aus
-                 js/akm.js, data-diff: Unterschied zu heute -->
+                 js/akm.js -->
             <div class="home-card akm-vergleich">
               <div class="akm-spalte">
                 <div class="akm-kopf"><h3 class="home-card__title">Bisherige Gesamtkosten</h3></div>
@@ -515,7 +537,6 @@ Lebe Smart!</textarea>
                   <div class="acc-row"><dt class="acc-row__label">AKM entfällt</dt><dd class="acc-row__value">0 €</dd></div>
                   <div class="acc-row"><dt class="acc-row__label">sounddna</dt><dd class="acc-row__value akm-wert" data-betrag="sdnaMusic"></dd></div>
                   <div class="acc-row akm-summe"><dt class="acc-row__label">Gesamt pro Jahr</dt><dd class="acc-row__value akm-wert" data-betrag="sdnaMusic"></dd></div>
-                  <div class="acc-row" data-diff="diffMusic"><dt class="acc-row__label"></dt><dd class="acc-row__value akm-wert"></dd></div>
                 </dl>
               </div>
 
@@ -532,31 +553,8 @@ Lebe Smart!</textarea>
                   <div class="acc-row"><dt class="acc-row__label">AKM bleibt</dt><dd class="acc-row__value akm-wert" data-betrag="akm"></dd></div>
                   <div class="acc-row"><dt class="acc-row__label">sounddna</dt><dd class="acc-row__value akm-wert" data-betrag="sdnaKomm"></dd></div>
                   <div class="acc-row akm-summe"><dt class="acc-row__label">Gesamt pro Jahr</dt><dd class="acc-row__value akm-wert" data-betrag="kommerziell"></dd></div>
-                  <div class="acc-row" data-diff="diffKomm"><dt class="acc-row__label"></dt><dd class="acc-row__value akm-wert"></dd></div>
                 </dl>
               </div>
-            </div>
-
-            <!-- Übersicht: eine Zeile je Standort, zuletzt die Summen (setzt
-                 js/akm.js) -->
-            <div class="home-card akm-uebersicht">
-              <div class="akm-kopf">
-                <h3 class="home-card__title">Standorte gesamt</h3>
-              </div>
-              <table class="akm-tabelle">
-                <thead>
-                  <tr>
-                    <th scope="col">Standort</th>
-                    <th scope="col">Branche</th>
-                    <th scope="col">Größe</th>
-                    <th scope="col">AKM <span class="akm-ganz">pro Jahr</span></th>
-                    <th scope="col">Bisherige Musikquelle <span class="akm-ganz">pro Jahr</span></th>
-                    <th scope="col">sounddna <span class="akm-ganz">pro Jahr</span></th>
-                  </tr>
-                </thead>
-                <tbody id="akm-zeilen"></tbody>
-                <tfoot id="akm-summen"></tfoot>
-              </table>
             </div>
 
             <!-- zuletzt sounddna music gegen heute: die Ersparnis oder, wenn es teurer

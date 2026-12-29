@@ -151,7 +151,6 @@ const akmDiffInfo = document.getElementById('akm-diff-info');
 const akmDiff     = document.getElementById('akm-diff');
 const akmTeurer   = document.getElementById('akm-teurer');
 const akmBetraegeEl = akmGesamt.querySelectorAll('[data-betrag]');
-const akmDiffZeilen = akmGesamt.querySelectorAll('[data-diff]');
 const akmZeilen   = document.getElementById('akm-zeilen');
 const akmSummen   = document.getElementById('akm-summen');
 const akmSpalten  = [...document.querySelectorAll('.akm-tabelle thead th')].map(th => th.textContent);
@@ -204,7 +203,7 @@ function akmUeberGrenze(s) {
 }
 
 /* jeder Standort für sich, in € pro Jahr; null, solange die Größe fehlt.
-   diff…: Unterschied zu heute, positiv = günstiger, negativ = teurer */
+   diffMusic: Unterschied zu heute, positiv = günstiger, negativ = teurer */
 function akmRechne(s) {
   const n = akmZahlAus(akmWert(s));
   if (!n) return null;
@@ -216,15 +215,15 @@ function akmRechne(s) {
   const sdnaKomm    = KOMM_MONAT * 12;
   const kommerziell = akm + sdnaKomm;                 // AKM bleibt
   return { quelle: s.quelle, akm, dienst, heute, sdnaMusic, sdnaKomm, kommerziell,
-    diffMusic: heute - sdnaMusic, diffKomm: heute - kommerziell };
+    diffMusic: heute - sdnaMusic };
 }
 
 /* die Beträge daraus – und welche sich ändern, wenn jemand die Größe (oder
    Branche) bzw. die Musikquelle ändert. Die Fixpreise ändern sich nie */
-const AKM_BETRAEGE = ['akm', 'dienst', 'heute', 'sdnaMusic', 'sdnaKomm', 'kommerziell', 'diffMusic', 'diffKomm'];
+const AKM_BETRAEGE = ['akm', 'dienst', 'heute', 'sdnaMusic', 'sdnaKomm', 'kommerziell', 'diffMusic'];
 const AKM_BETROFFEN = {
   groesse: ['akm', 'heute', 'kommerziell', 'diffMusic'],
-  quelle:  ['dienst', 'heute', 'diffMusic', 'diffKomm'],
+  quelle:  ['dienst', 'heute', 'diffMusic'],
 };
 
 /* die Summen: die einzeln gerechneten Standorte zusammengezählt (ohne die,
@@ -361,12 +360,6 @@ function akmRender() {
 
   /* Vergleich: heute gegen die beiden Varianten */
   akmBetraegeEl.forEach(el => akmSetze(el, laedt(el.dataset.betrag), akmEuro(g && g[el.dataset.betrag])));
-  akmDiffZeilen.forEach(zeile => {
-    const diff = g ? g[zeile.dataset.diff] : null;
-    const [titel, betrag] = zeile.children;
-    titel.textContent = diff < 0 ? 'Teurer' : diff === 0 ? 'Gleich viel' : 'Günstiger';
-    akmSetze(betrag, laedt(zeile.dataset.diff), diff ? akmCa(Math.abs(diff)) : akmEuro(diff));
-  });
 
   /* Übersicht: eine Zeile je Standort, zuletzt Anzahl und Summen */
   akmStandorte.forEach((s, i) => akmFuelleZeile(akmZeilen.rows[i],

@@ -504,24 +504,22 @@
   color: var(--text-55);
 }
 
-/* Zeilen der Karte: Titel, Player, dann die Punkte; „Bisherige Gesamtkosten“
-   hat einen Punkt weniger und beginnt eine Zeile tiefer */
+/* Zeilen der Karte: Titel, Player, dann die drei Punkte */
 @container akm-gesamt (min-width: 460px) {
   .akm-vergleich { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 28px; }
   .akm-spalte:first-child { grid-column: 1 / -1; }
 
-  .akm-spalte--sdna { grid-row: 2 / span 6; margin-top: 28px; }
+  .akm-spalte--sdna { grid-row: 2 / span 5; margin-top: 28px; }
   .akm-spalte--sdna, .akm-spalte--sdna dl { display: grid; grid-template-rows: subgrid; }
-  .akm-spalte--sdna dl { grid-row: 3 / -1; }
+  .akm-spalte dl { grid-row: 3 / -1; }
 }
 
 @container akm-gesamt (min-width: 600px) {
   .akm-vergleich { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: auto 1fr; }
   .akm-spalte, .akm-spalte dl { display: grid; grid-template-rows: subgrid; }
-  .akm-spalte { grid-row: 1 / span 6; margin-top: 0; }
+  .akm-spalte { grid-row: 1 / span 5; margin-top: 0; }
   .akm-spalte:first-child { grid-column: auto; }
   .akm-spalte dl { margin-top: 14px; }
-  .akm-spalte:first-child dl { grid-row: 4 / -1; margin-top: 0; }
 }
 
 /* ---- ab dem elften Standort: Angebot statt der Preise ---- */
