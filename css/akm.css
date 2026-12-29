@@ -407,6 +407,7 @@
 .akm-ersparnis .akm-betrag__zahl { font-size: clamp(30px, 11cqi, 44px); letter-spacing: 0; line-height: 1; }
 
 .is-empty .akm-betrag__zahl { color: var(--text-25); }
+.is-empty .akm-ersparnis .akm-betrag__zahl + span { display: none; }   /* leer nur der Strich, ohne „pro Jahr“ */
 
 /* Schätzwelle statt „ca.“ vor geschätzten Beträgen, Screenreader lesen „ca.“ */
 .akm-betrag__zahl::before {
