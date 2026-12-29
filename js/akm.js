@@ -669,7 +669,7 @@ new MutationObserver(([m]) => {
 
 /* Texte, in denen ein Wert von oben steht */
 document.getElementById('akm-stand').textContent = AKM_TARIF.stand;
-document.getElementById('akm-player').textContent = akmEuro(PLAYER_EINMAL);
+akmGesamt.querySelectorAll('.akm-player').forEach(el => { el.textContent = akmEuro(PLAYER_EINMAL); });
 document.getElementById('akm-angebot-text').textContent =
   `Ab ${MAX_STANDORTE + 1} Standorten erstellen wir dir ein persönliches Angebot.`;
 akmGrenze.firstElementChild.textContent =

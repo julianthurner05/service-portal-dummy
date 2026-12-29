@@ -4,7 +4,7 @@
    (.home-card, beide home.css), Titel oben, Inhalt unten, die Punkte als
    Zeilen mit Linien dazwischen (.acc-row, account.css). Drei Schriftgrößen:
    44 px für die Ersparnis (schmal kleiner), --fs-base für Titel und Auswahl,
-   --fs-menu für alles andere (nur die Player-Zeile ist kleiner)
+   --fs-menu für alles andere
    ================================================================ */
 
 /* längster Menüpunkt: in der Sidebar zwei Zeilen, „AKM-Rechner“ bleibt ganz */
@@ -500,6 +500,7 @@
 }
 
 .akm-spalte { min-width: 0; }
+.akm-spalte .akm-kopf { align-self: start; }
 .akm-spalte dl { margin-top: 8px; }
 .akm-spalte .acc-row { gap: 10px; padding-block: 8px; }
 .akm-spalte .acc-row__label { white-space: normal; line-height: 1.35; }
@@ -507,30 +508,20 @@
 .akm-summe > * { color: var(--text-100); }
 .is-empty .akm-spalte .akm-wert { color: var(--text-25); }
 
-/* klein unter dem Titel */
-.akm-player {
-  margin-top: 2px;
-  font-size: var(--fs-small);
-  letter-spacing: var(--ls-small);
-  line-height: 1.45;
-  text-wrap: balance;
-  color: var(--text-55);
-}
-
-/* Zeilen der Karte: Titel, Player, dann die drei Punkte */
+/* Zeilen der Karte: Titel, dann die drei Punkte */
 @container akm-gesamt (min-width: 460px) {
   .akm-vergleich { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 28px; }
   .akm-spalte:first-child { grid-column: 1 / -1; }
 
-  .akm-spalte--sdna { grid-row: 2 / span 5; margin-top: 28px; }
+  .akm-spalte--sdna { grid-row: 2 / span 4; margin-top: 28px; }
   .akm-spalte--sdna, .akm-spalte--sdna dl { display: grid; grid-template-rows: subgrid; }
-  .akm-spalte dl { grid-row: 3 / -1; }
+  .akm-spalte dl { grid-row: 2 / -1; }
 }
 
 @container akm-gesamt (min-width: 600px) {
-  .akm-vergleich { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: auto 1fr; }
+  .akm-vergleich { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: 1fr; }
   .akm-spalte, .akm-spalte dl { display: grid; grid-template-rows: subgrid; }
-  .akm-spalte { grid-row: 1 / span 5; margin-top: 0; }
+  .akm-spalte { grid-row: 1 / span 4; margin-top: 0; }
   .akm-spalte:first-child { grid-column: auto; }
   .akm-spalte dl { margin-top: 14px; }
 }
