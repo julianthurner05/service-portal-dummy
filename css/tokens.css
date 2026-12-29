@@ -182,6 +182,21 @@
   :root { --ui-zoom: 0.9; }
 }
 
+/* Handy: die Schrift eine Stufe kleiner */
+@media (max-width: 600px) {
+  :root {
+    --fs-heading:    18px;
+    --fs-nav:        15px;
+    --fs-card-title: 14.5px;
+    --fs-base:       14px;
+    --fs-menu:       13px;
+    --fs-section:    12px;
+    --fs-label:      12px;
+    --fs-badge:      11px;
+    --fs-small:      11px;
+  }
+}
+
 /* ================================================================
    RUNDUNG WIE BEI APPLE – die Kurve setzt sanft an, wird stärker und läuft
    wieder sanft aus (corner-shape: squircle, „continuous corners“). Damit die

@@ -296,3 +296,11 @@
 @media (max-width: 980px) {
   .account-grid { grid-template-columns: 1fr; }
 }
+
+/* Handy: die Karten höher – Titel und Text oben, Angaben und Knöpfe unten */
+@media (max-width: 600px) {
+  .account-banner__title { font-size: 20px; }
+  .acc-card__head { margin-bottom: 14px; }
+  .acc-rows { padding-top: 26px; }
+  .acc-card__actions { padding-top: 48px; }
+}

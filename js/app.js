@@ -13,6 +13,13 @@ const historyList    = document.getElementById('history-list');
 const historyEmpty   = document.getElementById('history-empty');
 const toastsEl       = document.getElementById('toasts');
 
+/* ---- iPhone und iPad: Safari zoomt beim Antippen in Felder mit Schrift unter
+        16px hinein – mit maximum-scale nicht. Mit zwei Fingern vergrößern
+        geht dort trotzdem (anderswo nicht, daher nur dort) ---- */
+if (/iP(hone|ad|od)/.test(navigator.platform) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) {
+  document.querySelector('meta[name="viewport"]').content += ', maximum-scale=1';
+}
+
 /* ---- Icons: alle Symbole liegen im Sprite in index.html ---- */
 const use = name => `<use href="#i-${name}"/>`;
 const icon = (name, cls = '') => `<svg class="icon${cls ? ' ' + cls : ''}">${use(name)}</svg>`;

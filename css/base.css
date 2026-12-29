@@ -112,6 +112,7 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
 }
 
 .mobile-bar__menu:hover { background: var(--hover); }
+.mobile-bar__menu .icon { width: 24px; height: 24px; stroke-width: 1.6; }
 /* Logo als Maske – die Farbe kommt aus background und folgt so dem Theme */
 .logo {
   display: block;
@@ -1310,7 +1311,12 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
   color: var(--text-55);
   background: var(--white-6);
 }
+/* Handy: Menüpunkte dicht untereinander, je 40px hoch zum Antippen */
 @media (max-width: 600px) {
+  .sidebar__nav { gap: 0; }
+  .nav-item { height: 40px; }
+  .sidebar__section-label { margin: 16px 0 4px; }
+
   .legal-footer { grid-template-columns: 1fr; justify-items: center; row-gap: 16px; }
   .legal-footer__links { grid-column: auto; flex-wrap: wrap; }
   .legal-footer__version { justify-self: center; }

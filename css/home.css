@@ -461,3 +461,9 @@
   .home-grid { grid-template-columns: 1fr; }
   .home-course__plot { height: 120px; }
 }
+
+/* Handy: die Karten höher – der Titel oben, der Inhalt unten, Luft dazwischen */
+@media (max-width: 600px) {
+  .home-hero__title { font-size: 23px; }
+  .home-card__head { margin-bottom: 40px; }
+}

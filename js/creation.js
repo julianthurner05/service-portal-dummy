@@ -78,6 +78,16 @@ function onComposerInput() {
 const titleField = titleInput.closest('.title-field');
 const firstBlock = textFirst.closest('.lang-block');
 
+/* am Handy ist das Feld höher als seine Texte: ein Tipp auf die freie Fläche
+   schreibt im Text darüber (bzw. im zweiten) weiter */
+const composerFields = document.querySelector('.composer__fields');
+let pressedText = false;               /* im Text gedrückt (Markieren) und erst daneben losgelassen: nichts tun */
+composerFields.addEventListener('pointerdown', e => { pressedText = Boolean(e.target.closest('textarea, button')); });
+composerFields.addEventListener('click', e => {
+  if (pressedText || e.target.closest('textarea, button')) return;
+  (e.target.closest('.lang-collapse') ? textSecond : textFirst).focus();
+});
+
 function setFieldError(field, holder, message) {
   let note = holder.querySelector('.field-error');
   holder.classList.toggle('has-error', Boolean(message));
