@@ -89,39 +89,39 @@ function akmJahr(tarif, n) {
 }
 
 /* ---- Branchen: genau ein Eingabefeld je Branche ----
-   zusatz:  steht klein unter dem Namen auf der Kachel
    einheit: hinter der Größe in der Übersicht (Einzahl, Mehrzahl)
+   hinweis: hinter dem i neben dem Feld, je Eintrag ein Absatz
    regler:  Spanne des Reglers (logarithmisch) und Startwert; tippen geht
    auch darüber hinaus, außer bei Garagen (AKM_TARIF.garage.max) */
 const AKM_BRANCHEN = [
   { value: 'handel', label: 'Handel', icon: 'bag', tarif: 'handel',
     eingabe: 'Bespielte Fläche in m²', einheit: ['m²', 'm²'],
-    hinweis: 'Gemeint ist die Fläche von Wand zu Wand in allen Räumen, in denen die Musik hörbar ist.',
+    hinweis: ['Gemeint ist die Fläche von Wand zu Wand in allen Räumen, in denen die Musik hörbar ist.'],
     regler: { von: 20, bis: 20000, start: 300 } },
   { value: 'gastro', label: 'Gastronomie', icon: 'utensils', tarif: 'gastro',
     eingabe: 'Verabreichungsplätze', einheit: ['Platz', 'Plätze'],
     regler: { von: 1, bis: 500, start: 40 } },
-  { value: 'hotel', label: 'Hotel', zusatz: 'Restaurant, Bar, Frühstücksraum', icon: 'bed', tarif: 'gastro',
+  { value: 'hotel', label: 'Hotel', icon: 'bed', tarif: 'gastro',
     eingabe: 'Verabreichungsplätze', einheit: ['Platz', 'Plätze'],
-    hinweis: 'Zimmer-TV und -Radio sind nicht eingerechnet.',
+    hinweis: ['Restaurant, Bar, Frühstücksraum', 'Zimmer-TV und -Radio sind nicht eingerechnet.'],
     regler: { von: 1, bis: 500, start: 40 } },
   { value: 'garage', label: 'Garage, Parkhaus', icon: 'parking', tarif: 'garage',
     eingabe: 'Stellplätze', einheit: ['Stellplatz', 'Stellplätze'],
-    hinweis: 'Stellplätze dieser Garage. Weitere Garagen legst du als eigenen Standort an.',
+    hinweis: ['Stellplätze dieser Garage. Weitere Garagen legst du als eigenen Standort an.'],
     regler: { von: 10, bis: AKM_TARIF.garage.max, start: 400 } },
-  { value: 'buero', label: 'Bürogebäude', zusatz: 'Gänge, Stiegenhäuser, Aufzüge', icon: 'building', tarif: 'buero',
+  { value: 'buero', label: 'Bürogebäude', icon: 'building', tarif: 'buero',
     eingabe: 'Bürofläche des Hauses in m²', einheit: ['m²', 'm²'],
-    hinweis: 'Es zählt die Bürofläche, nicht die Fläche der Gänge und Lifte.',
+    hinweis: ['Gänge, Stiegenhäuser, Aufzüge', 'Es zählt die Bürofläche, nicht die Fläche der Gänge und Lifte.'],
     regler: { von: 100, bis: 100000, start: 2000 } },
 ];
 
 /* ---- Bisherige Musikquellen (Texte wörtlich aus dem Briefing) ----
    eurofeld: Kosten pro Monat änderbar; ohne kostet die Quelle nichts
-   hinweis:  unter dem Titel, solange die Quelle gewählt ist
+   hinweis:  hinter dem i neben dem Titel, solange die Quelle gewählt ist
    teurer:   statt der Ersparnis, wenn sounddna music mehr kostet als heute */
 const AKM_QUELLEN = [
   { value: 'streaming', label: 'Privates Streaming', eurofeld: true,
-    hinweis: 'Musik-Streaming wie Spotify: nur private Nutzung',
+    hinweis: ['Musik-Streaming wie Spotify: nur private Nutzung'],
     teurer: 'Privates Streaming kostet weniger, ist im Betrieb aber nicht erlaubt.' },
   { value: 'radio', label: 'Radio', eurofeld: false,
     teurer: 'Radio mit AKM kostet bei deiner Größe weniger. Es spielt aber Werbung und Sprache ab und lenkt deine Kunden oder Gäste von ihrem Erlebnis bei dir ab. Mit sounddna bestimmst du selbst, was läuft.' },
@@ -140,26 +140,18 @@ const akmLabel    = document.getElementById('akm-input-label');
 const akmInfo     = document.getElementById('akm-info');
 const akmGrenze   = document.getElementById('akm-grenze');
 const akmQuellenEl = document.getElementById('akm-quelle');
-const akmQuelleHinweis = document.getElementById('akm-quelle-hinweis');
+const akmQuelleInfo = document.getElementById('akm-quelle-info');
 const akmEurofeld = document.getElementById('akm-eurofeld');
 const akmDienst   = document.getElementById('akm-dienst');
-const akmResult   = document.getElementById('akm-result');
+const akmKosten   = document.getElementById('akm-kosten');
 const akmAmount   = document.getElementById('akm-amount');
-const akmMore     = document.getElementById('akm-more');
-const akmAnnahmen = document.getElementById('akm-annahmen');
-const akmCompare  = document.getElementById('akm-compare');
-const akmHeute    = document.getElementById('akm-heute');
-const akmHeuteAkm = document.getElementById('akm-heute-akm');
-const akmHeuteDienst = document.getElementById('akm-heute-dienst');
-const akmMusic    = document.getElementById('akm-music');
-const akmErsparnis = document.getElementById('akm-ersparnis');
-const akmDiffLabel = document.getElementById('akm-diff-label');
+const akmGesamt   = document.getElementById('akm-gesamt');
+const akmDiffTitel = document.getElementById('akm-diff-titel');
+const akmDiffInfo = document.getElementById('akm-diff-info');
 const akmDiff     = document.getElementById('akm-diff');
 const akmTeurer   = document.getElementById('akm-teurer');
-const akmTeurerDiff = document.getElementById('akm-teurer-diff');
-const akmTeurerText = document.getElementById('akm-teurer-text');
-const akmKomm     = document.getElementById('akm-komm');
-const akmKommDiff = document.getElementById('akm-komm-diff');
+const akmBetraegeEl = akmGesamt.querySelectorAll('[data-betrag]');
+const akmDiffZeilen = akmGesamt.querySelectorAll('[data-diff]');
 const akmAnzahl   = document.getElementById('akm-anzahl');
 const akmZeilen   = document.getElementById('akm-zeilen');
 const akmSummen   = document.getElementById('akm-summen');
@@ -222,14 +214,15 @@ function akmRechne(s) {
   const dienst      = Math.round(dienstMonat * 12);   // ganze Euro, auch bei 12,99 im Monat
   const heute       = akm + dienst;
   const sdnaMusic   = SDNA_MONAT * 12;                // AKM entfällt
-  const kommerziell = akm + KOMM_MONAT * 12;          // AKM bleibt
-  return { quelle: s.quelle, akm, dienst, heute, sdnaMusic, kommerziell,
+  const sdnaKomm    = KOMM_MONAT * 12;
+  const kommerziell = akm + sdnaKomm;                 // AKM bleibt
+  return { quelle: s.quelle, akm, dienst, heute, sdnaMusic, sdnaKomm, kommerziell,
     diffMusic: heute - sdnaMusic, diffKomm: heute - kommerziell };
 }
 
 /* die Beträge daraus – und welche sich ändern, wenn jemand die Größe (oder
-   Branche) bzw. die Musikquelle ändert. Der Fixpreis ändert sich nie */
-const AKM_BETRAEGE = ['akm', 'dienst', 'heute', 'sdnaMusic', 'kommerziell', 'diffMusic', 'diffKomm'];
+   Branche) bzw. die Musikquelle ändert. Die Fixpreise ändern sich nie */
+const AKM_BETRAEGE = ['akm', 'dienst', 'heute', 'sdnaMusic', 'sdnaKomm', 'kommerziell', 'diffMusic', 'diffKomm'];
 const AKM_BETROFFEN = {
   groesse: ['akm', 'heute', 'kommerziell', 'diffMusic'],
   quelle:  ['dienst', 'heute', 'diffMusic', 'diffKomm'],
@@ -280,8 +273,6 @@ function akmRechneNeu() {
   akmLaedt.clear();
   akmErgebnisse = akmStandorte.map(akmRechne);
   akmRender();
-  akmPasseEin(akmAmount);
-  akmPasseEin(akmDiff);
 }
 
 /* Regler ↔ Wert auf logarithmischer Skala; bei Garagen endet er an der Grenze */
@@ -320,10 +311,9 @@ function akmCa(n) {
   return el;
 }
 
-/* „~399 € günstiger“, „~455 € teurer als heute“ */
-function akmDiffText(diff, zuHeute = false) {
-  if (!diff) return [zuHeute ? 'Gleich viel wie heute' : 'Gleich viel'];
-  return [akmCa(Math.abs(diff)), ` ${diff < 0 ? 'teurer' : 'günstiger'}${zuHeute ? ' als heute' : ''}`];
+/* „~399 € günstiger“, „~455 € teurer“ */
+function akmDiffText(diff) {
+  return diff ? [akmCa(Math.abs(diff)), ` ${diff < 0 ? 'teurer' : 'günstiger'}`] : ['Gleich viel'];
 }
 
 /* Betrag in sein Feld (.akm-wert). Lädt er, bleibt der alte darunter stehen und
@@ -341,9 +331,9 @@ function akmRender() {
      mit ihm gerechnet ist, weicht dem Hinweis auf ein persönliches Angebot */
   const mitPreis = akmStandorte.length <= MAX_STANDORTE;
 
-  /* Schritt 1: der gewählte Standort */
+  /* der gewählte Standort */
   const e = akmErgebnisse[akmStandorte.indexOf(akmAktiv)];
-  akmResult.classList.toggle('is-empty', !e);
+  akmKosten.classList.toggle('is-empty', !e);
   akmSetze(akmAmount, laedt('akm'), akmEuro(e && e.akm));
   setCollapse(akmGrenze, akmUeberGrenze(akmAktiv));
 
@@ -357,28 +347,26 @@ function akmRender() {
       ...(!r ? ['– €'] : mitPreis ? akmDiffText(r.diffMusic) : ['AKM ', akmCa(r.akm)]));
   });
 
-  /* Schritt 2: heute gegen die beiden Varianten, alle Standorte zusammen */
+  /* alle Standorte zusammen: die Ersparnis mit sounddna music oder, wenn es
+     teurer ist, der Mehrpreis und der Hinweis zur Musikquelle */
   const g = akmSumme(akmErgebnisse);
   const teurer = !!g && g.diffMusic < 0;
-  akmCompare.classList.toggle('is-empty', !g);
-  akmCompare.classList.toggle('is-angebot', !mitPreis);
-  akmSetze(akmHeute, laedt('heute'), akmEuro(g && g.heute));
-  akmSetze(akmHeuteAkm, laedt('akm'), akmEuro(g && g.akm));
-  akmSetze(akmHeuteDienst, laedt('dienst'), akmEuro(g && g.dienst));
+  akmGesamt.classList.toggle('is-empty', !g);
+  akmGesamt.classList.toggle('is-angebot', !mitPreis);
+  akmDiffTitel.textContent = teurer ? 'Teurer als heute' : 'Ersparnis gesamt';
+  akmDiffInfo.classList.toggle('is-aus', teurer);
+  akmSetze(akmDiff, laedt('diffMusic'), akmEuro(g && Math.abs(g.diffMusic)));
+  const quelle = teurer && akmTeurerQuelle(akmErgebnisse).value;
+  [...akmTeurer.children].forEach(p => p.classList.toggle('is-aus', p.dataset.quelle !== quelle));
 
-  akmSetze(akmMusic, laedt('sdnaMusic'), akmEuro(g && g.sdnaMusic));
-  akmErsparnis.classList.toggle('is-aus', teurer);
-  akmTeurer.classList.toggle('is-aus', !teurer);
-  if (teurer) {
-    akmSetze(akmTeurerDiff, laedt('diffMusic'), ...akmDiffText(g.diffMusic, true));
-    akmTeurerText.textContent = akmTeurerQuelle(akmErgebnisse).teurer;
-  } else {
-    akmDiffLabel.textContent = akmStandorte.length > 1 ? 'Ersparnis gesamt' : 'Ersparnis';
-    akmSetze(akmDiff, laedt('diffMusic'), akmEuro(g && g.diffMusic));
-  }
-
-  akmSetze(akmKomm, laedt('kommerziell'), akmEuro(g && g.kommerziell));
-  akmSetze(akmKommDiff, laedt('diffKomm'), ...(g ? akmDiffText(g.diffKomm, true) : ['– €']));
+  /* Vergleich: heute gegen die beiden Varianten */
+  akmBetraegeEl.forEach(el => akmSetze(el, laedt(el.dataset.betrag), akmEuro(g && g[el.dataset.betrag])));
+  akmDiffZeilen.forEach(zeile => {
+    const diff = g ? g[zeile.dataset.diff] : null;
+    const [titel, betrag] = zeile.children;
+    titel.textContent = diff < 0 ? 'Teurer' : diff === 0 ? 'Gleich viel' : 'Günstiger';
+    akmSetze(betrag, laedt(zeile.dataset.diff), diff ? akmCa(Math.abs(diff)) : akmEuro(diff));
+  });
 
   /* Übersicht: eine Zeile je Standort, zuletzt Anzahl und Summen */
   akmAnzahl.textContent = akmStandorte.length;
@@ -420,33 +408,6 @@ function akmFuelleZeile(tr, texte, r, mitPreis, eingabe) {
     zeige(i + 3, r && (mitPreis || k !== 'sdnaMusic') && akmEuro(r[k]), eingabe && akmLaedt.has(k)));
 }
 
-/* ---- „pro Jahr“ bleibt neben dem Betrag: ist die Zeile zu lang, wird nur
-        der Betrag so viel kleiner, dass sie passt; unter 24 px darf sie
-        lieber umbrechen (.is-eng). Alles in CSS-Pixeln (offset/scroll/client),
-        also auch mit dem Zoom der Laptop-Breiten richtig ---- */
-const AKM_BETRAG_MIN = 24;
-
-function akmPasseEin(betrag) {
-  const zeile = betrag.parentElement;
-  betrag.style.fontSize = '';
-  zeile.classList.remove('is-eng');
-  const zuViel = zeile.scrollWidth - zeile.clientWidth;
-  const breite = betrag.offsetWidth;
-  if (zuViel <= 0 || !breite) return;   // passt, oder die Ansicht ist versteckt
-  const px = Math.floor(parseFloat(getComputedStyle(betrag).fontSize) * (breite - zuViel - 1) / breite);
-  if (px < AKM_BETRAG_MIN) zeile.classList.add('is-eng');
-  else betrag.style.fontSize = `${px}px`;
-}
-
-/* neu einpassen, wenn sich die Breite ändert (Fenster, Ansicht wird
-   sichtbar). Beobachtet wird der Titel über dem Betrag: er ist so breit wie
-   dessen Zeile, ändert sich beim Einpassen aber nicht – so entsteht keine
-   ResizeObserver-Schleife */
-const akmBetragUnter = new Map([[akmResult.querySelector('.akm-title'), akmAmount], [akmDiffLabel, akmDiff]]);
-const akmBreitenRO = new ResizeObserver(eintraege =>
-  eintraege.forEach(e => akmPasseEin(akmBetragUnter.get(e.target))));
-akmBetragUnter.forEach((_, titel) => akmBreitenRO.observe(titel));
-
 /* ---- Standort-Pillen vor „Standort hinzufügen“ und ihre Zeilen in der
         Übersicht; entfernen lässt sich ein Standort erst, wenn es mindestens
         zwei gibt ---- */
@@ -485,12 +446,7 @@ function akmZeigeBranche() {
   const b = akmAktiv.branche;
   akmMarkiere(akmBranchenEl, b);
   akmLabel.textContent = b.eingabe;
-  /* Hinweis als Tooltip am Info-Icon, ohne Hinweis kein Icon */
-  akmInfo.hidden = !b.hinweis;
-  if (b.hinweis) {
-    akmInfo.dataset.tip = b.hinweis;
-    akmInfo.setAttribute('aria-label', b.hinweis);
-  }
+  akmZeigeHinweis(akmInfo, b.hinweis);
   if (akmBegrenze(akmAktiv)) akmAktiv.mehr = true;
   akmInput.value = akmWert(akmAktiv);
   akmRegler.disabled = !akmMax(akmAktiv);   // die anderen Garagen haben die Grenze schon erreicht
@@ -502,11 +458,37 @@ function akmZeigeBranche() {
 function akmZeigeQuelle() {
   const q = akmAktiv.quelle;
   akmMarkiere(akmQuellenEl, q);
-  if (q.hinweis) akmQuelleHinweis.firstElementChild.textContent = q.hinweis;
-  setCollapse(akmQuelleHinweis, !!q.hinweis);
+  akmZeigeHinweis(akmQuelleInfo, q.hinweis);
   if (q.eurofeld) akmDienst.value = akmDienstWert(akmAktiv);
   akmEurofeld.classList.toggle('is-aus', !q.eurofeld);
 }
+
+/* Hinweis hinter dem i neben einem Titel, je Satz ein Absatz; ohne Hinweis
+   kein i */
+function akmZeigeHinweis(info, saetze) {
+  info.classList.toggle('is-aus', !saetze);
+  if (saetze) info.nextElementSibling.replaceChildren(...saetze.map(akmAbsatz));
+}
+
+function akmAbsatz(text) {
+  const p = document.createElement('p');
+  p.textContent = text;
+  return p;
+}
+
+/* er erscheint über dem Titel oder darunter, wenn er oben nicht ganz ins Bild
+   passt und unten mehr Platz ist (body-Polster: die mobile Kopfleiste) */
+akmView.querySelectorAll('.akm-info').forEach(info => {
+  const tip = info.nextElementSibling;
+  const richte = () => {
+    const r = cssRect(info);
+    const oben = r.top - parseFloat(getComputedStyle(document.body).paddingTop);
+    const unten = innerHeight / uiZoom() - r.bottom;
+    tip.classList.toggle('akm-tip--unten', oben < tip.offsetHeight + 16 && unten > oben);
+  };
+  info.addEventListener('pointerenter', richte);
+  info.addEventListener('focus', richte);
+});
 
 akmStandorteEl.addEventListener('click', ev => {
   const pille = ev.target.closest('.akm-standort');
@@ -564,14 +546,8 @@ function akmBaueKacheln(el, optionen, waehle) {
     kachel.type = 'button';
     kachel.className = 'tile';
     kachel.dataset.value = o.value;
-    kachel.innerHTML = `${o.icon ? icon(o.icon) : ''}<span class="tile__text"><span class="tile__label"></span></span>`;
+    kachel.innerHTML = `${o.icon ? icon(o.icon) : ''}<span class="tile__label"></span>`;
     kachel.querySelector('.tile__label').textContent = o.label;
-    if (o.zusatz) {
-      const sub = document.createElement('span');
-      sub.className = 'tile__sub';
-      sub.textContent = o.zusatz;
-      kachel.querySelector('.tile__text').append(sub);
-    }
     kachel.addEventListener('click', () => waehle(o));
     el.append(kachel);
   });
@@ -639,12 +615,6 @@ akmDienst.addEventListener('input', ev => {
   akmWarte('quelle', akmDienst.value !== vorher);
 });
 
-akmMore.addEventListener('click', () => {
-  const open = akmMore.getAttribute('aria-expanded') !== 'true';
-  akmMore.setAttribute('aria-expanded', String(open));
-  setCollapse(akmAnnahmen, open);
-});
-
 document.getElementById('akm-angebot-btn').addEventListener('click', () => showToast('success', 'Angebot angefragt.'));
 document.getElementById('akm-kontakt').addEventListener('click', () => showToast('success', 'Erstgespräch angefragt.'));
 
@@ -667,6 +637,15 @@ document.getElementById('akm-angebot-text').textContent =
   `Ab ${MAX_STANDORTE + 1} Standorten erstellen wir dir ein persönliches Angebot.`;
 akmGrenze.firstElementChild.textContent =
   `Ab ${akmZahl.format(AKM_TARIF.garage.max + 1)} Stellplätzen erstellen wir dir ein persönliches Angebot.`;
+
+/* die Hinweise, wenn sounddna music mehr kostet, liegen übereinander: ihr
+   Platz bleibt immer gleich groß, der passende blendet ein */
+akmTeurer.append(...AKM_QUELLEN.map(q => {
+  const p = akmAbsatz(q.teurer);
+  p.className = 'akm-text is-aus';
+  p.dataset.quelle = q.value;
+  return p;
+}));
 
 akmSummen.append(akmZeile());
 akmBaueStandorte();

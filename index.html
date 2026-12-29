@@ -387,182 +387,188 @@ Lebe Smart!</textarea>
       </div>
     </section>
 
-    <!-- Music Service und AKM-Rechner: Schritt 1 AKM-Kosten pro Jahr, Schritt 2
-         Vergleich mit den beiden sounddna-Varianten, darunter die Übersicht
-         aller Standorte. Die Texte sind deutsch und kommen wörtlich aus den
-         Briefings, die Hinweise bei den Ergebnissen sind Pflichttexte -->
+    <!-- Music Service und AKM-Rechner, aufgebaut wie das Dashboard: zwei Felder
+         mit Karten (home.css), darin die Punkte als Zeilen mit Linien
+         (.acc-row, account.css). Links der gewählte Standort, rechts alle
+         Standorte zusammen. Die Texte sind deutsch und kommen wörtlich aus den
+         Briefings; Hinweise stehen hinter einem i (.akm-info, gleich danach
+         der Text in .akm-tip) -->
     <section class="akm-view" data-screen="akm" lang="de" hidden>
-      <!-- Standorte: jeder hat seine eigenen Eingaben und wird für sich
-           gerechnet, Schritt 2 zählt sie zusammen. Die Pillen (Name, darunter
-           der Unterschied zu heute) setzt js/akm.js vor den Knopf -->
-      <div class="akm-standorte" id="akm-standorte">
-        <button class="akm-standorte__add" id="akm-add" type="button">
-          <svg class="icon"><use href="#i-plus"/></svg>
-          <span>Standort hinzufügen</span>
-        </button>
-      </div>
-
-      <!-- Schritt 1 in einem Feld: Eingaben des gewählten Standorts links,
-           seine AKM-Kosten rechts daneben -->
-      <div class="akm-top">
-        <div class="akm-inputs">
-          <!-- Name und Branche ohne Titel: nur das Feld (Platzhalter
-               „Standort N“) und die Kacheln -->
-          <div class="akm-field">
-            <input class="akm-input akm-input--name" id="akm-name" type="text" autocomplete="off" spellcheck="false" maxlength="40" aria-label="Name des Standorts">
+      <div class="akm-grid">
+        <section class="home-col" aria-label="Standort">
+          <!-- jeder Standort hat seine eigenen Eingaben und wird für sich
+               gerechnet. Die Pillen (Name, darunter der Unterschied zu heute)
+               setzt js/akm.js vor den Knopf -->
+          <div class="akm-standorte" id="akm-standorte">
+            <button class="akm-standorte__add" id="akm-add" type="button">
+              <svg class="icon"><use href="#i-plus"/></svg>
+              <span>Standort hinzufügen</span>
+            </button>
           </div>
 
-          <div class="akm-field">
-            <div class="tiles tiles--5 tiles--on-card akm-branchen" id="akm-branche" role="group" aria-label="Branche"></div>
-          </div>
+          <div class="home-card akm-eingaben">
+            <!-- Name und Branche ohne Titel: nur das Feld (Platzhalter
+                 „Standort N“) und die Kacheln -->
+            <div class="akm-punkt">
+              <input class="akm-input akm-input--name" id="akm-name" type="text" autocomplete="off" spellcheck="false" maxlength="40" aria-label="Name des Standorts">
+              <div class="tiles tiles--5 tiles--on-card akm-branchen" id="akm-branche" role="group" aria-label="Branche"></div>
+            </div>
 
-          <!-- Regler auf logarithmischer Skala, die Zahl daneben bleibt tippbar
-               (auch über das Regler-Ende hinaus, nur nicht bei Garagen) -->
-          <div class="akm-field akm-field--box">
-            <div class="akm-field__head">
-              <div class="akm-field__label">
-                <span class="akm-title">
-                  <label for="akm-input" id="akm-input-label"></label>
-                  <!-- Hinweis der Branche: erscheint beim Hovern -->
-                  <button class="akm-info" id="akm-info" type="button" data-tip-wide hidden><svg class="icon"><use href="#i-info"/></svg></button>
-                </span>
-                <!-- Garagen: sobald die Grenze erreicht ist -->
-                <div class="collapse" id="akm-grenze" role="status"><p class="collapse__inner akm-note"></p></div>
+            <!-- Größe: Regler auf logarithmischer Skala, die Zahl bleibt tippbar
+                 (auch über das Regler-Ende hinaus, nur nicht bei Garagen). Der
+                 Hinweis hinter dem i gehört zur Branche -->
+            <div class="akm-punkt">
+              <div class="akm-kopf">
+                <label class="home-card__title" for="akm-input" id="akm-input-label"></label>
+                <button class="akm-info" id="akm-info" type="button" aria-label="Hinweis" aria-describedby="akm-tip-groesse"><svg class="icon"><use href="#i-info"/></svg></button>
+                <div class="akm-tip" id="akm-tip-groesse" role="tooltip"></div>
+                <input class="akm-input" id="akm-input" type="text" inputmode="numeric" autocomplete="off">
               </div>
-              <input class="akm-input" id="akm-input" type="text" inputmode="numeric" autocomplete="off">
+              <input class="range" id="akm-regler" type="range" min="0" max="1000" step="1" aria-labelledby="akm-input-label">
+              <!-- Garagen: sobald die Grenze erreicht ist -->
+              <div class="collapse" id="akm-grenze" role="status"><p class="collapse__inner akm-text"></p></div>
             </div>
-            <input class="range" id="akm-regler" type="range" min="0" max="1000" step="1" aria-labelledby="akm-input-label">
-          </div>
 
-          <!-- für Schritt 2: womit der Standort heute Musik spielt und was es
-               kostet. Eurofeld und Hinweis blenden je nach Auswahl ein und aus -->
-          <div class="akm-field akm-field--box">
-            <div class="akm-field__head">
-              <div class="akm-field__label">
-                <span class="akm-title" id="akm-quelle-label">Bisherige Musikquelle</span>
-                <div class="collapse" id="akm-quelle-hinweis"><p class="collapse__inner akm-note"></p></div>
+            <!-- womit der Standort heute Musik spielt und was es kostet.
+                 Eurofeld und Hinweis blenden je nach Auswahl ein und aus -->
+            <div class="akm-punkt">
+              <div class="akm-kopf">
+                <span class="home-card__title" id="akm-quelle-label">Bisherige Musikquelle</span>
+                <button class="akm-info" id="akm-quelle-info" type="button" aria-label="Hinweis" aria-describedby="akm-tip-quelle"><svg class="icon"><use href="#i-info"/></svg></button>
+                <div class="akm-tip" id="akm-tip-quelle" role="tooltip"></div>
+                <label class="akm-input akm-eurofeld" id="akm-eurofeld">
+                  <input id="akm-dienst" type="text" inputmode="decimal" autocomplete="off" placeholder="0" aria-label="Bisherige Musikquelle in € pro Monat">
+                  <span>€ pro Monat</span>
+                </label>
               </div>
-              <label class="akm-input akm-eurofeld" id="akm-eurofeld">
-                <input id="akm-dienst" type="text" inputmode="decimal" autocomplete="off" placeholder="0" aria-label="Bisherige Musikquelle in € pro Monat">
-                <span>€ pro Monat</span>
-              </label>
-            </div>
-            <div class="tiles tiles--on-card akm-quellen" id="akm-quelle" role="group" aria-labelledby="akm-quelle-label"></div>
-          </div>
-        </div>
-
-        <div class="akm-result is-empty" id="akm-result">
-          <h2 class="akm-title">AKM-Kosten</h2>
-          <p class="akm-note">Richtwert auf Basis des Gesamtvertrags AKM/VVAT, Stand <span id="akm-stand"></span>, netto pro Jahr. Die tatsächliche Einstufung legt die AKM fest.</p>
-
-          <button class="more-toggle akm-more" id="akm-more" type="button" aria-expanded="false" aria-controls="akm-annahmen">
-            <span>Annahmen</span>
-            <svg class="icon"><use href="#i-chevron-down"/></svg>
-          </button>
-          <div class="collapse" id="akm-annahmen">
-            <div class="collapse__inner">
-              <ul class="akm-list">
-                <li>WKO-Mitglied, es gilt also der Gesamtvertrag AKM/VVAT.</li>
-                <li>Jährliche Vorauszahlung. Der Rabatt von 20&nbsp;% wirkt nur im Handel.</li>
-                <li>Musik von Tonträger oder Streaming, also 23&nbsp;% LSG-Zuschlag. Kopierentgelte werden nie eingerechnet.</li>
-                <li>5&nbsp;% VVAT-Beitrag.</li>
-                <li>Gastronomie: Tarifgruppe B, 6 Öffnungstage pro Woche, Belegung 2 Gäste pro Platz und Tag. Das ist ein angenommener Durchschnittsbetrieb, das Ergebnis also ein Durchschnittswert.</li>
-              </ul>
+              <div class="tiles tiles--on-card akm-quellen" id="akm-quelle" role="group" aria-labelledby="akm-quelle-label"></div>
             </div>
           </div>
 
-          <!-- Betrag unten im Feld, „pro Jahr“ daneben -->
-          <p class="akm-result__value" aria-live="polite">
-            <span class="akm-result__amount akm-wert" id="akm-amount">– €</span>
-            <span>pro Jahr</span>
-          </p>
-        </div>
-      </div>
-
-      <!-- Schritt 2 in einem eigenen Feld: heute, daneben die beiden Varianten,
-           immer die Summen über alle Standorte. Ab dem elften Standort steht
-           statt der Varianten der Hinweis auf ein Angebot (.is-angebot) -->
-      <div class="akm-compare is-empty" id="akm-compare">
-        <div class="akm-box akm-box--heute">
-          <h2 class="akm-title">Bisherige Gesamtkosten</h2>
-          <p class="akm-box__sum"><span class="akm-wert" id="akm-heute">– €</span> <span>pro Jahr</span></p>
-          <dl class="akm-teile">
-            <div><dt>AKM</dt><dd class="akm-wert" id="akm-heute-akm">– €</dd></div>
-            <div><dt>Musikquelle</dt><dd class="akm-wert" id="akm-heute-dienst">– €</dd></div>
-          </dl>
-        </div>
-
-        <!-- sounddna music: unten die Ersparnis oder, wenn es teurer ist als
-             heute, an derselben Stelle der Hinweis zur Musikquelle -->
-        <div class="akm-box akm-box--music">
-          <div class="akm-box__head">
-            <h2 class="akm-title">
-              sounddna music
-              <button class="akm-info" type="button" aria-label="Das von sounddna gelieferte Repertoire ist AKM-frei." data-tip="Das von sounddna gelieferte Repertoire ist AKM-frei." data-tip-wide><svg class="icon"><use href="#i-info"/></svg></button>
-            </h2>
-            <span class="akm-tag akm-tag--gut">AKM entfällt</span>
-          </div>
-          <p class="akm-box__sum"><span class="akm-wert" id="akm-music">– €</span> <span>pro Jahr</span></p>
-          <div class="akm-wechsel" aria-live="polite">
-            <div id="akm-ersparnis">
-              <h3 class="akm-title" id="akm-diff-label">Ersparnis</h3>
-              <p class="akm-result__value">
-                <span class="akm-result__amount akm-wert" id="akm-diff">– €</span>
-                <span>pro Jahr</span>
-              </p>
-              <p class="akm-note">Die Ersparnis gilt nur, wenn am Standort keine andere lizenzpflichtige Musikquelle läuft, zum Beispiel Radio, TV mit Ton oder Live-Musik.</p>
+          <!-- Ergebnis des Standorts (Schritt 1) -->
+          <div class="home-card akm-kosten is-empty" id="akm-kosten">
+            <div class="akm-kopf">
+              <h2 class="home-card__title">AKM-Kosten</h2>
+              <button class="akm-info" type="button" aria-label="Annahmen" aria-describedby="akm-tip-kosten"><svg class="icon"><use href="#i-info"/></svg></button>
+              <div class="akm-tip akm-tip--breit" id="akm-tip-kosten" role="tooltip">
+                <p>Richtwert auf Basis des Gesamtvertrags AKM/VVAT, Stand <span id="akm-stand"></span>, netto pro&nbsp;Jahr. Die tatsächliche Einstufung legt die AKM fest.</p>
+                <p class="akm-tip__titel">Annahmen</p>
+                <ul>
+                  <li>WKO-Mitglied, es gilt also der Gesamtvertrag AKM/VVAT.</li>
+                  <li>Jährliche Vorauszahlung. Der Rabatt von 20&nbsp;% wirkt nur im Handel.</li>
+                  <li>Musik von Tonträger oder Streaming, also 23&nbsp;% LSG-Zuschlag. Kopierentgelte werden nie eingerechnet.</li>
+                  <li>5&nbsp;% VVAT-Beitrag.</li>
+                  <li>Gastronomie: Tarifgruppe B, 6&nbsp;Öffnungstage pro Woche, Belegung 2&nbsp;Gäste pro Platz und Tag. Das ist ein angenommener Durchschnittsbetrieb, das Ergebnis also ein Durchschnittswert.</li>
+                </ul>
+              </div>
             </div>
-            <div class="is-aus" id="akm-teurer">
-              <p class="akm-diff akm-wert" id="akm-teurer-diff"></p>
-              <p class="akm-text" id="akm-teurer-text"></p>
+            <p class="akm-betrag" aria-live="polite">
+              <span class="akm-betrag__zahl akm-wert" id="akm-amount">– €</span>
+              <span>pro Jahr</span>
+            </p>
+          </div>
+        </section>
+
+        <!-- immer die Summen über alle Standorte. Ab dem elften steht statt
+             unserer Preise der Hinweis auf ein Angebot (.is-angebot) -->
+        <section class="home-col akm-gesamt is-empty" id="akm-gesamt" aria-label="Gesamt">
+          <!-- sounddna music gegen heute: die Ersparnis oder, wenn es teurer
+               ist, der Mehrpreis und der Hinweis zur bisherigen Musikquelle -->
+          <div class="home-card akm-ersparnis">
+            <div class="akm-kopf">
+              <h2 class="home-card__title" id="akm-diff-titel">Ersparnis gesamt</h2>
+              <button class="akm-info" id="akm-diff-info" type="button" aria-label="Hinweis" aria-describedby="akm-tip-ersparnis"><svg class="icon"><use href="#i-info"/></svg></button>
+              <div class="akm-tip" id="akm-tip-ersparnis" role="tooltip">
+                <p>Die Ersparnis gilt nur, wenn am Standort keine andere lizenzpflichtige Musikquelle läuft, zum Beispiel Radio, TV mit Ton oder Live-Musik.</p>
+              </div>
+              <span class="akm-kopf__rechts">sounddna music</span>
             </div>
+            <p class="akm-betrag" aria-live="polite">
+              <span class="akm-betrag__zahl akm-wert" id="akm-diff">– €</span>
+              <span>pro Jahr</span>
+            </p>
+            <div class="akm-teurer" id="akm-teurer" aria-live="polite"></div>
+            <a class="akm-link" href="#channel">Standard-Repertoire im Channel Builder <span class="akm-ganz">ansehen<svg class="icon"><use href="#i-arrow-right"/></svg></span></a>
           </div>
-          <a class="akm-link" href="#channel">Standard-Repertoire im Channel Builder <span class="akm-ganz">ansehen<svg class="icon"><use href="#i-arrow-right"/></svg></span></a>
-        </div>
 
-        <div class="akm-box akm-box--komm">
-          <div class="akm-box__head">
-            <h2 class="akm-title">Kommerzielle Musik</h2>
-            <span class="akm-tag">AKM bleibt</span>
+          <div class="home-card akm-angebot">
+            <p class="home-card__title" id="akm-angebot-text"></p>
+            <button class="primary-btn primary-btn--small" id="akm-angebot-btn" type="button">Angebot anfragen</button>
           </div>
-          <p class="akm-box__sum"><span class="akm-wert" id="akm-komm">– €</span> <span>pro Jahr</span></p>
-          <div class="akm-box__foot">
-            <p class="akm-diff akm-wert" id="akm-komm-diff">– €</p>
-            <p class="akm-text">Willst du Hits, musst du zahlen. Das Abspielen von kommerziellem Repertoire ist <span class="akm-ganz">AKM-pflichtig.</span></p>
+
+          <!-- heute, daneben die beiden Varianten. data-betrag: Summe aus
+               js/akm.js, data-diff: Unterschied zu heute -->
+          <div class="home-card akm-vergleich">
+            <div class="akm-spalte">
+              <div class="akm-kopf"><h2 class="home-card__title">Bisherige Gesamtkosten</h2></div>
+              <dl>
+                <div class="acc-row"><dt class="acc-row__label">AKM</dt><dd class="acc-row__value akm-wert" data-betrag="akm"></dd></div>
+                <div class="acc-row"><dt class="acc-row__label">Musikquelle</dt><dd class="acc-row__value akm-wert" data-betrag="dienst"></dd></div>
+                <div class="acc-row akm-summe"><dt class="acc-row__label">Gesamt pro Jahr</dt><dd class="acc-row__value akm-wert" data-betrag="heute"></dd></div>
+              </dl>
+            </div>
+
+            <div class="akm-spalte akm-spalte--sdna">
+              <div class="akm-kopf">
+                <h2 class="home-card__title">sounddna music</h2>
+                <button class="akm-info" type="button" aria-label="Hinweis" aria-describedby="akm-tip-music"><svg class="icon"><use href="#i-info"/></svg></button>
+                <div class="akm-tip" id="akm-tip-music" role="tooltip">
+                  <p>Das von sounddna gelieferte Repertoire ist AKM-frei.</p>
+                  <p>Preise mit Standard-Repertoire. Individuelle Marken-Playlists auf Anfrage.</p>
+                </div>
+              </div>
+              <dl>
+                <div class="acc-row"><dt class="acc-row__label">AKM entfällt</dt><dd class="acc-row__value">0 €</dd></div>
+                <div class="acc-row"><dt class="acc-row__label">sounddna</dt><dd class="acc-row__value akm-wert" data-betrag="sdnaMusic"></dd></div>
+                <div class="acc-row akm-summe"><dt class="acc-row__label">Gesamt pro Jahr</dt><dd class="acc-row__value akm-wert" data-betrag="sdnaMusic"></dd></div>
+                <div class="acc-row" data-diff="diffMusic"><dt class="acc-row__label"></dt><dd class="acc-row__value akm-wert"></dd></div>
+              </dl>
+            </div>
+
+            <div class="akm-spalte akm-spalte--sdna">
+              <div class="akm-kopf">
+                <h2 class="home-card__title">Kommerzielle Musik</h2>
+                <button class="akm-info" type="button" aria-label="Hinweis" aria-describedby="akm-tip-komm"><svg class="icon"><use href="#i-info"/></svg></button>
+                <div class="akm-tip" id="akm-tip-komm" role="tooltip">
+                  <p>Willst du Hits, musst du zahlen. Das Abspielen von kommerziellem Repertoire ist <span class="akm-ganz">AKM-pflichtig.</span></p>
+                  <p>Preise mit Standard-Repertoire. Individuelle Marken-Playlists auf Anfrage.</p>
+                </div>
+              </div>
+              <dl>
+                <div class="acc-row"><dt class="acc-row__label">AKM bleibt</dt><dd class="acc-row__value akm-wert" data-betrag="akm"></dd></div>
+                <div class="acc-row"><dt class="acc-row__label">sounddna</dt><dd class="acc-row__value akm-wert" data-betrag="sdnaKomm"></dd></div>
+                <div class="acc-row akm-summe"><dt class="acc-row__label">Gesamt pro Jahr</dt><dd class="acc-row__value akm-wert" data-betrag="kommerziell"></dd></div>
+                <div class="acc-row" data-diff="diffKomm"><dt class="acc-row__label"></dt><dd class="acc-row__value akm-wert"></dd></div>
+              </dl>
+            </div>
+
+            <!-- gilt für beide Varianten; einmalig, steckt in keiner Summe -->
+            <p class="akm-player">Zuzüglich Player, einmalig <span id="akm-player"></span> pro Standort.</p>
           </div>
-        </div>
 
-        <!-- gilt für beide Varianten; der Player ist einmalig und steckt in
-             keiner Summe -->
-        <div class="akm-preise">
-          <p>Preise mit Standard-Repertoire. Individuelle Marken-Playlists auf Anfrage.</p>
-          <p>Zuzüglich Player, einmalig <span id="akm-player"></span> pro Standort.</p>
-        </div>
-
-        <div class="akm-box akm-box--angebot">
-          <p class="akm-angebot__text" id="akm-angebot-text"></p>
-          <button class="primary-btn primary-btn--small" id="akm-angebot-btn" type="button">Angebot anfragen</button>
-        </div>
-      </div>
-
-      <!-- Übersicht: Zahl der Standorte, darunter eine Zeile je Standort und
-           die Summen (setzt js/akm.js) -->
-      <div class="akm-uebersicht">
-        <h2 class="akm-title">Standorte gesamt <span class="akm-tag" id="akm-anzahl"></span></h2>
-        <table class="akm-tabelle">
-          <thead>
-            <tr>
-              <th scope="col">Standort</th>
-              <th scope="col">Branche</th>
-              <th scope="col">Größe</th>
-              <th scope="col">AKM pro Jahr</th>
-              <th scope="col">Bisherige Musikquelle pro Jahr</th>
-              <th scope="col">sounddna pro Jahr</th>
-            </tr>
-          </thead>
-          <tbody id="akm-zeilen"></tbody>
-          <tfoot id="akm-summen"></tfoot>
-        </table>
+          <!-- Übersicht: eine Zeile je Standort, zuletzt die Summen (setzt
+               js/akm.js) -->
+          <div class="home-card akm-uebersicht">
+            <div class="akm-kopf">
+              <h2 class="home-card__title">Standorte gesamt</h2>
+              <span class="akm-kopf__rechts" id="akm-anzahl"></span>
+            </div>
+            <table class="akm-tabelle">
+              <thead>
+                <tr>
+                  <th scope="col">Standort</th>
+                  <th scope="col">Branche</th>
+                  <th scope="col">Größe</th>
+                  <th scope="col">AKM <span class="akm-ganz">pro Jahr</span></th>
+                  <th scope="col">Bisherige Musikquelle <span class="akm-ganz">pro Jahr</span></th>
+                  <th scope="col">sounddna <span class="akm-ganz">pro Jahr</span></th>
+                </tr>
+              </thead>
+              <tbody id="akm-zeilen"></tbody>
+              <tfoot id="akm-summen"></tfoot>
+            </table>
+          </div>
+        </section>
       </div>
 
       <!-- Abschluss: Erstgespräch vereinbaren. Es soll später ins CRM gehen, im
