@@ -765,7 +765,9 @@ function syncAddBtn(open) {
   calAddBtn.dataset.tip = open ? 'Close' : 'Add spots';
 }
 
-const libraryOpen = () => calTray.classList.contains('is-adding');
+/* is-leaving: schon geschlossen, der Inhalt blendet noch aus (closeLibrary) */
+const libraryLeaving = () => calTray.classList.contains('is-leaving');
+const libraryOpen = () => calTray.classList.contains('is-adding') && !libraryLeaving();
 
 /* beim Zugehen bleibt das Feld über Tageszeile und Slots (und behält seinen
    Schatten), bis es wieder schmal ist – sonst malen sie sich beim Einfahren darüber */
@@ -787,20 +789,44 @@ const trayGrown = () => {
 /* ganz offen: der Inhalt blendet gestaffelt ein – Kopf, Suche, dann die
    Karten von oben nach unten (nur die zu sehenden), je 40ms später. Bis zu
    ihrem Einsatz hält jedes Stück die Animation unsichtbar (fill backwards);
-   eine ausgegraute Karte blendet nur bis zu ihrem Grau auf */
+   eine ausgegraute Karte blendet nur bis zu ihrem Grau auf. Alle sind gleich
+   lang (endDelay) – so lässt sich das Ganze auch rückwärts abspielen */
 let libReveal = [];
-function revealLibrary() {
+const LIB_STAGGER = 40;
+const libReveals = () => !reducedMotion.matches && !calTray.classList.contains('is-editing') && matchMedia('(min-width: 981px)').matches;
+const libFade = () => parseFloat(getComputedStyle(calTray).getPropertyValue('--dur-fast')) || 240;
+function clearReveal() {
   libReveal.forEach(a => a.cancel());
   libReveal = [];
-  if (reducedMotion.matches || calTray.classList.contains('is-editing') || !matchMedia('(min-width: 981px)').matches) return;
-  const css = getComputedStyle(calTray);
-  const duration = parseFloat(css.getPropertyValue('--dur-fast')) || 240;
-  const easing = css.getPropertyValue('--ease').trim() || 'ease';
-  const bottom = calLibList.getBoundingClientRect().bottom;
-  const cards = [...calLibList.children].filter(el => !el.hidden && el.getBoundingClientRect().top < bottom);
-  [calLib.querySelector('.cal-lib__inner > .cal-tray__head'), calLib.querySelector('.cal-lib__search'), ...cards].forEach((el, i) => {
-    libReveal.push(el.animate({ opacity: [0, getComputedStyle(el).opacity] }, { duration, delay: i * 40, easing, fill: 'backwards' }));
+}
+function revealLibrary() {
+  clearReveal();
+  if (!libReveals()) return;
+  const duration = libFade();
+  const easing = getComputedStyle(calTray).getPropertyValue('--ease').trim() || 'ease';
+  const view = calLibList.getBoundingClientRect();
+  const cards = [...calLibList.children].filter(el => {
+    const box = el.getBoundingClientRect();
+    return !el.hidden && box.top < view.bottom && box.bottom > view.top;
   });
+  const parts = [calLib.querySelector('.cal-lib__inner > .cal-tray__head'), calLib.querySelector('.cal-lib__search'), ...cards];
+  libReveal = parts.map((el, i) => el.animate({ opacity: [0, getComputedStyle(el).opacity] },
+    { duration, delay: i * LIB_STAGGER, endDelay: (parts.length - 1 - i) * LIB_STAGGER, easing, fill: 'backwards' }));
+}
+
+/* zu: dieselbe Einblendung rückwärts – ist sie schon durch, neu aufgesetzt für
+   das, was jetzt zu sehen ist, und ab dem Ende; läuft sie noch, von dort
+   zurück, wo sie gerade ist. Danach geht die Fläche zu (collapseLibrary).
+   Schatten und feine Linie gehen mit dem letzten Stück (--lib-wait) */
+function rewindLibrary() {
+  if (!libReveal.length || libReveal[0].playState !== 'running') {
+    revealLibrary();
+    libReveal.forEach(a => { a.currentTime = a.effect.getComputedTiming().endTime; });
+  }
+  calTray.style.setProperty('--lib-wait', `${Math.max(0, libReveal[0].currentTime - libFade())}ms`);
+  calTray.classList.add('is-leaving');
+  libReveal.forEach(a => a.reverse());
+  libReveal[0].onfinish = () => { if (libraryLeaving()) collapseLibrary(); };
 }
 
 calLib.addEventListener('transitionend', e => {
@@ -809,6 +835,14 @@ calLib.addEventListener('transitionend', e => {
 });
 
 function openLibrary() {
+  /* der Inhalt blendet gerade aus: einfach wieder vorwärts */
+  if (libraryLeaving()) {
+    calTray.classList.remove('is-leaving');
+    libReveal.forEach(a => a.reverse());
+    calLib.inert = false;
+    syncAddBtn(true);
+    return;
+  }
   closeRepeat();
   calLibSearch.value = '';
   renderLibrary();
@@ -837,19 +871,26 @@ function openAudioPicker(spot) {
 const syncAudioBtn = () => calTraySettings.querySelectorAll('[data-act="audio"]')
   .forEach(b => b.classList.toggle('is-active', !!audioSpot));
 
+/* zu: das Aufklappen rückwärts – erst der Inhalt, dann die Fläche. Mitten im
+   Wachsen (noch kein Inhalt) geht gleich die Fläche zurück */
 function closeLibrary() {
   if (!libraryOpen()) return;
   endDragHint();
   if (activePlayer && calLib.contains(activePlayer.el)) activePlayer.stop();
-  calTray.classList.remove('is-adding', 'is-choosing');
-  trayGrown();                   /* mitten im Aufgehen zu: dann blendet nichts mehr ein */
-  calTray.classList.add('is-closing');
-  clearTimeout(trayClosing);
-  trayClosing = setTimeout(trayClosed, 700);
   calLib.inert = true;
+  if (libReveals() && !calTray.classList.contains('is-growing')) rewindLibrary(); else collapseLibrary();
   audioSpot = null;
   syncAudioBtn();
   syncAddBtn(false);
+}
+
+function collapseLibrary() {
+  calTray.classList.remove('is-adding', 'is-choosing', 'is-leaving');
+  trayGrown();                   /* mitten im Aufgehen zu: dann blendet nichts mehr ein */
+  calTray.classList.add('is-closing');
+  clearReveal();
+  clearTimeout(trayClosing);
+  trayClosing = setTimeout(trayClosed, 700);
 }
 
 function renderLibrary() {
@@ -1251,6 +1292,7 @@ function closeRepeat() {
 
 function enterEditing(spot) {
   closeLibrary();
+  if (libraryLeaving()) collapseLibrary();   /* das Feld wird zum Bearbeitungsfeld: sie schiebt sich gleich hinaus */
   calTray.classList.add('is-editing');
   calTray.style.cssText = catStyle(spot.category);
   calTraySettings.hidden = false;

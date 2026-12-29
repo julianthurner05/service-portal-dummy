@@ -143,6 +143,7 @@
 
   /* ---- Bewegung: ein Easing, feste Dauern – überall gleich ---- */
   --ease:           cubic-bezier(0.45, 0, 0.15, 1);   /* weiches In-Out */
+  --ease-back:      cubic-bezier(0.85, 0, 0.55, 1);   /* dieselbe Kurve rückwärts */
   --dur-fast:       240ms;   /* Hover, Farbwechsel, kleine Ein-/Ausblendungen */
   --dur:            380ms;   /* Umschalten, Standard-Übergang */
   --dur-slow:       480ms;   /* Kalender-Slots, Ansichtswechsel */
