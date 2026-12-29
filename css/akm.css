@@ -146,6 +146,18 @@
 .akm-tip :is(p + p, li + li) { border-top: var(--hair-w) solid var(--ink-10); }
 .akm-tip .akm-tip__titel { padding-bottom: 0; color: var(--ink-70); }
 
+/* ---- Auswahl (Standorte, Branche, Musikquelle): was nicht gewählt ist, hat
+        nur eine ganz dünne Linie, erst das Gewählte ist eine Fläche. Der Knopf
+        für einen neuen Standort sieht aus wie ein nicht gewählter ---- */
+.akm-view :is(.akm-standort, .akm-standorte__add, .tile) {
+  border: var(--hairline);
+  transition: background var(--transition), border-color var(--transition), color var(--transition);
+}
+
+.akm-view :is(.akm-standort, .akm-standorte__add, .tile):not(.is-active) { background: none; }
+.akm-view :is(.akm-standort, .akm-standorte__add, .tile):not(.is-active):hover { background: var(--white-3); color: var(--text-100); }
+.akm-view :is(.akm-standort, .tile).is-active { border-color: transparent; }
+
 /* aus: blendet weich aus, sein Platz bleibt */
 .is-aus { opacity: 0; visibility: hidden; }
 
@@ -160,6 +172,7 @@
         groß; dahinter „Standort hinzufügen“. Die gewählte ist hell, in ihr
         lässt sich der Name tippen. Sie liegen wie Karten auf dem Feld ---- */
 .akm-standorte {
+  position: relative;
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(max(140px, (100% - 3 * 8px) / 4), 1fr));
   grid-auto-rows: 52px;
@@ -170,12 +183,9 @@
   position: relative;
   min-width: 0;
   border-radius: var(--radius-lg);
-  background: var(--white-3);
   color: var(--text-80);
-  transition: background var(--transition), color var(--transition);
 }
 
-.akm-standort:hover { background: var(--white-6); color: var(--text-100); }
 .akm-standort.is-active { background: var(--nav-active); color: var(--text-inverse); }
 .akm-standort.is-active:has(.akm-standort__input:focus) { background: var(--text-100); }
 
@@ -248,20 +258,27 @@
 }
 
 .akm-standorte__add {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 8px;
   padding: 6px 16px;
   border-radius: var(--radius-lg);
-  background: var(--white-3);
   color: var(--text-55);
   font-size: var(--fs-base);
   line-height: 1.2;
   text-align: left;
-  transition: background var(--transition), color var(--transition);
 }
 
-.akm-standorte__add:hover { background: var(--white-6); color: var(--text-100); }
+/* solange sie sich bewegen (js/akm.js), bleibt alles im Feld und in seiner
+   Kachel; die entfernte (.akm-geist) schließt sich noch */
+.akm-standorte.is-bewegt,
+.is-bewegt > * { overflow: clip; }
+.is-bewegt > * { opacity: var(--sicht); }
+@property --sicht { syntax: '<number>'; inherits: false; initial-value: 1; }
+.is-bewegt :is(.akm-standort__name, .akm-standort__input) { text-overflow: clip; }
+.akm-standort.akm-geist { position: absolute; height: 52px; }
+
 .akm-standorte__add .icon { width: 15px; height: 15px; flex: none; }
 
 /* ---- Eingaben: die Punkte in einer Karte, Linien dazwischen. Ohne Standort

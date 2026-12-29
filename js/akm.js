@@ -132,7 +132,8 @@ const AKM_QUELLEN = [
 /* ---- Ansicht ---- */
 const akmStandorteEl = document.getElementById('akm-standorte');
 const akmAdd      = document.getElementById('akm-add');
-const akmKacheln  = () => [...akmStandorteEl.querySelectorAll('.akm-standort')];
+const akmKacheln  = () => [...akmStandorteEl.querySelectorAll('.akm-standort:not(.akm-geist)')];
+const akmNamensfeld = () => akmStandorteEl.querySelector('.is-active:not(.akm-geist) .akm-standort__input');
 const akmEingaben = document.getElementById('akm-eingaben');
 const akmBranchenEl = document.getElementById('akm-branche');
 const akmInput    = document.getElementById('akm-input');
@@ -402,29 +403,81 @@ function akmBaueStandort() {
   akmZeilen.append(akmZeile());
 }
 
-/* Kacheln dazu oder weg: die übrigen gleiten an ihren neuen Platz, und das Feld
-   wächst oder schrumpft mit. Was neu ist oder die Reihe wechselt, blendet ein,
-   sobald dafür Platz ist */
+/* Kacheln dazu oder weg: die übrigen gleiten an ihren neuen Platz, die neue
+   wächst dabei in die Lücke dazwischen, die entfernte schließt sich genauso.
+   Was die Reihe wechselt, blendet ein, das Feld wächst oder schrumpft mit.
+   left, width und --sicht statt translate und opacity: die legt Safari auf
+   eigene Ebenen mit eigenem Takt, dann ragen Kacheln kurz aus dem Feld oder
+   sind falsch beschnitten */
 let akmBewegung = [];
 
+function akmMiss() {
+  const feld = cssRect(akmStandorteEl);
+  return new Map([...akmStandorteEl.children].map(el => {
+    const r = cssRect(el);
+    return [el, { x: r.left - feld.left, y: Math.round(r.top - feld.top), breite: r.width, sicht: getComputedStyle(el).opacity }];
+  }));
+}
+
 function akmGleite(aendere) {
-  akmBewegung.forEach(a => a.finish());
-  const vorher = new Map([...akmStandorteEl.children].map(el => [el, cssRect(el)]));
-  const hoehe = akmStandorteEl.offsetHeight;
+  /* läuft noch eine, geht es von dort weiter, wo die Kacheln gerade sind */
+  akmStandorteEl.querySelectorAll('.akm-geist').forEach(g => g.remove());
+  const vorher = akmMiss();
+  const hoehe = cssRect(akmStandorteEl).height;
   const zeilen = new Set(akmZeilen.rows);
+  akmBewegung.forEach(a => a.cancel());
+  akmBewegung = [];
+  akmStandorteEl.classList.remove('is-bewegt');
   aendere();
   if (reducedMotion.matches) return;
 
+  const nachher = akmMiss();
+  const feld = cssRect(akmStandorteEl);
+  const kacheln = [...nachher.keys()];
   const stil = getComputedStyle(akmView);
-  const zeit = { duration: parseFloat(stil.getPropertyValue('--dur')), easing: stil.getPropertyValue('--ease').trim() };
-  const jetzt = [...akmStandorteEl.children].map(el => [el, vorher.get(el), cssRect(el)]);   // erst messen, dann bewegen
-  const jetztHoehe = akmStandorteEl.offsetHeight;
-  akmBewegung = jetzt.map(([el, alt, neu]) => el.animate(
-    !alt ? { opacity: [0, 0, 1], scale: ['0.94', '0.94', '1'], offset: [0, 0.4, 1] }
-      : alt.top !== neu.top ? { opacity: [0, 0, 1], offset: [0, 0.4, 1] }
-      : { translate: [`${alt.left - neu.left}px 0`, '0 0'], width: [`${alt.width}px`, `${neu.width}px`] }, zeit));
-  if (hoehe !== jetztHoehe) akmBewegung.push(akmStandorteEl.animate({ height: [`${hoehe}px`, `${jetztHoehe}px`] }, zeit));
+  const zeit = { duration: parseFloat(stil.getPropertyValue('--dur')), easing: stil.getPropertyValue('--ease').trim(), fill: 'both' };
+  const bewege = (el, von, bis, versatz) => akmBewegung.push(el.animate({
+    left: [`${von.x - versatz}px`, `${bis.x - versatz}px`],
+    width: [`${von.breite}px`, `${bis.breite}px`],
+    ...(von.breite ? {} : { paddingInline: ['0px', getComputedStyle(el).paddingInlineStart] }),   // sonst nie schmaler als sein Polster
+    '--sicht': [von.sicht, bis.sicht],
+  }, zeit));
+  /* in derselben Reihe geblieben? */
+  const blieb = (el, y) => vorher.get(el)?.y === y && nachher.get(el)?.y === y;
+
+  kacheln.forEach((el, i) => {
+    const neu = nachher.get(el);
+    let von = vorher.get(el);
+    if (!blieb(el, neu.y)) {
+      const davor = vorher.get(kacheln[i - 1]);
+      von = { ...neu, sicht: 0 };
+      if (blieb(kacheln[i + 1], neu.y)) Object.assign(von, { x: vorher.get(kacheln[i + 1]).x, breite: 0 });
+      else if (blieb(kacheln[i - 1], neu.y) && davor.x + davor.breite > feld.width - 1) Object.assign(von, { x: feld.width, breite: 0 });
+    }
+    bewege(el, von, neu, neu.x);
+  });
+
+  const geister = [...vorher.keys()].filter(el => !nachher.has(el));
+  geister.forEach(el => {
+    const alt = vorher.get(el);
+    const danach = kacheln.find(k => blieb(k, alt.y) && vorher.get(k).x > alt.x);
+    el.classList.add('akm-geist');
+    el.inert = true;
+    el.style.top = `${alt.y}px`;
+    akmStandorteEl.append(el);
+    bewege(el, alt, danach ? { x: nachher.get(danach).x, breite: 0, sicht: 0 } : { ...alt, sicht: 0 }, 0);
+  });
+
+  if (hoehe !== feld.height) akmBewegung.push(akmStandorteEl.animate({ height: [`${hoehe}px`, `${feld.height}px`] }, zeit));
   [...akmZeilen.rows].filter(z => !zeilen.has(z)).forEach(z => akmBewegung.push(z.animate({ opacity: [0, 1] }, zeit)));
+
+  akmStandorteEl.classList.add('is-bewegt');
+  const diese = akmBewegung;
+  Promise.all(diese.map(a => a.finished)).then(() => {
+    geister.forEach(el => el.remove());
+    akmStandorteEl.classList.remove('is-bewegt');
+    diese.forEach(a => a.cancel());
+  }, () => {});   // abgebrochen: die nächste hat schon übernommen
 }
 
 function akmMarkiereStandort() {
@@ -438,7 +491,7 @@ function akmMarkiereStandort() {
 /* Cursor in den Namen – beim Antippen am Touchscreen nicht, dort ginge jedes
    Mal die Tastatur auf */
 function akmFokus(ev) {
-  const name = akmStandorteEl.querySelector('.is-active .akm-standort__input');
+  const name = akmNamensfeld();
   if (!ev.detail) (name || akmAdd).focus();   // mit der Tastatur
   else if (name && matchMedia('(hover: hover)').matches) name.focus();
 }
@@ -524,9 +577,9 @@ akmAdd.addEventListener('click', () => {
   akmGleite(() => {
     akmBaueStandort();
     akmMarkiereStandort();
+    akmZeigeStandort();
   });
-  akmZeigeStandort();
-  akmStandorteEl.querySelector('.is-active .akm-standort__input').focus();
+  akmNamensfeld().focus();
 });
 
 /* war er gewählt, rückt der nächste nach (am Ende der vorige, nach dem letzten
@@ -538,8 +591,8 @@ function akmEntferne(i) {
     akmKacheln()[i].remove();
     akmZeilen.deleteRow(i);
     akmMarkiereStandort();
+    akmZeigeStandort();
   });
-  akmZeigeStandort();
 }
 
 akmStandorteEl.addEventListener('input', ev => {
