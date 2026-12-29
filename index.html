@@ -316,16 +316,17 @@ Lebe Smart!</textarea>
               </div>
             </div>
             <!-- dieselbe Leiste wie im Calendar (alt): vorne der Player-Status des
-                 Stores als Tag – nach dem Speichern „Synchronizing…“, dann
-                 „Synchronized“ –, dahinter der Store; Master Viewer / Master
+                 Stores als schlichter Text – nach dem Speichern „Synchronizing…“,
+                 dann „Synchronized“ –, dahinter der Store; Master Viewer / Master
                  Editor wählen ihn hier aus -->
             <div class="cal-weekbar">
+              <span class="cal-sync" id="cal-sync" role="status">
+                <svg class="icon cal-sync__icon"><use href="#i-check"/></svg>
+                <svg class="icon cal-sync__icon"><use href="#i-refresh"/></svg>
+                <span class="cal-sync__text"><span>Synchronized</span><span>Synchronizing…</span></span>
+              </span>
+              <span class="cal-weekbar__divider"></span>
               <div class="cal-weekbar__store">
-                <span class="cal-sync" id="cal-sync" role="status">
-                  <svg class="icon cal-sync__icon"><use href="#i-check"/></svg>
-                  <svg class="icon cal-sync__icon"><use href="#i-refresh"/></svg>
-                  <span class="cal-sync__text"><span>Synchronized</span><span>Synchronizing…</span></span>
-                </span>
                 <span class="cal-weekbar__name" id="cal-store-name"></span>
                 <div class="dropdown cal-store" id="cal-store" hidden></div>
               </div>

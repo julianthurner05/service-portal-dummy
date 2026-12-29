@@ -104,41 +104,33 @@
 
 .cal-weekbar__divider { flex: none; width: 1px; height: 18px; margin: 0 4px; background: var(--white-25); }
 
-/* vorne in der Leiste der Player-Status als gefülltes Tag, dahinter welcher
-   Store das ist („Calendar“ steht schon in der Sidebar). Beim Synchronisieren
-   ist der Punkt grau und das Tag blinkt leicht, danach ist der Punkt grün; die
-   Breite gleitet zum neuen Text (calendar.js, showSyncing) */
+/* vorne in der Leiste der Player-Status, dahinter welcher Store das ist
+   („Calendar“ steht schon in der Sidebar) */
 .cal-weekbar__store {
   min-width: 0;
   display: flex;
   align-items: center;
-  gap: 16px;
-  /* links sitzt das Tag so weit vom Rand der Leiste wie oben und unten,
-     (42 − 24) / 2 = 9px: 6px Polster der Leiste + ihre Linie + dieser Rest */
-  padding: 0 10px 0 calc(3px - var(--hair-w));
+  padding: 0 10px;
   font-size: var(--fs-menu);
   color: var(--text-100);
   white-space: nowrap;
 }
-/* Master: hinter dem Tag die Store-Auswahl – ihr Innenabstand (10px) gehört
-   schon zu den 16px */
-.cal-weekbar__store:has(> .cal-store:not([hidden])) { gap: 6px; padding-right: 0; }
+/* Master: die Store-Auswahl bringt ihren Innenabstand (10px) mit */
+.cal-weekbar__store:has(> .cal-store:not([hidden])) { padding: 0; }
 .cal-weekbar__name { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .cal-weekbar__name[hidden] { display: none; }
 
-/* das Tag ist so breit wie sein Text, links und rechts gleich viel Polster;
-   beim Umschalten gleitet es zur neuen Breite */
+/* Player-Status: Text wie der Rest der Leiste, mit demselben Abstand zur
+   Trennlinie wie „Today“. Beim Synchronisieren blinkt er leicht, die Breite
+   gleitet zum neuen Text (calendar.js, showSyncing) */
 .cal-sync {
   flex: none;
   display: flex;
   align-items: center;
-  height: 24px;
   padding: 0 10px;
-  border-radius: max(calc(var(--bar-r) - 9px), var(--radius-sm));   /* 9px vom Rand der Leiste: konzentrisch */
-  background: var(--white-10);
-  font-size: var(--fs-badge);
-  letter-spacing: var(--ls-badge);
+  font-size: var(--fs-menu);
   color: var(--text-80);
+  white-space: nowrap;
 }
 /* nur am Handy, wo der Text fehlt: Häkchen bzw. Sync-Pfeile (siehe unten) */
 .cal-sync__icon { display: none; }
@@ -1860,7 +1852,8 @@
    über die volle Breite und wird knapper, der Store-Name (oder die Auswahl)
    kürzt sich notfalls mit „…“ – sonst ragte sie über den Bildschirmrand */
 @media (max-width: 600px) {
-  .cal-sync { height: auto; padding: 0; background: none; }
+  .cal-sync { padding: 0 0 0 8px; }
+  .cal-sync + .cal-weekbar__divider { display: none; }
   .cal-sync:not(.is-syncing) .cal-sync__icon:first-child,
   .cal-sync.is-syncing .cal-sync__icon + .cal-sync__icon { display: block; width: 13px; height: 13px; }
   .cal-sync__text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
@@ -1873,9 +1866,7 @@
   .cal-closed__body { flex-direction: column; }
   .cal-closed__side { position: static; width: auto; padding: var(--pad-box) 0 0; border-left: 0; border-top: var(--hairline); }
   .cal-closed__list { position: static; max-height: calc(5 * 30px + 4 * 4px); }
-  .cal-weekbar__store { flex: 1 1 auto; gap: 8px; padding: 0 6px 0 8px; }
-  /* Master: hinter dem Punkt nimmt die Store-Auswahl den Platz und kürzt sich */
-  .cal-weekbar__store:has(> .cal-store:not([hidden])) { gap: 0; padding-right: 0; }
+  .cal-weekbar__store { flex: 1 1 auto; padding: 0 6px; }        /* die Store-Auswahl nimmt den Platz und kürzt sich */
   .cal-store { flex: 1 1 auto; min-width: 0; }
   .cal-store .dropdown__toggle { width: 100%; }
   .cal-weekbar__divider { margin: 0 2px; }
