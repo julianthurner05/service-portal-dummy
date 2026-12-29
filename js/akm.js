@@ -143,6 +143,7 @@ const akmQuellenEl = document.getElementById('akm-quelle');
 const akmEurofeld = document.getElementById('akm-eurofeld');
 const akmDienst   = document.getElementById('akm-dienst');
 const akmKosten   = document.getElementById('akm-kosten');
+const akmKostenName = document.getElementById('akm-kosten-name');
 const akmAmount   = document.getElementById('akm-amount');
 const akmGesamt   = document.getElementById('akm-gesamt');
 const akmDiffTitel = document.getElementById('akm-diff-titel');
@@ -332,6 +333,7 @@ function akmRender() {
   /* der gewählte Standort */
   const e = akmErgebnisse[akmStandorte.indexOf(akmAktiv)];
   akmKosten.classList.toggle('is-empty', !e);
+  akmKostenName.textContent = `‚${akmNameVon(akmAktiv)}‘`;
   akmSetze(akmAmount, laedt('akm'), akmEuro(e && e.akm));
   setCollapse(akmGrenze, akmUeberGrenze(akmAktiv));
 

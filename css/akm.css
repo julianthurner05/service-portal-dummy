@@ -268,7 +268,12 @@
 .akm-eingaben { justify-content: flex-start; }
 .akm-eingaben .akm-kosten { margin-top: auto; }
 .akm-punkt:has(+ .akm-kosten) { padding-bottom: 20px; }
-.akm-kosten .akm-kopf { min-height: 22px; }
+.akm-kosten .home-card__title { overflow-wrap: anywhere; }   /* lange Namen */
+.akm-kosten .akm-betrag { flex: none; flex-wrap: nowrap; }
+
+@media (min-width: 601px) {
+  .akm-kosten .akm-kopf { min-height: 22px; }   /* am Handy stets Platz für zwei Zeilen */
+}
 
 /* breit, aber untereinander (iPad quer): Größe und Musikquelle neben den
    Kacheln */
@@ -327,24 +332,15 @@
 /* unter dem Regler: dort schiebt der Hinweis ihn beim Ziehen nicht weg */
 #akm-grenze .akm-text::before { content: ''; display: block; height: 10px; }
 
-/* ---- Kacheln: Garage und Büro halb so hoch wie die drei darüber, darum mit
-        dem Icon links. Am Handy sind alle fünf gleich hohe Zeilen (base.css) ---- */
+/* ---- Kacheln, alle fünf Branchen gleich hoch; am Handy sind sie Zeilen
+        (base.css) ---- */
 .akm-punkt .tiles { gap: 8px; }
 .akm-punkt .tile { padding-inline: 16px; }
 .akm-punkt .tile__label { font-size: var(--fs-base); letter-spacing: var(--ls-base); line-height: 1.3; }
 .akm-branchen { margin-top: 8px; }
 
 @media (min-width: 601px) {
-  .akm-branchen { grid-template-rows: 2fr 1fr; }
   .akm-branchen .tile { min-height: 104px; padding-block: 16px; }
-
-  .akm-branchen > :nth-child(n+4) {
-    min-height: 52px;
-    flex-direction: row;
-    align-items: center;
-    justify-content: flex-start;
-    padding-block: 0;
-  }
 }
 
 /* Musikquelle: drei Kacheln ohne Icon in einer Zeile, so breit wie ihr Text
@@ -605,8 +601,9 @@
   .akm-tabelle td:empty { display: none; }
 }
 
-/* ganz schmal (320 px): die Felder stehen unter ihrem Titel */
+/* ganz schmal (320 px): die Felder und der Betrag stehen unter ihrem Titel */
 @media (max-width: 350px) {
   .akm-punkt .akm-kopf { flex-wrap: wrap; }
+  .akm-kosten .home-card__title { max-width: calc(100% - 26px); }   /* das i bleibt daneben */
   .akm-kopf > .akm-input { width: 100%; }
 }
