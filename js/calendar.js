@@ -750,13 +750,6 @@ const calLibSearch = document.getElementById('cal-lib-search');
 const calAddBtn  = document.getElementById('cal-add-spots');
 let audioSpot = null;                 /* Schedule, deren Spot gerade gewählt wird */
 
-/* das „+“ oben links: offen ist es das ✕ */
-function syncAddBtn(open) {
-  calAddBtn.setAttribute('aria-expanded', String(open));
-  calAddBtn.setAttribute('aria-label', open ? 'Close' : 'Add spots');
-  calAddBtn.dataset.tip = open ? 'Close' : 'Add spots';
-}
-
 const libraryOpen = () => calTray.classList.contains('is-adding');
 
 /* beim Zugehen bleibt das Feld über Tageszeile und Slots (und behält seinen
@@ -772,7 +765,7 @@ function openLibrary() {
   calLib.inert = false;
   trayClosed();
   calTray.classList.add('is-adding');
-  syncAddBtn(true);
+  calAddBtn.setAttribute('aria-expanded', 'true');
 }
 
 /* „Change audio“ / „Choose audio“: dasselbe Feld neben dem Bearbeitungsfeld */
@@ -803,7 +796,7 @@ function closeLibrary() {
   calLib.inert = true;
   audioSpot = null;
   syncAudioBtn();
-  syncAddBtn(false);
+  calAddBtn.setAttribute('aria-expanded', 'false');
 }
 
 function renderLibrary() {
@@ -863,8 +856,14 @@ document.addEventListener('keydown', e => {
   calLibSearch.select();
 });
 
-/* „+“ klappt auf, als ✕ wieder zu */
-calAddBtn.addEventListener('click', () => (libraryOpen() ? closeLibrary() : openLibrary()));
+/* „+“ klappt auf und ist dann weg – zu geht es mit dem ✕ in der Creation
+   History; per Tastatur wandert der Fokus gleich dorthin */
+calAddBtn.addEventListener('click', () => {
+  if (libraryOpen()) return;
+  const viaKeyboard = calAddBtn.matches(':focus-visible');
+  openLibrary();
+  if (viaKeyboard) document.getElementById('cal-lib-close').focus();
+});
 document.getElementById('cal-lib-close').addEventListener('click', closeLibrary);
 /* Esc schließt nur das Feld – ein Bearbeitungsfeld daneben bleibt offen */
 document.addEventListener('keydown', e => {
