@@ -967,29 +967,20 @@
 }
 
 /* „+“ oben links: klappt die Creation History auf, dreht sich dabei an seiner
-   Stelle zum ✕ und klappt sie wieder zu. Beim Zeigen eine Fläche, konzentrisch
-   in der Lasche */
+   Stelle zum ✕ und klappt sie wieder zu. Beim Zeigen eine Fläche wie beim ✕
+   der Creation History */
 .cal-tray__add {
   flex: none;
   display: grid;
   place-items: center;
   width: 28px;
   height: 28px;
-  border-radius: 50%;
+  border-radius: var(--radius-sm);
   color: var(--text-80);
   transition: background var(--transition), color var(--transition);
 }
-.cal-tray__add::before {
-  content: '';
-  position: absolute;
-  inset: 3px;
-  border-radius: 50%;
-  transition: background var(--transition);
-}
-.cal-tray__add:hover { color: var(--text-100); }
-.cal-tray__add:hover::before { background: var(--white-10); }
+.cal-tray__add:hover { background: var(--white-10); color: var(--text-100); }
 .cal-tray__add .icon {
-  position: relative;
   width: 14px;
   height: 14px;
   transition: rotate var(--dur) var(--ease), scale var(--dur) var(--ease);
@@ -997,44 +988,49 @@
 
 /* Am Desktop sitzt das Plus außerhalb des Felds genau dort, wo offen das ✕
    der Creation History steht: auf Höhe der Überschrift, 26px vor dem Rand.
-   Dort wächst eine Lasche aus dem linken Rand, endet rund um das Plus und geht
-   oben und unten weich ins Feld über – ein Stück Feldfläche (1px vor den
-   Kanten, damit der Rahmen beim Ziehen sichtbar bleibt) plus ein Rechteck mit
-   runder linker Seite, durch #f-goo verschmolzen, unter dem Inhalt des Felds.
-   Offen geht sie in der Creation History auf, beim Zugehen gibt das Feld sie
-   wieder frei. Im Kalender liegt darunter nur die klebende Kopfzeile der
-   letzten Spalte, rechts neben dem Datum. */
+   Dort wächst eine Lasche aus dem linken Rand – rundum 6px Fläche um das
+   Plus, die Ecken konzentrisch zu seiner Fläche beim Zeigen – und geht oben
+   und unten weich ins Feld über: ein Stück Feldfläche (1px vor den Kanten,
+   damit der Rahmen beim Ziehen sichtbar bleibt) plus ein Rechteck, durch
+   #f-goo verschmolzen, unter dem Inhalt des Felds. Darin wird nichts
+   animiert – Safari zeichnet animierte Teile ohne den Filter, dann fehlen
+   die weichen Übergänge und die Form springt. Offen geht die Lasche in der
+   Creation History auf, beim Zugehen gibt das Feld sie wieder frei. Im
+   Kalender liegt darunter nur die klebende Kopfzeile der letzten Spalte,
+   rechts neben dem Datum. */
 @media (min-width: 981px) {
   .cal-tray__main > .cal-tray__head { position: relative; }
-  .cal-tray__main .cal-tray__add { position: absolute; left: -58px; top: 0; }
+  .cal-tray__main .cal-tray__add {
+    position: absolute;
+    left: -58px;
+    top: 0;
+    corner-shape: squircle;        /* fürs Handy in der Liste der runden */
+  }
   .cal-goo {
     position: absolute;
     z-index: -1;
-    left: -72px;
+    left: -80px;
     top: -16px;                    /* Oberkante des Felds */
-    width: 112px;
-    height: 76px;
+    width: 120px;
+    height: 84px;
     filter: url(#f-goo);
     pointer-events: none;
   }
   .cal-goo__edge {
     position: absolute;
-    inset: 1px 0 0 55px;           /* 1px innerhalb der Kanten oben und links */
+    inset: 1px 0 0 63px;           /* 1px innerhalb der Kanten oben und links */
     border-top-left-radius: calc(var(--radius-lg) - 1px);
     background: var(--tray-bg);
   }
   .cal-goo__bump {
     position: absolute;
-    left: 14px;                    /* 40px vor dem Rand bis 24px hinein */
-    top: 16px;                     /* Höhe der Überschrift */
-    width: 64px;
-    height: 28px;
-    border-radius: 14px 0 0 14px;
+    left: 16px;                    /* 46px vor dem Rand bis 24px hinein */
+    top: 10px;                     /* 6px über dem Plus */
+    width: 70px;
+    height: 40px;
+    border-radius: calc(var(--radius-sm) + 6px) 0 0 calc(var(--radius-sm) + 6px);
     background: var(--tray-bg);
-    transform-origin: 40px 50%;    /* am Rand des Felds */
-    transition: scale var(--dur) cubic-bezier(0.34, 1.4, 0.64, 1);
   }
-  .cal-tray:not(.is-adding):not(.is-closing) .cal-tray__add:hover + .cal-goo .cal-goo__bump { scale: 1.04 1; }
 
   /* offen ist das Plus das ✕ – das eigene der Creation History bleibt nur
      beim Wechseln des Audios */
@@ -1049,9 +1045,7 @@
 @media (max-width: 980px) {
   .cal-goo { display: none; }
   .cal-tray__main > .cal-tray__head { justify-content: flex-start; gap: 10px; }
-  .cal-tray__add { width: 24px; height: 24px; background: var(--white-6); }
-  .cal-tray__add::before { display: none; }
-  .cal-tray__add:hover { background: var(--white-10); }
+  .cal-tray__add { width: 24px; height: 24px; border-radius: 50%; background: var(--white-6); }
   .cal-tray__add .icon { width: 13px; height: 13px; }
   .cal-tray.is-adding .cal-tray__main .cal-tray__add { display: none; }
 }
