@@ -773,7 +773,7 @@ const libraryOpen = () => calTray.classList.contains('is-adding') && !libraryLea
 /* beim Zugehen bleibt das Feld über Tageszeile und Slots (und behält seinen
    Schatten), bis es wieder schmal ist – sonst malen sie sich beim Einfahren darüber */
 let trayClosing = 0;
-const trayClosed = () => { clearTimeout(trayClosing); clearReveal(); calTray.classList.remove('is-closing', 'is-leaving'); };
+const trayClosed = () => { clearTimeout(trayClosing); clearReveal(); calTray.classList.remove('is-closing', 'is-leaving', 'is-sliding'); };
 calTray.addEventListener('transitionend', e => { if (e.target === calTray && e.propertyName === 'width' && !libraryOpen()) trayClosed(); });
 
 /* am Desktop wächst die Creation History aus dem „+“ (siehe calendar.css):
@@ -886,6 +886,14 @@ function openAudioPicker(spot) {
 function syncCurrentAudio() {
   const current = audioSpot && entrySpot(audioSpot);
   calLibList.querySelectorAll('.cal-lib__card').forEach(c => c.classList.toggle('is-current', !!audioSpot && c._spot.title === current));
+}
+
+/* Audio der Schedule im Bearbeitungsfeld tauschen oder entfernen: gilt sofort,
+   ein Schritt im Verlauf – gemerkt, damit „Cancel“ ihn zurücknehmen kann */
+function changeAudio(audio) {
+  recordUndo();
+  repeat.audioSteps.push(undoStack[undoStack.length - 1]);
+  setSpotAudio(repeat.spot.id, audio);
 }
 
 const syncAudioBtn = () => calTraySettings.querySelectorAll('[data-act="audio"]')
@@ -1028,8 +1036,7 @@ calLibList.addEventListener('click', e => {
      neue Spot; zu geht es mit dem ✕ */
   const a = card._spot;
   if (a.title === entrySpot(audioSpot)) return;
-  recordUndo();
-  setSpotAudio(audioSpot.id, a.title === audioSpot.title ? null : { title: a.title });
+  changeAudio(a.title === audioSpot.title ? null : { title: a.title });
 });
 
 /* ziehen – nur über Titel und Fläche, im Player wird gespult */
@@ -1302,6 +1309,8 @@ function stopPanelAudio() {
 function closeRepeat() {
   if (!repeat) return;
   if (audioSpot) closeLibrary();
+  /* sie fährt noch hinein: so auch zu Ende, obwohl das Feld schon wechselt */
+  calTray.classList.toggle('is-sliding', calTray.classList.contains('is-closing'));
   stopPanelAudio();
   clearPreview();
   repeat = null;
@@ -1316,7 +1325,7 @@ function enterEditing(spot) {
   closeLibrary();
   /* das Feld wird zum Bearbeitungsfeld: sie schiebt sich gleich hinaus */
   if (libraryLeaving()) collapseLibrary();
-  calTray.classList.remove('is-leaving');
+  calTray.classList.remove('is-leaving', 'is-sliding');
   clearReveal();
   calTray.classList.add('is-editing');
   calTray.style.cssText = catStyle(spot.category);
@@ -1331,7 +1340,7 @@ function openRepeat(item, kind = 'drop') {
   const date = calWeekDays(calWeekStart)[item.day];
   const lastStart = slotTime(CAL_SLOTS - 1);
   const until = minutesOf(slotTime(item.slot)) < minutesOf('18:00') ? '18:00' : lastStart;
-  repeat = { kind, item, week: new Date(calWeekStart), spot, date, mode: 'day', days: new Set([DAYS[item.day]]), end: null, perDay: 'once', every: 60, until, override: false, steps: undoStack.length,
+  repeat = { kind, item, week: new Date(calWeekStart), spot, date, mode: 'day', days: new Set([DAYS[item.day]]), end: null, perDay: 'once', every: 60, until, override: false, steps: undoStack.length, audioSteps: [],
              readonly: kind === 'single' && !canEditItem(item), allStores: false };
   enterEditing(spot);
   renderRepeat();
@@ -1359,7 +1368,7 @@ function openSeries(spot, series = null) {
     times: series ? [...series.slots].sort((a, b) => a - b) : [], override: false,
     weekly: series ? (series.weekly || []).map(w => ({ ...w })) : [],
     once: series ? onceSaved(series).map(x => ({ date: x.date, slot: x.slot, to: x.to && { ...x.to }, ...(x.slot === null && { key: onceKey(x) }) })) : [],
-    readonly: series ? !canEditEntry(series) : !canPlaceSpot(spot), allStores: false,
+    readonly: series ? !canEditEntry(series) : !canPlaceSpot(spot), allStores: false, audioSteps: [],
   };
   enterEditing(spot);
   renderRepeat();
@@ -2164,13 +2173,14 @@ calTraySettings.addEventListener('click', e => {
   else if (act && act.dataset.act === 'audio') { if (!audioSpot) openAudioPicker(r.spot); return; }
   else if (act && act.dataset.act === 'clear') {
     /* Spot raus – die Schedule bleibt mit allen Slots leer stehen */
-    recordUndo();
-    setSpotAudio(r.spot.id, { title: null });
+    changeAudio({ title: null });
     return;
   }
   else if (act && act.dataset.act === 'cancel') {
     const dropped = r.kind === 'drop';
     closeRepeat();
+    /* getauschtes oder entferntes Audio kommt zurück */
+    revertSpotAudio(r.spot.id, r.audioSteps);
     /* abgelegt und gleich zur Serie zusammengeschlossen: beides zurück */
     if (r.dropped) {
       if (undoStack.length === r.steps) { discardPlanStep(); renderCalendar(); }
@@ -2178,7 +2188,7 @@ calTraySettings.addEventListener('click', e => {
     }
     if (dropped) {
       /* Ablegen rückgängig: der Slot verschwindet, ohne Spur im Verlauf –
-         kam seither etwas dazu (Audio getauscht), nur der Slot */
+         kam seither etwas dazu (umbenannt), nur der Slot */
       if (undoStack.length === r.steps) discardPlanStep();
       else {
         /* … und auch aus dem Verlauf: Schritt des Ablegens raus, in den

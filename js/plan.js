@@ -1445,6 +1445,29 @@ function discardPlanStep() {
   return true;
 }
 
+/* „Cancel“ im Bearbeitungsfeld: der dort getauschte Spot kommt zurück, ohne
+   Spur im Verlauf. steps: die Stände vor jedem Tausch (aus recordUndo). Was
+   dazwischen sonst geändert wurde, bleibt – auch in seinen Schritten steckt
+   dann der Spot von vorher */
+function revertSpotAudio(spotId, steps) {
+  const s = spotById(spotId);
+  const was = steps.length && steps[0].spots.find(x => x.id === spotId);
+  if (!s || !was) return;
+  const at = undoStack.indexOf(steps[0]);
+  const others = undoStack.slice(at + 1).filter(snap => !steps.includes(snap));
+  const kept = (was.hist || []).length;
+  const back = x => {
+    x.audio = was.audio;
+    x.hist = others.length ? (x.hist || []).map((h, i) => (i < kept ? h : { ...h, audio: was.audio })) : was.hist;
+  };
+  others.forEach(snap => { const x = snap.spots.find(y => y.id === spotId); if (x) back(x); });
+  back(s);
+  undoStack.splice(0, undoStack.length, ...undoStack.filter(snap => !steps.includes(snap)));
+  if (at >= 0 && !others.length) planRev = steps[0].rev;
+  emitPlanChange('spots');
+  emitPlanChange('week');
+}
+
 function redoPlan() {
   if (!redoStack.length) return false;
   undoStack.push(snapshotPlan());

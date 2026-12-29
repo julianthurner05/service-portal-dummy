@@ -743,16 +743,18 @@
    auf- oder zugeht (is-growing, is-closing), bleibt das Feld schmal, und die
    Creation History liegt links daneben, ihre Fläche als ::before (--lib-s).
    Sie liegt unter dem Inhalt des Felds und unter der Zunge. Ganz offen wird
-   das Feld breit – gleiches Bild –, dann erst kommt der Schatten. */
+   das Feld breit – gleiches Bild –, dann erst kommt der Schatten.
+   Nicht so beim Wechseln des Audios: da fährt sie hinein und heraus, auch wenn
+   das Bearbeitungsfeld mit Done oder Cancel gleich mit zugeht (is-sliding). */
 @media (min-width: 981px) {
-  .cal-tray:not(.is-editing) { transition: box-shadow var(--transition), background var(--dur) var(--ease); }
-  .cal-tray:is(.is-growing, .is-closing):not(.is-editing) {
+  .cal-tray:not(.is-editing, .is-sliding) { transition: box-shadow var(--transition), background var(--dur) var(--ease); }
+  .cal-tray:is(.is-growing, .is-closing):not(.is-editing, .is-sliding) {
     width: var(--tray-w);
     margin-left: 0;
     box-shadow: inset 0 0 0 1px transparent, 0 0 0 transparent;
     transition: background var(--dur) var(--ease);
   }
-  .cal-tray:is(.is-growing, .is-closing):not(.is-editing) .cal-lib {
+  .cal-tray:is(.is-growing, .is-closing):not(.is-editing, .is-sliding) .cal-lib {
     position: absolute;
     z-index: -1;
     top: 0;
@@ -761,7 +763,7 @@
     width: calc(var(--lib-w) + 24px);
     margin: 0;
   }
-  .cal-tray:is(.is-growing, .is-closing):not(.is-editing) .cal-lib::before {
+  .cal-tray:is(.is-growing, .is-closing):not(.is-editing, .is-sliding) .cal-lib::before {
     content: '';
     position: absolute;
     z-index: -1;
@@ -772,20 +774,36 @@
     transform-origin: calc(100% - 50px) 30px;
     scale: var(--lib-s);
   }
-  .cal-tray:is(.is-growing, .is-closing):not(.is-editing) .cal-lib__inner { margin-right: 24px; }
-  .cal-tray:is(.is-growing, .is-closing):not(.is-editing) .cal-lib::after { right: calc(26px - var(--hair-w) / 2); }
+  .cal-tray:is(.is-growing, .is-closing):not(.is-editing, .is-sliding) .cal-lib__inner { margin-right: 24px; }
+  .cal-tray:is(.is-growing, .is-closing):not(.is-editing, .is-sliding) .cal-lib::after { right: calc(26px - var(--hair-w) / 2); }
   /* Inhalt: blendet gestaffelt ein (calendar.js, revealLibrary) und beim
      Zugehen rückwärts aus (rewindLibrary); feine Linie und Schatten kommen, wenn
      die Fläche ganz da ist, und gehen, bevor sie wieder schrumpft */
-  .cal-tray:not(.is-editing) .cal-lib::after { transition: opacity var(--dur-fast) var(--ease); }
-  .cal-tray:not(.is-editing):not(.is-adding):not(.is-leaving) .cal-lib__inner,
-  .cal-tray:not(.is-editing):not(.is-adding) .cal-lib::after { opacity: 0; transition: none; }
-  .cal-tray.is-leaving:not(.is-editing) .cal-lib::after { opacity: 0; transition: opacity var(--dur-fast) var(--ease-back) var(--lib-wait, 0ms); }
-  .cal-tray.is-leaving:not(.is-editing) {
+  .cal-tray:not(.is-editing, .is-sliding) .cal-lib::after { transition: opacity var(--dur-fast) var(--ease); }
+  .cal-tray:not(.is-editing, .is-sliding):not(.is-adding):not(.is-leaving) .cal-lib__inner,
+  .cal-tray:not(.is-editing, .is-sliding):not(.is-adding) .cal-lib::after { opacity: 0; transition: none; }
+  .cal-tray.is-leaving:not(.is-editing, .is-sliding) .cal-lib::after { opacity: 0; transition: opacity var(--dur-fast) var(--ease-back) var(--lib-wait, 0ms); }
+  .cal-tray.is-leaving:not(.is-editing, .is-sliding) {
     box-shadow: inset 0 0 0 1px transparent, 0 0 0 transparent;
     transition: box-shadow var(--dur-fast) var(--ease-back) var(--lib-wait, 0ms), background var(--dur) var(--ease);
   }
-  .cal-tray.is-growing:not(.is-editing) .cal-lib::after { opacity: 0; transition: none; }
+  .cal-tray.is-growing:not(.is-editing, .is-sliding) .cal-lib::after { opacity: 0; transition: none; }
+}
+
+/* Done oder Cancel, während sie neben dem Bearbeitungsfeld offen ist: sie
+   fährt hinein, unverändert und in der Farbe des Felds. Bis dahin deckt sie
+   das Plus und seine Lasche zu – die Kante gibt beides im Vorbeifahren frei */
+@media (min-width: 981px) {
+  .cal-tray.is-sliding .cal-lib {
+    z-index: 1;
+    margin-left: -18px;
+    border-radius: var(--radius-lg) 0 0 var(--radius-lg);
+    background: inherit;
+  }
+  .cal-tray.is-sliding .cal-lib__inner { width: calc(var(--lib-w) - 16px); padding: 18px 16px 16px 0; }
+  /* … und von der Lasche nur, was vor dem Feld steht: das Feld blendet noch
+     zurück in seine Farbe, sie hat sie schon */
+  .cal-tray.is-sliding .cal-goo { clip-path: inset(0 57px 0 0); }
 }
 
 /* Größe der Fläche beim Auf- und Zugehen aus dem „+“ (siehe oben) – auf im
@@ -1158,7 +1176,7 @@
   .cal-tray.is-adding .cal-tray__add:hover { color: var(--text-100); }
   .cal-tray.is-adding .cal-tray__add .icon { rotate: 45deg; scale: 1.2; }
   .cal-tray.is-closing .cal-tray__add .icon { transition-timing-function: var(--ease-back); }
-  .cal-tray:not(.is-editing) .cal-lib__close { visibility: hidden; }
+  .cal-tray:not(.is-editing, .is-sliding) .cal-lib__close { visibility: hidden; }
 }
 
 /* Handy und iPad hochkant: das Plus ohne Lasche als Fläche vor der Überschrift;
