@@ -3,7 +3,7 @@
    Aufgebaut wie das Dashboard: zwei Felder (.home-col) mit Karten
    (.home-card, beide home.css), Titel oben, Inhalt unten, die Punkte als
    Zeilen mit Linien dazwischen (.acc-row, account.css). Drei Schriftgrößen:
-   28 px für die beiden Ergebnisse, --fs-base für Titel und Auswahl,
+   28 px für die Ersparnis, --fs-base für Titel und Auswahl,
    --fs-menu für alles andere (nur die Player-Zeile ist kleiner)
    ================================================================ */
 
@@ -45,11 +45,10 @@
 }
 
 /* Desktop: wie das Dashboard bis unten gefüllt (auf sehr hohen Fenstern nicht
-   endlos); links wächst dabei die Karte mit den AKM-Kosten */
+   endlos) */
 @media (min-width: 981px) {
   .akm-view { min-height: min(100%, 1000px); }
   .akm-grid { flex: 1; }
-  .home-col > .akm-eingaben { flex: none; }
 }
 
 /* ---- Bereich: über dem Feld seine Beschriftung, wie der Titel im Channel
@@ -77,7 +76,7 @@
 /* bricht um, bevor das Feld daneben schmaler wird; zwei Zeilen sind so hoch wie
    das Feld, so springt beim Wechsel der Branche nichts */
 .akm-kopf .home-card__title { flex-shrink: 1000; line-height: 1.2; text-wrap: balance; }
-.akm-kopf > .akm-input { margin-left: auto; }
+.akm-kopf > :is(.akm-input, .akm-betrag) { margin-left: auto; }
 
 .akm-text,
 .akm-link,
@@ -130,7 +129,8 @@
   transition: opacity var(--t-fade-out) var(--ease), translate var(--t-fade-out) var(--ease), visibility var(--t-fade-out);
 }
 
-.akm-info:is(:hover, :focus-visible) + .akm-tip {
+.akm-info:is(:hover, :focus-visible) + .akm-tip,
+.tile:focus-visible > .akm-tip {
   opacity: 1;
   visibility: visible;
   translate: 0 0;
@@ -255,7 +255,7 @@
 .akm-standorte__add:hover { background: var(--white-6); color: var(--text-100); }
 .akm-standorte__add .icon { width: 15px; height: 15px; flex: none; }
 
-/* ---- Eingaben: drei Punkte in einer Karte, Linien dazwischen ---- */
+/* ---- Eingaben: die Punkte in einer Karte, Linien dazwischen ---- */
 .akm-punkt + .akm-punkt {
   margin-top: 20px;
   padding-top: 20px;
@@ -264,12 +264,20 @@
 
 .akm-punkt .akm-kopf { min-height: 36px; }
 
+/* zuletzt klein, was der Standort an AKM kostet: unten in der Karte */
+.akm-eingaben { justify-content: flex-start; }
+.akm-eingaben .akm-kosten { margin-top: auto; }
+.akm-punkt:has(+ .akm-kosten) { padding-bottom: 20px; }
+.akm-kosten .akm-kopf { min-height: 22px; }
+
 /* breit, aber untereinander (iPad quer): Größe und Musikquelle neben den
    Kacheln */
 @container akm-view (min-width: 850px) and (max-width: 1059.98px) {
   .akm-eingaben { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 32px; }
   .akm-punkt:first-child { grid-row: span 2; }
   .akm-punkt:nth-child(2) { margin-top: 0; padding-top: 0; border-top: none; }
+  .akm-punkt:has(+ .akm-kosten) { padding-bottom: 0; }
+  .akm-eingaben .akm-kosten { grid-column: 1 / -1; margin-top: 20px; }
 }
 
 .akm-input {
@@ -344,41 +352,52 @@
 .akm-quellen { margin-top: 12px; }
 
 .akm-quellen .tile {
+  position: relative;   /* Bezug für den Hinweis */
   min-height: 44px;
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
   padding: 0 14px;
   border-radius: var(--radius-md);
 }
 
 .akm-quellen .tile__label { font-size: var(--fs-menu); letter-spacing: var(--ls-menu); }
 
+/* das i darin, sein Hinweis bündig mit der Kachel */
+.akm-quellen .akm-info .icon { width: 15px; height: 15px; stroke-width: 2; color: inherit; }
+.akm-quellen .is-active .akm-info { color: var(--ink-50); }
+.akm-quellen .is-active .akm-info:hover { color: var(--text-inverse); }
+.akm-quellen .akm-tip { left: 0; max-width: 100%; padding-block: 11px; }
+
 @media (min-width: 601px) {
   .akm-quellen { grid-template-columns: repeat(3, auto); }
-  .akm-quellen .tile { align-items: center; justify-content: center; text-align: center; }
+  .akm-quellen .tile { justify-content: center; padding-inline: 10px; text-align: center; }
+  .akm-quellen .akm-tip { max-width: 350px; }
 }
 
-/* ---- Ergebnis, in beiden Feldern gleich: der Betrag unten in der Karte,
-        „pro Jahr“ daneben ---- */
+/* ---- Betrag, „pro Jahr“ daneben: klein beim Standort, groß als Ersparnis ---- */
 .akm-betrag {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 0 10px;
-  font-size: var(--fs-base);
+  gap: 0 6px;
+  font-size: var(--fs-menu);
+  letter-spacing: var(--ls-menu);
   color: var(--text-55);
 }
 
 .akm-betrag > * { white-space: nowrap; }
 
 .akm-betrag__zahl {
-  font-size: 28px;
-  letter-spacing: var(--ls-heading);
-  line-height: 1.2;
+  font-size: var(--fs-base);
+  letter-spacing: var(--ls-base);
   color: var(--text-100);
 }
 
-.is-empty .akm-betrag__zahl { color: var(--text-25); }
+.akm-ersparnis .akm-betrag { column-gap: 10px; font-size: var(--fs-base); }
+.akm-ersparnis .akm-betrag__zahl { font-size: 28px; letter-spacing: var(--ls-heading); line-height: 1.2; }
 
-.akm-kosten { gap: 20px; }
+.is-empty .akm-betrag__zahl { color: var(--text-25); }
 
 /* Schätzwelle statt „ca.“ vor geschätzten Beträgen, Screenreader lesen „ca.“ */
 .akm-ca::before,

@@ -117,11 +117,11 @@ const AKM_BRANCHEN = [
 
 /* ---- Bisherige Musikquellen (Texte wörtlich aus dem Briefing) ----
    eurofeld: Kosten pro Monat änderbar; ohne kostet die Quelle nichts
-   hinweis:  hinter dem i neben dem Titel, solange die Quelle gewählt ist
+   hinweis:  hinter dem i in ihrer Kachel
    teurer:   statt der Ersparnis, wenn sounddna music mehr kostet als heute */
 const AKM_QUELLEN = [
   { value: 'streaming', label: 'Privates Streaming', eurofeld: true,
-    hinweis: ['Musik-Streaming wie Spotify: nur private Nutzung'],
+    hinweis: 'Musik-Streaming wie Spotify: nur private Nutzung',
     teurer: 'Privates Streaming kostet weniger, ist im Betrieb aber nicht erlaubt.' },
   { value: 'radio', label: 'Radio', eurofeld: false,
     teurer: 'Radio mit AKM kostet bei deiner Größe weniger. Es spielt aber Werbung und Sprache ab und lenkt deine Kunden oder Gäste von ihrem Erlebnis bei dir ab. Mit sounddna bestimmst du selbst, was läuft.' },
@@ -140,7 +140,6 @@ const akmLabel    = document.getElementById('akm-input-label');
 const akmInfo     = document.getElementById('akm-info');
 const akmGrenze   = document.getElementById('akm-grenze');
 const akmQuellenEl = document.getElementById('akm-quelle');
-const akmQuelleInfo = document.getElementById('akm-quelle-info');
 const akmEurofeld = document.getElementById('akm-eurofeld');
 const akmDienst   = document.getElementById('akm-dienst');
 const akmKosten   = document.getElementById('akm-kosten');
@@ -352,7 +351,7 @@ function akmRender() {
   const teurer = !!g && g.diffMusic < 0;
   akmGesamt.classList.toggle('is-empty', !g);
   akmGesamt.classList.toggle('is-angebot', !mitPreis);
-  akmDiffTitel.textContent = `${teurer ? 'Teurer als heute' : 'Ersparnis gesamt'} mit sounddna music`;
+  akmDiffTitel.textContent = `${teurer ? 'Teurer als heute' : 'Gesamtersparnis'} mit sounddna music`;
   akmDiffInfo.classList.toggle('is-aus', teurer);
   akmSetze(akmDiff, laedt('diffMusic'), akmEuro(g && Math.abs(g.diffMusic)));
   const quelle = teurer && akmTeurerQuelle(akmErgebnisse).value;
@@ -451,12 +450,11 @@ function akmZeigeBranche() {
   akmSetRegler(akmPosAus(akmZahlAus(akmInput.value)));
 }
 
-/* Eurofeld und Hinweis blenden weich ein und aus; beim Ausblenden bleibt ihr
-   Inhalt stehen, damit nichts springt */
+/* das Eurofeld blendet weich ein und aus; beim Ausblenden bleibt sein Inhalt
+   stehen, damit nichts springt */
 function akmZeigeQuelle() {
   const q = akmAktiv.quelle;
   akmMarkiere(akmQuellenEl, q);
-  akmZeigeHinweis(akmQuelleInfo, q.hinweis);
   if (q.eurofeld) akmDienst.value = akmDienstWert(akmAktiv);
   akmEurofeld.classList.toggle('is-aus', !q.eurofeld);
 }
@@ -474,19 +472,22 @@ function akmAbsatz(text) {
   return p;
 }
 
-/* er erscheint über dem Titel oder darunter, wenn er oben nicht ganz ins Bild
-   passt und unten mehr Platz ist (body-Polster: die mobile Kopfleiste) */
-akmView.querySelectorAll('.akm-info').forEach(info => {
+/* er erscheint über dem Titel (bzw. der Kachel) oder darunter, wenn er oben
+   nicht ganz ins Bild passt und unten mehr Platz ist (body-Polster: die mobile
+   Kopfleiste) */
+function akmRichteHinweis(info) {
   const tip = info.nextElementSibling;
   const richte = () => {
     const r = cssRect(info);
     const oben = r.top - parseFloat(getComputedStyle(document.body).paddingTop);
     const unten = innerHeight / uiZoom() - r.bottom;
-    tip.classList.toggle('akm-tip--unten', oben < tip.offsetHeight + 16 && unten > oben);
+    tip.classList.toggle('akm-tip--unten', oben < tip.offsetHeight + 28 && unten > oben);
   };
   info.addEventListener('pointerenter', richte);
-  info.addEventListener('focus', richte);
-});
+  info.closest('button').addEventListener('focus', richte);
+}
+
+akmView.querySelectorAll('.akm-info').forEach(akmRichteHinweis);
 
 akmStandorteEl.addEventListener('click', ev => {
   const pille = ev.target.closest('.akm-standort');
@@ -571,6 +572,21 @@ akmBaueKacheln(akmQuellenEl, AKM_QUELLEN, q => {
   akmAktiv.quelle = q;
   akmZeigeQuelle();
   akmWarte('quelle');
+});
+
+/* das i in der Kachel: am Touchscreen zeigt Tippen nur den Hinweis, sonst
+   gehört es zur Kachel. Mit der Tastatur erscheint er, sobald sie dran ist */
+AKM_QUELLEN.filter(q => q.hinweis).forEach(q => {
+  const kachel = akmQuellenEl.querySelector(`[data-value="${q.value}"]`);
+  const tipId = `akm-tip-${q.value}`;
+  kachel.insertAdjacentHTML('beforeend',
+    `<span class="akm-info" aria-hidden="true">${icon('info')}</span><span class="akm-tip" id="${tipId}" role="tooltip"></span>`);
+  kachel.setAttribute('aria-label', q.label);
+  kachel.setAttribute('aria-describedby', tipId);
+  kachel.lastElementChild.textContent = q.hinweis;
+  const info = kachel.querySelector('.akm-info');
+  info.addEventListener('click', ev => { if (matchMedia('(hover: none)').matches) ev.stopPropagation(); });
+  akmRichteHinweis(info);
 });
 
 /* nur Ziffern, mit Tausenderpunkten – im Eurofeld auch ein Komma mit zwei

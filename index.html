@@ -403,7 +403,7 @@ Lebe Smart!</textarea>
     <section class="akm-view" data-screen="akm" lang="de" hidden>
       <div class="akm-grid">
         <section class="akm-bereich" aria-labelledby="akm-titel-standort">
-          <h2 class="akm-titel" id="akm-titel-standort">Standort</h2>
+          <h2 class="akm-titel" id="akm-titel-standort">Standorteingabe</h2>
           <div class="home-col">
             <!-- jeder Standort hat seine eigenen Eingaben und wird für sich
                  gerechnet. Die Pillen (Name, darunter der Unterschied zu heute)
@@ -439,12 +439,10 @@ Lebe Smart!</textarea>
               </div>
 
               <!-- womit der Standort heute Musik spielt und was es kostet.
-                   Eurofeld und Hinweis blenden je nach Auswahl ein und aus -->
+                   Das Eurofeld blendet je nach Auswahl ein und aus -->
               <div class="akm-punkt">
                 <div class="akm-kopf">
                   <span class="home-card__title" id="akm-quelle-label">Bisherige Musikquelle</span>
-                  <button class="akm-info" id="akm-quelle-info" type="button" aria-label="Hinweis" aria-describedby="akm-tip-quelle"><svg class="icon"><use href="#i-info"/></svg></button>
-                  <div class="akm-tip" id="akm-tip-quelle" role="tooltip"></div>
                   <label class="akm-input akm-eurofeld" id="akm-eurofeld">
                     <input id="akm-dienst" type="text" inputmode="decimal" autocomplete="off" placeholder="0" aria-label="Bisherige Musikquelle in € pro Monat">
                     <span>€ pro Monat</span>
@@ -452,29 +450,30 @@ Lebe Smart!</textarea>
                 </div>
                 <div class="tiles tiles--on-card akm-quellen" id="akm-quelle" role="group" aria-labelledby="akm-quelle-label"></div>
               </div>
-            </div>
 
-            <!-- Ergebnis des Standorts (Schritt 1) -->
-            <div class="home-card akm-kosten is-empty" id="akm-kosten">
-              <div class="akm-kopf">
-                <h3 class="home-card__title">AKM-Kosten</h3>
-                <button class="akm-info" type="button" aria-label="Annahmen" aria-describedby="akm-tip-kosten"><svg class="icon"><use href="#i-info"/></svg></button>
-                <div class="akm-tip akm-tip--breit" id="akm-tip-kosten" role="tooltip">
-                  <p>Richtwert auf Basis des Gesamtvertrags AKM/VVAT, Stand <span id="akm-stand"></span>, netto pro&nbsp;Jahr. Die tatsächliche Einstufung legt die AKM fest.</p>
-                  <p class="akm-tip__titel">Annahmen</p>
-                  <ul>
-                    <li>WKO-Mitglied, es gilt also der Gesamtvertrag AKM/VVAT.</li>
-                    <li>Jährliche Vorauszahlung. Der Rabatt von 20&nbsp;% wirkt nur im Handel.</li>
-                    <li>Musik von Tonträger oder Streaming, also 23&nbsp;% LSG-Zuschlag. Kopierentgelte werden nie eingerechnet.</li>
-                    <li>5&nbsp;% VVAT-Beitrag.</li>
-                    <li>Gastronomie: Tarifgruppe B, 6&nbsp;Öffnungstage pro Woche, Belegung 2&nbsp;Gäste pro Platz und Tag. Das ist ein angenommener Durchschnittsbetrieb, das Ergebnis also ein Durchschnittswert.</li>
-                  </ul>
+              <!-- Ergebnis des Standorts (Schritt 1): eine kleine Zeile unten in
+                   seiner Karte -->
+              <div class="akm-punkt akm-kosten is-empty" id="akm-kosten">
+                <div class="akm-kopf">
+                  <h3 class="home-card__title">AKM-Kosten</h3>
+                  <button class="akm-info" type="button" aria-label="Annahmen" aria-describedby="akm-tip-kosten"><svg class="icon"><use href="#i-info"/></svg></button>
+                  <div class="akm-tip akm-tip--breit" id="akm-tip-kosten" role="tooltip">
+                    <p>Richtwert auf Basis des Gesamtvertrags AKM/VVAT, Stand <span id="akm-stand"></span>, netto pro&nbsp;Jahr. Die tatsächliche Einstufung legt die AKM fest.</p>
+                    <p class="akm-tip__titel">Annahmen</p>
+                    <ul>
+                      <li>WKO-Mitglied, es gilt also der Gesamtvertrag AKM/VVAT.</li>
+                      <li>Jährliche Vorauszahlung. Der Rabatt von 20&nbsp;% wirkt nur im Handel.</li>
+                      <li>Musik von Tonträger oder Streaming, also 23&nbsp;% LSG-Zuschlag. Kopierentgelte werden nie eingerechnet.</li>
+                      <li>5&nbsp;% VVAT-Beitrag.</li>
+                      <li>Gastronomie: Tarifgruppe B, 6&nbsp;Öffnungstage pro Woche, Belegung 2&nbsp;Gäste pro Platz und Tag. Das ist ein angenommener Durchschnittsbetrieb, das Ergebnis also ein Durchschnittswert.</li>
+                    </ul>
+                  </div>
+                  <p class="akm-betrag" aria-live="polite">
+                    <span class="akm-betrag__zahl akm-wert" id="akm-amount">– €</span>
+                    <span>pro Jahr</span>
+                  </p>
                 </div>
               </div>
-              <p class="akm-betrag" aria-live="polite">
-                <span class="akm-betrag__zahl akm-wert" id="akm-amount">– €</span>
-                <span>pro Jahr</span>
-              </p>
             </div>
           </div>
         </section>
@@ -482,26 +481,8 @@ Lebe Smart!</textarea>
         <!-- immer die Summen über alle Standorte. Ab dem elften steht statt
              unserer Preise der Hinweis auf ein Angebot (.is-angebot) -->
         <section class="akm-bereich" aria-labelledby="akm-titel-gesamt">
-          <h2 class="akm-titel" id="akm-titel-gesamt">Gesamt</h2>
+          <h2 class="akm-titel" id="akm-titel-gesamt">Übersicht</h2>
           <div class="home-col akm-gesamt is-empty" id="akm-gesamt">
-            <!-- sounddna music gegen heute: die Ersparnis oder, wenn es teurer
-                 ist, der Mehrpreis und der Hinweis zur bisherigen Musikquelle -->
-            <div class="home-card akm-ersparnis">
-              <div class="akm-kopf">
-                <h3 class="home-card__title" id="akm-diff-titel">Ersparnis gesamt mit sounddna music</h3>
-                <button class="akm-info" id="akm-diff-info" type="button" aria-label="Hinweis" aria-describedby="akm-tip-ersparnis"><svg class="icon"><use href="#i-info"/></svg></button>
-                <div class="akm-tip" id="akm-tip-ersparnis" role="tooltip">
-                  <p>Die Ersparnis gilt nur, wenn am Standort keine andere lizenzpflichtige Musikquelle läuft, zum Beispiel Radio, TV mit Ton oder Live-Musik.</p>
-                </div>
-              </div>
-              <p class="akm-betrag" aria-live="polite">
-                <span class="akm-betrag__zahl akm-wert" id="akm-diff">– €</span>
-                <span>pro Jahr</span>
-              </p>
-              <div class="akm-teurer" id="akm-teurer" aria-live="polite"></div>
-              <a class="akm-link" href="#channel">Standard-Repertoire im Channel Builder <span class="akm-ganz">ansehen<svg class="icon"><use href="#i-arrow-right"/></svg></span></a>
-            </div>
-
             <div class="home-card akm-angebot">
               <p class="home-card__title" id="akm-angebot-text"></p>
               <button class="primary-btn primary-btn--small" id="akm-angebot-btn" type="button">Angebot anfragen</button>
@@ -576,6 +557,24 @@ Lebe Smart!</textarea>
                 <tbody id="akm-zeilen"></tbody>
                 <tfoot id="akm-summen"></tfoot>
               </table>
+            </div>
+
+            <!-- zuletzt sounddna music gegen heute: die Ersparnis oder, wenn es teurer
+                 ist, der Mehrpreis und der Hinweis zur bisherigen Musikquelle -->
+            <div class="home-card akm-ersparnis">
+              <div class="akm-kopf">
+                <h3 class="home-card__title" id="akm-diff-titel">Gesamtersparnis mit sounddna music</h3>
+                <button class="akm-info" id="akm-diff-info" type="button" aria-label="Hinweis" aria-describedby="akm-tip-ersparnis"><svg class="icon"><use href="#i-info"/></svg></button>
+                <div class="akm-tip" id="akm-tip-ersparnis" role="tooltip">
+                  <p>Die Ersparnis gilt nur, wenn am Standort keine andere lizenzpflichtige Musikquelle läuft, zum Beispiel Radio, TV mit Ton oder Live-Musik.</p>
+                </div>
+              </div>
+              <p class="akm-betrag" aria-live="polite">
+                <span class="akm-betrag__zahl akm-wert" id="akm-diff">– €</span>
+                <span>pro Jahr</span>
+              </p>
+              <div class="akm-teurer" id="akm-teurer" aria-live="polite"></div>
+              <a class="akm-link" href="#channel">Standard-Repertoire im Channel Builder <span class="akm-ganz">ansehen<svg class="icon"><use href="#i-arrow-right"/></svg></span></a>
             </div>
           </div>
         </section>
