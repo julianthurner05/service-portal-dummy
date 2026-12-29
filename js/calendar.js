@@ -34,6 +34,10 @@
      Klick auf einen Slot öffnet das Feld rechts nur zum Ansehen und
      Anhören; Master: Store-Auswahl in der Leiste unten, Master Editor legt
      neue Serien auch in alle Stores an
+   - Handy und iPad hochkant: das Feld steht unten ein Stück herein und lässt
+     sich hochziehen; statt zu ziehen tippt man – auf einen freien Slot (Spot
+     wählen), auf einen Spot (bearbeiten, Move, Remove), auf eine Karte der
+     Creation History (Kategorie wählen)
    - Hover: alle Slots desselben Spots leuchten auf
    - Option (Alt) beim Ziehen eines Slots: kopieren statt verschieben
    - Kopfzeile, Tageszeile und Liste bleiben beim Scrollen stehen
@@ -52,6 +56,7 @@ const calUnsaved   = document.getElementById('cal-unsaved');
 /* aus dem Menü geöffnet (app.js) – am Handy auf dem heutigen Tag */
 function showCalendar() {
   if (sameDay(calWeekStart, calWeekOf(new Date()))) calDay = calTodayIdx();
+  if (!repeat) setSheet(false);
   renderCalendar();
   scrollToNow();
 }
@@ -204,6 +209,7 @@ function renderCalendar() {
   renderTray();
   renderNowLine();
   syncHeadHeight();
+  syncTap();
 
   closeSlotMenu();
 }
@@ -281,6 +287,11 @@ calTrayList.addEventListener('click', e => {
   const spot = item && spotById(+item.dataset.spot);
   if (!spot) return;
   if (e.target.closest('.cal-tray__x')) { e.stopPropagation(); askRemoveSchedule(spot); return; }
+  /* für einen angetippten freien Slot: dorthin (Handy) */
+  if (tapPlace) {
+    if (canPlaceSpot(spot)) placeFromList(spot.id, tapPlace.day, tapPlace.slot);
+    return;
+  }
   const series = spotSeries(spot.id)[0] || null;
   if (!series && !canPlaceSpot(spot)) return;
   setLit(null);
@@ -448,6 +459,7 @@ calendarView.addEventListener('dragstart', e => {
 calendarView.addEventListener('dragover', e => {
   if (!calDrag || calDrag.from === 'grid' || calDrag.from === 'draft') return;
   const inTray = !!e.target.closest('.cal-tray');
+  if (!inTray && sheetMode.matches && sheetUp) setSheet(false);     /* das Feld macht dem Kalender Platz */
   calTray.classList.toggle('is-sorting', inTray);
   calTray.classList.toggle('is-sorting-new', inTray && dragIsNew());
 });
@@ -509,19 +521,28 @@ calGrid.addEventListener('drop', e => {
   const day = +cell.dataset.day;
   const slot = +cell.dataset.slot;
   const { spotId } = calDrag;
-  recordUndo();
-  let placed = null, extraOf = null;
-  /* läuft eine Serie des Spots, kommt der Slot in sie (Extra, plan.js dropSpot) */
-  if (isCopy(e)) {
-    dropSpot(calWeekStart, spotId, day, slot);
-  } else if (calDrag.from === 'grid') {
-    moveItem(calWeekStart, calDrag.id, day, slot);
-  } else {
-    ({ item: placed, series: extraOf } = dropSpot(calWeekStart, spotId, day, slot));
+  if (calDrag.from === 'palette') {
+    calDrag = null;
+    placeFromList(spotId, day, slot);
+    return;
   }
+  recordUndo();
+  /* läuft eine Serie des Spots, kommt der Slot in sie (Extra, plan.js dropSpot) */
+  if (isCopy(e)) dropSpot(calWeekStart, spotId, day, slot);
+  else moveItem(calWeekStart, calDrag.id, day, slot);
   /* einzelne Slots zur selben Uhrzeit an mehreren Tagen: eine Serie für diese Woche */
-  const merged = mergeSingles(calWeekStart, spotId);
+  mergeSingles(calWeekStart, spotId);
   calDrag = null;
+  renderCalendar();
+});
+
+/* Spot aus der Liste in einen freien Slot (abgelegt oder am Handy angetippt)
+   und gleich bearbeiten. Läuft eine Serie des Spots, kommt der Slot in sie
+   (Extra, plan.js dropSpot) */
+function placeFromList(spotId, day, slot) {
+  recordUndo();
+  const { item: placed, series: extraOf } = dropSpot(calWeekStart, spotId, day, slot);
+  const merged = mergeSingles(calWeekStart, spotId);
   renderCalendar();
   if (placed && (merged || extraOf)) {
     /* gleich als Serie bearbeiten – Cancel nimmt das Ablegen zurück */
@@ -529,7 +550,7 @@ calGrid.addEventListener('drop', e => {
     repeat.dropped = true;
     repeat.steps = undoStack.length;
   } else if (placed) openRepeat(placed);
-});
+}
 
 /* Liste als Ablage:
    - Slot aus dem Raster → wird aus dem Kalender entfernt
@@ -597,6 +618,7 @@ slotMenu.setAttribute('role', 'menu');
 slotMenu.hidden = true;
 document.body.appendChild(slotMenu);
 let slotMenuItem = null;               /* { id, spotId, day } */
+const slotItem = id => weekItems(calWeekStart).find(i => i.id === id);
 
 function closeSlotMenu() {
   /* hatte das Menü den Fokus (Tastatur), geht er zurück ans ✕ */
@@ -623,8 +645,7 @@ function seriesWithout(r, dayI, slot) {
    hier. Für immer nur an einem Slot der Serie an seinem Platz; „All …“ nur,
    wenn es in der Reichweite wirklich mehrere Slots des Spots gibt. Bliebe
    nur „This slot, once“, nimmt das ✕ ihn gleich heraus – ohne Menü, Undo im Toast. */
-function openSlotMenu(x, focus = false) {
-  const it = weekItems(calWeekStart).find(i => i.id === +x.dataset.x);
+function openSlotMenu(it, x, focus = false) {
   if (!it) return;
   closeAllMenus();
   closeSlotMenu();
@@ -643,7 +664,7 @@ function openSlotMenu(x, focus = false) {
   slotMenuItem = it;
   slotMenu.innerHTML = options.map(([v, label]) => `<button class="context-menu__item" role="menuitem" data-remove="${v}" type="button">${label}</button>`).join('');
   slotMenu.hidden = false;
-  x.closest('.cal-item').classList.add('is-menu');
+  x.closest('.cal-item')?.classList.add('is-menu');
   /* unter dem ✕, rechtsbündig; unten zu wenig Platz → darüber */
   const r = cssRect(x);
   const h = slotMenu.offsetHeight;
@@ -681,19 +702,21 @@ calGrid.addEventListener('click', e => {
   if (x) {
     e.stopPropagation();
     if (!slotMenu.hidden && slotMenuItem && slotMenuItem.id === +x.dataset.x) closeSlotMenu();
-    else openSlotMenu(x, e.detail === 0);     /* detail 0: per Tastatur ausgelöst */
+    else openSlotMenu(slotItem(+x.dataset.x), x, e.detail === 0);     /* detail 0: per Tastatur ausgelöst */
     return;
   }
+  if (sheetMode.matches && tapGrid(e)) return;
   /* Klick auf einen Slot: Serie bearbeiten bzw. einzelnen Slot wiederholen –
      ohne Recht dazu (Viewer) nur ansehen; beim Ansehen wechselt ein Klick
      auf einen anderen Slot gleich dorthin */
   const el = e.target.closest('.cal-item[data-id]:not(.is-past)');
   if (!el || (calendarView.classList.contains('is-editing') && !(repeat && repeat.readonly))) return;
-  const it = weekItems(calWeekStart).find(i => i.id === +el.dataset.id);
+  const it = slotItem(+el.dataset.id);
   if (!it) return;
   const series = it.seriesId && userSeries.find(r => r.id === it.seriesId);
-  if (series) openSeries(spotById(it.spotId), series);
+  if (series) openSeries(spotById(it.spotId), series, it.id);
   else openRepeat(it, 'single');
+  revealSlot(calGrid.querySelector(`.cal-item[data-id="${it.id}"]`));
 });
 
 slotMenu.addEventListener('click', e => {
@@ -710,6 +733,7 @@ slotMenu.addEventListener('click', e => {
    geht es mit ⌘Z oder Discard */
 function removeSlotScope(item, scope) {
   const { id, spotId, day, slot, seriesId } = item;
+  if (sheetMode.matches) closeRepeat();               /* aus dem Bearbeitungsfeld heraus */
   recordUndo();
   if (scope === 'slot') {
     removeItem(calWeekStart, id);
@@ -858,18 +882,22 @@ function openLibrary() {
     syncAddBtn(true);
     return;
   }
+  sheetWatch();
   closeRepeat();
+  setSheet(true);
   calLibSearch.value = '';
   renderLibrary();
   calLib.inert = false;
   trayClosed();
   growLibrary();
+  if (sheetMode.matches) calLibList.scrollTop = 0;
   revealLibrary();
   syncAddBtn(true);
 }
 
 /* „Change audio“ / „Choose audio“: dasselbe Feld neben dem Bearbeitungsfeld */
 function openAudioPicker(spot) {
+  sheetWatch();
   stopPanelAudio();
   audioSpot = spot;
   calLibSearch.value = '';
@@ -902,6 +930,7 @@ const syncAudioBtn = () => calTraySettings.querySelectorAll('[data-act="audio"]'
 /* zu: das Aufklappen rückwärts – erst der Inhalt, dann die Fläche */
 function closeLibrary() {
   if (!libraryOpen()) return;
+  sheetWatch();
   endDragHint();
   if (activePlayer && calLib.contains(activePlayer.el)) activePlayer.stop();
   calLib.inert = true;
@@ -927,7 +956,7 @@ function renderLibrary() {
     const listed = !audioSpot && spotListed(a.title);
     const card = document.createElement('div');
     card.className = `cal-lib__card${listed ? ' is-listed' : ''}`;
-    card.draggable = !audioSpot && !listed && canEdit();
+    card.draggable = !audioSpot && !listed && canEdit() && !sheetMode.matches;
     card.innerHTML = `
       <div class="cal-spot__top"><span class="cal-spot__date"></span></div>
       <p class="cal-spot__title"></p>
@@ -1031,6 +1060,9 @@ calLibList.addEventListener('scroll', endDragHint, { passive: true });
 calLibList.addEventListener('click', e => {
   const card = e.target.closest('.cal-lib__card');
   if (!card || e.target.closest('.cal-audio')) return;
+  const cat = e.target.closest('.cal-lib__cat');
+  if (cat) { addFromLibrary(card._spot, cat.dataset.cat); return; }
+  if (!audioSpot && sheetMode.matches) { askCategory(card); return; }
   if (!audioSpot) { if (card.draggable) hintDrag(card, e); return; }
   /* sie bleibt offen – nur der Rahmen wandert, und im Feld daneben steht der
      neue Spot; zu geht es mit dem ✕ */
@@ -1188,6 +1220,301 @@ onPlanChange(kind => {
 });
 
 /* ---------------------------------------------------------------
+   Handy und iPad hochkant: das Feld ist ein Blatt am unteren Rand (Styles am
+   Ende von calendar.css). In Ruhe steht es nur mit Griff und Überschrift
+   herein; ein Tipp oder Hochziehen holt es ganz herauf, Hinunterziehen legt es
+   wieder ab – ein offenes Bearbeitungsfeld bleibt dabei offen, so sieht man die
+   Vorschau im Kalender. Statt zu ziehen tippt man:
+   - auf einen freien Slot: das Blatt kommt mit der Liste, der gewählte Spot
+     landet dort (tapPlace)
+   - auf einen Spot: das Bearbeitungsfeld, darin der Slot mit Move (danach auf
+     einen freien Slot tippen, tapMove) und Remove
+   - auf eine Karte der Creation History: Kategorie wählen
+   --------------------------------------------------------------- */
+const sheetMode     = matchMedia('(max-width: 980px)');
+const calSheetGrip  = document.getElementById('cal-sheet-grip');
+const calSheetX     = document.getElementById('cal-sheet-x');
+const calTrayMain   = calTray.querySelector('.cal-tray__main');
+const calTrayTitle  = document.getElementById('cal-tray-title');
+let sheetUp   = false;
+let sheetFrom = null;                  /* Oberkante vor der Änderung – gesetzt, bis das Gleiten beginnt */
+let sheetAnim = null;
+let tapPlace  = null;                  /* { week, day, slot } – freier Slot, für den gerade ein Spot gewählt wird */
+let tapMove   = null;                  /* { week, id } – Slot, der gerade seinen neuen Platz sucht */
+
+/* Oberkante des Blatts am Bildschirm; nicht zu sehen = unter dem Rand */
+const sheetTop = () => (calTray.getClientRects().length ? calTray.getBoundingClientRect().top : innerHeight);
+
+/* vor jeder Änderung an Lage oder Inhalt: das Blatt gleitet danach von dort,
+   wo es gerade steht, an seinen neuen Platz. Mehrere Änderungen in einem Zug
+   (zu, auf, neuer Inhalt) werden ein einziger Weg */
+function sheetWatch() {
+  if (sheetFrom !== null || !sheetMode.matches || calendarView.hidden || reducedMotion.matches) return;
+  sheetFrom = sheetTop();
+  queueMicrotask(() => {
+    const from = sheetFrom;
+    sheetFrom = null;
+    if (sheetAnim) sheetAnim.cancel();
+    sheetAnim = null;
+    const by = from - sheetTop();
+    if (Math.abs(by) < 1) return;
+    sheetAnim = calTray.animate({ translate: [`0 ${by}px`, '0 0'] },
+      { duration: trayMs('--dur'), easing: getComputedStyle(calTray).getPropertyValue('--ease').trim() || 'ease' });
+  });
+}
+
+function setSheet(up) {
+  if (up !== sheetUp) sheetWatch();
+  sheetUp = up;
+  if (!up) tapPlace = null;
+  syncTap();
+}
+
+/* Zustand ans Blatt: abgelegt ist sein Inhalt nicht erreichbar – ein Tipp
+   darauf holt es herauf */
+function syncSheet() {
+  const down = sheetMode.matches && !sheetUp;
+  calTray.classList.toggle('is-up', sheetUp);
+  calTrayMain.inert = down && !tapMove;
+  calTraySettings.inert = down;
+  if (libraryOpen()) calLib.inert = down;
+  calSheetGrip.setAttribute('aria-expanded', String(sheetUp));
+  sheetRoom();
+}
+
+/* Platz unter dem Kalender, damit auch die letzten Slots über dem offenen
+   Blatt stehen können; beim Ablegen scrollt die Seite erst zurück, dann geht
+   er weg */
+let roomTimer = 0;
+function sheetRoom() {
+  clearTimeout(roomTimer);
+  const set = px => calendarView.style.setProperty('--sheet-room', `${px}px`);
+  if (!sheetMode.matches || calendarView.hidden) { set(0); return; }
+  if (sheetUp) { set(calTray.offsetHeight); return; }
+  const room = parseFloat(calendarView.style.getPropertyValue('--sheet-room')) || 0;
+  if (!room) return;
+  const end = document.documentElement.scrollHeight - room - innerHeight;
+  if (scrollY <= end) { set(0); return; }
+  scrollTo({ top: end, behavior: reducedMotion.matches ? 'auto' : 'smooth' });
+  roomTimer = setTimeout(() => set(0), 600);
+}
+
+/* der angetippte Slot steht zwischen Tagesleiste und Blatt – sonst dorthin scrollen */
+function revealSlot(el) {
+  if (!el || !sheetMode.matches || !sheetUp) return;
+  sheetRoom();
+  const box = el.getBoundingClientRect();
+  const top = calDays.getBoundingClientRect().height + 56, bottom = innerHeight - calTray.offsetHeight;
+  if (box.top >= top + 6 && box.bottom <= bottom - 12) return;
+  scrollBy({ top: (box.top + box.bottom - top - bottom) / 2, behavior: reducedMotion.matches ? 'auto' : 'smooth' });
+}
+
+/* angetippter Slot bzw. Verschieben: im Kalender markiert, in der Überschrift
+   genannt – anderer Tag, andere Woche: gewählt wird neu, verschoben nur in
+   derselben Woche */
+function syncTap() {
+  const moving = tapMove && tapMove.week === +calWeekStart ? slotItem(tapMove.id) : null;
+  if (!moving) tapMove = null;
+  if (tapPlace && (tapPlace.week !== +calWeekStart || tapPlace.day !== calDay)) tapPlace = null;
+  calGrid.querySelectorAll('.is-picked').forEach(el => el.classList.remove('is-picked'));
+  const el = moving ? calGrid.querySelector(`.cal-item[data-id="${moving.id}"]`)
+    : tapPlace && calGrid.querySelector(`.cal-cell[data-day="${tapPlace.day}"][data-slot="${tapPlace.slot}"]`);
+  if (el) el.classList.add('is-picked');
+  calendarView.classList.toggle('is-moving', !!moving);
+  calTray.classList.toggle('is-placing', !!tapPlace);
+  calTray.classList.toggle('is-moving', !!moving);
+  calSheetX.hidden = !moving;
+  calTrayTitle.textContent = moving ? `Move “${entryName(spotById(moving.spotId))}”`
+    : tapPlace ? `${shortDate(calWeekDays(calWeekStart)[tapPlace.day])}, ${slotTime(tapPlace.slot)}` : 'Scheduling Spots';
+  syncSheet();
+}
+
+function clearTap() {
+  if (!tapPlace && !tapMove) return;
+  tapPlace = tapMove = null;
+  syncTap();
+}
+
+/* Tipp ins Raster (vom Klick auf den Kalender, oben) – true, wenn er hier
+   schon erledigt ist */
+function tapGrid(e) {
+  /* abgelegtes Bearbeitungsfeld: kommt wieder herauf */
+  if (repeat && !repeat.readonly) { if (!sheetUp) setSheet(true); return true; }
+  const cell = e.target.closest('.cal-cell:not(.is-past)');
+  if (tapMove) {
+    if (cell) moveTo(+cell.dataset.day, +cell.dataset.slot);
+    return true;
+  }
+  if (!cell || !canEdit()) return false;
+  if (libraryOpen()) closeLibrary();
+  setSheet(true);
+  tapPlace = { week: +calWeekStart, day: +cell.dataset.day, slot: +cell.dataset.slot };
+  syncTap();
+  revealSlot(cell);
+  return true;
+}
+
+/* Move: das Blatt legt sich ab, der nächste Tipp auf einen freien Slot – auch
+   an einem anderen Tag der Woche – verschiebt wie das Ziehen: nur dieses Mal */
+function startMove(id) {
+  closeRepeat();
+  tapMove = { week: +calWeekStart, id };
+  syncTap();
+}
+function moveTo(day, slot) {
+  const it = slotItem(tapMove.id);
+  tapMove = null;
+  recordUndo();
+  moveItem(calWeekStart, it.id, day, slot);
+  mergeSingles(calWeekStart, it.spotId);
+  renderCalendar();
+}
+calSheetX.addEventListener('click', clearTap);
+
+/* Creation History: die angetippte Karte fragt nach der Kategorie. Damit
+   kommt der Spot in die Liste – war ein freier Slot gewählt, gleich dorthin */
+function askCategory(card) {
+  const open = calLibList.querySelector('.cal-lib__cats');
+  const same = open && card.contains(open);
+  if (open) open.remove();
+  if (same || card.classList.contains('is-listed') || !canEdit()) return;
+  const h = card.offsetHeight;
+  card.insertAdjacentHTML('beforeend', `<div class="cal-lib__cats">${TRAY_CATS.map(c =>
+    `<button class="cal-lib__cat" data-cat="${c.value}" type="button" style="${catStyle(c.value)}">${c.label}</button>`).join('')}</div>`);
+  /* erst hinscrollen (volle Höhe), dann aufgehen lassen */
+  card.scrollIntoView({ block: 'nearest', behavior: reducedMotion.matches ? 'auto' : 'smooth' });
+  if (!reducedMotion.matches) card.animate({ height: [`${h}px`, `${card.offsetHeight}px`] }, { duration: trayMs('--dur-fast'), easing: 'ease-out' });
+}
+function addFromLibrary({ title, duration }, category) {
+  recordUndo();
+  const added = addToList({ title, duration }, category);
+  if (!added) return;
+  const at = tapPlace;
+  closeLibrary();
+  if (at) { placeFromList(added.id, at.day, at.slot); return; }
+  renderCalendar();
+  const entry = calTrayList.querySelector(`.cal-tray__item[data-spot="${added.id}"]`);
+  if (entry) entry.scrollIntoView({ block: 'center' });
+}
+
+/* ---- Hochziehen und Ablegen: das Blatt folgt dem Finger 1:1, über seinen
+   Anschlag hinaus nur zäh; beim Loslassen entscheidet der Schwung, ohne
+   Schwung die nähere Lage ---- */
+let sheetDrag = null;                  /* { y, base, min, max, at, v, on } */
+let sheetDragged = false;              /* gerade gezogen – der Klick danach zählt nicht */
+
+function dragSheet(y) {
+  if (!sheetDrag) return;
+  const d = sheetDrag, now = performance.now();
+  if (!d.on) {
+    /* von dort, wo es gerade ist – auch mitten im Gleiten */
+    const top = sheetTop();
+    if (sheetAnim) sheetAnim.cancel();
+    sheetAnim = null;
+    const rest = sheetTop();
+    const upTop = innerHeight - calTray.offsetHeight;
+    Object.assign(d, { on: true, y, base: top - rest, min: upTop - rest, max: innerHeight - trayMs('--sheet-peek') - rest, lastY: y, at: now, v: 0 });
+    calTray.classList.add('is-dragged');
+  }
+  if (now > d.at) d.v = 0.6 * (y - d.lastY) / (now - d.at) + 0.4 * d.v;
+  d.lastY = y;
+  d.at = now;
+  let to = d.base + y - d.y;
+  if (to < d.min) to = d.min + (to - d.min) * 0.15;
+  if (to > d.max) to = d.max + (to - d.max) * 0.15;
+  d.to = to;
+  calTray.style.translate = `0 ${to}px`;
+}
+
+function dropSheet() {
+  const d = sheetDrag;
+  sheetDrag = null;
+  if (!d || !d.on) return;
+  sheetDragged = true;
+  setTimeout(() => { sheetDragged = false; }, 30);
+  const v = performance.now() - d.at > 80 ? 0 : d.v;     /* px je ms; kurz stehen geblieben = kein Schwung */
+  const up = Math.abs(v) > 0.35 ? v < 0 : d.to < (d.min + d.max) / 2;
+  sheetWatch();
+  calTray.classList.remove('is-dragged');
+  calTray.style.translate = '';
+  setSheet(up);
+}
+
+/* am Griff und an der Überschrift, abgelegt überall */
+const sheetHandle = target => (!sheetUp ? !tapMove
+  : !!target.closest('.cal-sheet__grip') || (!!target.closest('.cal-tray__head, .cal-repeat__head') && !target.closest('button, input')));
+calTray.addEventListener('pointerdown', e => {
+  if (!sheetMode.matches || !e.isPrimary || e.button || !sheetHandle(e.target)) return;
+  sheetDrag = { y: e.clientY, id: e.pointerId };
+});
+document.addEventListener('pointermove', e => {
+  if (!sheetDrag || sheetDrag.id !== e.pointerId) return;
+  if (sheetDrag.on || Math.abs(e.clientY - sheetDrag.y) > 5) dragSheet(e.clientY);
+});
+['pointerup', 'pointercancel'].forEach(type => document.addEventListener(type, e => {
+  if (sheetDrag && sheetDrag.id === e.pointerId) dropSheet();
+}));
+
+/* mit dem Finger auch am Inhalt: hinunterziehen, wenn seine Liste ganz oben steht */
+let sheetPull = null;
+calTray.addEventListener('touchstart', e => {
+  sheetPull = null;
+  if (!sheetMode.matches || !sheetUp || e.touches.length > 1 || sheetHandle(e.target)) return;
+  if (e.target.closest('.slider, input, .dropdown__menu, .datepicker')) return;
+  const list = e.target.closest('.cal-tray__list, .cal-lib__list, .cal-tray__settings');
+  if (list && list.scrollTop > 0) return;
+  sheetPull = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+}, { passive: true });
+calTray.addEventListener('touchmove', e => {
+  if (!sheetPull) return;
+  const { clientX, clientY } = e.touches[0];
+  if (!sheetDrag) {
+    const dy = clientY - sheetPull.y;
+    if (dy <= 0 || Math.abs(clientX - sheetPull.x) > dy) { sheetPull = null; return; }
+    sheetDrag = { y: clientY };
+  }
+  e.preventDefault();
+  dragSheet(clientY);
+}, { passive: false });
+['touchend', 'touchcancel'].forEach(type => calTray.addEventListener(type, () => {
+  if (!sheetPull) return;
+  sheetPull = null;
+  dropSheet();
+}));
+
+/* schwebende Menüs und Datumsfelder gehören zu ihrer Zeile – beim Scrollen zu */
+calTraySettings.addEventListener('scroll', () => { if (sheetMode.matches) closeAllMenus(); }, { passive: true });
+
+/* Datumsfeld im Blatt: schwebt unter seiner Zeile, bei wenig Platz weiter oben */
+function floatDatepicker(field, pop) {
+  if (!sheetMode.matches || !calTray.contains(field)) return;
+  const f = field.getBoundingClientRect(), t = calTray.getBoundingClientRect();
+  const w = Math.min(300, t.width - 36);
+  const left = Math.min(Math.max(f.left, t.left + 18), t.right - 18 - w);
+  Object.assign(pop.style, { position: 'fixed', right: 'auto', bottom: 'auto', left: `${left}px`, width: `${w}px` });
+  pop.style.top = `${Math.max(8, Math.min(f.bottom + 6, innerHeight - pop.offsetHeight - 12))}px`;
+}
+
+/* Tipp: der Griff schaltet um, abgelegt holt jeder Tipp das Blatt herauf */
+calTray.addEventListener('click', e => {
+  if (!sheetMode.matches) return;
+  if (sheetDragged) { e.stopPropagation(); e.preventDefault(); return; }
+  if (!sheetUp) { if (!tapMove) setSheet(true); return; }
+  if (e.target.closest('.cal-sheet__grip')) setSheet(false);
+}, true);
+
+/* zwischen Blatt und Feld daneben (Gerät gedreht, Fenster gezogen) */
+sheetMode.addEventListener('change', () => {
+  if (audioSpot || libraryOpen()) closeLibrary();
+  sheetUp = !!repeat;
+  clearTap();
+  syncSheet();
+  if (repeat) renderRepeat();
+});
+window.addEventListener('resize', () => { if (sheetUp) sheetRoom(); });
+syncTap();
+
+/* ---------------------------------------------------------------
    Einstellungen nach dem Ablegen – im Ready-Feld, das sich dafür in der
    Kategoriefarbe einfärbt:
    - Days: dieser Tag oder Weekly (Wochentage + Laufzeit)
@@ -1250,6 +1577,7 @@ function openDatepicker(field, { value, min = null, onSelect, allowInfinite = fa
   });
 
   render();
+  floatDatepicker(field, pop);
 }
 const EVERY = [15, 30, 45, 60, 90, 120];
 const longDate = d => `${DAY_NAMES[dayIdx(d)].slice(0, 3)} ${d.getDate()} ${MONTH_SHORT[d.getMonth()]} ${d.getFullYear()}`;
@@ -1308,6 +1636,8 @@ function stopPanelAudio() {
 
 function closeRepeat() {
   if (!repeat) return;
+  sheetWatch();
+  setSheet(false);
   if (audioSpot) closeLibrary();
   /* sie fährt noch hinein: so auch zu Ende, obwohl das Feld schon wechselt */
   calTray.classList.toggle('is-sliding', calTray.classList.contains('is-closing'));
@@ -1322,6 +1652,9 @@ function closeRepeat() {
 }
 
 function enterEditing(spot) {
+  sheetWatch();
+  clearTap();
+  setSheet(true);
   closeLibrary();
   /* das Feld wird zum Bearbeitungsfeld: sie schiebt sich gleich hinaus */
   if (libraryLeaving()) collapseLibrary();
@@ -1341,6 +1674,7 @@ function openRepeat(item, kind = 'drop') {
   const lastStart = slotTime(CAL_SLOTS - 1);
   const until = minutesOf(slotTime(item.slot)) < minutesOf('18:00') ? '18:00' : lastStart;
   repeat = { kind, item, week: new Date(calWeekStart), spot, date, mode: 'day', days: new Set([DAYS[item.day]]), end: null, perDay: 'once', every: 60, until, override: false, steps: undoStack.length, audioSteps: [],
+             tapped: kind === 'single' ? item.id : null,
              readonly: kind === 'single' && !canEditItem(item), allStores: false };
   enterEditing(spot);
   renderRepeat();
@@ -1358,11 +1692,11 @@ function spotSeries(spotId) {
   return live.sort((a, b) => first(a) - first(b));
 }
 
-/* series null: neue Serie ab heute */
-function openSeries(spot, series = null) {
+/* series null: neue Serie ab heute; tapped: der Slot, auf den geklickt wurde */
+function openSeries(spot, series = null, tapped = null) {
   closeRepeat();
   repeat = {
-    kind: 'series', item: null, week: new Date(calWeekStart), spot, series,
+    kind: 'series', item: null, week: new Date(calWeekStart), spot, series, tapped,
     start: series ? series.start : mondayOf(new Date()),
     days: new Set(series ? series.days : []), end: series && series.end ? fmtDate(series.end) : null,
     times: series ? [...series.slots].sort((a, b) => a - b) : [], override: false,
@@ -1372,6 +1706,19 @@ function openSeries(spot, series = null) {
   };
   enterEditing(spot);
   renderRepeat();
+}
+
+/* Handy: der angetippte Slot mit Move und Remove – am Desktop zieht man ihn
+   bzw. nimmt das ✕ am Slot */
+function tappedRow(r) {
+  const it = sheetMode.matches && !r.readonly && r.tapped && sameDay(calWeekStart, r.week) && slotItem(r.tapped);
+  if (!it) return '';
+  return `
+    <div class="cal-box cal-tapped">
+      <span class="cal-tapped__at">${shortDate(calWeekDays(calWeekStart)[it.day])}, ${slotTime(it.slot)}</span>
+      <button class="cal-spot__change" data-act="move" type="button">Move</button>
+      <button class="cal-spot__change" data-act="remove" type="button">Remove</button>
+    </div>`;
 }
 
 /* Audio des Spots zum Anhören – bei getauschtem Audio steht dessen Name dabei */
@@ -1764,6 +2111,8 @@ function draftUndo(r, redo = false) {
 
 function renderRepeat() {
   const r = repeat;
+  sheetWatch();
+  calTraySettings.toggleAttribute('data-menu-float', sheetMode.matches);     /* im Blatt öffnen Menüs dorthin, wo Platz ist */
   const series = r.kind === 'series';
   const weekly = isWeekly(r);
   const repeating = r.perDay === 'repeat';
@@ -1818,6 +2167,7 @@ function renderRepeat() {
       <button class="cal-repeat__close" data-act="close" aria-label="Close settings" type="button">${icon('x')}</button>
     </div>
     ${byLine(r)}
+    ${tappedRow(r)}
 
     ${spotCard(r, audio)}
 
@@ -2023,6 +2373,7 @@ function renderRepeat() {
   }
   draftStep(r);
   paintPreview();
+  if (sheetUp) sheetRoom();
 }
 
 /* Vorschau in der angezeigten Woche (auch beim Wochenwechsel):
@@ -2170,6 +2521,8 @@ calTraySettings.addEventListener('click', e => {
   /* ✕ nimmt „infinite“ weg (Feld wird leer), ∞ setzt es wieder */
   else if (act && act.dataset.act === 'end-aux') r.end = r.end === null ? '' : null;
   else if (act && act.dataset.act === 'close') { closeRepeat(); return; }
+  else if (act && act.dataset.act === 'move') { startMove(r.tapped); return; }
+  else if (act && act.dataset.act === 'remove') { e.stopPropagation(); openSlotMenu(slotItem(r.tapped), act, e.detail === 0); return; }
   else if (act && act.dataset.act === 'audio') { if (!audioSpot) openAudioPicker(r.spot); return; }
   else if (act && act.dataset.act === 'clear') {
     /* Spot raus – die Schedule bleibt mit allen Slots leer stehen */
@@ -2295,7 +2648,11 @@ function applyRepeat() {
   renderCalendar();
 }
 
-document.addEventListener('keydown', e => { if (e.key === 'Escape') closeRepeat(); });
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape') return;
+  if (!repeat && sheetMode.matches && !calendarView.hidden) { clearTap(); setSheet(false); }
+  closeRepeat();
+});
 
 /* ---------------------------------------------------------------
    ⌘Z / Ctrl+Z: letzte Änderung im Calendar rückgängig, mit ⇧ wiederherstellen

@@ -355,6 +355,9 @@ Lebe Smart!</textarea>
           </div>
         </div>
         <aside class="cal-tray" id="cal-tray">
+          <!-- Handy und iPad hochkant: das Feld steht unten ein Stück herein,
+               am Griff lässt es sich hochziehen und wieder hinunterschieben -->
+          <button class="cal-sheet__grip" id="cal-sheet-grip" type="button" aria-expanded="false" aria-label="Scheduling Spots"></button>
           <!-- Creation History: das „+“ oben links am Feld klappt es nach links
                auf, die Spots lassen sich in eine Kategorie der Liste ziehen; das
                Plus dreht sich dabei an seiner Stelle zum ✕ und klappt es wieder zu -->
@@ -379,7 +382,10 @@ Lebe Smart!</textarea>
                 <svg class="icon"><use href="#i-plus"/></svg>
               </button>
               <span class="cal-goo" aria-hidden="true"><span class="cal-goo__edge"></span><span class="cal-goo__bump"></span></span>
-              <p class="cal-tray__title">Scheduling Spots</p>
+              <p class="cal-tray__title" id="cal-tray-title">Scheduling Spots</p>
+              <button class="cal-lib__close cal-sheet__x" id="cal-sheet-x" type="button" aria-label="Cancel" hidden>
+                <svg class="icon"><use href="#i-x"/></svg>
+              </button>
             </div>
             <div class="cal-tray__list" id="cal-tray-list"></div>
           </div>

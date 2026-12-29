@@ -1053,7 +1053,7 @@
   background: var(--edit-bg);
 }
 
-.cal-tray.is-editing > :not(.cal-tray__settings):not(.cal-lib) { display: none; }
+.cal-tray.is-editing > .cal-tray__main { display: none; }
 
 /* „Change audio“: die Creation History geht links daneben auf wie bei „+“ –
    das Bearbeitungsfeld bleibt fest breit an seiner Stelle */
@@ -1179,14 +1179,16 @@
   .cal-tray:not(.is-editing, .is-sliding) .cal-lib__close { visibility: hidden; }
 }
 
-/* Handy und iPad hochkant: das Plus ohne Lasche als Fläche vor der Überschrift;
-   offen schließt das ✕ der Creation History darüber */
+/* Handy und iPad hochkant: das Plus ohne Lasche als Fläche rechts neben der
+   Überschrift; offen schließt das ✕ der Creation History an derselben Stelle */
 @media (max-width: 980px) {
   .cal-goo { display: none; }
-  .cal-tray__main > .cal-tray__head { justify-content: flex-start; gap: 10px; }
-  .cal-tray__add { width: 24px; height: 24px; border-radius: 50%; background: var(--white-6); }
-  .cal-tray__add .icon { width: 13px; height: 13px; }
-  .cal-tray.is-adding .cal-tray__main .cal-tray__add { display: none; }
+  .cal-tray__add { order: 1; width: 30px; height: 30px; border-radius: 50%; background: var(--white-6); }
+}
+/* Griff und ✕ des Blatts – nur dort (ganz unten) */
+@media (min-width: 981px) {
+  .cal-sheet__grip,
+  .cal-sheet__x { display: none; }
 }
 
 /* ✕ oben rechts in der Creation History – klappt sie wieder zu (am Desktop
@@ -1835,7 +1837,7 @@
      unter der mobilen Kopfleiste (56px) stehen, die Seite scrollt hier selbst;
      in Ruhe steht sie schon dort, wo sie andockt */
   .cal-head { display: none; }
-  .cal-bars { bottom: 28px; margin-bottom: 0; }        /* die Seite scrollt – ohne den Innenabstand des Mittelbereichs */
+  .cal-bars { margin-bottom: 0; }                     /* die Seite scrollt – ohne den Innenabstand des Mittelbereichs */
   .cal-layout { flex-direction: column; align-items: stretch; }
   .cal-days {
     position: sticky;
@@ -1850,19 +1852,169 @@
   .cal-grid { grid-template-columns: 50px minmax(0, 1fr); }
   .cal-col.is-off,
   .cal-col__head { display: none; }
-  .cal-tray { position: static; width: 100%; height: auto; flex-direction: column; }
-  .cal-tray { justify-content: flex-start; }
+
+  /* Das Feld ist ein Blatt am unteren Rand (calendar.js, setSheet): abgelegt
+     stehen nur Griff und Überschrift herein (--sheet-peek), die Leisten sitzen
+     darüber; oben (is-up) deckt es sie zu. Es liegt unter dem Menü (70). Lage
+     und Höhe ändern sich sofort, das Gleiten dazwischen macht sheetWatch */
+  .calendar-view {
+    --sheet-peek: 62px;
+    --sheet-pad: 18px;
+    padding-bottom: calc(var(--sheet-peek) - 8px + var(--sheet-room, 0px));
+    animation-name: cal-fade;        /* ohne Verschieben – sonst säße das Blatt so lange am Ende der Seite */
+  }
+  .calendar-view.is-viewer:not(.is-editing) { --sheet-peek: 0px; padding-bottom: var(--sheet-room, 0px); }
+  .cal-bars { z-index: 58; bottom: calc(var(--sheet-peek) + 14px); transition: bottom var(--dur) var(--ease); }
+
+  .cal-tray,
   .cal-tray.is-adding,
-  .cal-tray.is-closing { width: 100%; margin-left: 0; box-shadow: none; }
+  .cal-tray.is-closing,
+  .cal-tray.is-editing {
+    position: fixed;
+    z-index: 62;
+    top: auto;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: auto;
+    max-width: 640px;
+    height: min(560px, max(100svh - 236px, 60svh));
+    margin: 0 auto;
+    padding: 0 var(--sheet-pad) max(16px, env(safe-area-inset-bottom));
+    flex-direction: column;
+    justify-content: flex-start;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    box-shadow: var(--shadow);
+    transform: translateY(calc(100% - var(--sheet-peek)));
+    transition: background var(--dur) var(--ease);
+    cursor: pointer;
+    touch-action: none;
+    overscroll-behavior: contain;
+  }
+  .cal-tray.is-up,
+  .cal-tray.is-up.is-adding,
+  .cal-tray.is-up.is-closing,
+  .cal-tray.is-up.is-editing { transform: none; cursor: default; }
+  /* das Bearbeitungsfeld ist so hoch wie sein Inhalt, höchstens wie die Liste –
+     darüber bleibt der Kalender mit der Vorschau zu sehen. Dann scrollt es,
+     Name und Knöpfe bleiben stehen (Menüs schweben: data-menu-float) */
+  .cal-tray.is-editing:not(.is-adding) { height: auto; max-height: min(560px, max(100svh - 236px, 60svh)); padding-bottom: 0; }
+  .cal-tray.is-editing .cal-tray__settings { overflow-y: auto; margin: 0 calc(-1 * var(--sheet-pad)); padding: 0 var(--sheet-pad); }
+  .cal-tray__settings > *,
+  .cal-tray__settings .cal-repeat__body > .cal-xbox,
+  .cal-tray__settings .cal-xbox > .cal-excs { flex: none; overflow: visible; }
+  .cal-repeat__head,
+  .cal-repeat__foot { position: sticky; z-index: 2; margin: 0 calc(-1 * var(--sheet-pad)); padding: 0 var(--sheet-pad); background: var(--edit-bg); }
+  .cal-repeat__head { top: 0; min-height: 42px; padding-bottom: 4px; }
+  .cal-repeat__head:has(.cal-repeat__name) { margin-bottom: 0; }
+  .cal-repeat__foot { bottom: 0; margin-top: 6px; padding-block: 12px max(16px, env(safe-area-inset-bottom)); }
+  /* unter dem Rand geht die Fläche weiter – für Übergänge auf eine niedrigere Höhe und fürs Überziehen */
+  .cal-tray::after { content: ''; position: absolute; top: 100%; left: 0; right: 0; height: 100vh; background: inherit; }
+
+  .cal-tray .cal-sheet__grip { display: flex; }
+  .cal-sheet__grip {
+    flex: none;
+    justify-content: center;
+    align-self: stretch;
+    height: 24px;
+    margin: 0 calc(-1 * var(--sheet-pad));
+    padding-top: 8px;
+    border-radius: inherit;
+  }
+  .cal-sheet__grip::before { content: ''; width: 36px; height: 4px; border-radius: 2px; background: var(--white-25); transition: background var(--transition); }
+  .cal-tray:hover .cal-sheet__grip::before { background: var(--text-40); }
+
+  .cal-tray__head { min-height: 30px; margin: 0 0 14px; }
+  .cal-tray__title { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cal-tray__add,
+  .cal-sheet__x { transition: opacity var(--dur-fast) var(--ease), background var(--transition), color var(--transition); }
+  .cal-tray:not(.is-up) .cal-tray__add { opacity: 0; }
+  .cal-tray.is-moving .cal-tray__add { display: none; }
+  .cal-tray.is-moving .cal-sheet__grip { visibility: hidden; }     /* da gibt es nichts hochzuholen */
+  .cal-sheet__x[hidden] { display: none; }
+
+  /* eine Ansicht zur Zeit: Liste, Creation History oder Bearbeitungsfeld */
+  .cal-tray__main,
+  .cal-tray.is-editing .cal-tray__settings { flex: 1 1 auto; width: auto; min-height: 0; }
+  .cal-tray.is-adding :is(.cal-tray__main, .cal-tray__settings) { display: none; }
   .cal-tray:not(.is-adding) .cal-lib { display: none; }
-  .cal-tray__main { width: auto; }
-  .cal-lib { flex: none; margin: 0 0 28px; justify-content: stretch; }
+  .cal-lib,
+  .cal-tray.is-editing .cal-lib { flex: 1 1 auto; min-height: 0; margin: 0; justify-content: stretch; animation: cal-fade var(--dur) var(--ease); }
   .cal-lib::after { display: none; }
-  .cal-lib__inner { flex: 1; width: auto; margin: 0; padding: 0; }
-  .cal-lib__list { max-height: 320px; }
-  .cal-tray.is-editing .cal-tray__settings { width: auto; }
-  .cal-tray.is-editing .cal-lib { margin: 0 0 28px; }
-  .cal-tray.is-editing .cal-lib__inner { width: auto; margin: 0; padding: 0; }
+  .cal-lib__inner,
+  .cal-tray.is-editing .cal-lib__inner { flex: 1; width: auto; margin: 0; padding: 0; }
+  .cal-lib__close { width: 30px; height: 30px; }
+  .cal-tray__list,
+  .cal-lib__list,
+  .cal-tray__settings,
+  .cal-tray .dropdown__menu { touch-action: pan-y; overscroll-behavior: contain; }
+
+  /* größer zum Antippen; was sonst erst beim Zeigen kommt, steht immer da */
+  .cal-tray__item { height: 38px; }
+  .cal-tray__item .cal-item__label { height: 38px; line-height: 38px; padding: 0 11px; font-size: var(--fs-menu); letter-spacing: var(--ls-menu); }
+  .cal-tray__none { height: 38px; }
+  .cal-tray__x { right: 6px; width: 26px; height: 26px; opacity: 1; pointer-events: auto; color: var(--text-40); }
+  .cal-tray__x .icon { width: 10px; height: 10px; }
+  .cal-tray__item .cal-item__label,
+  .cal-tray__item:hover .cal-item__label { right: 34px; }
+  .cal-tray__item.has-end .cal-item__label,
+  .cal-tray__item.has-end:hover .cal-item__label { right: 100px; }
+  .cal-tray__item.has-end.is-empty .cal-item__label,
+  .cal-tray__item.has-end.is-empty:hover .cal-item__label { right: 84px; }
+  .cal-tray__item .cal-tray__end,
+  .cal-tray__item:hover .cal-tray__end { right: 38px; }
+  /* für einen Slot wählen: nur die Spots */
+  .cal-tray.is-placing .cal-tray__x,
+  .cal-tray.is-placing .cal-tray__none { display: none; }
+  .cal-tray.is-placing .cal-tray__item .cal-item__label { right: 6px; }
+  .cal-tray.is-placing .cal-tray__item.has-end .cal-item__label { right: 74px; }
+  .cal-tray.is-placing .cal-tray__item .cal-tray__end { right: 11px; }
+
+  .calendar-view.is-draft .cal-item.is-target:not(.is-past) .cal-item__x,
+  .cal-cell.is-preview:not(.is-past) .cal-item__x { opacity: 1; pointer-events: auto; }
+  .calendar-view.is-draft .cal-item.is-target:not(.is-past) .cal-item__label,
+  .cal-cell.is-preview:not(.is-past) .cal-item__label { right: calc(var(--slot-x-inset) + 18px); }
+  .cal-item__x::after,
+  .cal-tray__x::after { content: ''; position: absolute; inset: -7px -8px; }
+  .cal-tchip__x,
+  .cal-rule__x,
+  .cal-perday__add { opacity: 1; }
+
+  /* Bearbeitungsfeld: der angetippte Slot mit Move und Remove, knapper gesetzt */
+  .cal-tray:not(.is-up) .cal-repeat__name { border-bottom-color: transparent; }
+  .cal-repeat__close { width: 30px; height: 30px; margin-right: -6px; }
+  .cal-tapped { display: flex; align-items: center; gap: 4px; margin-top: 14px; padding: 7px 8px 7px 14px; }
+  .cal-tapped__at { margin-right: auto; font-size: var(--fs-menu); letter-spacing: var(--ls-menu); color: var(--text-100); white-space: nowrap; }
+  .cal-tapped .cal-spot__change { height: 28px; padding: 0 9px; color: var(--text-80); }
+  .cal-spot { margin-top: 14px; }
+  .cal-tapped + .cal-spot { margin-top: 10px; }
+
+  /* angetippter freier Slot; beim Verschieben die freien Slots als Ziele, der
+     Spot selbst in voller Farbe, alles andere tritt zurück */
+  .cal-cell.is-picked .cal-slot__inner { background: var(--white-14); box-shadow: inset 0 0 0 1px var(--white-25); }
+  .calendar-view:not(.is-editing) .cal-cell:not(.is-past) { cursor: pointer; }
+  .calendar-view.is-moving .cal-cell:not(.is-past) .cal-slot__inner { background: var(--white-10); }
+  .calendar-view.is-moving .cal-item:not(.is-picked) { opacity: 0.5; }
+  .calendar-view.is-moving .cal-item.is-picked .cal-slot__inner { background: color-mix(in srgb, var(--cat) var(--cat-tint-strong), var(--cat-base)); }
+
+  /* Creation History: die angetippte Karte fragt nach der Kategorie */
+  .cal-lib__card { cursor: pointer; scroll-margin: 8px; }
+  .cal-lib__cats { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 0; animation: cal-fade var(--dur) var(--ease); }
+  .cal-lib__cat {
+    height: 34px;
+    padding: 0 12px;
+    border-radius: calc(8px * var(--radius-scale));
+    background: color-mix(in srgb, var(--cat) var(--cat-tint-strong), var(--cat-base));
+    font-size: var(--fs-small);
+    letter-spacing: var(--ls-small);
+    color: var(--text-100);
+  }
+}
+
+/* Viewer: das Blatt nur zum Ansehen eines Spots, sonst ganz weg */
+@media (max-width: 980px) {
+  .calendar-view.is-viewer .cal-tray:not(.is-editing) { display: flex; visibility: hidden; transition: visibility 0s var(--dur), background var(--dur) var(--ease); }
+  .calendar-view.is-viewer .cal-tray__main { visibility: hidden; }
 }
 
 /* iPad hochkant: die Karten nebeneinander, etwa so breit wie am Desktop */
@@ -1881,7 +2033,7 @@
   .cal-sync.is-syncing .cal-sync__icon + .cal-sync__icon { display: block; width: 13px; height: 13px; }
   .cal-sync__text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .cal-week__year { display: none; }
-  .cal-bars { align-self: stretch; min-width: 0; bottom: 16px; }   /* wie links und rechts */
+  .cal-bars { align-self: stretch; min-width: 0; }
   .cal-weekbar { gap: 2px; padding: 0 4px; }
   .cal-closed { gap: 2px; }
   .cal-closed .datepicker { right: calc(-4px - var(--hair-w)); }   /* Polster der Leiste hier 4px */
