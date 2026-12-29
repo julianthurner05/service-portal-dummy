@@ -149,7 +149,7 @@ function renderCalendar() {
        Quiet Hour. Von Hand Eingeplantes bleibt dabei verborgen stehen und ist
        wieder da, wenn der Tag aufgeht (plan.js, reflowDay) */
     if (!isOpen(date)) {
-      html += `<div class="cal-quiet cal-quiet--closed${played > 0 ? ' is-past' : ''}" data-rows="${CAL_SLOTS}" style="height: calc(${CAL_SLOTS} * var(--slot-h) + ${CAL_SLOTS - 1} * var(--slot-gap))"><span>Closed</span></div>
+      html += `<div class="cal-quiet${played > 0 ? ' is-past' : ''}" data-rows="${CAL_SLOTS}" style="height: calc(${CAL_SLOTS} * var(--slot-h) + ${CAL_SLOTS - 1} * var(--slot-gap))">Closed</div>
         </div></div>`;
       return;
     }

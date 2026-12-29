@@ -639,11 +639,6 @@
   color: var(--text-40);
 }
 
-/* geschlossener Tag: ein Block über den ganzen Tag – „Closed“ steht in der
-   Mitte des sichtbaren Teils und bleibt beim Scrollen dort */
-.cal-quiet--closed { align-items: flex-start; }
-.cal-quiet--closed span { position: sticky; top: 50%; }
-
 /* Jetzt-Linie in der heutigen Spalte */
 .cal-now {
   position: absolute;
