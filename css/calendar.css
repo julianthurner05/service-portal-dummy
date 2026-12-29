@@ -737,8 +737,9 @@
 
 /* Am Desktop wächst die Fläche der Creation History gleichmäßig aus dem „+“
    heraus (skaliert, Ursprung in seiner Mitte); ihr Inhalt skaliert nicht mit,
-   er erscheint erst, wenn die Fläche ganz da ist. Zu geht es genauso, nur
-   rückwärts: erst der Inhalt (is-leaving), dann die Fläche. Solange sie
+   er blendet ein, kurz bevor die Fläche ganz da ist. Zu geht es genauso, nur
+   rückwärts: erst der Inhalt (is-leaving), dann – kurz bevor er ganz weg
+   ist – die Fläche. Solange sie
    auf- oder zugeht (is-growing, is-closing), bleibt das Feld schmal, und die
    Creation History liegt links daneben, ihre Fläche als ::before (--lib-s).
    Sie liegt unter dem Inhalt des Felds und unter der Zunge. Ganz offen wird
@@ -773,18 +774,17 @@
   }
   .cal-tray:is(.is-growing, .is-closing):not(.is-editing) .cal-lib__inner { margin-right: 24px; }
   .cal-tray:is(.is-growing, .is-closing):not(.is-editing) .cal-lib::after { right: calc(26px - var(--hair-w) / 2); }
-  /* Inhalt (samt feiner Linie): erscheint, sobald die Fläche ganz da ist –
-     gestaffelt (calendar.js, revealLibrary), das Feld selbst sofort; beim
-     Zugehen rückwärts (rewindLibrary), Linie und Schatten mit dem letzten Stück */
+  /* Inhalt: blendet gestaffelt ein (calendar.js, revealLibrary) und beim
+     Zugehen rückwärts aus (rewindLibrary); feine Linie und Schatten kommen, wenn
+     die Fläche ganz da ist, und gehen, bevor sie wieder schrumpft */
   .cal-tray:not(.is-editing) .cal-lib::after { transition: opacity var(--dur-fast) var(--ease); }
-  .cal-tray:not(.is-editing):not(.is-adding) .cal-lib__inner,
+  .cal-tray:not(.is-editing):not(.is-adding):not(.is-leaving) .cal-lib__inner,
   .cal-tray:not(.is-editing):not(.is-adding) .cal-lib::after { opacity: 0; transition: none; }
   .cal-tray.is-leaving:not(.is-editing) .cal-lib::after { opacity: 0; transition: opacity var(--dur-fast) var(--ease-back) var(--lib-wait, 0ms); }
   .cal-tray.is-leaving:not(.is-editing) {
     box-shadow: inset 0 0 0 1px transparent, 0 0 0 transparent;
     transition: box-shadow var(--dur-fast) var(--ease-back) var(--lib-wait, 0ms), background var(--dur) var(--ease);
   }
-  .cal-tray.is-growing:not(.is-editing) .cal-lib__inner,
   .cal-tray.is-growing:not(.is-editing) .cal-lib::after { opacity: 0; transition: none; }
 }
 

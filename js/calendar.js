@@ -765,36 +765,42 @@ function syncAddBtn(open) {
   calAddBtn.dataset.tip = open ? 'Close' : 'Add spots';
 }
 
-/* is-leaving: schon geschlossen, der Inhalt blendet noch aus (closeLibrary) */
-const libraryLeaving = () => calTray.classList.contains('is-leaving');
+/* is-leaving: schon geschlossen, der Inhalt blendet noch aus (closeLibrary) –
+   bis die Fläche zugeht (is-closing), steht das Feld dabei noch offen */
+const libraryLeaving = () => calTray.classList.contains('is-adding') && calTray.classList.contains('is-leaving');
 const libraryOpen = () => calTray.classList.contains('is-adding') && !libraryLeaving();
 
 /* beim Zugehen bleibt das Feld über Tageszeile und Slots (und behält seinen
    Schatten), bis es wieder schmal ist – sonst malen sie sich beim Einfahren darüber */
 let trayClosing = 0;
-const trayClosed = () => { clearTimeout(trayClosing); calTray.classList.remove('is-closing'); };
+const trayClosed = () => { clearTimeout(trayClosing); clearReveal(); calTray.classList.remove('is-closing', 'is-leaving'); };
 calTray.addEventListener('transitionend', e => { if (e.target === calTray && e.propertyName === 'width' && !libraryOpen()) trayClosed(); });
 
 /* am Desktop wächst die Creation History aus dem „+“ (siehe calendar.css):
    solange bleibt das Feld schmal (is-growing) und wird erst breit, wenn sie
    ganz offen ist; zu ist es, wenn sie wieder ganz im Plus verschwunden ist */
 let trayGrowing = 0;
-const trayGrown = () => {
+const trayGrown = () => { clearTimeout(trayGrowing); calTray.classList.remove('is-growing'); };
+function growLibrary() {
+  calTray.classList.add('is-adding');
+  if (!libReveals()) return;
+  calTray.classList.add('is-growing');
   clearTimeout(trayGrowing);
-  if (!calTray.classList.contains('is-growing')) return;
-  calTray.classList.remove('is-growing');
-  if (libraryOpen()) revealLibrary();
-};
+  trayGrowing = setTimeout(trayGrown, 800);
+}
 
-/* ganz offen: der Inhalt blendet gestaffelt ein – Kopf, Suche, dann die
-   Karten von oben nach unten (nur die zu sehenden), je 40ms später. Bis zu
-   ihrem Einsatz hält jedes Stück die Animation unsichtbar (fill backwards);
-   eine ausgegraute Karte blendet nur bis zu ihrem Grau auf. Alle sind gleich
-   lang (endDelay) – so lässt sich das Ganze auch rückwärts abspielen */
+/* der Inhalt blendet gestaffelt ein – Kopf, Suche, dann die Karten von oben
+   nach unten (nur die zu sehenden), je 40ms später; los geht es kurz bevor die
+   Fläche ganz offen ist (LIB_OVERLAP), damit beides ineinandergreift. Alle
+   Stücke laufen auf einer Zeitleiste ab dem Klick, gleich lang (endDelay): die
+   Fläche braucht davon die ersten --dur. Bis zu seinem Einsatz hält jedes die
+   Animation unsichtbar (fill backwards); eine ausgegraute Karte blendet nur
+   bis zu ihrem Grau auf */
 let libReveal = [];
 const LIB_STAGGER = 40;
+const LIB_OVERLAP = 160;
 const libReveals = () => !reducedMotion.matches && !calTray.classList.contains('is-editing') && matchMedia('(min-width: 981px)').matches;
-const libFade = () => parseFloat(getComputedStyle(calTray).getPropertyValue('--dur-fast')) || 240;
+const trayMs = name => parseFloat(getComputedStyle(calTray).getPropertyValue(name)) || 0;
 function clearReveal() {
   libReveal.forEach(a => a.cancel());
   libReveal = [];
@@ -802,7 +808,8 @@ function clearReveal() {
 function revealLibrary() {
   clearReveal();
   if (!libReveals()) return;
-  const duration = libFade();
+  const duration = trayMs('--dur-fast');
+  const start = Math.max(0, trayMs('--dur') - LIB_OVERLAP);
   const easing = getComputedStyle(calTray).getPropertyValue('--ease').trim() || 'ease';
   const view = calLibList.getBoundingClientRect();
   const cards = [...calLibList.children].filter(el => {
@@ -811,22 +818,26 @@ function revealLibrary() {
   });
   const parts = [calLib.querySelector('.cal-lib__inner > .cal-tray__head'), calLib.querySelector('.cal-lib__search'), ...cards];
   libReveal = parts.map((el, i) => el.animate({ opacity: [0, getComputedStyle(el).opacity] },
-    { duration, delay: i * LIB_STAGGER, endDelay: (parts.length - 1 - i) * LIB_STAGGER, easing, fill: 'backwards' }));
+    { duration, delay: start + i * LIB_STAGGER, endDelay: (parts.length - 1 - i) * LIB_STAGGER, easing, fill: 'backwards' }));
 }
 
-/* zu: dieselbe Einblendung rückwärts – ist sie schon durch, neu aufgesetzt für
+/* zu: dieselbe Zeitleiste rückwärts – ist sie schon durch, neu aufgesetzt für
    das, was jetzt zu sehen ist, und ab dem Ende; läuft sie noch, von dort
-   zurück, wo sie gerade ist. Danach geht die Fläche zu (collapseLibrary).
-   Schatten und feine Linie gehen mit dem letzten Stück (--lib-wait) */
+   zurück, wo sie gerade ist. Ist sie wieder bei --dur, geht die Fläche zu
+   (collapseLibrary); Schatten und feine Linie sind da gerade weg (--lib-wait) */
+let libCollapse = 0;
 function rewindLibrary() {
   if (!libReveal.length || libReveal[0].playState !== 'running') {
     revealLibrary();
     libReveal.forEach(a => { a.currentTime = a.effect.getComputedTiming().endTime; });
   }
-  calTray.style.setProperty('--lib-wait', `${Math.max(0, libReveal[0].currentTime - libFade())}ms`);
+  const wait = Math.max(0, libReveal[0].currentTime - trayMs('--dur'));
+  calTray.style.setProperty('--lib-wait', `${Math.max(0, wait - trayMs('--dur-fast'))}ms`);
   calTray.classList.add('is-leaving');
   libReveal.forEach(a => a.reverse());
-  libReveal[0].onfinish = () => { if (libraryLeaving()) collapseLibrary(); };
+  clearTimeout(libCollapse);
+  if (!wait) collapseLibrary();
+  else libCollapse = setTimeout(() => { if (libraryLeaving()) collapseLibrary(); }, wait);
 }
 
 calLib.addEventListener('transitionend', e => {
@@ -835,9 +846,13 @@ calLib.addEventListener('transitionend', e => {
 });
 
 function openLibrary() {
-  /* der Inhalt blendet gerade aus: einfach wieder vorwärts */
-  if (libraryLeaving()) {
-    calTray.classList.remove('is-leaving');
+  /* sie geht gerade zu: von dort, wo sie ist, wieder vorwärts */
+  if (calTray.classList.contains('is-leaving')) {
+    clearTimeout(libCollapse);
+    clearTimeout(trayClosing);
+    const shrinking = calTray.classList.contains('is-closing');
+    calTray.classList.remove('is-leaving', 'is-closing');
+    if (shrinking) growLibrary();
     libReveal.forEach(a => a.reverse());
     calLib.inert = false;
     syncAddBtn(true);
@@ -848,9 +863,8 @@ function openLibrary() {
   renderLibrary();
   calLib.inert = false;
   trayClosed();
-  calTray.classList.add('is-adding', 'is-growing');
-  clearTimeout(trayGrowing);
-  trayGrowing = setTimeout(trayGrown, 800);
+  growLibrary();
+  revealLibrary();
   syncAddBtn(true);
 }
 
@@ -871,24 +885,22 @@ function openAudioPicker(spot) {
 const syncAudioBtn = () => calTraySettings.querySelectorAll('[data-act="audio"]')
   .forEach(b => b.classList.toggle('is-active', !!audioSpot));
 
-/* zu: das Aufklappen rückwärts – erst der Inhalt, dann die Fläche. Mitten im
-   Wachsen (noch kein Inhalt) geht gleich die Fläche zurück */
+/* zu: das Aufklappen rückwärts – erst der Inhalt, dann die Fläche */
 function closeLibrary() {
   if (!libraryOpen()) return;
   endDragHint();
   if (activePlayer && calLib.contains(activePlayer.el)) activePlayer.stop();
   calLib.inert = true;
-  if (libReveals() && !calTray.classList.contains('is-growing')) rewindLibrary(); else collapseLibrary();
+  if (libReveals()) rewindLibrary(); else collapseLibrary();
   audioSpot = null;
   syncAudioBtn();
   syncAddBtn(false);
 }
 
 function collapseLibrary() {
-  calTray.classList.remove('is-adding', 'is-choosing', 'is-leaving');
-  trayGrown();                   /* mitten im Aufgehen zu: dann blendet nichts mehr ein */
+  calTray.classList.remove('is-adding', 'is-choosing');
+  trayGrown();                   /* mitten im Aufgehen zu */
   calTray.classList.add('is-closing');
-  clearReveal();
   clearTimeout(trayClosing);
   trayClosing = setTimeout(trayClosed, 700);
 }
@@ -1292,7 +1304,10 @@ function closeRepeat() {
 
 function enterEditing(spot) {
   closeLibrary();
-  if (libraryLeaving()) collapseLibrary();   /* das Feld wird zum Bearbeitungsfeld: sie schiebt sich gleich hinaus */
+  /* das Feld wird zum Bearbeitungsfeld: sie schiebt sich gleich hinaus */
+  if (libraryLeaving()) collapseLibrary();
+  calTray.classList.remove('is-leaving');
+  clearReveal();
   calTray.classList.add('is-editing');
   calTray.style.cssText = catStyle(spot.category);
   calTraySettings.hidden = false;
