@@ -472,7 +472,7 @@ Lebe Smart!</textarea>
 
           <!-- Betrag unten im Feld, „pro Jahr“ daneben -->
           <p class="akm-result__value" aria-live="polite">
-            <span class="akm-result__amount" id="akm-amount">– €</span>
+            <span class="akm-result__amount akm-wert" id="akm-amount">– €</span>
             <span>pro Jahr</span>
           </p>
         </div>
@@ -484,10 +484,10 @@ Lebe Smart!</textarea>
       <div class="akm-compare is-empty" id="akm-compare">
         <div class="akm-box akm-box--heute">
           <h2 class="akm-title">Bisherige Gesamtkosten</h2>
-          <p class="akm-box__sum"><span id="akm-heute">– €</span> <span>pro Jahr</span></p>
+          <p class="akm-box__sum"><span class="akm-wert" id="akm-heute">– €</span> <span>pro Jahr</span></p>
           <dl class="akm-teile">
-            <div><dt>AKM</dt><dd id="akm-heute-akm">– €</dd></div>
-            <div><dt>Musikquelle</dt><dd id="akm-heute-dienst">– €</dd></div>
+            <div><dt>AKM</dt><dd class="akm-wert" id="akm-heute-akm">– €</dd></div>
+            <div><dt>Musikquelle</dt><dd class="akm-wert" id="akm-heute-dienst">– €</dd></div>
           </dl>
         </div>
 
@@ -501,18 +501,18 @@ Lebe Smart!</textarea>
             </h2>
             <span class="akm-tag akm-tag--gut">AKM entfällt</span>
           </div>
-          <p class="akm-box__sum"><span id="akm-music">– €</span> <span>pro Jahr</span></p>
+          <p class="akm-box__sum"><span class="akm-wert" id="akm-music">– €</span> <span>pro Jahr</span></p>
           <div class="akm-wechsel" aria-live="polite">
             <div id="akm-ersparnis">
               <h3 class="akm-title" id="akm-diff-label">Ersparnis</h3>
               <p class="akm-result__value">
-                <span class="akm-result__amount" id="akm-diff">– €</span>
+                <span class="akm-result__amount akm-wert" id="akm-diff">– €</span>
                 <span>pro Jahr</span>
               </p>
               <p class="akm-note">Die Ersparnis gilt nur, wenn am Standort keine andere lizenzpflichtige Musikquelle läuft, zum Beispiel Radio, TV mit Ton oder Live-Musik.</p>
             </div>
             <div class="is-aus" id="akm-teurer">
-              <p class="akm-diff" id="akm-teurer-diff"></p>
+              <p class="akm-diff akm-wert" id="akm-teurer-diff"></p>
               <p class="akm-text" id="akm-teurer-text"></p>
             </div>
           </div>
@@ -524,9 +524,9 @@ Lebe Smart!</textarea>
             <h2 class="akm-title">Kommerzielle Musik</h2>
             <span class="akm-tag">AKM bleibt</span>
           </div>
-          <p class="akm-box__sum"><span id="akm-komm">– €</span> <span>pro Jahr</span></p>
+          <p class="akm-box__sum"><span class="akm-wert" id="akm-komm">– €</span> <span>pro Jahr</span></p>
           <div class="akm-box__foot">
-            <p class="akm-diff" id="akm-komm-diff">– €</p>
+            <p class="akm-diff akm-wert" id="akm-komm-diff">– €</p>
             <p class="akm-text">Willst du Hits, musst du zahlen. Das Abspielen von kommerziellem Repertoire ist <span class="akm-ganz">AKM-pflichtig.</span></p>
           </div>
         </div>
@@ -563,6 +563,10 @@ Lebe Smart!</textarea>
           <tfoot id="akm-summen"></tfoot>
         </table>
       </div>
+
+      <!-- Abschluss: Erstgespräch vereinbaren. Es soll später ins CRM gehen, im
+           Dummy kommt nur eine Meldung -->
+      <button class="primary-btn akm-kontakt" id="akm-kontakt" type="button">Ja, weiter in Kontakt treten</button>
     </section>
 
     <!-- Channel Builder: links auf einem leichten Feld wie im Dashboard die

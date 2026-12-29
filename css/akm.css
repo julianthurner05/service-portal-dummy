@@ -80,10 +80,40 @@
   letter-spacing: var(--ls-small);
   line-height: 1.4;
   color: var(--text-40);
-  transition: color var(--transition);
+  align-self: flex-start;   /* so breit wie der Text, für das Skeleton */
+  max-width: 100%;
 }
 
 .akm-standort.is-active .akm-standort__sum { color: var(--ink-50); }
+
+/* ---- Skeleton: solange ein Betrag neu gerechnet wird, liegt an seiner Stelle
+        eine gefüllte Fläche, die leicht pulsiert. Der alte Betrag bleibt
+        unsichtbar darunter stehen und gibt ihr die Breite, so springt nichts.
+        Es pulsiert die Farbe, nicht die Deckkraft: die blendet ein und aus ---- */
+.akm-wert {
+  position: relative;
+  transition: color var(--transition), -webkit-text-fill-color var(--transition);
+}
+
+.akm-wert::after {
+  content: '';
+  position: absolute;
+  inset: calc(50% - 0.45em) 0;
+  border-radius: calc(0.2em * var(--radius-scale));
+  corner-shape: squircle;
+  background: var(--white-10);
+  --puls: var(--white-6);
+  opacity: 0;
+  transition: opacity var(--transition);
+}
+
+.akm-standort.is-active .akm-wert::after { background: var(--ink-10); --puls: var(--ink-6); }
+
+.akm-wert.is-laden { -webkit-text-fill-color: transparent; }
+.akm-wert.is-laden::after { opacity: 1; animation: akm-puls 1.2s var(--dur-fast) ease-in-out infinite; }
+.is-aus .akm-wert::after { animation: none; }
+
+@keyframes akm-puls { 50% { background-color: var(--puls); } }
 
 /* Schätzwelle statt „ca.“ vor geschätzten Beträgen, Screenreader lesen „ca.“ */
 .akm-ca::before {
@@ -315,7 +345,6 @@
   line-height: 1.1;
   letter-spacing: -0.01em;
   color: var(--text-100);
-  transition: color var(--transition);
 }
 
 .is-empty .akm-result__amount { color: var(--text-25); }
@@ -385,7 +414,6 @@
   font-size: 30px;
   line-height: 1.2;
   color: var(--text-100);
-  transition: color var(--transition);
 }
 
 .akm-compare.is-empty .akm-box__sum > :first-child { color: var(--text-25); }
@@ -445,7 +473,7 @@
 
 .akm-box__foot { margin-top: auto; padding-top: 24px; }
 
-.akm-diff { font-size: var(--fs-card-title); letter-spacing: var(--ls-card-title); line-height: 1.4; }
+.akm-diff { width: fit-content; font-size: var(--fs-card-title); letter-spacing: var(--ls-card-title); line-height: 1.4; }
 .akm-compare.is-empty .akm-diff { color: var(--text-25); }
 
 .akm-text {
@@ -520,6 +548,7 @@
 .akm-tabelle :is(th, td) { font-weight: 400; text-align: left; overflow-wrap: anywhere; }
 .akm-tabelle :is(tbody, tfoot) :is(th, td:nth-child(n+4)) { color: var(--text-100); }
 .akm-tabelle :is(tbody, tfoot) td.is-leer { color: var(--text-40); }
+.akm-tabelle .akm-wert { display: inline-block; }
 
 @media (min-width: 601px) {
   .akm-tabelle { table-layout: fixed; border-collapse: separate; border-spacing: 0; }
@@ -549,6 +578,13 @@
   .akm-tabelle tfoot td:last-child { border-radius: 0 var(--ecke) var(--ecke) 0; }
 }
 
+/* schmale Tablets: „Bürogebäude“ und „100.000 m²“ bleiben in einer Zeile */
+@media (min-width: 601px) and (max-width: 760px) {
+  .akm-tabelle thead th:nth-child(1) { width: 21%; }
+  .akm-tabelle thead th:nth-child(2) { width: 19%; }
+  .akm-tabelle thead th:nth-child(3) { width: 16%; }
+}
+
 /* Handy: statt der Spalten ein Block je Standort – Name, darunter Branche und
    Größe, dann die drei Beträge neben ihrem Spaltentitel */
 @media (max-width: 600px) {
@@ -572,6 +608,9 @@
 
   .akm-tabelle tfoot tr { padding-block: 14px 16px; border-radius: var(--ecke); background: var(--white-6); }
 }
+
+/* ---- Abschluss: rechts unter der Übersicht, wie „Create Spot“ im SpotTool ---- */
+.akm-kontakt { align-self: flex-end; margin-top: 24px; }
 
 /* Annahmen: aufklappbar unter dem Hinweis (Button: .more-toggle in base.css) */
 .akm-more { margin-top: 14px; }
