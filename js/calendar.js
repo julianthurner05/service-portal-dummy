@@ -882,6 +882,12 @@ function openAudioPicker(spot) {
   if (cur) cur.scrollIntoView({ block: 'center' });
 }
 
+/* Rahmen um den Spot, der gerade in der Schedule steckt (beim Wechseln des Audios) */
+function syncCurrentAudio() {
+  const current = audioSpot && entrySpot(audioSpot);
+  calLibList.querySelectorAll('.cal-lib__card').forEach(c => c.classList.toggle('is-current', !!audioSpot && c._spot.title === current));
+}
+
 const syncAudioBtn = () => calTraySettings.querySelectorAll('[data-act="audio"]')
   .forEach(b => b.classList.toggle('is-active', !!audioSpot));
 
@@ -908,12 +914,11 @@ function collapseLibrary() {
 function renderLibrary() {
   if (activePlayer && calLib.contains(activePlayer.el)) activePlayer.stop();
   const list = spotToolAudios();
-  const current = audioSpot && entrySpot(audioSpot);
   calLibList.innerHTML = '<p class="cal-lib__none" hidden></p>';
   list.forEach(a => {
     const listed = !audioSpot && spotListed(a.title);
     const card = document.createElement('div');
-    card.className = `cal-lib__card${listed ? ' is-listed' : ''}${audioSpot && a.title === current ? ' is-current' : ''}`;
+    card.className = `cal-lib__card${listed ? ' is-listed' : ''}`;
     card.draggable = !audioSpot && !listed && canEdit();
     card.innerHTML = `
       <div class="cal-spot__top"><span class="cal-spot__date"></span></div>
@@ -935,6 +940,7 @@ function renderLibrary() {
     });
     calLibList.appendChild(card);
   });
+  syncCurrentAudio();
   filterLibrary();
 }
 
@@ -1018,12 +1024,12 @@ calLibList.addEventListener('click', e => {
   const card = e.target.closest('.cal-lib__card');
   if (!card || e.target.closest('.cal-audio')) return;
   if (!audioSpot) { if (card.draggable) hintDrag(card, e); return; }
-  const spot = audioSpot;
+  /* sie bleibt offen – nur der Rahmen wandert, und im Feld daneben steht der
+     neue Spot; zu geht es mit dem ✕ */
   const a = card._spot;
-  closeLibrary();
-  if (a.title === entrySpot(spot)) return;
+  if (a.title === entrySpot(audioSpot)) return;
   recordUndo();
-  setSpotAudio(spot.id, a.title === spot.title ? null : { title: a.title });
+  setSpotAudio(audioSpot.id, a.title === audioSpot.title ? null : { title: a.title });
 });
 
 /* ziehen – nur über Titel und Fläche, im Player wird gespult */
@@ -1168,7 +1174,11 @@ document.addEventListener('drop', e => {
 document.addEventListener('pointermove', () => { if (lifted && performance.now() - lifted.at > 100) settleLift(); });
 
 /* Liste geändert (Undo, Discard, Store) – Tags nachziehen */
-onPlanChange(kind => { if (kind === 'spots' && libraryOpen()) renderLibrary(); });
+onPlanChange(kind => {
+  if (kind !== 'spots' || !libraryOpen()) return;
+  /* beim Wechseln des Audios nur der Rahmen: Scrollstand und Player bleiben */
+  if (audioSpot) syncCurrentAudio(); else renderLibrary();
+});
 
 /* ---------------------------------------------------------------
    Einstellungen nach dem Ablegen – im Ready-Feld, das sich dafür in der
@@ -2151,7 +2161,7 @@ calTraySettings.addEventListener('click', e => {
   /* ✕ nimmt „infinite“ weg (Feld wird leer), ∞ setzt es wieder */
   else if (act && act.dataset.act === 'end-aux') r.end = r.end === null ? '' : null;
   else if (act && act.dataset.act === 'close') { closeRepeat(); return; }
-  else if (act && act.dataset.act === 'audio') { if (audioSpot) closeLibrary(); else openAudioPicker(r.spot); return; }
+  else if (act && act.dataset.act === 'audio') { if (!audioSpot) openAudioPicker(r.spot); return; }
   else if (act && act.dataset.act === 'clear') {
     /* Spot raus – die Schedule bleibt mit allen Slots leer stehen */
     recordUndo();
