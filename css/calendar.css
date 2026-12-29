@@ -120,8 +120,8 @@
 .cal-weekbar__name { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .cal-weekbar__name[hidden] { display: none; }
 
-/* Player-Status: kursiv, sonst Text wie der Rest der Leiste, mit demselben
-   Abstand zur Trennlinie wie „Today“. Beim Synchronisieren blinkt er leicht, die Breite
+/* Player-Status: Text wie der Rest der Leiste, mit demselben Abstand zur
+   Trennlinie wie „Today“. Beim Synchronisieren blinkt er leicht, die Breite
    gleitet zum neuen Text (calendar.js, showSyncing) */
 .cal-sync {
   flex: none;
@@ -129,15 +129,13 @@
   align-items: center;
   padding: 0 10px;
   font-size: var(--fs-menu);
-  font-style: italic;
   color: var(--text-80);
   white-space: nowrap;
 }
 /* nur am Handy, wo der Text fehlt: Häkchen bzw. Sync-Pfeile (siehe unten) */
 .cal-sync__icon { display: none; }
-/* 2px mehr als der Text: der letzte Buchstabe neigt sich darüber hinaus */
-.cal-sync__text { position: relative; overflow: hidden; margin-right: -2px; transition: width var(--dur) var(--ease); }
-.cal-sync__text > span { display: block; padding-right: 2px; }
+.cal-sync__text { position: relative; overflow: hidden; transition: width var(--dur) var(--ease); }
+.cal-sync__text > span { display: block; }
 .cal-sync__text > span + span,
 .cal-sync.is-syncing .cal-sync__text > span:first-child { position: absolute; top: 0; left: 0; visibility: hidden; }
 .cal-sync.is-syncing .cal-sync__text > span + span { position: static; visibility: visible; }
