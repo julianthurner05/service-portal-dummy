@@ -765,13 +765,26 @@ let trayClosing = 0;
 const trayClosed = () => { clearTimeout(trayClosing); calTray.classList.remove('is-closing'); };
 calTray.addEventListener('transitionend', e => { if (e.target === calTray && e.propertyName === 'width' && !libraryOpen()) trayClosed(); });
 
+/* am Desktop wächst die Creation History aus der Zunge (siehe calendar.css):
+   solange bleibt das Feld schmal (is-growing) und wird erst breit, wenn sie
+   ganz offen ist; zu ist es, wenn sie wieder ganz in der Zunge steckt */
+let trayGrowing = 0;
+const trayGrown = () => { clearTimeout(trayGrowing); calTray.classList.remove('is-growing'); };
+calLib.addEventListener('transitionend', e => {
+  if (e.target !== calLib) return;
+  if (e.propertyName === '--lib-v' && libraryOpen()) trayGrown();
+  if (e.propertyName === '--lib-h' && !libraryOpen()) trayClosed();
+});
+
 function openLibrary() {
   closeRepeat();
   calLibSearch.value = '';
   renderLibrary();
   calLib.inert = false;
   trayClosed();
-  calTray.classList.add('is-adding');
+  calTray.classList.add('is-adding', 'is-growing');
+  clearTimeout(trayGrowing);
+  trayGrowing = setTimeout(trayGrown, 800);
   syncAddBtn(true);
 }
 
@@ -796,6 +809,7 @@ function closeLibrary() {
   if (!libraryOpen()) return;
   endDragHint();
   if (activePlayer && calLib.contains(activePlayer.el)) activePlayer.stop();
+  trayGrown();
   calTray.classList.remove('is-adding', 'is-choosing');
   calTray.classList.add('is-closing');
   clearTimeout(trayClosing);
