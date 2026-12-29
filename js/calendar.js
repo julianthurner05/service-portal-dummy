@@ -812,7 +812,7 @@ function closeLibrary() {
   calTray.classList.remove('is-adding', 'is-choosing');
   calTray.classList.add('is-closing');
   clearTimeout(trayClosing);
-  trayClosing = setTimeout(trayClosed, 600);
+  trayClosing = setTimeout(trayClosed, 700);
   calLib.inert = true;
   audioSpot = null;
   syncAudioBtn();

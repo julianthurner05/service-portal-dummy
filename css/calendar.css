@@ -676,13 +676,14 @@
   .cal-tray.is-closing { z-index: 61; }
 }
 
-/* Am Desktop wächst die Creation History gleichmäßig aus dem „+“ heraus
-   (skaliert, Ursprung in seiner Mitte) und schrumpft beim Zugehen wieder
-   hinein. Solange es auf- oder zugeht (is-growing, is-closing), bleibt das
-   Feld schmal, und die Creation History liegt links daneben mit eigener
-   Fläche (--lib-s). Sie liegt unter dem Inhalt des Felds und unter der
-   Zunge; animiert wird nur ihre Größe. Ganz offen wird das Feld breit –
-   gleiches Bild –, dann erst kommt der Schatten. */
+/* Am Desktop wächst die Fläche der Creation History gleichmäßig aus dem „+“
+   heraus (skaliert, Ursprung in seiner Mitte); ihr Inhalt skaliert nicht mit,
+   er erscheint erst, wenn die Fläche ganz da ist. Beim Zugehen verschwindet
+   zuerst der Inhalt, dann schrumpft die Fläche zurück ins Plus. Solange es
+   auf- oder zugeht (is-growing, is-closing), bleibt das Feld schmal, und die
+   Creation History liegt links daneben, ihre Fläche als ::before (--lib-s).
+   Sie liegt unter dem Inhalt des Felds und unter der Zunge. Ganz offen wird
+   das Feld breit – gleiches Bild –, dann erst kommt der Schatten. */
 @media (min-width: 981px) {
   .cal-tray:not(.is-editing) { transition: box-shadow var(--transition), background var(--dur) var(--ease); }
   .cal-tray:is(.is-growing, .is-closing):not(.is-editing) {
@@ -699,6 +700,12 @@
     right: calc(100% - 24px);      /* 24px ins Feld – deckt dessen linke Ecken */
     width: calc(var(--lib-w) + 24px);
     margin: 0;
+  }
+  .cal-tray:is(.is-growing, .is-closing):not(.is-editing) .cal-lib::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: 0;
     border-radius: var(--radius-lg) 0 0 var(--radius-lg);
     background: var(--tray-bg);
     /* Mitte des Plus: 26px vor dem Feld, 30px unter seiner Oberkante */
@@ -707,11 +714,20 @@
   }
   .cal-tray:is(.is-growing, .is-closing):not(.is-editing) .cal-lib__inner { margin-right: 24px; }
   .cal-tray:is(.is-growing, .is-closing):not(.is-editing) .cal-lib::after { right: calc(26px - var(--hair-w) / 2); }
+  /* Inhalt (samt feiner Linie): blendet ein, sobald die Fläche ganz da ist;
+     beim Zugehen schnell aus, bevor sie schrumpft (siehe --lib-s) */
+  .cal-tray:not(.is-editing) .cal-lib__inner,
+  .cal-tray:not(.is-editing) .cal-lib::after { transition: opacity var(--dur-fast) var(--ease); }
+  .cal-tray:not(.is-editing):not(.is-adding) .cal-lib__inner,
+  .cal-tray:not(.is-editing):not(.is-adding) .cal-lib::after { opacity: 0; transition: opacity 100ms var(--ease); }
+  .cal-tray.is-growing:not(.is-editing) .cal-lib__inner,
+  .cal-tray.is-growing:not(.is-editing) .cal-lib::after { opacity: 0; transition: none; }
 }
 
-/* Größe beim Auf- und Zugehen aus dem „+“ (siehe oben) – im selben Takt,
-   in dem sich das Plus zum ✕ dreht */
-@property --lib-s { syntax: '<number>'; inherits: false; initial-value: 0; }
+/* Größe der Fläche beim Auf- und Zugehen aus dem „+“ (siehe oben) – auf im
+   selben Takt, in dem sich das Plus zum ✕ dreht; zu erst, wenn der Inhalt
+   weg ist (100ms) */
+@property --lib-s { syntax: '<number>'; inherits: true; initial-value: 0; }
 
 .cal-lib {
   position: relative;
@@ -721,9 +737,9 @@
   justify-content: flex-end;
   margin: -20px 0 -18px;
   overflow: hidden;
-  transition: --lib-s var(--dur) var(--ease);
+  transition: --lib-s var(--dur) var(--ease) 100ms;
 }
-.cal-tray.is-adding .cal-lib { --lib-s: 1; }
+.cal-tray.is-adding .cal-lib { --lib-s: 1; transition: --lib-s var(--dur) var(--ease); }
 /* die feine Linie zur Liste: mittig zwischen den Karten der Creation History
    (sie enden vor ihrem 4px-Scrollbalken) und der Liste, über die volle Höhe
    des Felds – so zart wie möglich */
