@@ -35,7 +35,7 @@
 .akm-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 14px;
+  gap: 28px 14px;
 }
 
 .akm-gesamt { container: akm-gesamt / inline-size; }
@@ -52,16 +52,20 @@
   .home-col > .akm-eingaben { flex: none; }
 }
 
-/* ---- Beschriftung der beiden Felder, bündig mit dem Inhalt der Karten ---- */
+/* ---- Bereich: über dem Feld seine Beschriftung, wie der Titel im Channel
+        Builder eingerückt bis zum Inhalt der Karten ---- */
+.akm-bereich { min-width: 0; display: flex; flex-direction: column; }
+.akm-bereich > .home-col { flex: 1; }
+
 .akm-titel {
-  padding: 10px var(--pad-panel) 6px;
+  padding: 0 calc(8px + var(--pad-panel)) 12px;
   font-size: var(--fs-base);
   font-weight: 400;
   line-height: 1.2;
   color: var(--text-55);
 }
 
-/* ---- Kopf einer Karte: Titel, das i dahinter, rechts Eingabe oder Zusatz ---- */
+/* ---- Kopf einer Karte: Titel, das i dahinter, rechts die Eingabe ---- */
 .akm-kopf {
   position: relative;      /* Bezug für den Hinweis (.akm-tip) */
   display: flex;
@@ -73,9 +77,8 @@
 /* bricht um, bevor das Feld daneben schmaler wird; zwei Zeilen sind so hoch wie
    das Feld, so springt beim Wechsel der Branche nichts */
 .akm-kopf .home-card__title { flex-shrink: 1000; line-height: 1.2; text-wrap: balance; }
-.akm-kopf > :is(.akm-input, .akm-kopf__rechts) { margin-left: auto; }
+.akm-kopf > .akm-input { margin-left: auto; }
 
-.akm-kopf__rechts,
 .akm-text,
 .akm-link,
 .akm-tip {
@@ -84,7 +87,6 @@
   line-height: 1.45;
 }
 
-.akm-kopf__rechts { color: var(--text-40); }
 .akm-text { color: var(--text-66); }
 
 /* ---- Hinweis hinter dem i: erscheint beim Darüberfahren über dem Titel, wo
@@ -586,7 +588,6 @@
 
 /* ganz schmal (320 px): die Felder stehen unter ihrem Titel */
 @media (max-width: 350px) {
-  .akm-kopf { flex-wrap: wrap; }
+  .akm-punkt .akm-kopf { flex-wrap: wrap; }
   .akm-kopf > .akm-input { width: 100%; }
-  .akm-ersparnis .akm-kopf__rechts { width: 100%; }
 }

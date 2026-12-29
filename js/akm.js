@@ -352,7 +352,7 @@ function akmRender() {
   const teurer = !!g && g.diffMusic < 0;
   akmGesamt.classList.toggle('is-empty', !g);
   akmGesamt.classList.toggle('is-angebot', !mitPreis);
-  akmDiffTitel.textContent = teurer ? 'Teurer als heute' : 'Ersparnis gesamt';
+  akmDiffTitel.textContent = `${teurer ? 'Teurer als heute' : 'Ersparnis gesamt'} mit sounddna music`;
   akmDiffInfo.classList.toggle('is-aus', teurer);
   akmSetze(akmDiff, laedt('diffMusic'), akmEuro(g && Math.abs(g.diffMusic)));
   const quelle = teurer && akmTeurerQuelle(akmErgebnisse).value;
