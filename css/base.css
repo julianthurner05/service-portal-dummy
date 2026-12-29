@@ -1095,6 +1095,8 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
   [data-tip]:is(:hover, :focus-visible)::after { opacity: 0; translate: -50% 2px; }
 }
 
+/* nach dem Klick weg, bis man das nächste Mal darauf zeigt */
+[data-tip].is-tipless:is(:hover, :focus-visible)::after { opacity: 0; translate: -50% 2px; transition-delay: 0s; }
 [data-tip][data-tip-pos="bottom"]::after { bottom: auto; top: calc(100% + 8px); }
 
 /* längere Hinweise (data-tip-wide): umbrechen statt einer langen Zeile */

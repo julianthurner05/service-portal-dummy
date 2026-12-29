@@ -784,10 +784,21 @@ let audioSpot = null;                 /* Schedule, deren Spot gerade gewählt wi
 
 /* das „+“ oben links: offen ist es das ✕ */
 function syncAddBtn(open) {
+  const label = open ? 'Close' : 'Add spots';
   calAddBtn.setAttribute('aria-expanded', String(open));
-  calAddBtn.setAttribute('aria-label', open ? 'Close' : 'Add spots');
-  calAddBtn.dataset.tip = open ? 'Close' : 'Add spots';
+  calAddBtn.setAttribute('aria-label', label);
+  /* steht der Tooltip gerade da, blendet er mit seinem alten Text aus – der
+     neue kommt erst beim nächsten Zeigen */
+  const shown = calAddBtn.matches(':hover, :focus-visible');
+  calAddBtn.classList.toggle('is-tipless', shown);
+  clearTimeout(tipSwap);
+  if (shown) tipSwap = setTimeout(() => { calAddBtn.dataset.tip = label; }, 200);
+  else calAddBtn.dataset.tip = label;
 }
+let tipSwap = 0;
+['pointerenter', 'pointerleave', 'blur'].forEach(type => calAddBtn.addEventListener(type, () => {
+  if (type !== 'blur' || !calAddBtn.matches(':hover')) calAddBtn.classList.remove('is-tipless');
+}));
 
 /* is-leaving: schon geschlossen, der Inhalt blendet noch aus (closeLibrary) –
    bis die Fläche zugeht (is-closing), steht das Feld dabei noch offen */
