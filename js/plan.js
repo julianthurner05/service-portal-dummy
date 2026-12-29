@@ -98,7 +98,7 @@ function applyStore(store) {
   currentStore = store;
   STORE_HOURS.splice(0, STORE_HOURS.length, ...store.hours);
   QUIET_HOURS.splice(0, QUIET_HOURS.length, ...store.quiet);
-  closedEdits = readLocal(closedKey(store.id), {});
+  closedEdits = {};                   /* kommen mit dem Plan des Stores (restorePlan) */
 }
 
 /* "9" bzw. "9:30" */
@@ -140,9 +140,10 @@ const specialDay = date => SPECIAL_DAYS.find(s => s.date === fmtDate(date)) || n
 /* ---- Geschlossene Tage je Store – im Calendar unter „Closed days“
    einzustellen, nur von Master Viewer und Master Editor.
    Ausgangspunkt sind die Feiertage ohne Öffnungszeit; was jemand davon
-   abweichend einstellt, steht je Store im Speicher: 'dd.mm.yyyy' → true
-   (zu) / false (doch offen). Gilt sofort, ohne „Save“ (setClosedDay) ---- */
-const closedKey = id => `sounddna-plan-closed:${id}`;   /* ?reset löscht es mit */
+   abweichend einstellt, steht im Plan des Stores: 'dd.mm.yyyy' → true
+   (zu) / false (doch offen). Gehört zum Entwurf wie jede Änderung im
+   Calendar – gilt mit „Save“, zurück geht es mit ⌘Z oder „Discard“ ---- */
+const closedKey = id => `sounddna-plan-closed:${id}`;   /* früher eigener Eintrag – reviveSnapshot übernimmt ihn */
 let closedEdits = {};
 const canSetClosedDays = () => currentRole === 'master' || currentRole === 'master-viewer';
 const defaultClosed = date => { const sp = specialDay(date); return !!sp && !sp.hours; };
@@ -568,27 +569,15 @@ function reflowDay(items, monday, di, seriesList, spotList) {
   });
 }
 
-/* Tag zu (closed true) oder wieder auf – gilt sofort, im Entwurf wie im
-   gespeicherten Stand, macht also nichts ungespeichert. Der Verlauf (⌘Z)
-   fängt danach neu an */
+/* Tag zu (closed true) oder wieder auf – im Entwurf, bis „Save“ */
 function setClosedDay(date, closed) {
   const key = fmtDate(date);
   if (closed === defaultClosed(date)) delete closedEdits[key]; else closedEdits[key] = closed;
-  writeLocal(closedKey(currentStore.id), closedEdits);
   const di = dayIdx(date);
   const monday = mondayOf(date);
-  const wk = fmtDate(monday);
-  if (di < CAL_DAYS) {
-    if (weeks.has(wk)) reflowDay(weeks.get(wk), monday, di, userSeries, spots);
-    if (savedSnap) {
-      const sw = savedWeekMap.get(wk);
-      if (sw) { reflowDay(sw, monday, di, savedSnap.series, savedSnap.spots); writeLocal(savedKey(currentStore.id), savedSnap); }
-      savedGen.delete(wk);
-    }
-  }
-  clearPlanHistory();
+  const week = weeks.get(fmtDate(monday));
+  if (week && di < CAL_DAYS) reflowDay(week, monday, di, userSeries, spots);
   emitPlanChange('week');
-  savePlan();
 }
 
 /* eine Woche ansehen, ohne sie anzulegen (Kontingent) */
@@ -1397,7 +1386,8 @@ function scheduledBy(item) {
 /* ---------------------------------------------------------------
    Rückgängig / Wiederholen (⌘Z / ⇧⌘Z im Calendar)
    Vor jeder Änderung im Calendar wird der ganze Plan-Zustand gemerkt:
-   geöffnete Wochen, Serien und die Spots (Kategorie, Liste, Reihenfolge).
+   geöffnete Wochen, Serien, die Spots (Kategorie, Liste, Reihenfolge) und
+   die geschlossenen Tage.
    Noch nicht geöffnete Wochen entstehen beim nächsten Öffnen ohnehin neu.
    --------------------------------------------------------------- */
 const undoStack = [];
@@ -1410,11 +1400,13 @@ function snapshotPlan() {
     series: userSeries.map(copySeries),
     spots: spots.map(sp => ({ ...sp })),     /* hist wird nie verändert, nur ersetzt */
     buried: buried.map(b => ({ ...b, item: { ...b.item } })),
+    closed: { ...closedEdits },
     rev: planRev,
   };
 }
 
 function restorePlan(snap) {
+  closedEdits = { ...snap.closed };
   weeks.clear();
   snap.weeks.forEach(([key, items]) => weeks.set(key, items.map(i => ({ ...i }))));
   userSeries.splice(0, userSeries.length, ...snap.series.map(copySeries));
@@ -1507,15 +1499,18 @@ function setSavedSnap(snap) {
 /* Ungespeichert heißt: der Plan sieht anders aus als der gespeicherte Stand.
    Wer etwas ändert und es wieder zurückstellt (Slot zurückgeschoben, Tag
    wieder an), hat also nichts zu speichern. Verglichen werden Slots (ohne
-   ihre IDs), Serien und von den Schedules Name, Kategorie, der Spot darin und
+   ihre IDs), Serien, geschlossene Tage und von den Schedules Name, Kategorie, der Spot darin und
    ob sie in der Liste stehen (Creation History) – nicht, was das Löschen im SpotTool
    ändert (das bekommt der gespeicherte Stand gleich mit). */
 const itemSig = i => `${i.spotId}:${i.day}:${i.slot}:${i.seriesId || 0}`;
 const weekSig = (items, gone) => items.filter(i => !gone.has(i.spotId)).map(itemSig).sort().join('|');
 const seriesSig = r => [r.id, r.spotId, r.days.join(), [...r.slots].sort((a, b) => a - b).join(), +r.start, +(r.end || 0), r.override ? 1 : 0, weeklySig(r.weekly)].join('/');
 
+const closedSig = closed => Object.entries(closed || {}).map(e => e.join('=')).sort().join('|');
+
 function planDiffers() {
   const saved = savedSnap;
+  if (closedSig(closedEdits) !== closedSig(saved.closed)) return true;
   const gone = new Set(spots.filter(sp => sp.retired).map(sp => sp.id));
   const savedSpots = new Map(saved.spots.map(sp => [sp.id, sp]));
   for (const sp of spots) {
@@ -1587,6 +1582,7 @@ function discardPlan() {
 
 /* Datumsangaben aus dem Speicher wieder zu Dates */
 function reviveSnapshot(data) {
+  data.closed = data.closed || readLocal(closedKey(currentStore.id), {});
   data.series.forEach(r => { r.start = new Date(r.start); r.end = r.end ? new Date(r.end) : null; r.at = r.at ? new Date(r.at) : null; });
   data.weeks.forEach(([, items]) => items.forEach(i => { if (i.at) i.at = new Date(i.at); }));
   (data.buried || []).forEach(b => { if (b.item.at) b.item.at = new Date(b.item.at); });

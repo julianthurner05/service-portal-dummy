@@ -64,6 +64,8 @@
   /* Rundung der Leisten; was darin 6px vom Rand sitzt, läuft konzentrisch mit */
   --bar-r: calc(12px * var(--radius-scale));
   --bar-in-r: calc(var(--bar-r) - 6px);
+  --bar-h: 42px;
+  --bar-gap: 8px;                  /* zwischen „Unsaved changes“ und der Woche */
   position: sticky;
   bottom: calc(28px - var(--main-pad-b));
   z-index: 70;
@@ -78,7 +80,7 @@
   display: flex;
   align-items: center;
   gap: 4px;
-  height: 42px;
+  height: var(--bar-h);
   padding: 0 6px;
   background: var(--weekbar-bg);
   border: var(--weekbar-line);
@@ -190,7 +192,7 @@
   transition: grid-template-rows var(--dur) var(--ease), margin var(--dur) var(--ease);
 }
 
-.cal-unsaved.is-open { grid-template-rows: 1fr; margin-bottom: 8px; }
+.cal-unsaved.is-open { grid-template-rows: 1fr; margin-bottom: var(--bar-gap); }
 
 .cal-unsaved__bar {
   min-height: 0;
@@ -210,7 +212,7 @@
 .cal-unsaved.is-open .cal-unsaved__bar { opacity: 1; }
 
 /* die Zeile selbst ist so hoch wie die Woche darunter */
-.cal-unsaved__bar::before { content: ''; height: 42px; margin-right: -6px; }
+.cal-unsaved__bar::before { content: ''; height: var(--bar-h); margin-right: -6px; }
 
 .cal-unsaved__icon { flex: none; width: 15px; height: 15px; color: var(--text-66); }
 .cal-unsaved__text { margin: 0 18px 0 4px; font-size: var(--fs-menu); color: var(--text-100); }
@@ -235,7 +237,10 @@
   width: max-content;
   padding: var(--pad-box);
   --dp-in-r: max(calc(var(--radius-lg) - var(--pad-box)), var(--radius-sm));
+  transition: bottom var(--dur) var(--ease);
 }
+/* klappt „Unsaved changes“ auf, rückt das Feld mit hoch – Save und Discard bleiben frei */
+.cal-unsaved.is-open + .cal-weekbar .cal-closed .datepicker { bottom: calc(100% + 15px + var(--bar-h) + 2 * var(--hair-w) + var(--bar-gap)); }
 /* so hoch wie seine Großbuchstaben – der Platz darüber stimmt mit dem links überein */
 .cal-closed__title { margin-bottom: var(--pad-box); font-size: var(--fs-base); line-height: 1cap; color: var(--text-100); }
 .cal-closed__body { display: flex; gap: var(--pad-box); }

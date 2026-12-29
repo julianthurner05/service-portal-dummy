@@ -2332,9 +2332,11 @@ calDays.addEventListener('click', e => {
 
 /* ---- Closed days: an welchen Tagen der Store zu ist (plan.js, setClosedDay).
    Oben der Titel, darunter eine Monatsansicht wie der Datepicker – ein Klick
-   schließt einen Tag bzw. öffnet ihn wieder, gilt sofort; daneben die
-   nächsten geschlossenen Tage, mit ✕ wieder offen. Sonntag ist immer zu,
-   Vergangenes bleibt, wie es war. Nur Master Viewer und Master Editor – je Store ---- */
+   schließt einen Tag bzw. öffnet ihn wieder; daneben die nächsten
+   geschlossenen Tage, mit ✕ wieder offen. Gilt wie jede Änderung erst mit
+   „Save“. Sonntag ist immer zu, Vergangenes bleibt, wie es war. Nur Master
+   Viewer und Master Editor – je Store ---- */
+let renderClosedDays = null;
 function openClosedDays() {
   closeAllMenus();
   let viewYear = calWeekStart.getFullYear();
@@ -2397,10 +2399,11 @@ function openClosedDays() {
     const x = e.target.closest('[data-open]');
     if (!day && !x) return;
     const date = parseDate((day || x).dataset.date || x.dataset.open);
+    recordUndo();
     setClosedDay(date, day ? isOpen(date) : false);
-    render();
   });
 
+  renderClosedDays = render;
   render();
 }
 
@@ -2410,8 +2413,12 @@ document.getElementById('cal-closed').addEventListener('click', e => {
   if (calClosedWrap.querySelector('.datepicker')) { closeAllMenus(); return; }
   openClosedDays();
 });
-/* anderer Store: dessen geschlossene Tage */
-onPlanChange(kind => { if (kind === 'store' && calClosedWrap.querySelector('.datepicker')) openClosedDays(); });
+/* offen zeigt das Feld immer den jetzigen Stand – auch nach ⌘Z; anderer Store: dessen Tage */
+onPlanChange(kind => {
+  if (!calClosedWrap.querySelector('.datepicker')) return;
+  if (kind === 'store') openClosedDays();
+  else if (kind === 'week') renderClosedDays();
+});
 
 /* Klick auf die Woche: Datum wählen, der Kalender springt in dessen Woche */
 calRange.addEventListener('click', e => {
