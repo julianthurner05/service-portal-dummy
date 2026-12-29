@@ -138,14 +138,14 @@ const SPECIAL_DAYS = [
 const specialDay = date => SPECIAL_DAYS.find(s => s.date === fmtDate(date)) || null;
 
 /* ---- Geschlossene Tage je Store – im Calendar unter „Closed days“
-   einzustellen, nur vom Master Editor.
+   einzustellen, von Editor und Master Editor.
    Ausgangspunkt sind die Feiertage ohne Öffnungszeit; was jemand davon
    abweichend einstellt, steht im Plan des Stores: 'dd.mm.yyyy' → true
    (zu) / false (doch offen). Gehört zum Entwurf wie jede Änderung im
    Calendar – gilt mit „Save“, zurück geht es mit ⌘Z oder „Discard“ ---- */
 const closedKey = id => `sounddna-plan-closed:${id}`;   /* früher eigener Eintrag – reviveSnapshot übernimmt ihn */
 let closedEdits = {};
-const canSetClosedDays = isMaster;
+const canSetClosedDays = canEdit;
 const defaultClosed = date => { const sp = specialDay(date); return !!sp && !sp.hours; };
 
 /* Öffnungszeit an einem bestimmten Tag – geschlossene Tage und Feiertage
