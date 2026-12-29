@@ -133,6 +133,7 @@ const AKM_QUELLEN = [
 const akmStandorteEl = document.getElementById('akm-standorte');
 const akmAdd      = document.getElementById('akm-add');
 const akmKacheln  = () => [...akmStandorteEl.querySelectorAll('.akm-standort')];
+const akmEingaben = document.getElementById('akm-eingaben');
 const akmBranchenEl = document.getElementById('akm-branche');
 const akmInput    = document.getElementById('akm-input');
 const akmRegler   = document.getElementById('akm-regler');
@@ -155,7 +156,7 @@ const akmZeilen   = document.getElementById('akm-zeilen');
 const akmSummen   = document.getElementById('akm-summen');
 const akmSpalten  = [...document.querySelectorAll('.akm-tabelle thead th')].map(th => th.textContent);
 const akmZahl     = new Intl.NumberFormat('de-DE');   // 1.592
-const akmEuro     = n => `${n === null ? '–' : akmZahl.format(n)} €`;
+const akmEuro     = n => (n == null ? '–' : `${akmZahl.format(n)} €`);
 
 const AKM_MAX_STELLEN = 7;
 const AKM_DIENST_STELLEN = 5;            // vor dem Komma
@@ -166,9 +167,11 @@ const akmEuroAus = s => Number(s.replace(/\./g, '').replace(',', '.'));    // 1.
 
 /* ---- Standorte: jeder mit Name, Branche, bisheriger Musikquelle und seinen
         Eingaben dazu (je Branche und je Quelle, sie bleiben beim Wechseln
-        erhalten). Der erste beginnt mit „Legaler Musikdienst“ ---- */
-const akmStandorte = [{ name: '', branche: AKM_BRANCHEN[0], werte: {}, quelle: AKM_QUELLEN[2], dienst: {} }];
-let akmAktiv = akmStandorte[0];   // der Standort im Feld
+        erhalten). Anfangs gibt es keinen, der erste beginnt als Handel mit
+        „Legaler Musikdienst“ ---- */
+const AKM_ERSTER = { branche: AKM_BRANCHEN[0], quelle: AKM_QUELLEN[2] };
+const akmStandorte = [];
+let akmAktiv = null;   // der Standort im Feld
 
 /* ohne Namen heißt er nach seinem Platz in der Reihe */
 const akmNameVon = s => s.name.trim() || `Standort ${akmStandorte.indexOf(s) + 1}`;
@@ -210,16 +213,17 @@ function akmRechne(s) {
   const dienstMonat = s.quelle.eurofeld ? akmEuroAus(akmDienstWert(s)) : 0;
   const dienst      = Math.round(dienstMonat * 12);   // ganze Euro, auch bei 12,99 im Monat
   const heute       = akm + dienst;
-  const sdnaMusic   = SDNA_MONAT * 12;                // AKM entfällt
+  const sdnaAkm     = 0;                              // AKM entfällt
+  const sdnaMusic   = sdnaAkm + SDNA_MONAT * 12;
   const sdnaKomm    = KOMM_MONAT * 12;
   const kommerziell = akm + sdnaKomm;                 // AKM bleibt
-  return { quelle: s.quelle, akm, dienst, heute, sdnaMusic, sdnaKomm, kommerziell,
+  return { quelle: s.quelle, akm, dienst, heute, sdnaAkm, sdnaMusic, sdnaKomm, kommerziell,
     diffMusic: heute - sdnaMusic };
 }
 
 /* die Beträge daraus – und welche sich ändern, wenn jemand die Größe (oder
    Branche) bzw. die Musikquelle ändert. Die Fixpreise ändern sich nie */
-const AKM_BETRAEGE = ['akm', 'dienst', 'heute', 'sdnaMusic', 'sdnaKomm', 'kommerziell', 'diffMusic'];
+const AKM_BETRAEGE = ['akm', 'dienst', 'heute', 'sdnaAkm', 'sdnaMusic', 'sdnaKomm', 'kommerziell', 'diffMusic'];
 const AKM_BETROFFEN = {
   groesse: ['akm', 'heute', 'kommerziell', 'diffMusic'],
   quelle:  ['dienst', 'heute', 'diffMusic'],
@@ -316,11 +320,13 @@ function akmRender() {
   const mitPreis = akmStandorte.length <= MAX_STANDORTE;
 
   /* der gewählte Standort */
-  const e = akmErgebnisse[akmStandorte.indexOf(akmAktiv)];
-  akmKosten.classList.toggle('is-empty', !e);
-  akmKostenName.textContent = akmNameVon(akmAktiv);
-  akmSetze(akmAmount, laedt('akm'), akmEuro(e && e.akm));
-  setCollapse(akmGrenze, akmUeberGrenze(akmAktiv));
+  if (akmAktiv) {
+    const e = akmErgebnisse[akmStandorte.indexOf(akmAktiv)];
+    akmKosten.classList.toggle('is-empty', !e);
+    akmKostenName.textContent = akmNameVon(akmAktiv);
+    akmSetze(akmAmount, laedt('akm'), akmEuro(e && e.akm));
+    setCollapse(akmGrenze, akmUeberGrenze(akmAktiv));
+  }
 
   /* die Namen in den Kacheln */
   akmKacheln().forEach((kachel, i) => {
@@ -385,8 +391,7 @@ function akmFuelleZeile(tr, texte, r, mitPreis, eingabe) {
 }
 
 /* ---- Kachel eines Standorts vor „Standort hinzufügen“ und seine Zeile in der
-        Übersicht. Entfernen lässt er sich erst, wenn es mindestens zwei gibt
-        (css/akm.css) ---- */
+        Übersicht ---- */
 function akmBaueStandort() {
   const kachel = document.createElement('div');
   kachel.className = 'akm-standort';
@@ -433,14 +438,18 @@ function akmMarkiereStandort() {
 /* Cursor in den Namen – beim Antippen am Touchscreen nicht, dort ginge jedes
    Mal die Tastatur auf */
 function akmFokus(ev) {
-  if (ev.detail && !matchMedia('(hover: hover)').matches) return;
-  akmStandorteEl.querySelector('.is-active .akm-standort__input').focus();
+  const name = akmStandorteEl.querySelector('.is-active .akm-standort__input');
+  if (!ev.detail) (name || akmAdd).focus();   // mit der Tastatur
+  else if (name && matchMedia('(hover: hover)').matches) name.focus();
 }
 
-/* den gewählten Standort ins Feld */
+/* den gewählten Standort ins Feld, ohne Standort bleibt es leer */
 function akmZeigeStandort() {
-  akmZeigeQuelle();
-  akmZeigeBranche();
+  akmEingaben.hidden = !akmAktiv;
+  if (akmAktiv) {
+    akmZeigeQuelle();
+    akmZeigeBranche();
+  }
   akmRechneNeu();
 }
 
@@ -509,7 +518,8 @@ akmStandorteEl.addEventListener('click', ev => {
 /* neuer Standort hinten: Branche, Größe und Musikquelle wie beim gewählten,
    nur ohne Namen – der Name ist gleich zum Tippen bereit */
 akmAdd.addEventListener('click', () => {
-  akmAktiv = { ...akmAktiv, name: '', werte: { ...akmAktiv.werte }, dienst: { ...akmAktiv.dienst } };
+  const vorlage = akmAktiv || AKM_ERSTER;
+  akmAktiv = { ...vorlage, name: '', werte: { ...vorlage.werte }, dienst: { ...vorlage.dienst } };
   akmStandorte.push(akmAktiv);
   akmGleite(() => {
     akmBaueStandort();
@@ -519,10 +529,11 @@ akmAdd.addEventListener('click', () => {
   akmStandorteEl.querySelector('.is-active .akm-standort__input').focus();
 });
 
-/* war er gewählt, rückt der nächste nach (am Ende der vorige) */
+/* war er gewählt, rückt der nächste nach (am Ende der vorige, nach dem letzten
+   keiner) */
 function akmEntferne(i) {
   const [s] = akmStandorte.splice(i, 1);
-  if (s === akmAktiv) akmAktiv = akmStandorte[Math.min(i, akmStandorte.length - 1)];
+  if (s === akmAktiv) akmAktiv = akmStandorte[Math.min(i, akmStandorte.length - 1)] || null;
   akmGleite(() => {
     akmKacheln()[i].remove();
     akmZeilen.deleteRow(i);
@@ -674,6 +685,4 @@ akmTeurer.append(...AKM_QUELLEN.map(q => {
 }));
 
 akmSummen.append(akmZeile());
-akmBaueStandort();
-akmMarkiereStandort();
 akmZeigeStandort();

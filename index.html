@@ -405,9 +405,10 @@ Lebe Smart!</textarea>
         <section class="akm-bereich" aria-labelledby="akm-titel-standort">
           <h2 class="akm-titel" id="akm-titel-standort">Standorteingabe</h2>
           <div class="home-col">
-            <!-- jeder Standort hat seine eigenen Eingaben und wird für sich
-                 gerechnet. Die Kacheln mit den Namen setzt js/akm.js vor
-                 den Knopf; in der gewählten lässt sich der Name tippen -->
+            <!-- anfangs leer: auch den ersten Standort fügt man hinzu. Jeder
+                 hat seine eigenen Eingaben und wird für sich gerechnet. Die
+                 Kacheln mit den Namen setzt js/akm.js vor den Knopf; in der
+                 gewählten lässt sich der Name tippen -->
             <div class="akm-standorte" id="akm-standorte" role="group" aria-label="Standorte">
               <button class="akm-standorte__add" id="akm-add" type="button">
                 <svg class="icon"><use href="#i-plus"/></svg>
@@ -415,7 +416,7 @@ Lebe Smart!</textarea>
               </button>
             </div>
 
-            <div class="home-card akm-eingaben">
+            <div class="home-card akm-eingaben" id="akm-eingaben" hidden>
               <!-- Branche ohne Titel, nur die Kacheln -->
               <div class="akm-punkt">
                 <div class="tiles tiles--5 tiles--on-card akm-branchen" id="akm-branche" role="group" aria-label="Branche"></div>
@@ -467,7 +468,7 @@ Lebe Smart!</textarea>
                     </ul>
                   </div>
                   <p class="akm-betrag" aria-live="polite">
-                    <span class="akm-betrag__zahl akm-wert" id="akm-amount">– €</span>
+                    <span class="akm-betrag__zahl akm-wert" id="akm-amount">–</span>
                     <span>pro Jahr</span>
                   </p>
                 </div>
@@ -532,7 +533,7 @@ Lebe Smart!</textarea>
                 <!-- einmalig, steckt in keiner Summe -->
                 <p class="akm-player">Zuzüglich Player, einmalig <span class="akm-ganz" id="akm-player"></span> pro Standort.</p>
                 <dl>
-                  <div class="acc-row"><dt class="acc-row__label">AKM entfällt</dt><dd class="acc-row__value">0 €</dd></div>
+                  <div class="acc-row"><dt class="acc-row__label">AKM entfällt</dt><dd class="acc-row__value akm-wert" data-betrag="sdnaAkm"></dd></div>
                   <div class="acc-row"><dt class="acc-row__label">sounddna</dt><dd class="acc-row__value akm-wert" data-betrag="sdnaMusic"></dd></div>
                   <div class="acc-row akm-summe"><dt class="acc-row__label">Gesamt pro Jahr</dt><dd class="acc-row__value akm-wert" data-betrag="sdnaMusic"></dd></div>
                 </dl>
@@ -566,7 +567,7 @@ Lebe Smart!</textarea>
                 </div>
               </div>
               <p class="akm-betrag" aria-live="polite">
-                <span class="akm-betrag__zahl akm-wert" id="akm-diff">– €</span>
+                <span class="akm-betrag__zahl akm-wert" id="akm-diff">–</span>
                 <span>pro Jahr</span>
               </p>
               <div class="akm-teurer" id="akm-teurer" aria-live="polite"></div>

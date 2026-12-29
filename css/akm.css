@@ -183,7 +183,7 @@
 .akm-standort__input {
   width: 100%;
   height: 100%;
-  padding: 0 16px;
+  padding: 0 38px 0 16px;   /* rechts Platz für das Entfernen */
   border-radius: inherit;
   color: inherit;
   font-size: var(--fs-base);
@@ -202,10 +202,6 @@
 .akm-standort__input::placeholder { color: var(--ink-70); }
 .akm-standort:not(.is-active) .akm-standort__input,
 .akm-standort.is-active .akm-standort__pick { display: none; }
-
-/* Platz für das Entfernen neben dem Namen; das gibt es erst ab zwei Standorten */
-.akm-standort:not(:only-of-type) :is(.akm-standort__pick, .akm-standort__input) { padding-right: 38px; }
-.akm-standort:only-of-type .akm-standort__remove { display: none; }
 
 /* Touch: unter 16 px vergrößert iOS die Seite beim Tippen. Darum 16 px, auf die
    Größe der anderen Namen verkleinert */
@@ -268,7 +264,12 @@
 .akm-standorte__add:hover { background: var(--white-6); color: var(--text-100); }
 .akm-standorte__add .icon { width: 15px; height: 15px; flex: none; }
 
-/* ---- Eingaben: die Punkte in einer Karte, Linien dazwischen ---- */
+/* ---- Eingaben: die Punkte in einer Karte, Linien dazwischen. Ohne Standort
+        ist sie weg; sie blendet mit dem ersten ein und mit dem letzten aus ---- */
+.akm-eingaben { transition: opacity var(--dur-fast) var(--ease), display var(--dur-fast) allow-discrete; }
+.akm-eingaben[hidden] { opacity: 0; pointer-events: none; }
+@starting-style { .akm-eingaben { opacity: 0; } }
+
 .akm-punkt + .akm-punkt {
   margin-top: 20px;
   padding-top: 20px;
@@ -418,7 +419,9 @@
 .akm-wert::after {
   content: '';
   position: absolute;
-  inset: calc(50% - 0.45em) 0;
+  inset: calc(50% - 0.45em) 0 calc(50% - 0.45em) auto;
+  width: 100%;
+  min-width: 2em;   /* stand dort nur „–“ */
   border-radius: calc(0.2em * var(--radius-scale));
   corner-shape: squircle;
   background: var(--white-10);
@@ -588,7 +591,7 @@
     border-top: var(--linie);
   }
 
-  .akm-tabelle tbody tr:first-child { border-top: none; padding-top: 0; }
+  .akm-tabelle :is(tbody tr:first-child, tbody:empty + tfoot tr) { border-top: none; padding-top: 0; }
   .akm-tabelle tfoot tr { padding-bottom: 0; }
 
   .akm-tabelle :is(th, td:nth-child(n+4)) { grid-column: 1 / -1; }
