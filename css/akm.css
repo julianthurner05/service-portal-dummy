@@ -1,28 +1,34 @@
 /* ================================================================
-   AKM-ERSPARNISRECHNER – Music Service
+   MUSIC SERVICE UND AKM-RECHNER – Music Service
    ================================================================ */
 
-/* längster Menüpunkt: bleibt einzeilig, in der schmalen Sidebar (216px)
-   eine Spur kleiner */
-.nav-item[data-view="akm"] span { white-space: nowrap; }
+/* längster Menüpunkt: in der Sidebar zwei Zeilen, „AKM-Rechner“ bleibt ganz */
+.nav-item[data-view="akm"] {
+  height: auto;
+  min-height: 36px;
+  padding-block: 8px;
+  line-height: 1.35;
+}
 
-@media (max-width: 1520px) and (min-width: 1241px) {
-  .nav-item[data-view="akm"] span { font-size: 14px; letter-spacing: 0; }
+.nav-item[data-view="akm"] span span { white-space: nowrap; }
+
+@media (max-width: 1240px) {
+  .nav-item[data-view="akm"] { min-height: 44px; }
 }
 
 .akm-view {
+  --feld: 30px;          /* Innenabstand der drei Felder */
   width: 100%;
   max-width: 1200px;
-  min-height: 100%;   /* damit der Disclaimer ganz unten stehen kann */
   align-self: flex-start;
   display: flex;
   flex-direction: column;
   animation: view-in var(--dur-fast) var(--ease);
 }
 
-/* ---- Standorte: eine Pille je Standort (Name, darunter seine Ersparnis),
-        alle gleich breit wie Kacheln, der gewählte hell; dahinter „Standort
-        hinzufügen“ in derselben Größe ---- */
+/* ---- Standorte: eine Pille je Standort (Name, darunter sein Unterschied zu
+        heute), alle gleich breit wie Kacheln, der gewählte hell; dahinter
+        „Standort hinzufügen“ in derselben Größe ---- */
 .akm-standorte {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
@@ -79,13 +85,11 @@
 
 .akm-standort.is-active .akm-standort__sum { color: var(--ink-50); }
 
-/* Schätzwelle wie bei den großen Beträgen */
-.akm-standort__amount::before {
+/* Schätzwelle statt „ca.“ vor geschätzten Beträgen, Screenreader lesen „ca.“ */
+.akm-ca::before {
   content: '~';
   content: '~' / 'ca.';
 }
-
-.akm-standort.is-empty .akm-standort__amount::before { content: none; }
 
 /* Entfernen: erscheint am gewählten Standort und beim Darüberfahren */
 .akm-standort__remove {
@@ -130,15 +134,19 @@
 .akm-standorte__add:hover { background: var(--white-6); color: var(--text-100); }
 .akm-standorte__add .icon { width: 15px; height: 15px; flex: none; }
 
-/* zwei Felder im Blau der Dashboard-Karten: oben Schritt 1 (Eingaben des
-   gewählten Standorts links, seine AKM-Kosten rechts daneben), darunter
-   Schritt 2 (bisher → mit sounddna → Ersparnis, alle Standorte zusammen) */
+/* drei Felder im Blau der Dashboard-Karten: Schritt 1 (Eingaben des gewählten
+   Standorts links, seine AKM-Kosten rechts daneben), Schritt 2 (heute gegen
+   die beiden Varianten, alle Standorte zusammen) und die Übersicht */
 .akm-top,
-.akm-compare {
-  padding: 30px;
+.akm-compare,
+.akm-uebersicht {
+  padding: var(--feld);
   border-radius: var(--radius-lg);
   background: var(--white-3);
 }
+
+.akm-compare,
+.akm-uebersicht { margin-top: 14px; }
 
 .akm-top {
   display: grid;
@@ -158,33 +166,40 @@
   text-wrap: balance;    /* bricht es um (Handy), dann in zwei gleich lange Zeilen */
 }
 
-.akm-field > .akm-title,
-.akm-result > .akm-title,
-.akm-compare__cell > .akm-title { margin-bottom: 14px; }
+.akm-result > .akm-title { margin-bottom: 14px; }
 
 /* Eingabe auf dem Feld: eine Spur heller als das Feld (Kacheln: .tiles--on-card) */
 .akm-top .akm-input { background: var(--white-6); }
 .akm-top .akm-input:hover,
-.akm-top .akm-input:focus { background: var(--white-10); }
+.akm-top .akm-input:is(:focus, :focus-within) { background: var(--white-10); }
 
 .akm-field + .akm-field { margin-top: 30px; }
 
-/* Fläche: eigenes Feld wie die Kacheln, Eingabe darin eine Spur heller */
-.akm-field--box {
+/* Größe und Musikquelle: je ein eigenes Feld wie die Kacheln, die Eingabe
+   darin eine Spur heller */
+.akm-field--box,
+.akm-box {
   padding: 18px 20px 20px;
   border-radius: var(--radius-lg);
   background: var(--white-6);
 }
 
-/* Titel links, tippbare Zahl rechts, darunter der Regler */
+.akm-field--box + .akm-field--box { margin-top: 14px; }
+
+/* Titel links, tippbare Zahl rechts, darunter Regler oder Auswahl. Der
+   Hinweis unter dem Titel klappt in der Höhe der Eingabe auf: der Titel
+   rückt hinauf, sonst bewegt sich nichts */
 .akm-field__head {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
+  min-height: 40px;
+  margin-bottom: 14px;
 }
 
-.akm-field--box .akm-field__head { margin-bottom: 14px; }
+.akm-field__label { min-width: 0; }
+.akm-field__label .akm-note { line-height: 1.5; }
 
 .akm-info {
   width: 20px;
@@ -210,11 +225,11 @@
   background: var(--mittelblau);
   font-size: 17px;
   text-align: right;
-  transition: background var(--transition);
+  transition: background var(--transition), opacity var(--transition), visibility var(--transition);
 }
 
 .akm-input:hover,
-.akm-input:focus { background: var(--card-bg); }
+.akm-input:is(:focus, :focus-within) { background: var(--card-bg); }
 
 /* Name des Standorts: ohne Titel ein Feld über die ganze Breite, gerundet
    und eingerückt wie die Kacheln darunter, Text links */
@@ -225,6 +240,53 @@
   border-radius: var(--radius-lg);
   font-size: var(--fs-card-title);
   text-align: left;
+}
+
+.range:disabled { opacity: 0.4; cursor: default; }
+
+/* Eurofeld der Musikquelle: Zahl, dahinter die Einheit */
+.akm-eurofeld {
+  width: 172px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: text;
+}
+
+.akm-eurofeld input { flex: 1; min-width: 0; text-align: right; }
+.akm-eurofeld span { flex: none; font-size: var(--fs-menu); letter-spacing: var(--ls-menu); color: var(--text-55); }
+
+/* aus: blendet weich aus, sein Platz bleibt */
+.is-aus { opacity: 0; visibility: hidden; }
+
+/* ---- Branchen: Garage und Büro halb so hoch wie die drei darüber (2 : 1
+        auch dann, wenn oben ein Text umbricht), darum mit dem Icon links.
+        Am Handy sind alle fünf gleich hohe Zeilen (base.css) ---- */
+@media (min-width: 601px) {
+  .akm-branchen { grid-template-rows: 2fr 1fr; }
+
+  .akm-branchen > :nth-child(n+4) {
+    min-height: 58px;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    padding-block: 0;
+  }
+}
+
+/* ---- Musikquelle: drei Kacheln ohne Icon in einer Zeile ---- */
+.akm-quellen { gap: 8px; }
+
+.akm-quellen .tile {
+  min-height: 48px;
+  padding: 0 16px;
+  border-radius: var(--radius-md);
+}
+
+.akm-quellen .tile__label { font-size: var(--fs-base); letter-spacing: var(--ls-base); }
+
+@media (min-width: 601px) {
+  .akm-quellen .tile { justify-content: center; }
 }
 
 /* ---- AKM-Kosten: wie im Dashboard der Höhe nach verteilt – Titel,
@@ -258,7 +320,7 @@
 
 .is-empty .akm-result__amount { color: var(--text-25); }
 
-/* Schätzwelle statt „ca.“: wächst mit dem Betrag, Screenreader lesen „ca.“ */
+/* die Schätzwelle wächst hier mit dem Betrag */
 .akm-result__amount::before {
   content: '~';
   content: '~' / 'ca.';
@@ -277,74 +339,238 @@
   color: var(--text-40);
 }
 
-/* ---- Schritt 2: drei Spalten, jede der Höhe nach verteilt – Titel oben,
-        Summe unten, alle Summen auf einer Linie ---- */
+/* ---- Schritt 2: heute, sounddna music (breiter, hier steht das Ergebnis)
+        und kommerzielle Musik als drei Felder. Titel oben, darunter die
+        Summen auf einer Linie, der Rest unten im Feld ---- */
 .akm-compare {
-  margin-top: 14px;
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr)) minmax(0, 1.6fr);
-  grid-template-areas: "bisher sdna diff";
-  gap: 24px 32px;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.45fr) minmax(0, 1fr);
+  grid-template-areas:
+    "heute music komm"
+    "heute preise preise";
+  gap: 14px;
 }
 
-.akm-compare__cell {
+.akm-box {
   min-width: 0;
   display: flex;
   flex-direction: column;
 }
 
-.akm-compare__cell--bisher { grid-area: bisher; }
-.akm-compare__cell--sdna   { grid-area: sdna; }
-.akm-compare__cell--diff   { grid-area: diff; }
+.akm-box--heute  { grid-area: heute; }
+.akm-box--music  { grid-area: music; }
+.akm-box--komm   { grid-area: komm; }
+.akm-preise      { grid-area: preise; }
 
-.akm-compare__sum,
-.akm-compare .akm-result__value { margin-top: auto; }
-
-.akm-compare__cell--diff .akm-result__amount { font-size: 44px; }
-
-/* Bisher: die Aufschlüsselung als Meta rechts neben dem Titel, wird es
-   eng, darunter */
-.akm-compare__head {
+.akm-box__head {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 4px 16px;
-  margin-bottom: 14px;
+  gap: 12px;
 }
 
-.akm-compare__sum {
+.akm-box .akm-title { min-height: 22px; }
+
+.akm-box__sum {
+  margin-top: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 10px;
+  font-size: var(--fs-base);
+  color: var(--text-55);
+}
+
+.akm-box__sum > :first-child {
   font-size: 30px;
   line-height: 1.2;
   color: var(--text-100);
   transition: color var(--transition);
 }
 
-.akm-compare.is-empty .akm-compare__sum { color: var(--text-25); }
+.akm-compare.is-empty .akm-box__sum > :first-child { color: var(--text-25); }
 
-.akm-compare__parts {
-  font-size: var(--fs-small);
-  letter-spacing: var(--ls-small);
-  line-height: 1.5;
-  color: var(--text-40);
+/* Tag mit gefüllter Fläche */
+.akm-tag {
+  height: 22px;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  padding: 0 9px;
+  border-radius: var(--radius-md);
+  background: var(--white-10);
+  font-size: var(--fs-badge);
+  letter-spacing: var(--ls-badge);
+  white-space: nowrap;
+  color: var(--text-66);
 }
 
-/* Disclaimer als Sticky Footer: unten mittig bündig mit dem Fensterrand,
-   reicht dafür in den unteren Innenabstand der Seite (Sticky rechnet ihn
-   sonst ab); der Inhalt läuft mit einem Verlauf darunter durch */
-.akm-disclaimer {
-  position: sticky;
-  bottom: calc(-1 * var(--main-bottom, 0px));
-  z-index: 1;
-  margin: auto 0 calc(-1 * var(--main-bottom, 0px));
-  padding: 40px 0 22px;
-  text-align: center;
-  font-size: var(--fs-small);
-  letter-spacing: var(--ls-small);
-  line-height: 1.55;
-  color: var(--text-40);
-  background: linear-gradient(to bottom, transparent, var(--dunkelblau) 55%);
-  pointer-events: none;
+.akm-tag--gut {
+  background: color-mix(in srgb, var(--gruen-soft) 16%, transparent);
+  color: var(--gruen-soft);
+}
+
+/* woraus sich die bisherigen Kosten zusammensetzen */
+.akm-teile {
+  margin-top: auto;
+  padding-top: 24px;
+  display: grid;
+  gap: 6px;
+  font-size: var(--fs-menu);
+  letter-spacing: var(--ls-menu);
+  line-height: 1.5;
+}
+
+.akm-teile > div { display: flex; justify-content: space-between; gap: 12px; }
+.akm-teile dt { color: var(--text-55); }
+
+/* Ersparnis und Hinweis liegen übereinander: beim Wechsel ändert sich die
+   Höhe nicht */
+.akm-wechsel {
+  margin-top: auto;
+  padding-top: 24px;
+  display: grid;
+}
+
+.akm-wechsel > * {
+  grid-area: 1 / 1;
+  min-width: 0;
+  transition: opacity var(--transition), visibility var(--transition);
+}
+
+#akm-teurer { align-self: end; }   /* unten, gleich über dem Link */
+
+.akm-wechsel .akm-result__amount { font-size: 44px; }
+.akm-wechsel .akm-note { margin-top: 8px; }
+
+.akm-box__foot { margin-top: auto; padding-top: 24px; }
+
+.akm-diff { font-size: var(--fs-card-title); letter-spacing: var(--ls-card-title); line-height: 1.4; }
+.akm-compare.is-empty .akm-diff { color: var(--text-25); }
+
+.akm-text {
+  margin-top: 6px;
+  font-size: var(--fs-menu);
+  letter-spacing: var(--ls-menu);
+  line-height: 1.5;
+  color: var(--text-66);
+}
+
+.akm-link {
+  margin-top: 18px;
+  align-self: flex-start;
+  font-size: var(--fs-menu);
+  letter-spacing: var(--ls-menu);
+  line-height: 1.4;
+  color: var(--text-80);
+  text-decoration: none;
+  transition: color var(--transition);
+}
+
+.akm-link:hover { color: var(--text-100); }
+.akm-link .icon { width: 14px; height: 14px; margin-left: 8px; vertical-align: -2px; }
+
+/* bricht nicht um: „AKM-pflichtig“, letztes Wort und Pfeil im Link */
+.akm-ganz { white-space: nowrap; }
+
+/* gilt für beide Varianten, darum unter beiden */
+.akm-preise {
+  padding: 4px 20px 0;
+  font-size: var(--fs-menu);
+  letter-spacing: var(--ls-menu);
+  line-height: 1.6;
+  color: var(--text-55);
+}
+
+/* ab dem elften Standort: Angebot statt der Preise */
+.akm-box--angebot { display: none; }
+
+.akm-compare.is-angebot { grid-template-areas: "heute angebot angebot"; }
+.akm-compare.is-angebot :is(.akm-box--music, .akm-box--komm, .akm-preise) { display: none; }
+.akm-compare.is-angebot .akm-box--angebot {
+  grid-area: angebot;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 40px;
+  animation: view-in var(--dur) var(--ease);
+}
+
+.akm-angebot__text { font-size: var(--fs-heading); letter-spacing: var(--ls-heading); line-height: 1.35; text-wrap: balance; }
+
+/* ---- Übersicht: Tabelle ohne Linien. Die Summen stehen auf einer Fläche,
+        die unten im Feld sitzt: rundum 8 px bis zum Rand (--rand), die Ecken
+        passen ineinander. Der Text beginnt darin bündig mit dem Titel ---- */
+.akm-uebersicht {
+  --rand: 8px;
+  --innen: calc(var(--feld) - var(--rand));
+  --ecke: max(var(--radius-sm), calc(var(--radius-lg) - var(--rand)));
+  padding-bottom: var(--rand);
+}
+
+.akm-tabelle {
+  width: calc(100% + 2 * var(--innen));
+  margin: 18px calc(-1 * var(--innen)) 0;
+  font-size: var(--fs-menu);
+  letter-spacing: var(--ls-menu);
+  line-height: 1.4;
+  color: var(--text-66);
+}
+
+.akm-tabelle :is(th, td) { font-weight: 400; text-align: left; overflow-wrap: anywhere; }
+.akm-tabelle :is(tbody, tfoot) :is(th, td:nth-child(n+4)) { color: var(--text-100); }
+.akm-tabelle :is(tbody, tfoot) td.is-leer { color: var(--text-40); }
+
+@media (min-width: 601px) {
+  .akm-tabelle { table-layout: fixed; border-collapse: separate; border-spacing: 0; }
+  .akm-tabelle :is(th, td) { padding: 9px 8px; }
+  .akm-tabelle :is(th, td):first-child { padding-left: var(--innen); }
+  .akm-tabelle :is(th, td):last-child { padding-right: var(--innen); }
+  .akm-tabelle :is(th, td):nth-child(n+4) { text-align: right; }
+
+  .akm-tabelle thead th {
+    vertical-align: bottom;
+    font-size: var(--fs-small);
+    letter-spacing: var(--ls-small);
+    color: var(--text-40);
+    overflow-wrap: normal;
+    text-wrap: balance;
+  }
+
+  .akm-tabelle thead th:nth-child(1) { width: 26%; }
+  .akm-tabelle thead th:nth-child(2) { width: 17%; }
+  .akm-tabelle thead th:nth-child(3) { width: 14%; }
+  .akm-tabelle thead th:nth-child(4) { width: 12%; }
+  .akm-tabelle thead th:nth-child(5) { width: 18%; }
+
+  .akm-tabelle tbody tr:last-child :is(th, td) { padding-bottom: 18px; }
+  .akm-tabelle tfoot :is(th, td) { padding-block: 15px; background: var(--white-6); }
+  .akm-tabelle tfoot th { border-radius: var(--ecke) 0 0 var(--ecke); }
+  .akm-tabelle tfoot td:last-child { border-radius: 0 var(--ecke) var(--ecke) 0; }
+}
+
+/* Handy: statt der Spalten ein Block je Standort – Name, darunter Branche und
+   Größe, dann die drei Beträge neben ihrem Spaltentitel */
+@media (max-width: 600px) {
+  .akm-tabelle,
+  .akm-tabelle :is(tbody, tfoot) { display: block; }
+  .akm-tabelle thead { display: none; }
+
+  .akm-tabelle tr {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 5px 10px;
+    padding: 0 var(--innen) 24px;
+  }
+
+  .akm-tabelle :is(th, td:nth-child(n+4)) { grid-column: 1 / -1; }
+  .akm-tabelle th { font-size: var(--fs-base); letter-spacing: var(--ls-base); }
+  .akm-tabelle td:nth-child(3) { margin-bottom: 5px; }
+  .akm-tabelle td:nth-child(n+4) { display: flex; justify-content: space-between; gap: 12px; }
+  .akm-tabelle td:nth-child(n+4)::before { content: attr(data-label); color: var(--text-55); }
+  .akm-tabelle td:empty { display: none; }
+
+  .akm-tabelle tfoot tr { padding-block: 14px 16px; border-radius: var(--ecke); background: var(--white-6); }
 }
 
 /* Annahmen: aufklappbar unter dem Hinweis (Button: .more-toggle in base.css) */
@@ -378,24 +604,56 @@
   background: var(--text-25);
 }
 
-/* schmaler: Kosten unter die Eingaben, Schritt 2 auf zwei Spalten */
+/* schmaler: Kosten unter die Eingaben, in Schritt 2 heute über die beiden
+   Varianten */
 @media (max-width: 980px) {
-  .akm-top { grid-template-columns: minmax(0, 1fr); gap: 32px; padding: 22px 20px 20px; }
+  .akm-view { --feld: 20px; }
+  .akm-top { grid-template-columns: minmax(0, 1fr); gap: 32px; }
   .akm-compare {
-    padding: 22px 20px 20px;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-template-areas: "bisher sdna" "diff diff";
+    grid-template-areas: "heute heute" "music komm" "preise preise";
   }
-  .akm-disclaimer { bottom: 0; }   /* hier scrollt das ganze Fenster */
+  .akm-compare.is-angebot { grid-template-areas: "heute heute" "angebot angebot"; }
   .akm-result__amount,
-  .akm-compare__cell--diff .akm-result__amount { font-size: 42px; }
-  .akm-compare__sum { font-size: 24px; }
+  .akm-wechsel .akm-result__amount { font-size: 42px; }
 }
 
-/* Handy: schmalere Eingabe, damit die Titel daneben Platz haben */
+/* noch schmaler auch die beiden Varianten untereinander */
+@media (max-width: 680px) {
+  .akm-compare {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "heute" "music" "komm" "preise";
+  }
+  .akm-compare.is-angebot { grid-template-areas: "heute" "angebot"; }
+}
+
+/* Handy: schmalere Eingaben, damit die Titel daneben Platz haben; Hinweise
+   über die ganze Breite unter der Zeile; alles untereinander */
 @media (max-width: 600px) {
   .akm-input { width: 100px; }
   .akm-input--name { width: 100%; }
+  .akm-eurofeld { width: 152px; padding: 0 12px; }
   .akm-field--box { padding: 16px 16px 18px; }
   .akm-standorte { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .akm-info[data-tip-wide]::after { max-width: 220px; }   /* sonst ragt er aus dem Bild */
+
+  .akm-field__head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "titel feld" "hinweis hinweis";
+    gap: 0 12px;
+  }
+  .akm-field__label { display: contents; }
+  .akm-field__label .akm-title { grid-area: titel; }
+  .akm-field__label .collapse { grid-area: hinweis; }
+  .akm-field__label .akm-note::before { content: ''; display: block; height: 8px; }
+  .akm-field__head > .akm-input { grid-area: feld; }
+}
+
+/* ganz schmal (320 px): das Eurofeld hat neben dem Titel keinen Platz mehr */
+@media (max-width: 350px) {
+  .akm-info[data-tip-wide]::after { max-width: 180px; }
+  .akm-field__head:has(.akm-eurofeld) { grid-template-areas: "titel titel" "feld feld" "hinweis hinweis"; gap: 8px 0; }
+  .akm-field__label .akm-note::before { content: none; }
+  .akm-eurofeld { width: 100%; }
 }
