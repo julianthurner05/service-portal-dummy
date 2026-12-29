@@ -121,6 +121,7 @@ function renderCalendar() {
   rememberWeek(calWeekStart);
   calendarView.classList.toggle('is-viewer', !canEdit());
   if (!canEdit()) closeLibrary();
+  calClosedWrap.hidden = !canSetClosedDays();
   const days = calWeekDays(calWeekStart);
   calRange.innerHTML = weekRangeLabel(days);
 
@@ -2309,6 +2310,83 @@ calDays.addEventListener('click', e => {
   calDay = +btn.dataset.day;
   renderCalendar();
 });
+
+/* ---- Closed days: an welchen Tagen der Store zu ist (plan.js, setClosedDay).
+   Monatsansicht wie der Datepicker – ein Klick schließt einen Tag bzw.
+   öffnet ihn wieder, gilt sofort; darunter die nächsten geschlossenen Tage,
+   mit ✕ wieder offen. Sonntag ist immer zu, Vergangenes bleibt, wie es war.
+   Für Editor, Master Viewer und Master Editor – je Store ---- */
+function openClosedDays() {
+  closeAllMenus();
+  let viewYear = calWeekStart.getFullYear();
+  let viewMonth = calWeekStart.getMonth();
+  const pop = document.createElement('div');
+  pop.className = 'datepicker';
+  calClosedWrap.appendChild(pop);
+  const shortDate = d => `${DAY_NAMES[dayIdx(d)].slice(0, 3)} ${d.getDate()} ${MONTH_SHORT[d.getMonth()]}${d.getFullYear() !== new Date().getFullYear() ? ` ${d.getFullYear()}` : ''}`;
+
+  const render = () => {
+    const today = dayStart(new Date());
+    const offset = dayIdx(new Date(viewYear, viewMonth, 1));      /* Montag zuerst */
+    let cells = '';
+    for (let i = 0; i < 42; i++) {
+      const date = new Date(viewYear, viewMonth, i - offset + 1);
+      const sunday = dayIdx(date) === 6;
+      const off = sunday || date < today;
+      const closed = !sunday && !isOpen(date);
+      const sp = specialDay(date);
+      cells += `<button class="datepicker__day${date.getMonth() !== viewMonth ? ' is-muted' : ''}${off ? ' is-disabled' : ''}${closed ? ' is-closed' : ''}${sameDay(date, today) ? ' is-today' : ''}" data-date="${fmtDate(date)}" type="button" aria-pressed="${closed}"${off ? ' disabled' : ''}${sp ? ` data-tip="${escapeHtml(sp.name)}"` : ''}>${date.getDate()}</button>`;
+    }
+    const rows = upcomingClosedDays().map(d => {
+      const sp = specialDay(d);
+      return `<div class="cal-closed__row">
+          <span class="cal-closed__date">${shortDate(d)}</span>
+          ${sp ? `<span class="cal-closed__name">${escapeHtml(sp.name)}</span>` : ''}
+          <button class="cal-closed__x" data-open="${fmtDate(d)}" type="button" aria-label="Remove" data-tip="Remove">${icon('x')}</button>
+        </div>`;
+    }).join('');
+    pop.innerHTML = `
+      <div class="datepicker__head">
+        <button class="datepicker__nav" data-nav="-1" type="button" aria-label="Previous month">${icon('chevron-left')}</button>
+        <span class="datepicker__month">${MONTH_LONG[viewMonth]} ${viewYear}</span>
+        <button class="datepicker__nav" data-nav="1" type="button" aria-label="Next month">${icon('chevron-right')}</button>
+      </div>
+      <div class="datepicker__grid">
+        ${DAYS.map(d => `<span class="datepicker__dow">${d}</span>`).join('')}
+        ${cells}
+      </div>
+      ${rows ? `<div class="cal-closed__list scroll-autohide">${rows}</div>` : ''}`;
+  };
+
+  pop.addEventListener('click', e => {
+    e.stopPropagation();
+    const nav = e.target.closest('[data-nav]');
+    if (nav) {
+      viewMonth += parseInt(nav.dataset.nav, 10);
+      if (viewMonth < 0) { viewMonth = 11; viewYear--; }
+      if (viewMonth > 11) { viewMonth = 0; viewYear++; }
+      render();
+      return;
+    }
+    const day = e.target.closest('[data-date]:not([disabled])');
+    const x = e.target.closest('[data-open]');
+    if (!day && !x) return;
+    const date = parseDate((day || x).dataset.date || x.dataset.open);
+    setClosedDay(date, day ? isOpen(date) : false);
+    render();
+  });
+
+  render();
+}
+
+const calClosedWrap = document.getElementById('cal-closed-wrap');
+document.getElementById('cal-closed').addEventListener('click', e => {
+  e.stopPropagation();
+  if (calClosedWrap.querySelector('.datepicker')) { closeAllMenus(); return; }
+  openClosedDays();
+});
+/* anderer Store: dessen geschlossene Tage */
+onPlanChange(kind => { if (kind === 'store' && calClosedWrap.querySelector('.datepicker')) openClosedDays(); });
 
 /* Klick auf die Woche: Datum wählen, der Kalender springt in dessen Woche */
 calRange.addEventListener('click', e => {

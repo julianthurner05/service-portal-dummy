@@ -220,6 +220,55 @@
 .cal-unsaved__discard { margin-left: auto; border-color: var(--white-25); color: var(--text-100); }
 .cal-unsaved__discard:hover { background: var(--white-10); }
 
+/* Closed days: Knopf am Ende der Leiste; sein Feld öffnet darüber, rechts
+   bündig mit der Leiste (ihr Polster 6px und ihre Linie) und so hoch über
+   ihr wie das der Woche */
+.cal-closed { position: relative; display: flex; align-items: center; gap: 4px; }
+.cal-closed[hidden] { display: none; }
+.cal-closed .datepicker {
+  top: auto;
+  bottom: calc(100% + 15px);
+  left: auto;
+  right: calc(-6px - var(--hair-w));
+  width: 264px;
+}
+/* die nächsten geschlossenen Tage: gefüllte Zeilen, das ✕ rundum 4px vom Rand */
+.cal-closed__list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: calc(5 * 30px + 4 * 4px);
+  margin-top: 10px;
+  overflow-y: auto;
+}
+.cal-closed__row {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 30px;
+  padding: 0 4px 0 10px;
+  border-radius: var(--dp-in-r);
+  background: var(--white-6);
+  font-size: var(--fs-small);
+  letter-spacing: var(--ls-small);
+}
+.cal-closed__date { flex: none; color: var(--text-100); }
+.cal-closed__name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-55); }
+.cal-closed__x {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  margin-left: auto;
+  border-radius: max(calc(var(--dp-in-r) - 4px), var(--radius-xs));
+  color: var(--text-55);
+  transition: background var(--transition), color var(--transition);
+}
+.cal-closed__x:hover { background: var(--white-10); color: var(--text-100); }
+.cal-closed__x .icon { width: 12px; height: 12px; }
+
 /* ohne Mindestbreite – die Pfeile sitzen nah am Datum */
 .cal-week__label {
   height: 30px;
@@ -1530,6 +1579,12 @@
   color: var(--text-inverse);
 }
 
+/* Closed days: geschlossen ist gefüllt wie ein gewählter Tag – auch mehrere;
+   im Nachbarmonat halb, Vergangenes wie alles Vergangene blass */
+.datepicker__day.is-closed,
+.datepicker__day.is-closed:hover { background: var(--nav-active); color: var(--text-inverse); }
+.datepicker__day.is-closed.is-muted { opacity: 0.5; }
+
 .datepicker__foot {
   margin-top: 8px;
   padding-top: 8px;
@@ -1791,6 +1846,8 @@
   .cal-week__year { display: none; }
   .cal-bars { align-self: stretch; min-width: 0; }
   .cal-weekbar { gap: 2px; padding: 0 4px; }
+  .cal-closed { gap: 2px; }
+  .cal-closed .datepicker { right: calc(-4px - var(--hair-w)); }   /* Polster der Leiste hier 4px */
   .cal-weekbar__store { flex: 1 1 auto; gap: 8px; padding: 0 6px 0 8px; }
   /* Master: hinter dem Punkt nimmt die Store-Auswahl den Platz und kürzt sich */
   .cal-weekbar__store:has(> .cal-store:not([hidden])) { gap: 0; padding-right: 0; }

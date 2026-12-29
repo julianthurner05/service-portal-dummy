@@ -98,6 +98,7 @@ function applyStore(store) {
   currentStore = store;
   STORE_HOURS.splice(0, STORE_HOURS.length, ...store.hours);
   QUIET_HOURS.splice(0, QUIET_HOURS.length, ...store.quiet);
+  closedEdits = readLocal(closedKey(store.id), {});
 }
 
 /* "9" bzw. "9:30" */
@@ -136,10 +137,31 @@ const SPECIAL_DAYS = [
 ];
 const specialDay = date => SPECIAL_DAYS.find(s => s.date === fmtDate(date)) || null;
 
-/* Öffnungszeit an einem bestimmten Tag – Feiertage gehen vor */
+/* ---- Geschlossene Tage je Store – im Calendar unter „Closed days“
+   einzustellen (Editor, Master Viewer, Master Editor; nicht Viewer).
+   Ausgangspunkt sind die Feiertage ohne Öffnungszeit; was jemand davon
+   abweichend einstellt, steht je Store im Speicher: 'dd.mm.yyyy' → true
+   (zu) / false (doch offen). Gilt sofort, ohne „Save“ (setClosedDay) ---- */
+const closedKey = id => `sounddna-plan-closed:${id}`;   /* ?reset löscht es mit */
+let closedEdits = {};
+const canSetClosedDays = () => currentRole !== 'viewer';
+const defaultClosed = date => { const sp = specialDay(date); return !!sp && !sp.hours; };
+
+/* Öffnungszeit an einem bestimmten Tag – geschlossene Tage und Feiertage
+   gehen vor; ein doch geöffneter Feiertag hat die Zeiten des Wochentags */
 function hoursOn(date) {
   const sp = specialDay(date);
+  const edit = closedEdits[fmtDate(date)];
+  if (edit === true) return null;
+  if (edit === false) return (sp && sp.hours) || STORE_HOURS[dayIdx(date)];
   return sp ? sp.hours : STORE_HOURS[dayIdx(date)];
+}
+
+/* die geschlossenen Tage ab heute, ohne Sonntage (die sind immer zu) */
+function upcomingClosedDays(from = new Date()) {
+  const start = new Date(from.getFullYear(), from.getMonth(), from.getDate());
+  const keys = new Set([...SPECIAL_DAYS.map(s => s.date), ...Object.keys(closedEdits)]);
+  return [...keys].map(parseDate).filter(d => d >= start && dayIdx(d) < 6 && !isOpen(d)).sort((a, b) => a - b);
 }
 
 /* Wie im calendar-iframe: an jedem offenen Tag durchgehend Slots von 09:00
@@ -515,6 +537,56 @@ function buildWeek(monday, seriesList, spotList) {
     });
   });
   return items;
+}
+
+/* ein Tag geht zu oder wieder auf: in einer schon angelegten Woche die Slots
+   der Serien an dem Tag herausnehmen bzw. wieder setzen. Gespieltes, von Hand
+   Eingeplantes, Verschobenes und Extras bleiben, wo sie sind */
+function reflowDay(items, monday, di, seriesList, spotList) {
+  const date = weekDates(monday)[di];
+  const played = playedSlots(date);
+  if (!isOpen(date)) {
+    for (let k = items.length - 1; k >= 0; k--) {
+      const it = items[k];
+      if (it.day !== di || it.slot < played || !it.seriesId) continue;
+      const r = seriesList.find(x => x.id === it.seriesId);
+      if (r && seriesOn(r, date, di) && daySlots(r, di).includes(it.slot) && !excOf(r, date, it.slot)) items.splice(k, 1);
+    }
+    return;
+  }
+  const taken = new Set(items.filter(i => i.day === di).map(i => i.slot));
+  [...seriesList.filter(r => r.override), ...seriesList.filter(r => !r.override)].forEach(r => {
+    const spot = spotList.find(x => x.id === r.spotId);
+    if (!spot || spot.retired || !seriesOn(r, date, di)) return;
+    daySlots(r, di).forEach(slot => {
+      if (slot < played || taken.has(slot) || excOf(r, date, slot) || cellQuiet(date, slot)) return;
+      taken.add(slot);
+      items.push({ id: ++itemUid, spotId: r.spotId, day: di, slot, seriesId: r.id });
+    });
+  });
+}
+
+/* Tag zu (closed true) oder wieder auf – gilt sofort, im Entwurf wie im
+   gespeicherten Stand, macht also nichts ungespeichert. Der Verlauf (⌘Z)
+   fängt danach neu an */
+function setClosedDay(date, closed) {
+  const key = fmtDate(date);
+  if (closed === defaultClosed(date)) delete closedEdits[key]; else closedEdits[key] = closed;
+  writeLocal(closedKey(currentStore.id), closedEdits);
+  const di = dayIdx(date);
+  const monday = mondayOf(date);
+  const wk = fmtDate(monday);
+  if (di < CAL_DAYS) {
+    if (weeks.has(wk)) reflowDay(weeks.get(wk), monday, di, userSeries, spots);
+    if (savedSnap) {
+      const sw = savedWeekMap.get(wk);
+      if (sw) { reflowDay(sw, monday, di, savedSnap.series, savedSnap.spots); writeLocal(savedKey(currentStore.id), savedSnap); }
+      savedGen.delete(wk);
+    }
+  }
+  clearPlanHistory();
+  emitPlanChange('week');
+  savePlan();
 }
 
 /* eine Woche ansehen, ohne sie anzulegen (Kontingent) */
