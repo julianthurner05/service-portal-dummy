@@ -66,7 +66,7 @@
 
 /* Kontingent: flach, Label und Zahl in einer Zeile – und die Kachel ist
    selbst die Leiste: gespielt füllt sie weiß von links (die Schrift darauf
-   dunkel), bis Monatsende noch eingeplant leicht heller dahinter */
+   dunkel) */
 .home-stat--quota {
   min-height: 0;
   padding: 0;
@@ -96,13 +96,6 @@
 
 .home-quota__played .home-stat__label { color: inherit; opacity: 0.75; }
 .home-quota__played .home-stat__of { color: inherit; opacity: 0.55; }
-
-.home-quota__ahead {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  background: var(--white-6);
-}
 
 .home-stat--music { min-height: 210px; }
 
@@ -145,8 +138,7 @@
   transition: width 1s linear;
 }
 
-/* wird es knapp, zeigt sich das am noch Eingeplanten; drüber: rot */
-.home-stat--quota.is-tight .home-quota__ahead { background: color-mix(in srgb, var(--gelb-soft) 22%, transparent); }
+/* mehr gespielt als im Abo: rot */
 .home-stat--quota.is-over .home-quota__played { background: var(--fehler-text); }
 
 /* Drei Spalten, je ein leichtes Feld statt einer Überschrift: Text-to-Store

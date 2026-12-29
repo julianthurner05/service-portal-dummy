@@ -18,24 +18,21 @@ const homeWeekTotal  = document.getElementById('home-week-total');
         Generiert, aber nie gespielt, zählt nicht ---- */
 const SUBSCRIPTION_SPOTS = 20;
 
-/* gespielte Spots des Monats – und die, die bis Monatsende laut Calendar
-   noch zum ersten Mal drankommen (zählen dann auch) */
-function quotaOfMonth(now) {
+/* wie viele Spots im Monat schon gespielt haben */
+function playedInMonth(now) {
   const first = new Date(now.getFullYear(), now.getMonth(), 1);
   const last = new Date(now.getFullYear(), now.getMonth() + 1, 0);
   const played = new Set();
-  const ahead = new Set();
   for (let m = mondayOf(first); m <= last; m = new Date(m.getFullYear(), m.getMonth(), m.getDate() + 7)) {
     const dates = weekDates(m);
     peekWeek(m).forEach(it => {
       const date = dates[it.day];
-      if (date < first || date > last) return;
+      if (date < first || date > last || it.slot >= playedSlots(date, now)) return;
       const spot = entryAt(spotById(it.spotId), date, it.slot).spot;
-      if (spot) (it.slot < playedSlots(date, now) ? played : ahead).add(spot);
+      if (spot) played.add(spot);
     });
   }
-  played.forEach(s => ahead.delete(s));
-  return { played: played.size, ahead: ahead.size };
+  return played.size;
 }
 
 /* ---- Music: der im Channel Builder gespeicherte Channel – ohne einen ein
@@ -320,23 +317,20 @@ function renderHome() {
   const todayAll = perDayList[todayIdx];
   const upcoming = todayAll.filter(x => minutesOf(x.time) >= nowMin);
 
-  /* ---- Kontingent: gespielt (voll), bis Monatsende noch eingeplant (heller) ---- */
-  const q = quotaOfMonth(now);
+  /* ---- Kontingent: gespielt ---- */
+  const played = playedInMonth(now);
   const cap = SUBSCRIPTION_SPOTS;
-  const pct = n => Math.round(Math.min(n, cap) / cap * 100);
-  const quotaState = q.played > cap ? ' is-over' : q.played + q.ahead > cap ? ' is-tight' : '';
 
   /* Text-to-Store: das Kontingent – die Kachel ist selbst die Leiste. Die
      Zeile steht zweimal: unten hell auf der Fläche, darüber dunkel auf Weiß,
      abgeschnitten bei „gespielt“; Music Service: Now playing */
   const month = now.toLocaleDateString('en-GB', { month: 'long' });
-  const filled = pct(q.played);
+  const filled = Math.round(Math.min(played, cap) / cap * 100);
   const quotaRow = `
         <p class="home-stat__label">Spots played in ${month}</p>
-        <p class="home-stat__value">${q.played} <span class="home-stat__of">of ${cap}</span></p>`;
+        <p class="home-stat__value">${played} <span class="home-stat__of">of ${cap}</span></p>`;
   homeQuotaSlot.innerHTML = `
-    <div class="home-stat home-stat--quota${quotaState}" role="img" aria-label="${q.played} of ${cap} spots played in ${month}">
-      <span class="home-quota__ahead" style="left:${filled}%;width:${pct(q.played + q.ahead) - filled}%"></span>
+    <div class="home-stat home-stat--quota${played > cap ? ' is-over' : ''}" role="img" aria-label="${played} of ${cap} spots played in ${month}">
       <div class="home-quota__row">${quotaRow}</div>
       <div class="home-quota__row home-quota__played" style="clip-path:inset(0 ${100 - filled}% 0 0)">${quotaRow}</div>
     </div>`;
