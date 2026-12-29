@@ -3,7 +3,7 @@
    Aufgebaut wie das Dashboard: zwei Felder (.home-col) mit Karten
    (.home-card, beide home.css), Titel oben, Inhalt unten, die Punkte als
    Zeilen mit Linien dazwischen (.acc-row, account.css). Drei Schriftgrößen:
-   28 px für die Ersparnis, --fs-base für Titel und Auswahl,
+   44 px für die Ersparnis (schmal kleiner), --fs-base für Titel und Auswahl,
    --fs-menu für alles andere (nur die Player-Zeile ist kleiner)
    ================================================================ */
 
@@ -156,9 +156,9 @@
    STANDORT
    ================================================================ */
 
-/* ---- eine Pille je Standort (Name, darunter sein Unterschied zu heute), alle
-        gleich breit, der gewählte hell; dahinter „Standort hinzufügen“ in
-        derselben Größe. Sie liegen wie Karten auf dem Feld ---- */
+/* ---- eine Pille je Standort mit seinem Namen, alle gleich breit, der gewählte
+        hell; dahinter „Standort hinzufügen“ in derselben Größe. Sie liegen wie
+        Karten auf dem Feld ---- */
 .akm-standorte {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(156px, 1fr));
@@ -181,11 +181,8 @@
   width: 100%;
   height: 100%;
   display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: flex-start;   /* die Zeilen nur so breit wie ihr Text, für das Skeleton */
-  gap: 2px;
-  padding: 12px 16px;
+  align-items: center;
+  padding: 0 16px;
   border-radius: inherit;
   color: inherit;
   text-align: left;
@@ -203,19 +200,10 @@
 /* Platz für das Entfernen neben dem Namen */
 .akm-standort:has(.akm-standort__remove) .akm-standort__name { max-width: calc(100% - 22px); }
 
-.akm-standort__sum {
-  font-size: var(--fs-menu);
-  letter-spacing: var(--ls-menu);
-  line-height: 1.4;
-  color: var(--text-40);
-}
-
-.akm-standort.is-active .akm-standort__sum { color: var(--ink-70); }
-
 /* Entfernen: erscheint am gewählten Standort und beim Darüberfahren */
 .akm-standort__remove {
   position: absolute;
-  top: 8px;
+  top: calc(50% - 14px);
   right: 8px;
   width: 28px;
   height: 28px;
@@ -238,16 +226,16 @@
 }
 
 .akm-standorte__add {
-  min-height: 65px;
+  min-height: 52px;
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 12px 16px;
+  padding: 6px 16px;
   border-radius: var(--radius-lg);
   background: var(--white-3);
   color: var(--text-55);
   font-size: var(--fs-base);
-  line-height: 1.35;
+  line-height: 1.2;
   text-align: left;
   transition: background var(--transition), color var(--transition);
 }
@@ -390,13 +378,12 @@
   color: var(--text-100);
 }
 
-.akm-ersparnis .akm-betrag { column-gap: 10px; font-size: var(--fs-base); }
-.akm-ersparnis .akm-betrag__zahl { font-size: 28px; letter-spacing: var(--ls-heading); line-height: 1.2; }
+.akm-ersparnis .akm-betrag { column-gap: 10px; justify-content: flex-end; font-size: var(--fs-base); }
+.akm-ersparnis .akm-betrag__zahl { font-size: clamp(30px, 11cqi, 44px); letter-spacing: 0; line-height: 1; }
 
 .is-empty .akm-betrag__zahl { color: var(--text-25); }
 
 /* Schätzwelle statt „ca.“ vor geschätzten Beträgen, Screenreader lesen „ca.“ */
-.akm-ca::before,
 .akm-betrag__zahl::before {
   content: '~';
   content: '~' / 'ca.';
@@ -426,8 +413,6 @@
   transition: opacity var(--transition);
 }
 
-.akm-standort.is-active .akm-wert::after { background: var(--ink-10); --puls: var(--ink-6); }
-
 .akm-wert.is-laden { -webkit-text-fill-color: transparent; }
 .akm-wert.is-laden::after { opacity: 1; animation: akm-puls 1.2s var(--dur-fast) ease-in-out infinite; }
 
@@ -437,17 +422,17 @@
    GESAMT
    ================================================================ */
 
-/* ---- Ersparnis: links unten der Betrag, rechts der Link. Kostet sounddna
-        music mehr als heute, steht darüber der Hinweis zur Musikquelle; die
-        drei Texte liegen übereinander, ihr Platz bleibt immer gleich groß ---- */
+/* ---- Ersparnis: rechts unten groß der Betrag, links der Link. Kostet sounddna
+        music mehr als heute, steht über dem Link der Hinweis zur Musikquelle;
+        die drei Texte liegen übereinander, ihr Platz bleibt immer gleich groß ---- */
 .akm-ersparnis {
   display: grid;
-  grid-template: "kopf" auto "hinweis" 1fr "betrag" auto "link" auto / minmax(0, 1fr);
+  grid-template: "kopf" auto "hinweis" 1fr "link" auto "betrag" auto / minmax(0, 1fr);
   gap: 14px 32px;
 }
 
 .akm-ersparnis .akm-kopf { grid-area: kopf; }
-.akm-ersparnis .akm-betrag { grid-area: betrag; }
+.akm-ersparnis .akm-betrag { grid-area: betrag; justify-self: end; }
 
 .akm-teurer { grid-area: hinweis; display: grid; }
 .akm-teurer > * { grid-area: 1 / 1; transition: opacity var(--transition), visibility var(--transition); }
@@ -465,13 +450,14 @@
 
 @container akm-gesamt (min-width: 600px) {
   .akm-ersparnis {
-    grid-template: "kopf kopf" auto "betrag hinweis" 1fr "betrag link" auto / minmax(0, 1fr) auto;
+    grid-template: "kopf kopf" auto "hinweis betrag" 1fr "link betrag" auto / minmax(0, 1fr) auto;
   }
 
   .akm-ersparnis :is(.akm-betrag, .akm-link) { align-self: last baseline; }   /* auf einer Grundlinie */
+  .akm-ersparnis .akm-betrag { flex-wrap: nowrap; }
 
-  /* so breit wie der Link darunter, unten bündig über ihm */
-  .akm-teurer { width: 0; min-width: 100%; }
+  /* etwa so breit wie der Link darunter, unten bündig über ihm */
+  .akm-teurer { max-width: 330px; }
   .akm-teurer > * { align-self: end; }
 }
 

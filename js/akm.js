@@ -301,19 +301,6 @@ function akmSetRegler(pos) {
   akmRegler.style.setProperty('--fill', `${(pos / AKM_REGLER_MAX) * 100}%`);
 }
 
-/* geschätzter Betrag, die Schätzwelle davor setzt das CSS */
-function akmCa(n) {
-  const el = document.createElement('span');
-  el.className = 'akm-ca';
-  el.textContent = akmEuro(n);
-  return el;
-}
-
-/* „~399 € günstiger“, „~455 € teurer“ */
-function akmDiffText(diff) {
-  return diff ? [akmCa(Math.abs(diff)), ` ${diff < 0 ? 'teurer' : 'günstiger'}`] : ['Gleich viel'];
-}
-
 /* Betrag in sein Feld (.akm-wert). Lädt er, bleibt der alte darunter stehen und
    gibt dem Skeleton seine Breite */
 function akmSetze(el, laedt, ...inhalt) {
@@ -332,18 +319,15 @@ function akmRender() {
   /* der gewählte Standort */
   const e = akmErgebnisse[akmStandorte.indexOf(akmAktiv)];
   akmKosten.classList.toggle('is-empty', !e);
-  akmKostenName.textContent = `‚${akmNameVon(akmAktiv)}‘`;
+  akmKostenName.textContent = akmNameVon(akmAktiv);
   akmSetze(akmAmount, laedt('akm'), akmEuro(e && e.akm));
   setCollapse(akmGrenze, akmUeberGrenze(akmAktiv));
 
-  /* jede Pille: Name und Unterschied zu heute mit sounddna music */
+  /* die Namen in den Pillen */
   akmStandorteEl.querySelectorAll('.akm-standort').forEach((pille, i) => {
-    const s = akmStandorte[i], r = akmErgebnisse[i];
-    pille.querySelector('.akm-standort__name').textContent = akmNameVon(s);
-    pille.querySelector('.akm-standort__remove')?.setAttribute('aria-label', `${akmNameVon(s)} entfernen`);
-    akmSetze(pille.querySelector('.akm-standort__sum'),
-      s === akmAktiv && laedt(mitPreis ? 'diffMusic' : 'akm'),
-      ...(!r ? ['– €'] : mitPreis ? akmDiffText(r.diffMusic) : ['AKM ', akmCa(r.akm)]));
+    const name = akmNameVon(akmStandorte[i]);
+    pille.querySelector('.akm-standort__name').textContent = name;
+    pille.querySelector('.akm-standort__remove')?.setAttribute('aria-label', `${name} entfernen`);
   });
 
   /* alle Standorte zusammen: die Ersparnis mit sounddna music oder, wenn es
@@ -408,8 +392,7 @@ function akmBaueStandorte() {
   akmStandorte.forEach(() => {
     const pille = document.createElement('div');
     pille.className = 'akm-standort';
-    pille.innerHTML = '<button class="akm-standort__pick" type="button">'
-      + '<span class="akm-standort__name"></span><span class="akm-standort__sum akm-wert"></span></button>'
+    pille.innerHTML = '<button class="akm-standort__pick" type="button"><span class="akm-standort__name"></span></button>'
       + (akmStandorte.length > 1 ? `<button class="akm-standort__remove" type="button">${icon('x')}</button>` : '');
     akmStandorteEl.insertBefore(pille, akmAdd);
   });
