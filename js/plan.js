@@ -138,13 +138,13 @@ const SPECIAL_DAYS = [
 const specialDay = date => SPECIAL_DAYS.find(s => s.date === fmtDate(date)) || null;
 
 /* ---- Geschlossene Tage je Store – im Calendar unter „Closed days“
-   einzustellen (Editor, Master Viewer, Master Editor; nicht Viewer).
+   einzustellen, nur von Master Viewer und Master Editor.
    Ausgangspunkt sind die Feiertage ohne Öffnungszeit; was jemand davon
    abweichend einstellt, steht je Store im Speicher: 'dd.mm.yyyy' → true
    (zu) / false (doch offen). Gilt sofort, ohne „Save“ (setClosedDay) ---- */
 const closedKey = id => `sounddna-plan-closed:${id}`;   /* ?reset löscht es mit */
 let closedEdits = {};
-const canSetClosedDays = () => currentRole !== 'viewer';
+const canSetClosedDays = () => currentRole === 'master' || currentRole === 'master-viewer';
 const defaultClosed = date => { const sp = specialDay(date); return !!sp && !sp.hours; };
 
 /* Öffnungszeit an einem bestimmten Tag – geschlossene Tage und Feiertage
@@ -193,9 +193,8 @@ const calWeekDays = monday => weekDates(monday).slice(0, CAL_DAYS);
 
 /* Quiet Hour: dort spielt nie etwas, auch nichts von Hand */
 const cellQuiet = (date, slot) => isQuiet(dayIdx(date), slotTime(slot));
-/* wo Serien spielen: offen und keine Quiet Hour. Ein geschlossener Tag
-   (Feiertag) hat seine Slots wie jeder andere – sie bleiben nur leer, von
-   Hand lässt sich dort trotzdem etwas einplanen (cellFree) */
+/* gesperrt: Quiet Hour oder ein geschlossener Tag – der hat keine Slots (im
+   Calendar steht dort nur „Closed“), nichts kommt hinein, auch nicht von Hand */
 const cellBlocked = (date, slot) => !isOpen(date) || cellQuiet(date, slot);
 
 /* ---------------------------------------------------------------
@@ -522,7 +521,9 @@ function buildWeek(monday, seriesList, spotList) {
       items.push({ spotId: r.spotId, day, slot: at, seriesId: r.id });
     });
   }));
-  /* Extra: von Hand dazu, nur an dem Tag – auch an einem geschlossenen */
+  /* Extra: von Hand dazu, nur an dem Tag. Wie alles von Hand Eingeplante
+     bleibt es an einem geschlossenen Tag stehen, nur verborgen (der Tag
+     zeigt „Closed“) – geht er wieder auf, ist es wieder da */
   order.forEach(r => {
     const spot = spotList.find(x => x.id === r.spotId);
     if (!spot || spot.retired) return;
@@ -541,7 +542,8 @@ function buildWeek(monday, seriesList, spotList) {
 
 /* ein Tag geht zu oder wieder auf: in einer schon angelegten Woche die Slots
    der Serien an dem Tag herausnehmen bzw. wieder setzen. Gespieltes, von Hand
-   Eingeplantes, Verschobenes und Extras bleiben, wo sie sind */
+   Eingeplantes, Verschobenes und Extras bleiben, wo sie sind – solange der
+   Tag zu ist, verborgen (calendar.js zeigt dort nur „Closed“) */
 function reflowDay(items, monday, di, seriesList, spotList) {
   const date = weekDates(monday)[di];
   const played = playedSlots(date);
@@ -919,7 +921,7 @@ function seedPlan(store) {
    derselbe Spot auch. */
 function clearCellFor(monday, dayI, slot, spotId = null) {
   const date = weekDates(monday)[dayI];
-  if (slot < playedSlots(date) || cellQuiet(date, slot)) return;
+  if (slot < playedSlots(date) || cellBlocked(date, slot)) return;
   const items = weekItems(monday);
   const i = items.findIndex(x => x.day === dayI && x.slot === slot);
   if (i >= 0 && items[i].spotId !== spotId && canEditItem(items[i])) {
@@ -1227,10 +1229,9 @@ function spotEndsSoon(spot) {
   return end >= today && (end - today) / 864e5 <= ENDS_SOON_DAYS;
 }
 
-/* frei für einen Spot: keine Quiet Hour, kein anderer Slot – auch an
-   einem geschlossenen Tag (dort spielen nur keine Serien) */
+/* frei für einen Spot: offen, keine Quiet Hour, kein anderer Slot */
 function cellFree(monday, dayI, slot, ignoreId = null) {
-  if (dayI < 0 || dayI >= CAL_DAYS || slot < 0 || slot >= CAL_SLOTS || cellQuiet(weekDates(monday)[dayI], slot)) return false;
+  if (dayI < 0 || dayI >= CAL_DAYS || slot < 0 || slot >= CAL_SLOTS || cellBlocked(weekDates(monday)[dayI], slot)) return false;
   return !weekItems(monday).some(i => i.id !== ignoreId && i.day === dayI && i.slot === slot);
 }
 

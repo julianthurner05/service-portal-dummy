@@ -22,8 +22,8 @@
    - Klick auf einen Slot: seine Serie bearbeiten (Tage, Laufzeit, Uhrzeiten)
      bzw. einen einzelnen Slot wiederholen; Audio anhören; belegte Slots
      werden in der Vorschau rot markiert und lassen sich ersetzen
-   - Feiertage / Sonderöffnungszeiten als gesperrte Blöcke, Klick auf die
-     Woche unten springt zu einem Datum
+   - geschlossene Tage (Feiertage und unter „Closed days“ gesetzte) als
+     Block „Closed“ ohne Slots, Klick auf die Woche unten springt zu einem Datum
    - nach dem Ablegen aus der Liste färbt sich das Ready-Feld ein und zeigt
      die Einstellungen: Tage (dieser Tag / wöchentlich mit Laufzeit bis zu
      Monaten oder ohne Ende) und pro Tag einmal oder Repeat (alle N Minuten)
@@ -145,9 +145,15 @@ function renderCalendar() {
       <div class="cal-col__head">${DAY_NAMES[di].slice(0, 3)}<span class="cal-col__date">${date.getDate()}</span></div>
       <div class="cal-col__body">`;
 
-    /* ein geschlossener Tag (Feiertag) hat dieselben Slots wie jeder andere –
-       Serien lassen ihn aus, er bleibt also leer, außer es kommt von Hand
-       etwas hinein (plan.js, cellBlocked) */
+    /* geschlossener Tag: keine Slots, ein Block über den ganzen Tag wie die
+       Quiet Hour. Von Hand Eingeplantes bleibt dabei verborgen stehen und ist
+       wieder da, wenn der Tag aufgeht (plan.js, reflowDay) */
+    if (!isOpen(date)) {
+      html += `<div class="cal-quiet cal-quiet--closed${played > 0 ? ' is-past' : ''}" data-rows="${CAL_SLOTS}" style="height: calc(${CAL_SLOTS} * var(--slot-h) + ${CAL_SLOTS - 1} * var(--slot-gap))"><span>Closed</span></div>
+        </div></div>`;
+      return;
+    }
+
     for (let s = 0; s < CAL_SLOTS; s++) {
       const past = s < played;
       const pastCls = past ? ' is-past' : '';
@@ -490,7 +496,6 @@ calGrid.addEventListener('drop', e => {
       else if (o && to.slot === o.slot) repeat.once = repeat.once.filter(x => x !== o);
       else if (o) o.to = { date: o.date, slot: to.slot };
       else draftMove(repeat, DAYS[calDrag.day], calDrag.slot, DAYS[to.day], to.slot);
-      if (!o || isCopy(e)) closedDayExtra(repeat, to);
     }
     endDrag();
     if (to) renderRepeat();
@@ -770,7 +775,32 @@ calTray.addEventListener('transitionend', e => { if (e.target === calTray && e.p
    solange bleibt das Feld schmal (is-growing) und wird erst breit, wenn sie
    ganz offen ist; zu ist es, wenn sie wieder ganz im Plus verschwunden ist */
 let trayGrowing = 0;
-const trayGrown = () => { clearTimeout(trayGrowing); calTray.classList.remove('is-growing'); };
+const trayGrown = () => {
+  clearTimeout(trayGrowing);
+  if (!calTray.classList.contains('is-growing')) return;
+  calTray.classList.remove('is-growing');
+  if (libraryOpen()) revealLibrary();
+};
+
+/* ganz offen: der Inhalt blendet gestaffelt ein – Kopf, Suche, dann die
+   Karten von oben nach unten (nur die zu sehenden), je 40ms später. Bis zu
+   ihrem Einsatz hält jedes Stück die Animation unsichtbar (fill backwards);
+   eine ausgegraute Karte blendet nur bis zu ihrem Grau auf */
+let libReveal = [];
+function revealLibrary() {
+  libReveal.forEach(a => a.cancel());
+  libReveal = [];
+  if (reducedMotion.matches || calTray.classList.contains('is-editing') || !matchMedia('(min-width: 981px)').matches) return;
+  const css = getComputedStyle(calTray);
+  const duration = parseFloat(css.getPropertyValue('--dur-fast')) || 240;
+  const easing = css.getPropertyValue('--ease').trim() || 'ease';
+  const bottom = calLibList.getBoundingClientRect().bottom;
+  const cards = [...calLibList.children].filter(el => !el.hidden && el.getBoundingClientRect().top < bottom);
+  [calLib.querySelector('.cal-lib__inner > .cal-tray__head'), calLib.querySelector('.cal-lib__search'), ...cards].forEach((el, i) => {
+    libReveal.push(el.animate({ opacity: [0, getComputedStyle(el).opacity] }, { duration, delay: i * 40, easing, fill: 'backwards' }));
+  });
+}
+
 calLib.addEventListener('transitionend', e => {
   if (e.target !== calLib || e.propertyName !== '--lib-s') return;
   if (libraryOpen()) trayGrown(); else trayClosed();
@@ -809,8 +839,8 @@ function closeLibrary() {
   if (!libraryOpen()) return;
   endDragHint();
   if (activePlayer && calLib.contains(activePlayer.el)) activePlayer.stop();
-  trayGrown();
   calTray.classList.remove('is-adding', 'is-choosing');
+  trayGrown();                   /* mitten im Aufgehen zu: dann blendet nichts mehr ein */
   calTray.classList.add('is-closing');
   clearTimeout(trayClosing);
   trayClosing = setTimeout(trayClosed, 700);
@@ -1395,17 +1425,6 @@ function draftDrop(e) {
   return to;
 }
 
-/* an einem geschlossenen Tag (Feiertag) lässt die Serie den Slot aus – wohin
-   er gezogen wurde, steht er trotzdem: wie von Hand eingeplant als Extra nur
-   an dem Tag (plan.js, dropSpot) */
-function closedDayExtra(r, to) {
-  const date = calWeekDays(calWeekStart)[to.day];
-  if (!r.series || isOpen(date)) return;
-  const d = fmtDate(date);
-  if (r.once.some(x => x.to && x.to.date === d && x.to.slot === to.slot)) return;
-  r.once.push({ date: d, slot: null, to: { date: d, slot: to.slot } });
-}
-
 /* an einem Wochentag eine Uhrzeit raus: Extra fällt weg, Verschobenes wird
    Skip, eine Uhrzeit der Serie bekommt Skip; bleibt nichts, fällt der Tag weg */
 function draftRemove(r, d, p) {
@@ -1935,7 +1954,7 @@ function previewCells() {
     out.keep.push(r.item.id);
     const date = dates[r.item.day];
     slots.forEach(slot => {
-      if (slot === r.item.slot || slot < playedSlots(date) || cellQuiet(date, slot)) return;
+      if (slot === r.item.slot || slot < playedSlots(date) || cellBlocked(date, slot)) return;
       const at = items.find(i => i.day === r.item.day && i.slot === slot);
       if (!at) out.place.push({ day: r.item.day, slot });
       else if (at.spotId === r.spot.id) out.keep.push(at.id);
@@ -2154,7 +2173,7 @@ function applyRepeat() {
     if (slots.length === 1) { closeRepeat(); return; }
     recordUndo();
     slots.slice(1).forEach(slot => {
-      if (cellQuiet(r.date, slot)) return;        /* Stille Stunde: dort spielt nichts, die Wiederholung läuft durch */
+      if (cellBlocked(r.date, slot)) return;      /* Stille Stunde: dort spielt nichts, die Wiederholung läuft durch */
       placeSpot(r.week, r.spot.id, r.item.day, slot, r.override);
     });
     mergeSingles(r.week, r.spot.id);
@@ -2312,10 +2331,10 @@ calDays.addEventListener('click', e => {
 });
 
 /* ---- Closed days: an welchen Tagen der Store zu ist (plan.js, setClosedDay).
-   Monatsansicht wie der Datepicker – ein Klick schließt einen Tag bzw.
-   öffnet ihn wieder, gilt sofort; darunter die nächsten geschlossenen Tage,
-   mit ✕ wieder offen. Sonntag ist immer zu, Vergangenes bleibt, wie es war.
-   Für Editor, Master Viewer und Master Editor – je Store ---- */
+   Oben der Titel, darunter eine Monatsansicht wie der Datepicker – ein Klick
+   schließt einen Tag bzw. öffnet ihn wieder, gilt sofort; daneben die
+   nächsten geschlossenen Tage, mit ✕ wieder offen. Sonntag ist immer zu,
+   Vergangenes bleibt, wie es war. Nur Master Viewer und Master Editor – je Store ---- */
 function openClosedDays() {
   closeAllMenus();
   let viewYear = calWeekStart.getFullYear();
@@ -2345,17 +2364,26 @@ function openClosedDays() {
           <button class="cal-closed__x" data-open="${fmtDate(d)}" type="button" aria-label="Remove" data-tip="Remove">${icon('x')}</button>
         </div>`;
     }).join('');
+    /* neu gezeichnet bleibt die Liste, wo sie gerade gescrollt ist */
+    const scrolled = pop.querySelector('.cal-closed__list')?.scrollTop || 0;
     pop.innerHTML = `
-      <div class="datepicker__head">
-        <button class="datepicker__nav" data-nav="-1" type="button" aria-label="Previous month">${icon('chevron-left')}</button>
-        <span class="datepicker__month">${MONTH_LONG[viewMonth]} ${viewYear}</span>
-        <button class="datepicker__nav" data-nav="1" type="button" aria-label="Next month">${icon('chevron-right')}</button>
-      </div>
-      <div class="datepicker__grid">
-        ${DAYS.map(d => `<span class="datepicker__dow">${d}</span>`).join('')}
-        ${cells}
-      </div>
-      ${rows ? `<div class="cal-closed__list scroll-autohide">${rows}</div>` : ''}`;
+      <p class="cal-closed__title">Closed days</p>
+      <div class="cal-closed__body">
+        <div class="cal-closed__cal">
+          <div class="datepicker__head">
+            <button class="datepicker__nav" data-nav="-1" type="button" aria-label="Previous month">${icon('chevron-left')}</button>
+            <span class="datepicker__month">${MONTH_LONG[viewMonth]} ${viewYear}</span>
+            <button class="datepicker__nav" data-nav="1" type="button" aria-label="Next month">${icon('chevron-right')}</button>
+          </div>
+          <div class="datepicker__grid">
+            ${DAYS.map(d => `<span class="datepicker__dow">${d}</span>`).join('')}
+            ${cells}
+          </div>
+        </div>
+        ${rows ? `<div class="cal-closed__side"><div class="cal-closed__list scroll-autohide">${rows}</div></div>` : ''}
+      </div>`;
+    const list = pop.querySelector('.cal-closed__list');
+    if (list) list.scrollTop = scrolled;
   };
 
   pop.addEventListener('click', e => {
