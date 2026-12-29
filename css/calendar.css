@@ -223,7 +223,8 @@
    bündig mit der Leiste (ihr Polster 6px und ihre Linie) und so hoch über
    ihr wie das der Woche. Oben der Titel, darunter links der Monat, rechts
    daneben die nächsten geschlossenen Tage – so hoch wie der Monat, der Rest
-   scrollt */
+   scrollt. Rundum, unter dem Titel und beiderseits der feinen Linie dazwischen
+   gleich viel Platz (--pad-box) */
 .cal-closed { position: relative; display: flex; align-items: center; gap: 4px; }
 .cal-closed[hidden] { display: none; }
 .cal-closed .datepicker {
@@ -232,20 +233,27 @@
   left: auto;
   right: calc(-6px - var(--hair-w));
   width: max-content;
-  padding: 11px 10px 10px;          /* bis zur Oberkante der Schrift so weit wie links bis zu ihr (14px) */
+  padding: var(--pad-box);
+  --dp-in-r: max(calc(var(--radius-lg) - var(--pad-box)), var(--radius-sm));
 }
-.cal-closed__title { margin: 0 4px 12px; font-size: var(--fs-base); color: var(--text-100); }
-.cal-closed__body { display: flex; gap: 12px; }
+/* so hoch wie seine Großbuchstaben – der Platz darüber stimmt mit dem links überein */
+.cal-closed__title { margin-bottom: var(--pad-box); font-size: var(--fs-base); line-height: 1cap; color: var(--text-100); }
+.cal-closed__body { display: flex; gap: var(--pad-box); }
 .cal-closed__cal { flex: none; width: 244px; }
-.cal-closed__side { position: relative; flex: none; width: 160px; }
+.cal-closed__side { position: relative; flex: none; box-sizing: content-box; width: 160px; padding-left: var(--pad-box); border-left: var(--hairline); }
 /* die nächsten geschlossenen Tage: gefüllte Zeilen, das ✕ rundum 4px vom Rand */
 .cal-closed__list {
   position: absolute;
-  inset: 0;
+  inset: 0 0 0 var(--pad-box);
   display: flex;
   flex-direction: column;
   gap: 4px;
   overflow-y: auto;
+}
+/* mit Maus: der Scrollbalken steht im Polster, die Zeilen enden bündig (am
+   Touchscreen nimmt er keinen Platz) */
+@media (hover: hover) and (pointer: fine) {
+  .cal-closed__list { overflow-y: scroll; margin-right: calc(-1 * var(--scrollbar-w)); }
 }
 .cal-closed__row {
   flex: none;
@@ -1854,12 +1862,10 @@
   .cal-bars { align-self: stretch; min-width: 0; }
   .cal-weekbar { gap: 2px; padding: 0 4px; }
   .cal-closed { gap: 2px; }
-  .cal-closed .datepicker { right: calc(-4px - var(--hair-w)); width: 264px; }   /* Polster der Leiste hier 4px */
-  /* zu schmal für nebeneinander: die Liste unter dem Monat, höchstens fünf Zeilen */
-  .cal-closed__body { flex-direction: column; gap: 10px; }
-  .cal-closed__cal,
-  .cal-closed__side { width: auto; }
-  .cal-closed__side { position: static; }
+  .cal-closed .datepicker { right: calc(-4px - var(--hair-w)); }   /* Polster der Leiste hier 4px */
+  /* zu schmal für nebeneinander: die Liste unter Monat und Linie, höchstens fünf Zeilen */
+  .cal-closed__body { flex-direction: column; }
+  .cal-closed__side { position: static; width: auto; padding: var(--pad-box) 0 0; border-left: 0; border-top: var(--hairline); }
   .cal-closed__list { position: static; max-height: calc(5 * 30px + 4 * 4px); }
   .cal-weekbar__store { flex: 1 1 auto; gap: 8px; padding: 0 6px 0 8px; }
   /* Master: hinter dem Punkt nimmt die Store-Auswahl den Platz und kürzt sich */

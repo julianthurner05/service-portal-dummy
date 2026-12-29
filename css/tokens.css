@@ -122,6 +122,7 @@
   --pad-card:       20px;   /* Karten in den Listen */
   --pad-box:        18px;   /* kleine Boxen: Konflikt-Box, Zusammenfassung, Popover */
   --pad-toast:      14px;   /* Meldungen */
+  --scrollbar-w:    4px;    /* schmaler Scrollbalken (base.css) */
 
   /* ---- Border-Radius ---- */
   --radius-scale:   1;        /* Apple-Rundung: siehe RUNDUNG unten */

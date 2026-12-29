@@ -1030,7 +1030,7 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
    Kalenders die klassische mit Pfeilen). Menüs (Dropdown, Lightbox,
    Channel-Liste) haben einen etwas helleren Griff.
    ================================================================ */
-::-webkit-scrollbar { width: 4px; height: 4px; }
+::-webkit-scrollbar { width: var(--scrollbar-w); height: var(--scrollbar-w); }
 
 ::-webkit-scrollbar-thumb {
   background: var(--white-10);
